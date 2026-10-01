@@ -1,0 +1,1028 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * VORZELIQZY — PREMIUM CREATOR PLATFORM DESIGN SYSTEM
+ * Deep obsidian blacks · Premium gold/orange-gold accents · Electric teal highlights
+ * Futuristic AI feel · Cinematic · Professional · Fast
+ */
+
+@theme inline {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-ember: var(--ember);
+  --color-ember-foreground: var(--ember-foreground);
+  --color-teal: var(--teal);
+  --color-teal-foreground: var(--teal-foreground);
+  --color-lime: var(--lime);
+
+  /* Premium gold palette */
+  --color-gold: oklch(0.82 0.16 72);
+  --color-gold-dim: oklch(0.62 0.12 72);
+  --color-gold-bright: oklch(0.88 0.18 72);
+
+  --color-cyan: oklch(0.82 0.1 195);
+  --color-purple: oklch(0.65 0.18 290);
+  --color-pink-500: oklch(0.69 0.17 350);
+  --color-track-video: var(--track-video);
+  --color-track-audio: var(--track-audio);
+  --color-track-text: var(--track-text);
+
+  /* VZ accent colors */
+  --color-vz-ember: oklch(0.72 0.2 42);
+  --color-vz-gold: oklch(0.82 0.16 72);
+  --color-vz-teal: oklch(0.79 0.13 190);
+  --color-vz-purple: oklch(0.62 0.2 290);
+}
+
+:root {
+  --radius: 0.875rem;
+
+  /* Deep obsidian backgrounds */
+  --background: oklch(0.11 0.015 265);
+  --foreground: oklch(0.96 0.005 250);
+  --surface: oklch(0.15 0.016 265);
+  --surface-raised: oklch(0.19 0.018 265);
+  --card: oklch(0.15 0.016 265);
+  --card-foreground: oklch(0.96 0.005 250);
+  --popover: oklch(0.15 0.016 265);
+  --popover-foreground: oklch(0.96 0.005 250);
+
+  /* Gold/orange-gold primary */
+  --primary: oklch(0.78 0.18 72);
+  --primary-foreground: oklch(0.14 0.02 72);
+  --ember: oklch(0.72 0.2 42);
+  --ember-foreground: oklch(0.14 0.02 42);
+  --teal: oklch(0.79 0.13 190);
+  --teal-foreground: oklch(0.16 0.03 200);
+  --lime: oklch(0.86 0.19 120);
+
+  --secondary: oklch(0.20 0.018 265);
+  --secondary-foreground: oklch(0.96 0.005 250);
+  --muted: oklch(0.20 0.018 265);
+  --muted-foreground: oklch(0.60 0.018 260);
+  --accent: oklch(0.24 0.024 265);
+  --accent-foreground: oklch(0.96 0.005 250);
+  --destructive: oklch(0.63 0.21 22);
+  --destructive-foreground: oklch(0.98 0.005 250);
+
+  --border: oklch(0.24 0.018 265);
+  --input: oklch(0.24 0.018 265);
+  --ring: oklch(0.78 0.18 72);
+
+  --track-video: oklch(0.62 0.13 250);
+  --track-audio: oklch(0.72 0.15 160);
+  --track-text: oklch(0.75 0.17 320);
+
+  /* Gradients */
+  --gradient-forge: linear-gradient(135deg, oklch(0.72 0.2 42), oklch(0.82 0.16 72));
+  --gradient-gold: linear-gradient(135deg, oklch(0.72 0.2 42), oklch(0.88 0.18 72));
+  --gradient-ai: linear-gradient(135deg, oklch(0.62 0.2 290), oklch(0.79 0.13 190));
+  --gradient-glass: linear-gradient(
+    180deg,
+    color-mix(in oklab, oklch(1 0 0) 6%, transparent),
+    transparent
+  );
+  --gradient-hero: linear-gradient(180deg, oklch(0.13 0.02 265), oklch(0.11 0.015 265));
+  --gradient-card-hover: linear-gradient(135deg, oklch(0.17 0.02 265), oklch(0.19 0.024 72));
+
+  /* Shadows */
+  --shadow-forge: 0 8px 32px -8px color-mix(in oklab, var(--primary) 50%, transparent);
+  --shadow-panel: 0 16px 40px -20px oklch(0 0 0 / 0.8);
+  --shadow-card: 0 4px 20px -4px oklch(0 0 0 / 0.5);
+  --shadow-glow: 0 0 30px -8px color-mix(in oklab, var(--primary) 30%, transparent);
+
+  /* AI shimmer */
+  --shimmer-ai: linear-gradient(
+    110deg,
+    transparent 33%,
+    oklch(0.78 0.18 72 / 0.08) 50%,
+    transparent 67%
+  );
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    overscroll-behavior-y: none;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(0.30 0.015 265);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.38 0.018 265);
+  }
+}
+
+/* ─── Utility Classes ─── */
+
+@utility bg-forge {
+  background-image: var(--gradient-forge);
+}
+
+@utility bg-gold {
+  background-image: var(--gradient-gold);
+}
+
+@utility bg-ai {
+  background-image: var(--gradient-ai);
+}
+
+@utility bg-hero {
+  background-image: var(--gradient-hero);
+}
+
+@utility glass-panel {
+  background-color: color-mix(in oklab, var(--surface) 85%, transparent);
+  backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid color-mix(in oklab, white 6%, transparent);
+}
+
+@utility glass-card {
+  background-color: color-mix(in oklab, var(--surface) 82%, transparent);
+  backdrop-filter: blur(12px) saturate(1.1);
+  border: 1px solid color-mix(in oklab, white 7%, transparent);
+}
+
+@utility glass-dark {
+  background-color: oklch(0.08 0.01 265 / 0.9);
+  backdrop-filter: blur(20px) saturate(1.3);
+  border: 1px solid oklch(0.20 0.018 265 / 0.6);
+}
+
+@utility shadow-forge {
+  box-shadow: var(--shadow-forge);
+}
+
+@utility shadow-panel {
+  box-shadow: var(--shadow-panel);
+}
+
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
+}
+
+@utility shadow-glow {
+  box-shadow: var(--shadow-glow);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility vz-shimmer {
+  background-image: var(--shimmer-ai);
+  background-size: 200% 100%;
+  animation: vz-shimmer 3s ease-in-out infinite;
+}
+
+@utility vz-glow {
+  box-shadow: 0 0 20px -4px oklch(0.78 0.18 72 / 0.25);
+}
+
+@utility vz-glow-teal {
+  box-shadow: 0 0 20px -4px oklch(0.79 0.13 190 / 0.25);
+}
+
+@utility vz-border-glow {
+  border-color: oklch(0.78 0.18 72 / 0.3);
+  box-shadow: 0 0 12px -4px oklch(0.78 0.18 72 / 0.15), inset 0 0 12px -4px oklch(0.78 0.18 72 / 0.05);
+}
+
+@utility vz-gradient-border {
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+}
+
+@utility vz-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  transition: all 150ms ease-out;
+}
+
+.vz-card-hover:hover {
+  background-color: oklch(0.17 0.02 265);
+  border-color: oklch(0.30 0.024 265);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px -6px oklch(0 0 0 / 0.4);
+}
+
+@utility vz-btn-gold {
+  background-image: var(--gradient-gold);
+  color: oklch(0.14 0.02 72);
+  font-weight: 600;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 16px -4px oklch(0.78 0.18 72 / 0.35);
+  transition: all 150ms ease-out;
+}
+
+.vz-btn-gold:hover {
+  box-shadow: 0 6px 24px -4px oklch(0.78 0.18 72 / 0.45);
+  transform: translateY(-1px);
+}
+
+.vz-btn-gold:active {
+  transform: scale(0.98);
+}
+
+@utility vz-input {
+  background-color: oklch(0.13 0.012 265);
+  border: 1px solid oklch(0.24 0.018 265);
+  border-radius: var(--radius-lg);
+  color: var(--foreground);
+  transition: border-color 150ms ease;
+}
+
+.vz-input:focus {
+  border-color: oklch(0.78 0.18 72 / 0.5);
+  box-shadow: 0 0 0 3px oklch(0.78 0.18 72 / 0.1);
+  outline: none;
+}
+
+@utility vz-badge-free {
+  background-color: oklch(0.86 0.19 120 / 0.12);
+  color: oklch(0.86 0.19 120);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.05em;
+}
+
+@utility vz-badge-premium {
+  background-color: oklch(0.78 0.18 72 / 0.12);
+  color: oklch(0.82 0.16 72);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.05em;
+}
+
+@utility vz-badge-pp {
+  background-color: oklch(0.62 0.2 290 / 0.12);
+  color: oklch(0.75 0.18 290);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.05em;
+}
+
+/* ─── Keyframes ─── */
+
+@keyframes vz-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes vz-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes vz-slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes vz-slide-in-right {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes vz-scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes vz-glow-pulse {
+  0%, 100% { box-shadow: 0 0 12px -4px oklch(0.78 0.18 72 / 0.15); }
+  50% { box-shadow: 0 0 24px -4px oklch(0.78 0.18 72 / 0.3); }
+}
+
+@keyframes vz-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes clip-select-glow {
+  0% { box-shadow: 0 0 0 0 oklch(0.78 0.18 72 / 0.0); }
+  100% { box-shadow: 0 0 16px -4px oklch(0.78 0.18 72 / 0.2); }
+}
+
+@keyframes panel-slide-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes panel-slide-in-right {
+  from { opacity: 0; transform: translateX(8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes panel-slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Ascend design system */
+.ascend-theme {
+  --ascend-bg: oklch(0.08 0.015 265);
+  --ascend-surface: oklch(0.12 0.018 265);
+  background-color: var(--ascend-bg);
+}
+
+@utility shadow-card-sm {
+  box-shadow: 0 4px 16px -6px oklch(0 0 0 / 0.35);
+}
+
+@utility xp-bar {
+  background: linear-gradient(90deg, oklch(0.82 0.16 72), oklch(0.72 0.19 85));
+}
+
+@utility scan-ring {
+  border: 2px solid oklch(0.82 0.1 195 / 0.3);
+  animation: scan-pulse 2s ease-in-out infinite;
+}
+
+@utility streak-glow {
+  filter: drop-shadow(0 0 6px oklch(0.82 0.16 72 / 0.5));
+}
+
+@keyframes scan-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50% { transform: scale(1.08); opacity: 0.8; }
+}
+
+/* ─── Responsive Design System ─── */
+
+@utility safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@utility safe-left {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+@utility safe-right {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+@utility touch-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@utility container-app {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+/* ─── Desktop Sidebar ─── */
+
+@media (min-width: 1024px) {
+  .desktop-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 68px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.75rem 0;
+    gap: 2px;
+    background-color: oklch(0.08 0.012 265);
+    border-right: 1px solid oklch(0.18 0.015 265);
+  }
+  .desktop-sidebar ~ .main-content {
+    margin-left: 68px;
+  }
+}
+
+/* ─── Editor Layouts ─── */
+
+@media (min-width: 1024px) {
+  .editor-desktop-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr 260px;
+    grid-template-rows: 44px 1fr auto;
+    height: 100vh;
+    overflow: hidden;
+    background: oklch(0.09 0.012 265);
+  }
+  .editor-desktop-layout .editor-header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    background: oklch(0.10 0.014 265);
+    border-bottom: 1px solid oklch(0.18 0.015 265);
+    gap: 8px;
+  }
+  .editor-desktop-layout .editor-sidebar-left {
+    grid-row: 2 / 4;
+    overflow-y: auto;
+    border-right: 1px solid oklch(0.18 0.015 265);
+    background: oklch(0.10 0.012 265);
+  }
+  .editor-desktop-layout .editor-preview {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: oklch(0.06 0.01 265);
+    min-height: 0;
+    position: relative;
+  }
+  .editor-desktop-layout .editor-sidebar-right {
+    grid-row: 2 / 4;
+    overflow-y: auto;
+    border-left: 1px solid oklch(0.18 0.015 265);
+    background: oklch(0.10 0.012 265);
+  }
+  .editor-desktop-layout .editor-timeline {
+    grid-column: 2;
+    border-top: 1px solid oklch(0.18 0.015 265);
+    background: oklch(0.10 0.014 265);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .editor-tablet-layout {
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    grid-template-rows: auto 1fr auto;
+    height: 100vh;
+    overflow: hidden;
+    background: oklch(0.09 0.012 265);
+  }
+  .editor-tablet-layout .editor-preview {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: oklch(0.06 0.01 265);
+    min-height: 0;
+  }
+  .editor-tablet-layout .editor-side-tools {
+    grid-row: 1 / -1;
+    grid-column: 2;
+    overflow-y: auto;
+    border-left: 1px solid oklch(0.18 0.015 265);
+    background: oklch(0.10 0.012 265);
+  }
+  .editor-tablet-layout .editor-timeline {
+    grid-column: 1 / -1;
+    border-top: 1px solid oklch(0.18 0.015 265);
+    background: oklch(0.10 0.014 265);
+  }
+}
+
+/* ─── Focus & Accessibility ─── */
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+html.a11y-text { font-size: 18px; }
+html.a11y-controls button,
+html.a11y-controls a[class*="rounded"],
+html.a11y-controls select,
+html.a11y-controls input {
+  min-height: 2.75rem;
+}
+html.a11y-contrast {
+  --muted-foreground: oklch(0.86 0.01 260);
+  --border: oklch(0.62 0.02 260);
+}
+html.a11y-motion *, html.a11y-motion *::before, html.a11y-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+html.a11y-focus :focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ─── Editor Timeline Enhancements ─── */
+
+[data-clip]:hover { filter: brightness(1.08); }
+[data-clip]:active { filter: brightness(0.92); }
+
+.timeline-ruler { cursor: pointer; }
+.timeline-ruler:hover { background-color: oklch(0.12 0.01 265); }
+
+.inspector-section-enter { animation: panel-slide-in-right 150ms ease-out; }
+
+.tool-card {
+  transition: all 120ms ease-out;
+}
+.tool-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px -4px oklch(0 0 0 / 0.35);
+}
+.tool-card:active {
+  transform: scale(0.97);
+}
+
+/* ─── Slider Styling ─── */
+
+input[type="range"]::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  cursor: pointer;
+  box-shadow: 0 0 8px oklch(0.78 0.18 72 / 0.3);
+  border: 2px solid oklch(0.10 0.012 265);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  cursor: pointer;
+  box-shadow: 0 0 8px oklch(0.78 0.18 72 / 0.3);
+  border: 2px solid oklch(0.10 0.012 265);
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: oklch(0.22 0.016 265);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: oklch(0.22 0.016 265);
+}
+
+/* ═══════════════════════════════════════════════════
+   VZ 2026 — FUTURISTIC CREATIVE OS DESIGN LANGUAGE
+   Additive layer: floating materials, brand accents,
+   depth + ambient lighting, reduced-motion support.
+   Brand: purple/pink used for AI + active states only.
+   ═══════════════════════════════════════════════════ */
+
+@utility vz-ambient {
+  /* Atmospheric studio lighting — subtle, scrolls with content, GPU-cheap */
+  background-image:
+    radial-gradient(70% 42% at 50% -12%, oklch(0.62 0.2 290 / 0.09), transparent 62%),
+    radial-gradient(46% 32% at 88% -6%, oklch(0.69 0.17 350 / 0.055), transparent 60%);
+  background-repeat: no-repeat;
+}
+
+@utility vz-float {
+  /* Floating dock / toolbar material — the core 2026 surface */
+  background-color: color-mix(in oklab, var(--surface) 78%, transparent);
+  backdrop-filter: blur(20px) saturate(1.35);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
+  border: 1px solid color-mix(in oklab, white 8%, transparent);
+  box-shadow:
+    0 1px 0 0 color-mix(in oklab, white 5%, transparent) inset,
+    0 12px 40px -12px oklch(0 0 0 / 0.55);
+}
+
+@utility vz-sheet {
+  /* Bottom-sheet / popover material — one step above vz-float */
+  background-color: color-mix(in oklab, var(--surface) 88%, transparent);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border: 1px solid color-mix(in oklab, white 9%, transparent);
+  box-shadow:
+    0 1px 0 0 color-mix(in oklab, white 6%, transparent) inset,
+    0 -8px 40px -16px oklch(0 0 0 / 0.5),
+    0 24px 64px -20px oklch(0 0 0 / 0.6);
+}
+
+@utility vz-chip {
+  /* Minimal pill — metadata, filters, tags (not a card) */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, white 9%, transparent);
+  background-color: color-mix(in oklab, var(--surface) 70%, transparent);
+  padding: 0.2rem 0.6rem;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted-foreground);
+}
+
+@utility vz-chip-active {
+  border-color: oklch(0.62 0.2 290 / 0.45);
+  background-color: oklch(0.62 0.2 290 / 0.12);
+  color: oklch(0.82 0.1 300);
+}
+
+@utility vz-dock-btn {
+  /* Compact icon tool for docks/floatbars — ghost until hover/active */
+  display: grid;
+  place-items: center;
+  border-radius: 0.75rem;
+  color: var(--muted-foreground);
+  transition: color 140ms var(--vz-ease, ease-out), background-color 140ms var(--vz-ease, ease-out), transform 140ms var(--vz-ease, ease-out);
+}
+
+@utility vz-dock-btn-active {
+  color: oklch(0.85 0.09 300);
+  background-color: oklch(0.62 0.2 290 / 0.14);
+}
+
+@utility vz-ai-text {
+  background-image: linear-gradient(100deg, oklch(0.78 0.12 300), oklch(0.8 0.12 340));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility vz-ai-ring {
+  border-color: oklch(0.62 0.2 290 / 0.4);
+  box-shadow: 0 0 0 1px oklch(0.62 0.2 290 / 0.12), 0 8px 28px -10px oklch(0.62 0.2 290 / 0.35);
+}
+
+@utility vz-label {
+  /* Section label — quiet, spaced, not shouty uppercase */
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
+}
+
+@utility vz-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@utility vz-kbd {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.375rem;
+  border: 1px solid color-mix(in oklab, white 10%, transparent);
+  background-color: color-mix(in oklab, var(--surface-raised) 80%, transparent);
+  padding: 0.05rem 0.35rem;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+@utility vz-sheen {
+  /* Thin top light line — sells surface depth without glass everywhere */
+  position: relative;
+}
+
+.vz-sheen::before {
+  content: "";
+  position: absolute;
+  inset-inline: 12%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, white 14%, transparent), transparent);
+  pointer-events: none;
+}
+
+@utility vz-rise {
+  /* Purposeful enter motion — fast, interruptible, GPU-friendly */
+  animation: vz-rise 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vz-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Designed light mode — opt-in via html.light (not a dark-theme inversion) */
+html.light {
+  color-scheme: light;
+  --background: oklch(0.975 0.004 280);
+  --foreground: oklch(0.21 0.015 280);
+  --surface: oklch(1 0 0);
+  --surface-raised: oklch(0.985 0.003 280);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.015 280);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.015 280);
+  --muted: oklch(0.955 0.004 280);
+  --muted-foreground: oklch(0.5 0.02 280);
+  --border: oklch(0.9 0.006 280);
+  --input: oklch(0.9 0.006 280);
+}
+
+/* Accessibility: reduced motion — respect the OS setting */
+@media (prefers-reduced-motion: reduce) {
+  .vz-rise,
+  .vz-card-enter,
+  .vz-page-enter,
+  .vz-stagger > * {
+    animation: none !important;
+  }
+  .vz-shimmer {
+    animation: none !important;
+  }
+}
+
+/* ─── Misc ─── */
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (max-width: 767px) {
+  [aria-label="Professional Timeline"] { min-height: 180px !important; }
+}
+
+@media (min-width: 1024px) {
+  [aria-label="Professional Timeline"] { min-height: 240px !important; }
+}
+
+/* ─── Page Transition Animations ─── */
+
+.vz-page-enter {
+  animation: vz-fade-in 200ms ease-out;
+}
+
+.vz-card-enter {
+  animation: vz-scale-in 180ms ease-out;
+}
+
+.vz-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.vz-stagger > *:nth-child(2) { animation-delay: 30ms; }
+.vz-stagger > *:nth-child(3) { animation-delay: 60ms; }
+.vz-stagger > *:nth-child(4) { animation-delay: 90ms; }
+.vz-stagger > *:nth-child(5) { animation-delay: 120ms; }
+.vz-stagger > *:nth-child(6) { animation-delay: 150ms; }
+.vz-stagger > *:nth-child(7) { animation-delay: 180ms; }
+.vz-stagger > *:nth-child(8) { animation-delay: 210ms; }
+.vz-stagger > *:nth-child(9) { animation-delay: 240ms; }
+.vz-stagger > *:nth-child(10) { animation-delay: 270ms; }
+.vz-stagger > *:nth-child(11) { animation-delay: 300ms; }
+.vz-stagger > *:nth-child(12) { animation-delay: 330ms; }
+
+/* ═════════════════════════════════════════════════════════════════
+   TIMELINE HEIGHT CONTAINMENT (layout bug hardening)
+   The timeline must never size itself from its content (tracks, clips,
+   waveforms, keyframes). Its wrapper chain controls height; the timeline
+   scrolls internally. These rules are a CSS-level backstop for the flex
+   classes already applied in Timeline.tsx / ProjectEditor.tsx /
+   MobileEditorShell.tsx.
+   ═════════════════════════════════════════════════════════════════ */
+
+/* Root: always bounded by its parent, never taller than it */
+.timeline-root {
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+/* Flex ancestors of the timeline: allow children to shrink below content
+   height so internal scrolling activates instead of pushing the page taller */
+.timeline-ancestor {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════
+   AI ASSISTANT CHARACTER — presentation-level visuals (UI foundation only).
+   Subtle, brand-matched ambience; all loops disabled under reduced motion.
+   Renderer: src/components/assistant/AssistantCharacter.tsx
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.vz-assist-glow {
+  background: radial-gradient(
+    circle,
+    oklch(0.62 0.2 290 / 0.22),
+    transparent 70%
+  );
+  filter: blur(2px);
+  animation: vz-assist-breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes vz-assist-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.vz-assist-art {
+  /* Character art fills its round frame without distortion/cropping bias */
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  transform-origin: 50% 60%;
+}
+
+/* Emotion micro-motions — short, interruptible, GPU-friendly */
+.vz-assist-pop {
+  animation: vz-assist-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vz-assist-pop {
+  0% {
+    transform: scale(0.94) translateY(2px);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+.vz-assist-sink {
+  animation: vz-assist-sink 460ms ease-out both;
+}
+
+@keyframes vz-assist-sink {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(2px) scale(0.985);
+  }
+}
+
+.vz-assist-think {
+  animation: vz-assist-think 2.4s ease-in-out infinite;
+}
+
+@keyframes vz-assist-think {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(-2deg);
+  }
+}
+
+.vz-assist-wave {
+  animation: vz-assist-wave 900ms ease-in-out 1;
+}
+
+@keyframes vz-assist-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-4deg);
+  }
+  60% {
+    transform: rotate(4deg);
+  }
+}
+
+/* Listening: gentle receptive lean while a real input surface is active */
+.vz-assist-listen {
+  animation: vz-assist-listen 2.8s ease-in-out infinite;
+}
+
+@keyframes vz-assist-listen {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1px) scale(1.015);
+  }
+}
+
+/* Speaking: honest low-amplitude envelope pulse driven by real audio timeupdate
+   (CSS var --vz-assist-amp, 0..1, set from the TTS session by JS). */
+.vz-assist-speak {
+  animation: vz-assist-speak 1s ease-in-out infinite;
+  animation-play-state: paused;
+  transform: scale(calc(1 + var(--vz-assist-amp, 0) * 0.03));
+}
+
+.vz-assist-speak.is-live {
+  animation-play-state: running;
+}
+
+@keyframes vz-assist-speak {
+  0%,
+  100% {
+    transform: scale(calc(1 + var(--vz-assist-amp, 0) * 0.03));
+  }
+  50% {
+    transform: scale(calc(1 + var(--vz-assist-amp, 0) * 0.055));
+  }
+}
+
+/* Reduced motion: kill loops + motion, keep the character and state changes */
+@media (prefers-reduced-motion: reduce) {
+  .vz-assist-glow {
+    animation: none;
+    opacity: 0.7;
+  }
+  .vz-assist-art,
+  .vz-assist-pop,
+  .vz-assist-sink,
+  .vz-assist-think,
+  .vz-assist-wave,
+  .vz-assist-listen,
+  .vz-assist-speak,
+  .vz-assist-speak.is-live {
+    animation: none !important;
+    transform: none !important;
+  }
+}
