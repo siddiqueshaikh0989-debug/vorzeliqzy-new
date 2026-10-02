@@ -30,7 +30,12 @@ import {
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { getAIStatus, AI_UNAVAILABLE_MESSAGE } from "@/lib/animation-studio/ai-availability";
 import { usePlan } from "@/lib/entitlements";
-import { AssistantCharacter, useDockEmotion, useCharacterRuntime } from "@/components/assistant";
+import {
+  AssistantCharacter,
+  useAssistantRuntime,
+  useDockEmotion,
+  useCharacterRuntime,
+} from "@/components/assistant";
 
 type StudioContext = "video" | "photo" | "animation" | "audio" | "present" | "record" | "general";
 
@@ -215,6 +220,8 @@ export function AICommandDock() {
   const { hasAccess } = usePlan();
   // Central character runtime — the dock drives it with REAL UI events only.
   const character = useCharacterRuntime();
+  // ONE persistent assistant runtime: conversation + context + real pipeline.
+  const assistant = useAssistantRuntime();
 
   const studio = detectStudio(pathname);
   const StudioIcon = STUDIO_ICON[studio];
@@ -291,7 +298,15 @@ export function AICommandDock() {
     SUCCESS: "Done — the real operation completed.",
     ERROR: "That didn't complete — see the message and try again.",
   };
-  const stateCaption = STATE_CAPTION[character.state] ?? STATE_CAPTION["IDLE"] ?? "";
+  const stateCaption = STATE_CAPTION[assistant.state] ?? STATE_CAPTION["IDLE"] ?? "";
+
+  /* ONE pipeline: user message → validate → context → THINKING → provider seam
+     → real reply → SUCCESS/ERROR. No scripted responses anywhere. */
+  const submitMessage = () => {
+    if (assistant.isThinking) return;
+    void assistant.sendMessage(query);
+    setQuery("");
+  };
 
   /* Leaving the assistant releases its runtime resources cleanly (§17). */
   const closeDock = () => {
@@ -401,18 +416,92 @@ export function AICommandDock() {
               )}
             </div>
 
-            {/* Input */}
-            <div className="border-b border-border/20 px-4 py-3">
+            {/* Conversation — the persistent assistant runtime. The user's message
+                shows immediately, THINKING runs only for a real provider request,
+                and either the real reply or an honest ERROR appears. Nothing here
+                is scripted. */}
+            {assistant.messages.length > 0 && (
+              <div className="max-h-[34vh] overflow-y-auto border-b border-border/20 px-4 py-3">
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-muted-foreground/50">
+                    Conversation
+                  </p>
+                  <button
+                    type="button"
+                    onClick={assistant.clearConversation}
+                    className="rounded-md px-1.5 py-0.5 text-[9px] text-muted-foreground/60 hover:bg-surface hover:text-foreground"
+                  >
+                    Clear
+                  </button>
+                </div>
+                <div className="space-y-2">
+                  {assistant.messages.map((m) => (
+                    <div
+                      key={m.id}
+                      className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+                    >
+                      <div
+                        className={`max-w-[85%] whitespace-pre-line rounded-xl border px-2.5 py-2 text-[11px] leading-relaxed ${
+                          m.role === "user"
+                            ? "border-[oklch(0.62_0.2_290/0.3)] bg-[oklch(0.62_0.2_290/0.18)] text-foreground"
+                            : m.status === "error"
+                              ? "border-amber-500/25 bg-amber-500/[0.07] text-amber-100"
+                              : "border-border/30 bg-surface text-muted-foreground"
+                        }`}
+                      >
+                        {m.text}
+                      </div>
+                    </div>
+                  ))}
+                  {assistant.isThinking && (
+                    <div className="flex justify-start">
+                      <div className="flex gap-1 rounded-xl border border-border/30 bg-surface px-3 py-2">
+                        <span
+                          className="size-1.5 animate-bounce rounded-full bg-gold/60"
+                          style={{ animationDelay: "0ms" }}
+                        />
+                        <span
+                          className="size-1.5 animate-bounce rounded-full bg-gold/60"
+                          style={{ animationDelay: "150ms" }}
+                        />
+                        <span
+                          className="size-1.5 animate-bounce rounded-full bg-gold/60"
+                          style={{ animationDelay: "300ms" }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Input — routes commands AND carries the real message pipeline */}
+            <div className="flex items-center gap-2 border-b border-border/20 px-4 py-3">
               <input
                 autoFocus
                 value={query}
                 onChange={(e) => handleInputChange(e.target.value)}
                 onFocus={handleInputFocus}
                 onBlur={handleInputBlur}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    submitMessage();
+                  }
+                }}
                 placeholder='Try "remove the background" or "add captions"…'
-                className="w-full rounded-xl border border-border/30 bg-[oklch(0.12_0.01_265)] px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground/40 focus:border-gold/40"
+                className="min-w-0 flex-1 rounded-xl border border-border/30 bg-[oklch(0.12_0.01_265)] px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground/40 focus:border-gold/40"
                 aria-label="Describe what you want to do"
               />
+              <button
+                type="button"
+                onClick={submitMessage}
+                disabled={assistant.isThinking}
+                className="shrink-0 rounded-xl bg-gold/20 px-3 py-2.5 text-[11px] font-bold text-gold transition-colors hover:bg-gold/30 disabled:opacity-40"
+                aria-label="Send message to the assistant"
+              >
+                Send
+              </button>
             </div>
 
             {/* Routes */}

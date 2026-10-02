@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import { CommandPaletteLauncher } from "./CommandPalette";
 import { AICommandDock } from "./AICommandDock";
-import { CharacterRuntimeProvider } from "@/lib/assistant/character";
 import { initTheme, getStoredTheme, toggleTheme, type VzTheme } from "@/lib/theme";
 
 /* ─── Shared nav model (HOME · CREATE · STUDIOS · PROJECTS · AI · MARKETPLACE) ─── */
@@ -89,8 +88,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <CharacterRuntimeProvider>
-      <div className="min-h-screen bg-background pb-20 lg:pb-0">
+    <div className="min-h-screen bg-background pb-20 lg:pb-0">
         {/* Desktop sidebar */}
         <nav aria-label="Desktop navigation" className="desktop-sidebar hidden lg:flex">
           {/* Logo */}
@@ -221,10 +219,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Global AI dock (hidden inside editor routes that have their own AI surfaces) */}
         <AICommandDock />
 
-        {/* Mobile Bottom Nav */}
-        <BottomNavMobile />
-      </div>
-    </CharacterRuntimeProvider>
+      {/* Mobile Bottom Nav */}
+      <BottomNavMobile />
+    </div>
   );
 }
 

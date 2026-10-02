@@ -23,6 +23,8 @@ import { JobsProvider } from "../lib/jobs/context";
 import { PaymentsProvider } from "../lib/payments/context";
 import { CollaborationProvider } from "../lib/collaboration/context";
 import { GrowthProvider } from "../lib/growth/context";
+import { CharacterRuntimeProvider } from "../lib/assistant/character";
+import { AssistantRuntimeProvider } from "../lib/assistant/runtime";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 
 function NotFoundComponent() {
@@ -156,10 +158,19 @@ function RootComponent() {
                         <PaymentsProvider>
                           <CollaborationProvider>
                             <GrowthProvider>
-                              <ErrorBoundary>
-                                {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-                                <Outlet />
-                              </ErrorBoundary>
+                              {/* ONE assistant runtime for the whole app: the character
+                                  controller (state + emotion) plus the persistent
+                                  assistant runtime (conversation + context + pipeline).
+                                  Mounted here so AppShell routes AND editor routes
+                                  share the same single runtime. */}
+                              <CharacterRuntimeProvider>
+                                <AssistantRuntimeProvider>
+                                  <ErrorBoundary>
+                                    {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+                                    <Outlet />
+                                  </ErrorBoundary>
+                                </AssistantRuntimeProvider>
+                              </CharacterRuntimeProvider>
                             </GrowthProvider>
                           </CollaborationProvider>
                         </PaymentsProvider>

@@ -10,3 +10,6 @@ export type { AssistantCharacterProps } from "./AssistantCharacter";
 export { useDockEmotion } from "./useDockEmotion";
 export { CharacterRuntimeProvider, useCharacterRuntime } from "@/lib/assistant/character";
 export type { CharacterRuntimeValue } from "@/lib/assistant/character";
+/** ONE persistent assistant runtime (conversation + context + pipeline). */
+export { AssistantRuntimeProvider, useAssistantRuntime } from "@/lib/assistant/runtime";
+export type { AssistantRuntimeValue } from "@/lib/assistant/runtime";
