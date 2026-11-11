@@ -184,8 +184,6 @@ function KeyframeGraph({
           setDragHandle("anchor");
           return;
         }
-      }
-
       // Add new keyframe at click position
       const newKf = createDefaultKeyframe(property, pos.time, pos.value);
       onUpdate(newKf.id, { ...newKf });

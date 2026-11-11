@@ -36,7 +36,6 @@ export function VersionComparisonTool({ onClose }: { onClose: () => void }) {
       if (project) {
         setVersions(project.versionHistory);
       }
-    }
   }, []);
 
   const saveNewVersion = () => {
@@ -78,8 +77,6 @@ export function VersionComparisonTool({ onClose }: { onClose: () => void }) {
       if (clipB && JSON.stringify(clip.effects) !== JSON.stringify(clipB.effects)) {
         effectsChanged++;
       }
-    }
-
     const durA = clipsA.reduce((max, c) => Math.max(max, c.startSec + c.durationSec), 0);
     const durB = clipsB.reduce((max, c) => Math.max(max, c.startSec + c.durationSec), 0);
 

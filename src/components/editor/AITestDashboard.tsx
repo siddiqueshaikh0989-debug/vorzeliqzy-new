@@ -172,9 +172,8 @@ function getTestDefinitions(): TestDefinition[] {
           if (sceneChanges.some((detected) => Math.abs(detected - expected) < 1)) {
             correctlyDetected++;
           }
-        }
-
         details.push(`Correctly detected: ${correctlyDetected}/${expectedTimes.length} expected scene changes`);
+        }
 
         const duration = performance.now() - startTime;
         const passed = correctlyDetected >= 2;
@@ -239,7 +238,6 @@ function getTestDefinitions(): TestDefinition[] {
             beatPositions.push((i * windowSize) / sampleRate);
           }
         }
-
         // Estimate BPM from beat intervals
         let bpm = 0;
         if (beatPositions.length > 2) {
@@ -322,8 +320,7 @@ function getTestDefinitions(): TestDefinition[] {
               inSilence = false;
             }
           }
-        }
-
+          }
         details.push(`Analyzed ${Math.floor(data.length / windowSize)} audio windows`);
         details.push(`Detected ${silentRegions.length} silent regions`);
         details.push(`Silent regions: ${silentRegions.map((r) => `${r.start.toFixed(1)}s-${r.end.toFixed(1)}s`).join(", ")}`);
@@ -667,8 +664,7 @@ function getTestDefinitions(): TestDefinition[] {
           } else {
             subjectPixels++;
           }
-        }
-
+          }
         const totalPixels = imageData.data.length / 4;
         const subjectPercent = (subjectPixels / totalPixels * 100).toFixed(1);
         const bgPercent = (greenPixels / totalPixels * 100).toFixed(1);
@@ -864,22 +860,18 @@ function getTestDefinitions(): TestDefinition[] {
                 count++;
               }
             }
-          }
-
-          if (count > 0) {
+            if (count > 0) {
             trackedPositions.push({ time: t, x: sumX / count, y: sumY / count });
+            }
           }
-        }
-
         details.push(`Tracked ${trackedPositions.length} frames`);
         details.push(`Object centroid positions:`);
         trackedPositions.forEach((p) => {
           details.push(`  t=${p.time}s: (${p.x.toFixed(1)}, ${p.y.toFixed(1)})`);
         });
-
         // Verify tracking — X position should increase (subject moves right)
         const xPositions = trackedPositions.map((p) => p.x);
-        const isMoving = xPositions[xPositions.length - 1]! > xPositions[0]!;
+        const isMoving = xPositions[xPositions.length - 1] > xPositions[0];
 
         details.push(`Movement direction: ${isMoving ? "left-to-right ✓" : "not detected"}`);
 
@@ -913,8 +905,6 @@ function StatusIcon({ status }: { status: TestStatus }) {
     case "skipped": return <SkipForward className="size-4 text-muted-foreground" />;
     default: return <Clock className="size-4 text-muted-foreground/40" />;
   }
-}
-
 function statusLabel(status: TestStatus): string {
   switch (status) {
     case "pass": return "PASS";
@@ -926,8 +916,6 @@ function statusLabel(status: TestStatus): string {
     case "skipped": return "SKIPPED";
     default: return "IDLE";
   }
-}
-
 /* ─── Main Component ─── */
 
 export function AITestDashboard({ onClose }: { onClose: () => void }) {

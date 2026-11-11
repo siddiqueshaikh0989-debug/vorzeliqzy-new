@@ -1774,10 +1774,8 @@ export function clipPreviewStyle(clip: Clip | null, bypass = false): React.CSSPr
     } else if (transType === "flash") {
       filters.push(`brightness(1.8)`);
     }
-  }
-
-  // Effects → CSS (stack all enabled effects with their parameters)
-  for (const effectName of clip.effects) {
+    // Effects → CSS (stack all enabled effects with their parameters)
+    for (const effectName of clip.effects) {
     // First try the registry (with parameters)
     const effectDef = getEffect(effectName);
     if (effectDef) {
@@ -1789,8 +1787,8 @@ export function clipPreviewStyle(clip: Clip | null, bypass = false): React.CSSPr
       const fxFilter = EFFECT_FILTER_MAP[effectName];
       if (fxFilter) filters.push(fxFilter);
     }
+    }
   }
-
   // Transform
   const t = clip.transform;
   const transforms: string[] = [];

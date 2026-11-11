@@ -49,8 +49,6 @@ function extractWaveformData(buffer: AudioBuffer, numBars: number): Float32Array
     for (let i = 0; i < numBars; i++) {
       waveform[i]! /= peak;
     }
-  }
-
   return waveform;
 }
 

@@ -34,8 +34,6 @@ function interpolateKeyframes(
       upper = b;
       break;
     }
-  }
-
   if (lower.time === upper.time) return lower.value;
 
   const t = (normalizedTime - lower.time) / (upper.time - lower.time);
@@ -54,8 +52,6 @@ function applyEasing(t: number, ease: ClipKeyframe["ease"]): number {
     default:
       return t;
   }
-}
-
 /* ─── Build CSS adjustments from clip ─── */
 
 function buildAdjustmentCSS(adj: ClipAdjustments): string {
@@ -417,7 +413,6 @@ export function PreviewCompositor({ className }: { className?: string }) {
         }
       }
     }
-
     // Sort by track index (lower tracks render first = behind)
     layers.sort((a, b) => a.trackIndex - b.trackIndex);
     return layers;

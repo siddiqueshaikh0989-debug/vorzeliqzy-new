@@ -97,7 +97,6 @@ function drawScene(
           for (let wx = bx + 2; wx < bx + bw - 2; wx += 5) {
             if (Math.random() > 0.4) ctx.fillRect(wx, wy, 3, 3);
           }
-        }
         ctx.fillStyle = "#0d1117";
       }
       break;
@@ -232,8 +231,6 @@ function drawScene(
       ctx.strokeRect(w / 2 - boxW / 2, h * 0.2, boxW, boxH);
       break;
     }
-  }
-
   // Draw mini clip timeline at the bottom (visual representation)
   const clipCount = template.mediaSlotCount || template.clipCount;
   const timelineY = h * 0.72;
@@ -288,8 +285,6 @@ function drawScene(
     ctx.fillText(`⟩ ${transitionsCount}`, w * 0.04, h * 0.25);
     ctx.globalAlpha = 1;
   }
-}
-
 function renderTemplateToCanvas(
   canvas: HTMLCanvasElement,
   template: TemplateDefinition,

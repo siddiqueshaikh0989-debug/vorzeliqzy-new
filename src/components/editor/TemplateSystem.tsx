@@ -187,7 +187,6 @@ export function TemplateSystem({ onClose }: { onClose: () => void }) {
             naturalHeight: clip.naturalHeight,
           });
         }
-      }
     }
     return media;
   }, [tracks]);

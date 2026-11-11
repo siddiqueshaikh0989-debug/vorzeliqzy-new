@@ -13,7 +13,7 @@ export interface ProjectMeta {
   createdAt: number;
   updatedAt: number;
   duration: number;
-  ratio: "9:16" | "16:9" | "1:1";
+  ratio: "9:16" | "16:9" | "1:1" | "4:5";
   folderId: string | null;
   favorite: boolean;
   archived: boolean;
@@ -174,7 +174,7 @@ export function deleteProject(id: string) {
   save(PROJECTS_KEY, metas);
 }
 
-export function createProject(name: string, tracks: Track[], markers: Marker[], ratio: "9:16" | "16:9" | "1:1"): ProjectData {
+export function createProject(name: string, tracks: Track[], markers: Marker[], ratio: "9:16" | "16:9" | "1:1" | "4:5"): ProjectData {
   const id = `proj_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   const now = Date.now();
   const data: ProjectData = {

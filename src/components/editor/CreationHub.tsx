@@ -462,7 +462,6 @@ export default function CreationHub({ onOpenPanel }: Props) {
         modes = modes.filter((m) => m.category.includes(activeCategory));
       }
     }
-
     if (q) {
       modes = modes.filter(
         (m) =>

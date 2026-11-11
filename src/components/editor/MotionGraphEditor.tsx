@@ -85,7 +85,6 @@ export function MotionGraphEditor({ onClose }: { onClose: () => void }) {
         } else {
           ctx.lineTo(toX(curr.x), toY(curr.y));
         }
-      }
       ctx.stroke();
 
       // Draw points for active property

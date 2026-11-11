@@ -193,8 +193,6 @@ function SpeedCurveGraph({
           setDragging(pt.id);
           return;
         }
-      }
-
       // Add new point
       onAddPoint(pos.time, Math.max(MIN_SPEED, Math.min(MAX_SPEED, pos.speed)));
       onSelectPoint(null);

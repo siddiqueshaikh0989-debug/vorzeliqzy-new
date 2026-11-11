@@ -245,12 +245,24 @@ function VideoInspector({ clip }: { clip: Clip }) {
                     updateEffectParams(clip.id, effect.id, getDefaultParams(effect.id));
                   }
                 }
-              }}
-                className={`flex flex-col items-center gap-1 rounded-xl border p-2 transition-all ${isActive ? "border-gold/40 bg-gold/10" : "border-border/20 bg-[oklch(0.12_0.01_265)] hover:bg-[oklch(0.16_0.01_265)]"} active:scale-95`}>
-                <Sparkles className={`size-3 ${isActive ? "text-gold" : "text-foreground/30"}`} />
-                <span className={`text-[7px] ${isActive ? "text-gold" : "text-muted-foreground/50"}`}>{effect.name}</span>
-                {isActive && <span className="text-[6px] text-gold/60">ON</span>}
-              </button>
+                <button
+                  className={`flex flex-col items-center gap-1 rounded-xl border p-2 transition-all ${isActive ? "border-gold/40 bg-gold/10" : "border-border/20 bg-[oklch(0.12_0.01_265)] hover:bg-[oklch(0.16_0.01_265)]"} active:scale-95`}
+                  type="button"
+                  onClick={() => {
+                    if (isActive) {
+                      removeEffectFromClip(clip.id, effect.id);
+                    } else {
+                      addEffectToClip(clip.id, effect.id);
+                      if (effect.params.length > 0) {
+                        updateEffectParams(clip.id, effect.id, getDefaultParams(effect.id));
+                      }
+                    }
+                  }}
+                >
+                  <Sparkles className={`size-3 ${isActive ? "text-gold" : "text-foreground/30"}`} />
+                  <span className={`text-[7px] ${isActive ? "text-gold" : "text-muted-foreground/50"}`}>{effect.name}</span>
+                  {isActive && <span className="text-[6px] text-gold/60">ON</span>}
+                </button>
             );
           })}
         </div>

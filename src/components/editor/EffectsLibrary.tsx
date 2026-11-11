@@ -383,8 +383,7 @@ export function EffectsLibrary({ onClose }: { onClose: () => void }) {
                     if (Object.keys(defaults).length > 0) {
                       updateEffectParams(clip.id, selectedEffect, defaults);
                     }
-                  }
-                }}
+                  }}
                 className="text-[8px] rounded-lg bg-gold/15 px-2.5 py-1 text-gold border border-gold/25 font-bold"
               >
                 {appliedEffects.includes(selectedEffect) ? "Remove" : "Apply"}

@@ -308,8 +308,7 @@ export function AnimateMotionStudio({ onClose }: { onClose: () => void }) {
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
       }
-    }
-  }, [selectedCategory]);
+    }, [selectedCategory]);
 
   if (!clip) {
     return (

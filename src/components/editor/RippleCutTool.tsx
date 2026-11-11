@@ -1,0 +1,150 @@
+import { useState, useMemo } from "react";
+import { useEditor } from "./EditorContext";
+import {
+  Scissors, Crop, RotateCcw, Play, Pause, SkipForward,
+  ArrowDownToLine, Maximize2, Check, AlertTriangle, X,
+  Zap, Sparkles, Film,
+} from "lucide-react";
+
+function fmt(sec: number) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  const f = Math.floor((sec % 1) * 30);
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}:${String(f).padStart(2, "0")}`;
+}
+
+export function RippleCutTool({ onClose }: { onClose: () => void }) {
+  const { currentTime, selectedClipId, getSelectedClip, splitClipAtPlayhead, deleteClip, setActivePanel } = useEditor();
+  const [mode, setMode] = useState<"split" | "delete" | "cancel">("split");
+  const clip = selectedClipId ? getSelectedClip() : null;
+
+  const canSplit = !!(clip && selectedClipId);
+  const canDelete = !!(clip && selectedClipId && !clip.locked);
+
+  return (
+    <div className="flex flex-col h-full max-h-[70vh] overflow-hidden bg-[#0a0a0f]">
+      <div className="flex items-center justify-between px-3 pt-2 pb-1 border-b border-[#222] shrink-0">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-[#232333] flex items-center justify-center">
+            <Scissors className="w-3.5 h-3.5 text-gold" />
+          </div>
+          <span className="text-xs font-bold text-white">Ripple Cut</span>
+        </div>
+        <button onClick={onClose} className="p-1 rounded hover:bg-[#222] text-white/30 hover:text-white/60 transition-colors">
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      <div className="flex gap-0.5 px-3 pt-2 pb-1 overflow-x-auto no-scrollbar shrink-0">
+        {([
+          { id: "split" as const, icon: Scissors, label: "Split All" },
+          { id: "delete" as const, icon: RotateCcw, label: "Ripple Delete" },
+          { id: "cancel" as const, icon: Play, label: "Cancel" },
+        ]).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setMode(tab.id)}
+            className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-bold whitespace-nowrap transition-all ${
+              mode === tab.id
+                ? "bg-gold/15 text-gold border border-gold/25"
+                : "text-white/35 hover:text-white/55 hover:bg-white/5 border border-transparent"
+            }`}
+          >
+            <tab.icon className="size-3" />
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-3 pb-3 space-y-3">
+        {mode === "split" && (
+          <div className="space-y-2">
+            {!clip ? (
+              <div className="rounded-xl border border-border/20 bg-[#0d0d14] p-4 text-center">
+                <p className="text-sm font-semibold text-white/60">No clip selected</p>
+                <p className="text-[10px] text-white/25 mt-1">Select a clip, then click Split All to cut at the playhead</p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-[10px] text-white/50">
+                  <Film className="size-3.5" />
+                  <span>Splitting clip at playhead (currently {fmt(currentTime)}s). Existing clips after the cut are NOT removed.</span>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (selectedClipId) splitClipAtPlayhead(selectedClipId);
+                      setMode("cancel");
+                    }}
+                    className="flex-1 rounded-xl border border-gold/25 bg-gold/10 px-3 py-2.5 text-[10px] font-bold text-gold hover:bg-gold/15 transition-all"
+                  >
+                    Split All
+                  </button>
+                </div>
+                <p className="text-[8px] text-white/20">
+                  Result: clip {clip.startSec.toFixed(2)}–{currentTime.toFixed(2)}s + clip {currentTime.toFixed(2)}–{clip.startSec + clip.durationSec}s
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {mode === "delete" && (
+          <div className="space-y-2">
+            {!clip ? (
+              <div className="rounded-xl border border-border/20 bg-[#0d0d14] p-4 text-center">
+                <p className="text-sm font-semibold text-white/60">No clip selected</p>
+                <p className="text-[10px] text-white/25 mt-1">Select a clip to ripple-delete at the playhead</p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-[10px] text-white/50">
+                  <AlertTriangle className="size-3.5 text-gold/70" />
+                  <span>All clips after the selected clip are shifted left to close the gap.</span>
+                </div>
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="text-foreground/50">Cut here</span>
+                  <span className="text-foreground/70 tabular-nums">{fmt(currentTime)}</span>
+                </div>
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="text-red-400/70">Removed</span>
+                  <span className="text-red-400/70 tabular-nums">{fmt(clip.startSec + clip.durationSec)} → {fmt(clip.startSec + clip.durationSec + 4)} (placeholder)</span>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (selectedClipId) {
+                        splitClipAtPlayhead(selectedClipId);
+                        deleteClip(selectedClipId);
+                      }
+                      setMode("cancel");
+                    }}
+                    className="flex-1 rounded-xl border border-lime/25 bg-lime/10 px-3 py-2.5 text-[10px] font-bold text-lime hover:bg-lime/15 transition-all"
+                  >
+                    Ripple Delete
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {mode === "cancel" && (
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <div className="grid size-12 place-items-center rounded-2xl bg-[#0d0d14] border border-border/20 mb-3">
+              <RotateCcw className="size-5 text-muted-foreground/30" />
+            </div>
+            <p className="text-sm font-semibold text-white/70">Ripple Cut cancelled</p>
+            <p className="text-[10px] text-white/25 mt-1">Nothing was changed</p>
+            <button type="button" onClick={onClose} className="text-xs text-gold/70 font-medium hover:text-gold mt-3">
+              Dismiss
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

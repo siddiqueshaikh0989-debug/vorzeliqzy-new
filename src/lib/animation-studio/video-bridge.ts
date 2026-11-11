@@ -74,6 +74,7 @@ function defaultText() {
     alignment: "center",
     lineHeight: 1.2,
     letterSpacing: 0,
+    opacity: 100,
     animation: "none",
   };
 }

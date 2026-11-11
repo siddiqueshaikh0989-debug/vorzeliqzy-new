@@ -140,7 +140,6 @@ export function AudioMixerTool({ onClose }: { onClose: () => void }) {
           setClipVolume(clip.id, vol);
         }
       }
-    }
   }, [tracks, setClipVolume]);
 
   const handleTrackMute = useCallback((trackId: string) => {

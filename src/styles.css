@@ -5,9 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * VORZELIQZY — PREMIUM CREATOR PLATFORM DESIGN SYSTEM
- * Deep obsidian blacks · Premium gold/orange-gold accents · Electric teal highlights
- * Futuristic AI feel · Cinematic · Professional · Fast
+ * VORZELIQZY — FUTURISTIC DESIGN SYSTEM v2
+ * Deep midnight navy · Electric purple · Neon cyan · Subtle magenta glow
+ * Next-generation creative command centre · Cinematic · Ultra-premium
  */
 
 @theme inline {
@@ -49,23 +49,683 @@
   --color-teal-foreground: var(--teal-foreground);
   --color-lime: var(--lime);
 
-  /* Premium gold palette */
-  --color-gold: oklch(0.82 0.16 72);
-  --color-gold-dim: oklch(0.62 0.12 72);
-  --color-gold-bright: oklch(0.88 0.18 72);
+  /* ELECTRIC PURPLE PRIMARY (midnight navy ux) */
+  --color-vz-purple: oklch(0.62 0.24 296);
+  --color-vz-purple-dim: oklch(0.55 0.20 294);
+  --color-vz-cyan: oklch(0.80 0.12 200);
+  --color-vz-cyan-dim: oklch(0.68 0.10 202);
+  --color-vz-magenta: oklch(0.65 0.22 340);
+  --color-vz-gold: oklch(0.66 0.20 45);
+  --color-vz-gold-dim: oklch(0.58 0.16 32);
 
-  --color-cyan: oklch(0.82 0.1 195);
-  --color-purple: oklch(0.65 0.18 290);
-  --color-pink-500: oklch(0.69 0.17 350);
-  --color-track-video: var(--track-video);
-  --color-track-audio: var(--track-audio);
-  --color-track-text: var(--track-text);
+  /* track colours */
+  --color-track-video: oklch(0.62 0.18 288);
+  --color-track-audio: oklch(0.72 0.14 158);
+  --color-track-text: oklch(0.74 0.16 310);
+}
 
-  /* VZ accent colors */
-  --color-vz-ember: oklch(0.72 0.2 42);
-  --color-vz-gold: oklch(0.82 0.16 72);
-  --color-vz-teal: oklch(0.79 0.13 190);
-  --color-vz-purple: oklch(0.62 0.2 290);
+:root {
+  /* ── Midnight navy background ── */
+  --background: oklch(0.092 0.013 278);
+  --color-background: var(--background);
+  --foreground: oklch(0.95 0.004 250);
+
+  /* ── Glass surfaces (midnight navy with subtle transparency) ── */
+  --surface: oklch(0.155 0.018 278);
+  --surface-raised: oklch(0.185 0.021 278);
+  --card: oklch(0.155 0.018 278);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.155 0.018 278);
+  --popover-foreground: var(--foreground);
+
+  /* ── Electric purple primary (futuristic) ── */
+  --primary: oklch(0.62 0.24 296);
+  --primary-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.62 0.24 296);
+
+  /* ── Neon cyan secondary accent (ambient glow) ── */
+  --cyan: oklch(0.78 0.12 202);
+  --cyan-foreground: oklch(0.99 0 0);
+
+  /* ── Magenta / violet highlights ──
+  --magenta: oklch(0.62 0.22 340);
+  --magenta-foreground: oklch(0.99 0 0); */
+
+  /* ── Gold sparingly (brand accent) ── */
+  --ember: oklch(0.68 0.19 42);
+  --ember-foreground: oklch(0.14 0.02 42);
+
+  /* ── Neutral surfaces ── */
+  --secondary: oklch(0.165 0.016 278);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.155 0.016 278);
+  --muted-foreground: oklch(0.66 0.015 276);
+  --accent: oklch(0.155 0.018 278);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.63 0.21 22);
+  --destructive-foreground: oklch(0.98 0.005 250);
+
+  /* ── Border ── */
+  --border: oklch(0.22 0.014 278);
+  --input: oklch(0.20 0.013 278);
+
+  /* ── Track colours (timeline) ── */
+  --track-video: oklch(0.58 0.18 288);
+  --track-audio: oklch(0.70 0.13 158);
+  --track-text: oklch(0.72 0.15 310);
+
+  /* ── Gradients ── */
+  --gradient-forge: linear-gradient(135deg, oklch(0.62 0.24 296), oklch(0.52 0.18 220));
+  --gradient-gold: linear-gradient(135deg, oklch(0.62 0.20 45), oklch(0.68 0.17 30));
+  --gradient-ai: linear-gradient(135deg, oklch(0.62 0.24 296), oklch(0.78 0.12 202));
+  --gradient-glass: linear-gradient(
+    180deg,
+    color-mix(in oklab, oklch(1 0 0) 6%, transparent),
+    transparent
+  );
+  --gradient-hero: linear-gradient(180deg, oklch(0.10 0.014 278), oklch(0.092 0.013 278));
+  --gradient-card-hover: linear-gradient(135deg, oklch(0.14 0.02 278), oklch(0.17 0.024 72));
+
+  /* ── Shadows ── */
+  --shadow-forge: 0 8px 32px -10px color-mix(in oklab, var(--primary) 60%, transparent);
+  --shadow-panel: 0 16px 40px -20px oklch(0 0 0 / 0.85);
+  --shadow-card: 0 4px 20px -6px oklch(0 0 0 / 0.55);
+  --shadow-glow: 0 0 28px -8px color-mix(in oklab, var(--primary) 45%, transparent);
+  --shadow-glow-cyan: 0 0 28px -8px color-mix(in oklab, var(--cyan) 40%, transparent);
+  --shadow-glow-magenta: 0 0 28px -8px color-mix(in oklab, var(--magenta) 40%, transparent);
+
+  /* ── AI shimmer ── */
+  --shimmer-ai: linear-gradient(
+    110deg,
+    transparent 33%,
+    oklch(0.78 0.18 72 / 0.06) 50%,
+    transparent 67%
+  );
+
+  /* ── VZ brand colours (for palette-driven components) ── */
+  --vz-purple: var(--primary);
+  --vz-cyan: var(--cyan);
+  --vz-magenta: var(--magenta);
+  --vz-gold: var(--ember);
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    overscroll-behavior-y: none;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(0.70 0.14 286);
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.76 0.16 284);
+  }
+
+  /* ── workspace surfaces ── */
+  --vz-app: oklch(0.105 0.017 280);
+  --vz-panel: oklch(0.155 0.02 278);
+  --vz-panel-2: oklch(0.132 0.017 278);
+  --vz-sunken: oklch(0.082 0.012 280);
+  --vz-line: oklch(1 0 0 / 0.06);
+  --vz-line-strong: oklch(1 0 0 / 0.10);
+  --vz-purple-soft: oklch(0.62 0.245 296 / 0.12);
+  --vz-cyan: oklch(0.79 0.13 205);
+  --vz-blue: oklch(0.66 0.17 258);
+  --vz-glow: 0 0 24px -6px oklch(0.62 0.245 296 / 0.55);
+
+  /* future workspace spec props */
+  --vz-glow-hover: 0 0 20px -6px oklch(0.62 0.245 296 / 0.35);
+  --vz-tab-glow: 0 0 16px -4px oklch(0.62 0.245 296 / 0.2);
+}
+
+/* ---------- timeline track chrome ---------- */
+
+.timeline-track {
+  background: oklch(1 0 0 / 0.02);
+  border-bottom: 1px solid var(--vz-line);
+}
+
+.timeline-track-video {
+  background: var(--color-track-video);
+}
+
+.timeline-track-audio {
+  background: var(--color-track-audio);
+}
+
+.timeline-track-active {
+  background: color-mix(in oklab, var(--vz-purple) 22%, var(--vz-panel));
+  box-shadow: inset 3px 0 0 var(--vz-purple), inset -3px 0 0 var(--vz-purple);
+}
+
+.timeline-clip {
+  border-radius: 6px;
+  cursor: grab;
+  transition: filter 120ms ease, box-shadow 120ms ease;
+}
+
+.timeline-clip:hover {
+  filter: brightness(1.08);
+}
+
+.timeline-clip-selected {
+  box-shadow: inset 0 0 0 2px var(--vz-purple), 0 0 20px -6px var(--vz-purple);
+  border-radius: 6px;
+}
+
+.timeline-clip-playing {
+  animation: vz-pulse-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes vz-pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 var(--vz-purple); opacity: 1; }
+  50% { box-shadow: 0 0 16px -4px var(--vz-purple); opacity: 0.9; }
+}
+
+.timeline-handle {
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.timeline-splitter {
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.timeline-playhead {
+  position: relative;
+  z-index: 5;
+}
+
+.timeline-playhead::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: -8px;
+  bottom: -8px;
+  width: 4px;
+  background: var(--vz-purple);
+  box-shadow: 0 0 12px -4px var(--vz-purple);
+  border-radius: 2px;
+}
+
+.timeline-ruler {
+  user-select: none;
+}
+
+.timeline-marker {
+  position: relative;
+}
+
+.timeline-marker::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: -10px;
+  bottom: -10px;
+  width: 2px;
+  background: var(--vz-cyan);
+  opacity: 0.6;
+}
+
+/* sync indicator — opticalsync dots */
+.sync-indicator {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.sync-indicator-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vz-purple);
+  box-shadow: 0 0 8px -3px var(--vz-purple);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.sync-indicator-dot.active {
+  transform: scale(1.3);
+  box-shadow: 0 0 14px -2px var(--vz-purple), 0 0 24px -6px var(--vz-purple);
+}
+
+.sync-indicator-dot.armed {
+  background: var(--vz-cyan);
+  box-shadow: 0 0 10px -3px var(--vz-cyan);
+}
+
+/* keyfame badge */
+.keyframe-badge {
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--vz-panel);
+  border: 1px solid var(--vz-line-strong);
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--vz-cyan);
+  box-shadow: 0 0 12px -4px var(--vz-cyan);
+}
+
+/* loading skeleton */
+.vz-skeleton {
+  background: linear-gradient(
+    90deg,
+    oklch(0.16 0.02 278) 0%,
+    oklch(0.18 0.018 278) 50%,
+    oklch(0.16 0.02 278) 100%
+  );
+  background-size: 200% 100%;
+  animation: vz-pulse-shimmer 1.6s linear infinite;
+  border-radius: 6px;
+}
+
+@keyframes vz-pulse-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* progress bar (audio / waveform) */
+.vz-progress {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--vz-purple) 15%, transparent);
+}
+
+.vz-progress-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, var(--vz-purple), var(--vz-cyan));
+  box-shadow: 0 0 10px -3px var(--vz-purple);
+  transition: width 120ms linear;
+}
+
+/* expanded panel reveal */
+.vz-panel-reveal {
+  animation: vz-panel-reveal 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes vz-panel-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* floating preview badge */
+.vz-float-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--vz-panel);
+  border: 1px solid var(--vz-line-strong);
+  box-shadow: var(--shadow-card);
+  z-index: 5;
+}
+
+/* subtle grid Hint */
+.vz-grid-hint {
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--vz-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.5;
+}
+
+/* file import drop zone */
+.vz-drop-zone {
+  border: 2px dashed var(--vz-line-strong);
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--vz-panel) 50%, transparent);
+  transition: background 200ms ease, border-color 200ms ease;
+}
+
+.vz-drop-zone:hover,
+.vz-drop-zone.drag-over {
+  background: color-mix(in oklab, var(--vz-purple) 12%, transparent);
+  border-color: var(--vz-purple);
+  box-shadow: inset 0 0 0 1px var(--vz-purple);
+}
+
+/* audio waveform bar */
+.waveform-bar {
+  border-radius: 1px;
+  transition: height 60ms ease;
+}
+
+/* transform gizmo */
+.gizmo {
+  position: relative;
+  z-index: 10;
+}
+
+.gizmo-point {
+  cursor: grab;
+  touch-action: none;
+}
+
+.gizmo-line-horizontal,
+.gizmo-line-vertical {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* fader */
+.fader {
+  position: relative;
+  z-index: 5;
+}
+
+.fader-handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+/* safe area mask */
+.safe-area {
+  position: relative;
+}
+
+.safe-area-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+/* selection halo (lasso / marquee) */
+.selection-halo {
+  pointer-events: none;
+  border-radius: 4px;
+  border: 1px solid var(--vz-purple);
+  box-shadow: 0 0 24px -8px var(--vz-purple);
+}
+
+/* state transition for panels */
+.panel-transition {
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+/* responsive hover card */
+.hover-responsive {
+  transition: background 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+
+.hover-responsive:hover {
+  background: color-mix(in oklab, var(--vz-panel) 80%, transparent);
+}
+
+.hover-responsive:hover {
+  transform: translateY(-1px);
+}
+
+/* touch feedback for mobile */
+.touch-feedback:active {
+  transform: scale(0.97);
+}
+
+/* css-content for tier badges (applied via inline style in JS) */
+.tier-badge-pro {
+  content: "PRO";
+  background: var(--vz-purple);
+  color: white;
+  border-radius: 3px;
+  font-size: 6px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 4px;
+  margin-left: 4px;
+}
+
+.tier-badge-pro-plus {
+  content: "PRO+";
+  background: var(--vz-gold);
+  color: var(--vz-gold-foreground);
+  border-radius: 3px;
+  font-size: 6px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 4px;
+  margin-left: 4px;
+}
+
+.tier-badge-ai {
+  content: "AI";
+  background: var(--vz-cyan);
+  color: var(--vz-cyan-foreground);
+  border-radius: 3px;
+  font-size: 6px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 4px;
+  margin-left: 4px;
+}
+
+/* clip context tools pill */
+.clip-tools-pill {
+  background: var(--vz-panel-2);
+  border: 1px solid var(--vz-line);
+  border-radius: 10px;
+  padding: 8px;
+  backdrop-filter: blur(12px);
+}
+
+/* chart graph line */
+.chart-line {
+  fill: none;
+  stroke: var(--vz-cyan);
+  stroke-width: 1.5;
+}
+
+.chart-area {
+  fill: color-mix(in oklab, var(--vz-cyan) 18%, transparent);
+}
+
+/* Code-style dot for particle emitters */
+.particle-dot {
+  border-radius: 50%;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   VZ Editing workspace chrome — midnight navy + purple + cyan
+   ══════════════════════════════════════════════════════════════════════ */
+
+.vz-card {
+  background: var(--vz-panel);
+  border: 1px solid var(--vz-line);
+  border-radius: 14px;
+}
+
+.vz-card-sunken {
+  background: var(--vz-panel-2);
+  border: 1px solid var(--vz-line);
+  border-radius: 14px;
+}
+
+.vz-primary-btn {
+  background-image: linear-gradient(135deg, oklch(0.62 0.255 298), oklch(0.5 0.24 288));
+  color: #fff;
+  box-shadow:
+    0 8px 22px -10px oklch(0.62 0.255 298 / 0.9),
+    inset 0 1px 0 oklch(1 0 0 / 0.18);
+  transition: filter 140ms ease, transform 100ms ease;
+}
+.vz-primary-btn:hover {
+  filter: brightness(1.1);
+}
+.vz-primary-btn:active {
+  transform: scale(0.975);
+}
+
+.vz-premium-pill {
+  background-image: linear-gradient(135deg, oklch(0.62 0.255 298 / 0.22), oklch(0.79 0.13 205 / 0.12));
+  border: 1px solid oklch(0.62 0.255 298 / 0.45);
+  color: oklch(0.86 0.12 300);
+}
+
+.vz-rail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border-radius: 12px;
+  padding: 8px 2px;
+  color: var(--muted-foreground);
+  transition: background 140ms ease, color 140ms ease;
+}
+.vz-rail-item:hover {
+  background: color-mix(in oklab, var(--surface) 80%, transparent);
+  color: var(--foreground);
+}
+.vz-rail-item[data-active="true"] {
+  background-image: linear-gradient(160deg, oklch(0.58 0.25 297), oklch(0.47 0.23 285));
+  color: #fff;
+  box-shadow:
+    0 10px 22px -12px oklch(0.62 0.25 297 / 0.95),
+    inset 0 1px 0 oklch(1 0 0 / 0.2);
+}
+
+.vz-tab-underline[data-active="true"] {
+  color: var(--vz-purple);
+  box-shadow: inset 0 -2px 0 var(--vz-purple);
+}
+
+.tab-underline-active {
+  color: var(--vz-purple) !important;
+  box-shadow: inset 0 -2px 0 var(--vz-purple) !important;
+  background: color-mix(in oklab, var(--vz-purple) 10%, transparent);
+}
+
+/* inspector group expand */
+.inspector-group {
+  border-bottom: 1px solid var(--vz-line);
+}
+
+/* clip preview in inspector */
+.inspector-clip-preview {
+  border-radius: 8px;
+  border: 1px solid var(--vz-line);
+  background: oklch(1 0 0 / 0.03);
+}
+
+/* keyframe dot */
+.keyframe-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vz-cyan);
+  box-shadow: 0 0 8px -3px var(--vz-cyan);
+}
+
+/* audio wave bar */
+.audio-wave-bar {
+  border-radius: 1px;
+  background: var(--vz-cyan);
+  transition: height 60ms ease;
+}
+.vz-stage-grid {
+  background-image:
+    linear-gradient(oklch(1 0 0 / 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.vz-quick-dock {
+  background: color-mix(in oklab, var(--vz-panel) 88%, transparent);
+  border: 1px solid var(--vz-line);
+  backdrop-filter: blur(14px);
+  border-radius: 16px;
+}
+
+.vz-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.vz-chip-purple {
+  background: color-mix(in oklab, var(--vz-purple) 12%, transparent);
+  color: var(--vz-purple);
+}
+
+.vz-chip-cyan {
+  background: color-mix(in oklab, var(--vz-cyan) 12%, transparent);
+  color: var(--vz-cyan);
+}
+
+.vz-chip-gold {
+  background: color-mix(in oklab, var(--vz-gold) 12%, transparent);
+  color: var(--vz-gold);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 :root {
@@ -827,6 +1487,132 @@ html.light {
   [aria-label="Professional Timeline"] { min-height: 240px !important; }
 }
 
+/* ─── Product hero ─── */
+
+.vz-hero-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2.5rem 1.25rem 2rem;
+}
+
+.vz-hero-center .vz-products {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.vz-hero-center .vz-products .vz-product {
+  width: 100%;
+  max-width: 340px;
+}
+
+@media (min-width: 640px) {
+  .vz-hero-center .vz-products {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .vz-hero-center .vz-products .vz-product {
+    width: calc(33.333% - 0.5rem);
+    max-width: 240px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .vz-hero-center .vz-products .vz-product {
+    width: 220px;
+  }
+}
+
+/* ─── Product hero ─── */
+
+.vz-hero-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2.5rem 1.25rem 2rem;
+}
+
+.vz-hero-center .vz-products {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.vz-hero-center .vz-products .vz-product {
+  width: 100%;
+  max-width: 360px;
+}
+
+@media (min-width: 640px) {
+  .vz-hero-center .vz-products {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .vz-hero-center .vz-products .vz-product {
+    width: calc(33.333% - 0.5rem);
+    max-width: 220px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .vz-hero-center .vz-products .vz-product {
+    width: 220px;
+  }
+}
+
+/* ─── Compact product row ─── */
+
+.vz-compact-products {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.vz-compact-products::-webkit-scrollbar {
+  display: none;
+}
+
+.vz-compact-product {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  min-width: 110px;
+}
+
+.vz-compact-product .vz-compact-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 10px;
+  font-weight: 600;
+  color: #a5f3fc;
+  white-space: nowrap;
+}
+
+.vz-compact-product .vz-compact-btn svg {
+  width: 10px;
+  height: 10px;
+}
+
 /* ─── Page Transition Animations ─── */
 
 .vz-page-enter {
@@ -1010,19 +1796,27 @@ html.light {
 
 /* Reduced motion: kill loops + motion, keep the character and state changes */
 @media (prefers-reduced-motion: reduce) {
-  .vz-assist-glow {
-    animation: none;
-    opacity: 0.7;
+  .vz-pulse-glow, .vz-assist-glow, .vz-assist-pop, .vz-assist-sink, .vz-assist-think, .vz-assist-wave, .vz-assist-listen, .vz-assist-speak {
+    animation: none !important;
+    opacity: 0.8;
   }
-  .vz-assist-art,
-  .vz-assist-pop,
-  .vz-assist-sink,
-  .vz-assist-think,
-  .vz-assist-wave,
-  .vz-assist-listen,
-  .vz-assist-speak,
   .vz-assist-speak.is-live {
     animation: none !important;
     transform: none !important;
+  }
+  .vz-rooftop-flash {
+    animation: none !important;
+    opacity: 0.3;
+  }
+  .vz-glitch-pulse {
+    animation: none !important;
+    opacity: 0.5;
+  }
+}
+
+/* reduced-motion for motion-graph / curves */
+@media (prefers-reduced-motion: reduce) {
+  .bezier-curve {
+    transition: none !important;
   }
 }

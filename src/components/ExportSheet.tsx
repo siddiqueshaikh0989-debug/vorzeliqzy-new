@@ -14,8 +14,16 @@ const fps = ["24", "30", "60"] as const;
 const codecs = ["Smart (auto)", "H.264", "HEVC", "AV1"] as const;
 const targets = ["TikTok", "Reels", "Shorts", "WhatsApp", "Gallery"] as const;
 
-export function ExportSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [res, setRes] = useState<string>("1080p");
+export function ExportSheet({
+  open,
+  onClose,
+  initialResolution,
+}: {
+  open: boolean;
+  onClose: () => void;
+  initialResolution?: string;
+}) {
+  const [res, setRes] = useState<string>(initialResolution?.toLowerCase() ?? "1080p");
   const [rate, setRate] = useState<string>("30");
   const [codec, setCodec] = useState<string>("Smart (auto)");
   const [target, setTarget] = useState<string>("TikTok");

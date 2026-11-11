@@ -175,9 +175,6 @@ function FileImporter({ onImport }: { onImport: (results: ImportResult[]) => voi
         } catch {
           results.push({ ...baseResult, success: true });
         }
-      }
-    }
-
     setImportResults(results);
     onImport(results);
   }, [onImport, extractMetadata]);

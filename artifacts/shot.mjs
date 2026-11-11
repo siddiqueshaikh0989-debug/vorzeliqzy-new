@@ -1,0 +1,18 @@
+import { chromium } from 'playwright';
+const HOST = process.env.PH || 'pv-513431e50d17-319f480b-e0a8-4068-9f0d-0aa036d123e6.style.dev';
+const exe = process.env.BIN;
+const browser = await chromium.launch({ executablePath: exe, args: ['--no-sandbox','--disable-dev-shm-usage'] });
+const out = process.argv[2] || 'artifacts/edit.png';
+const w = Number(process.argv[3] || 1600), h = Number(process.argv[4] || 1000);
+const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+const errs = [];
+page.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0,200)); });
+page.on('pageerror', e => errs.push('PAGEERROR ' + e.message.slice(0,200)));
+const res = await page.goto(`http://127.0.0.1:3000/edit`, { waitUntil: 'networkidle', timeout: 45000, headers: { Host: HOST } });
+await page.waitForTimeout(2500);
+await page.screenshot({ path: out, fullPage: false });
+const text = (await page.locator('body').innerText()).slice(0, 400);
+console.log('STATUS', res.status(), '| out', out, '| console errors', errs.length);
+errs.slice(0,5).forEach(e => console.log('  ERR', e));
+console.log('BODY:', text.replace(/\n+/g,' | ').slice(0,300));
+await browser.close();

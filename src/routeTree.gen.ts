@@ -28,6 +28,7 @@ import { Route as LaunchRouteImport } from './routes/launch'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as MoreRouteImport } from './routes/more'
+import { Route as NexusRouteImport } from './routes/nexus'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as PhotoEditRouteImport } from './routes/photo-edit'
@@ -152,6 +153,11 @@ const MarketplaceRoute = MarketplaceRouteImport.update({
 const MoreRoute = MoreRouteImport.update({
   id: '/more',
   path: '/more',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NexusRoute = NexusRouteImport.update({
+  id: '/nexus',
+  path: '/nexus',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificationsRoute = NotificationsRouteImport.update({
@@ -325,6 +331,7 @@ export interface FileRoutesByFullPath {
   '/library': typeof LibraryRoute
   '/marketplace': typeof MarketplaceRouteWithChildren
   '/more': typeof MoreRoute
+  '/nexus': typeof NexusRoute
   '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
   '/photo-edit': typeof PhotoEditRoute
@@ -376,6 +383,7 @@ export interface FileRoutesByTo {
   '/library': typeof LibraryRoute
   '/marketplace': typeof MarketplaceRouteWithChildren
   '/more': typeof MoreRoute
+  '/nexus': typeof NexusRoute
   '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
   '/photo-edit': typeof PhotoEditRoute
@@ -428,6 +436,7 @@ export interface FileRoutesById {
   '/library': typeof LibraryRoute
   '/marketplace': typeof MarketplaceRouteWithChildren
   '/more': typeof MoreRoute
+  '/nexus': typeof NexusRoute
   '/notifications': typeof NotificationsRoute
   '/payments': typeof PaymentsRoute
   '/photo-edit': typeof PhotoEditRoute
@@ -481,6 +490,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/marketplace'
     | '/more'
+    | '/nexus'
     | '/notifications'
     | '/payments'
     | '/photo-edit'
@@ -532,6 +542,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/marketplace'
     | '/more'
+    | '/nexus'
     | '/notifications'
     | '/payments'
     | '/photo-edit'
@@ -583,6 +594,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/marketplace'
     | '/more'
+    | '/nexus'
     | '/notifications'
     | '/payments'
     | '/photo-edit'
@@ -635,6 +647,7 @@ export interface RootRouteChildren {
   LibraryRoute: typeof LibraryRoute
   MarketplaceRoute: typeof MarketplaceRouteWithChildren
   MoreRoute: typeof MoreRoute
+  NexusRoute: typeof NexusRoute
   NotificationsRoute: typeof NotificationsRoute
   PaymentsRoute: typeof PaymentsRoute
   PhotoEditRoute: typeof PhotoEditRoute
@@ -792,6 +805,13 @@ declare module '@tanstack/react-router' {
       path: '/more'
       fullPath: '/more'
       preLoaderRoute: typeof MoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nexus': {
+      id: '/nexus'
+      path: '/nexus'
+      fullPath: '/nexus'
+      preLoaderRoute: typeof NexusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notifications': {
@@ -1071,6 +1091,7 @@ const rootRouteChildren: RootRouteChildren = {
   LibraryRoute: LibraryRoute,
   MarketplaceRoute: MarketplaceRouteWithChildren,
   MoreRoute: MoreRoute,
+  NexusRoute: NexusRoute,
   NotificationsRoute: NotificationsRoute,
   PaymentsRoute: PaymentsRoute,
   PhotoEditRoute: PhotoEditRoute,

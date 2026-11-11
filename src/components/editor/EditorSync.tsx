@@ -94,16 +94,16 @@ export function EditorSync() {
                 const shape = Math.exp(-freq * 3);
                 array[i] = Math.round(meter.peak * 255 * shape * (0.7 + Math.random() * 0.3));
               }
-            },
-          };
+            }
+          }
         }
       }
-    }, 500);
+      }, [engine]);
 
     return () => {
       clearInterval(interval);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (window as any).__vorzeliqzyMasterAnalyser = null;
+      (window as any).__vorzeliqzyMasterAnalyser = null; // eslint-disable-line
     };
   }, [engine]);
 

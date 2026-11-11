@@ -322,13 +322,18 @@ export function getAssetsByCategory(category: string): AssetItem[] {
 
 /**
  * Sample video URL for new projects.
- * Uses Big Buck Bunny (Creative Commons) — a widely-accepted open-source test video.
+ * Served from this app's own /public/media folder so the preview stage always has
+ * playable media (remote demo hosts block hotlinking with HTTP 403, which made the
+ * preview render an empty black frame).
  */
 export const SAMPLE_VIDEO_URLS = [
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+  "/media/vz-demo.webm",
+  "/media/vz-demo.webm",
+  "/media/vz-demo.webm",
 ];
+
+/** Poster shown before the first frame decodes, and as a fallback. */
+export const SAMPLE_VIDEO_POSTER = "/media/vz-demo-poster.jpg";
 
 export function getSampleVideoUrl(index = 0): string {
   return SAMPLE_VIDEO_URLS[index % SAMPLE_VIDEO_URLS.length]!;

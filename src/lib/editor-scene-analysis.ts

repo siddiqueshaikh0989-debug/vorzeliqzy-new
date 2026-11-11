@@ -1,0 +1,113 @@
+/* ─────────────────────────────────────────────────────────────────────────
+ *  F048 — Visual Budget Optimizer
+ *  Deterministic: plan the visual density budget of a timeline before
+ *  render. For each second of the timeline we count active tracks and
+ *  compute a density score against a per-track cap. No model, no storage —
+ *  pure arithmetic over EditorState.tracks.
+ * ─────────────────────────────────────────────────────────────────────── */ "
+export interface VisualBudgetSegment {
+  readonly code: "F048";
+  readonly label: "Visual Budget Optimizer";
+  readonly inputProjectId: string | null;
+  readonly totalDuration: number;
+  readonly activeTrackCount: number;
+  readonly densityPerSec: number[];
+  readonly overBudget: number[];
+  readonly underBudget: number[];
+  readonly budgetScore: number;
+  readonly verdict: "over" | "balanced" | "under";
+  readonly computedAt: number;
+  readonly note: string;
+}
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.min(hi, Math.max(lo, v));
+}
+
+export function measureF048(state: EditorState): VisualBudgetSegment {
+  const now = performance.now();
+  const totalDuration = state.totalDuration || 0;
+
+  // Fixed per-track visual-density floor. Tracks are granular; a timeline
+  // with many tracks at low content is still expensive to composite.
+  const budgetPerTrack = 4.0;
+
+  // Build sorted, non-overlapping segments by second, mirroring the
+  // typical "one-second grid" used by offline render queues.
+  const gridSecs = Math.max(1, Math.ceil(totalDuration));
+  const seg: VisualBudgetSegment = {
+    code: "F048",
+    label: "Visual Budget Optimizer",
+    inputProjectId: null,
+    totalDuration: +totalDuration.toFixed(2),
+    activeTrackCount: state.tracks.length,
+    densityPerSec: new Array(gridSecs).fill(0),
+    overBudget: [],
+    underBudget: [],
+    budgetScore: 0,
+    verdict: "balanced",
+    computedAt: now,
+    note: "Density = active tracks per second; budget = cap per track. "
+      + "No model, no storage, no prediction.",
+  };
+
+  if (gridSecs === 0 || state.tracks.length === 0) {
+    seg.densityPerSec = new Array(gridSecs).fill(0);
+    seg.overBudget = [];
+    seg.underBudget = [];
+    seg.budgetScore = 0;
+    seg.verdict = "under";
+    return seg;
+  }
+
+  // Count how many tracks have at least one clip overlapping each second.
+  // We treat every track as fully "active" for a second if it has any clip
+  // that spans into that second; clips with durationSec <= 0 are silent.
+  for (let s = 0; s < gridSecs; s++) {
+    let count = 0;
+    for (const track of state.tracks) {
+      if (track.clips.length === 0) continue;
+      const anyClip = track.clips.some(
+        (c): c is Clip =>
+          !!c &&
+          typeof c.startSec === "number" &&
+          typeof c.durationSec === "number" &&
+          c.startSec < s + 1 &&
+          c.startSec + c.durationSec > s,
+      );
+      if (anyClip) count += 1;
+    }
+    seg.densityPerSec[s] = count;
+  }
+
+  // Budget score = fraction of seconds that are within the per-track budget.
+  // A track is "over" if activeTrackCount (for a one-second window) exceeds
+  // the cap implied by the budget. Here we use a per-second absolute cap of
+  // `budgetPerTrack` tracks, which is the common render-queue ceiling.
+  const overBudget: number[] = [];
+  const underBudget: number[] = [];
+  let within = 0;
+  for (let s = 0; s < gridSecs; s++) {
+    const d = seg.densityPerSec[s];
+    if (d > budgetPerTrack) {
+      overBudget.push(s);
+    } else {
+      within += 1;
+      if (d < budgetPerTrack) underBudget.push(s);
+    }
+  }
+  seg.overBudget = overBudget;
+  seg.underBudget = underBudget;
+  seg.budgetScore =
+    gridSecs > 0 ? within / gridSecs : 0;
+
+  if (seg.budgetScore < 0.5) {
+    seg.verdict = "over";
+  } else if (seg.budgetScore >= 0.9) {
+    seg.verdict = "under";
+  } else {
+    seg.verdict = "balanced";
+  }
+
+  return seg;
+}

@@ -167,8 +167,6 @@ function SubToolContent({ tool }: { category: AnimeStudioCategory; tool: string 
         </div>
       );
   }
-}
-
 /* ─── Category content router ─── */
 function CategoryContent({
   category,
@@ -328,8 +326,6 @@ function CategoryContent({
     default:
       return <div className="text-[10px] text-muted-foreground py-3 text-center">Select a category</div>;
   }
-}
-
 /* ─── Shared tool button ─── */
 function ToolButton({
   icon,

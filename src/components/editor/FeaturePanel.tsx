@@ -515,7 +515,6 @@ function getClipToolSections(clipType: string | null): ClipToolSection[] | null 
       ];
   }
 }
-
 /* Legacy flat list for search/comparison */
 function getContextTools(clipType: string | null): ToolDef[] {
   const sections = getClipToolSections(clipType);
@@ -603,10 +602,11 @@ export function FeaturePanel() {
       for (const tool of cat.tools) {
         if (tool.label.toLowerCase().includes(q)) {
           results.push({ ...tool, category: cat.label });
-        }
-      }
     }
-    return results;
+      }
+  }
+
+  return results;
   }, [search]);
 
   /* ─── Arrow cycle ─── */
@@ -973,3 +973,5 @@ export function FeaturePanel() {
     </>
   );
 }
+
+

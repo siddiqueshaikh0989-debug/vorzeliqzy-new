@@ -58,8 +58,24 @@ import {
   Clapperboard,
   Store,
   UsersRound,
+  Video,
+  Boxes,
+  GitBranch,
+  MousePointer,
+  AppWindow,
+  FileCode,
 } from "lucide-react";
 import { AppShell, FreeBadge } from "@/components/AppShell";
+
+const aiTools = [
+  { label: "Auto Captions", icon: Captions, free: true, desc: "AI speech-to-text" },
+  { label: "AI Voice", icon: Mic, free: true, desc: "Text-to-speech" },
+  { label: "Voice Changer", icon: AudioLines, free: true, desc: "12+ voice effects" },
+  { label: "Remove BG", icon: Wand2, free: false, desc: "AI cutout" },
+  { label: "Beat Sync", icon: Music4, free: true, desc: "Auto beat detection" },
+  { label: "AI Highlights", icon: Zap, free: true, desc: "Best moments" },
+];
+
 import { useNotifications } from "@/lib/notifications/context";
 import { useSearch } from "@/lib/search/context";
 import { PlanBadge } from "@/components/premium/PlanBadge";
@@ -91,6 +107,70 @@ export const Route = createFileRoute("/")({
   }),
   component: HomeScreen,
 });
+
+/* ─── The three main products ─── */
+
+type Product = {
+  id: "editing" | "animation" | "nexus";
+  name: string;
+  short: string;
+  description: string;
+  icon: typeof Video;
+  route: string;
+};
+
+/* ─── Product card ─── */
+function ProductCard({ product }: { product: Product }) {
+  const Icon = product.icon;
+  return (
+    <Link
+      to={product.route}
+      className="vz-product flex w-full flex-col items-center justify-center gap-2 rounded-2xl border border-border/40 bg-surface/70 p-5 text-center transition-all duration-200 hover:border-primary/30 hover:bg-surface-raised hover:shadow-glow active:scale-[0.98] sm:w-[220px] sm:flex-row"
+    >
+      <span className="grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-purple/10 p-1 transition-transform duration-200 group-hover:scale-105">
+        <Icon className="size-7 text-primary" strokeWidth={1.8} />
+      </span>
+      <span className="font-display text-xl font-bold tracking-tight">{product.name}</span>
+      <span className="text-[10px] uppercase tracking-widest text-primary/70">{product.short}</span>
+      <span className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-muted-foreground">
+        {product.description}
+      </span>
+      <span className="vz-btn-gold mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px]">
+        Open <ArrowRight className="size-3.5" />
+      </span>
+    </Link>
+  );
+}
+
+const products: Product[] = [
+  {
+    id: "editing",
+    name: "VZ Editing",
+    short: "Edit",
+    description:
+      "Video, photo and audio editing with AI creative tools.",
+    icon: Video,
+    route: "/edit",
+  },
+  {
+    id: "animation",
+    name: "VZ Animation Studio",
+    short: "Animate",
+    description:
+      "Professional 2D and 3D animation workspace with rigging, keyframes, cameras and animation tools.",
+    icon: Boxes,
+    route: "/animation",
+  },
+  {
+    id: "nexus",
+    name: "VZ Nexus",
+    short: "Hub",
+    description:
+      "Separate AI Creative Hub for workflows, AI orchestration and creative project management.",
+    icon: GitBranch,
+    route: "/nexus",
+  },
+];
 
 /* ─── Create Actions ─── */
 
@@ -186,17 +266,6 @@ const createActions: CreateAction[] = [
     desc: "38+ templates",
     gradient: "from-pink-900/40 to-rose-950/60",
   },
-];
-
-/* ─── Quick AI Tools ─── */
-
-const aiTools = [
-  { label: "Auto Captions", icon: Captions, free: true, desc: "AI speech-to-text" },
-  { label: "AI Voice", icon: Mic, free: true, desc: "Text-to-speech" },
-  { label: "Voice Changer", icon: AudioLines, free: true, desc: "12+ voice effects" },
-  { label: "Remove BG", icon: Wand2, free: false, desc: "AI cutout" },
-  { label: "Beat Sync", icon: Music4, free: true, desc: "Auto beat detection" },
-  { label: "AI Highlights", icon: Zap, free: true, desc: "Best moments" },
 ];
 
 /* ─── Home Screen ─── */
@@ -516,6 +585,30 @@ function HomeScreen() {
                   <span className="block text-[9px] text-muted-foreground mt-0.5">{desc}</span>
                 </div>
                 {free ? <FreeBadge /> : <PlanBadge tier="premium" size="xs" />}
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* ── Your Creative Studios ── */}
+        <section className="px-4 pt-3">
+          <div className="vz-compact-products flex gap-2.5 overflow-x-auto pb-1">
+            {products.map((product) => (
+              <Link
+                key={product.id}
+                to={product.route}
+                className="vz-compact-product flex shrink-0 flex-col items-center gap-1 rounded-xl border border-border/40 bg-surface/70 px-3 py-2 transition-all duration-200 hover:border-primary/30 hover:bg-surface-raised hover:shadow-glow active:scale-[0.97]"
+              >
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-primary/10 via-primary/5 to-purple/10 p-1">
+                  <product.icon className="size-4 text-primary" strokeWidth={1.8} />
+                </span>
+                <span className="font-display text-[11px] font-bold tracking-tight text-foreground">
+                  {product.name}
+                </span>
+                <span className="vz-compact-btn inline-flex items-center gap-1 text-[10px] font-semibold text-primary">
+                  Open
+                  <ArrowRight className="size-3" />
+                </span>
               </Link>
             ))}
           </div>
