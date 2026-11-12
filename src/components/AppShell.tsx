@@ -52,6 +52,20 @@ const studioLinks = [
     icon: Music4,
     color: "text-teal",
   },
+  {
+    to: "/vz-animation-studio",
+    label: "VZ Animation",
+    desc: "Scene studio, timeline & AI tools",
+    icon: Clapperboard,
+    color: "text-violet-400",
+  },
+  {
+    to: "/vz-studio",
+    label: "VZ Studio",
+    desc: "Rigging, drawing, modelling & UV",
+    icon: Layers,
+    color: "text-violet-400",
+  },
 ] as const;
 
 const createLinks = [

@@ -10,6 +10,7 @@ import {
   Monitor,
   LayoutGrid,
   Sparkles,
+  Layers,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { PlanBadge } from "@/components/premium/PlanBadge";
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/studios")({
       { title: "Studios — Vorzeliqzy" },
       {
         name: "description",
-        content: "Video, Photo, Animation and Audio studios in one professional creative suite.",
+        content: "Video, Photo, Animation, Audio and VZ studios in one professional creative suite.",
       },
     ],
   }),
@@ -66,6 +67,24 @@ const STUDIOS = [
     iconColor: "text-teal",
     featured: true,
   },
+  {
+    to: "/vz-animation-studio",
+    name: "VZ Animation",
+    desc: "Scene studio, multi-track timeline, AI tools and render pipeline",
+    icon: Clapperboard,
+    accent: "from-violet-900/40 to-purple-950/60",
+    iconColor: "text-violet-400",
+    featured: true,
+  },
+  {
+    to: "/vz-studio",
+    name: "VZ Studio",
+    desc: "Rigging, 2D drawing, 3D modelling, UV and retopology tools",
+    icon: Layers,
+    accent: "from-violet-900/40 to-indigo-950/60",
+    iconColor: "text-violet-400",
+    featured: true,
+  },
 ] as const;
 
 function StudiosRoute() {
@@ -85,7 +104,7 @@ function StudiosRoute() {
       <header className="px-4 pb-1 pt-6 safe-top">
         <h1 className="font-display text-2xl font-bold tracking-tight">Studios</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Four professional workspaces, one creative suite.
+          Six professional workspaces, one creative suite.
         </p>
       </header>
 
