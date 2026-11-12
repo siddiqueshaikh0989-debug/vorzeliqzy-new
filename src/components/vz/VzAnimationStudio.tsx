@@ -811,7 +811,7 @@ function MobileScreen({
 
         {/* hero */}
         <div className="relative mt-2 overflow-hidden rounded-xl border border-violet-500/20">
-          <img src="/vz/studio/hero.jpg" alt="" className={`${framed ? "h-[104px]" : "h-[170px]"} w-full scale-110 object-cover`} />
+          <img src="/vz/studio/hero.jpg" alt="" className={`${framed ? "h-[104px]" : "h-[200px]"} w-full scale-110 object-cover`} />
           <div className="absolute inset-x-1.5 bottom-1.5 flex items-center gap-1.5 rounded-md bg-black/55 px-1.5 py-1 backdrop-blur">
             <span className="grid h-4 w-4 place-items-center rounded-full bg-white text-black"><Play className="h-2 w-2" /></span>
             <div className="h-0.5 flex-1 rounded-full bg-white/25">
@@ -906,6 +906,20 @@ function MobileScreen({
                 </button>
               ))}
             </div>
+
+            <Link
+              to="/animation"
+              className="mt-2 flex items-center gap-2 rounded-xl border border-violet-500/15 bg-[#0d0719] px-2 py-2 text-[8px] text-white/60"
+            >
+              <span className="grid h-5 w-5 place-items-center rounded-md bg-violet-500/15 text-violet-300">
+                <Folder className="h-3 w-3" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-white/75">{scenes.length} scenes · {tracks?.length ?? 0} tracks</span>
+                <span className="block text-[6px] text-white/35">Open full project in Animation Studio</span>
+              </span>
+              <ChevronDown className="ml-auto h-3 w-3 -rotate-90 text-white/40" />
+            </Link>
           </>
         )}
 
