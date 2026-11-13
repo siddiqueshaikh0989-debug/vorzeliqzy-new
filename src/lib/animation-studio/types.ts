@@ -2869,6 +2869,10 @@ export interface AnimProject {
   renderQueue?: RenderQueueJob[];
   /** Batch 4: named cut versions (handoff points, EDL snapshots). Optional → legacy = none. */
   cuts?: ProjectCutVersion[];
+  /** Batch 5: collaboration state (team, comments, versions, locks, activity). */
+  collab?: CollabState;
+  /** Batch 5: stored quality-assurance runs. Optional → legacy = none. */
+  qaRuns?: QaRun[];
 }
 
 /** Batch 4 editorial marker (a labelled time on the project timeline). */
@@ -3446,4 +3450,197 @@ export function distributeMouthCues(
  */
 export function offsetMouthCues(cues: MouthCue[], frameOffset: number): MouthCue[] {
   return cues.map((c) => ({ ...c, frame: Math.max(0, c.frame + Math.round(frameOffset)) }));
+}
+
+/* ═══════════ Batch 5 — studio collaboration (local, project-stored) ═══════════ */
+
+export type CollabRole = "owner" | "editor" | "reviewer" | "viewer";
+
+/** Actions a member may perform; enforced by the batch-5 handlers. */
+export const COLLAB_ACTIONS = ["edit", "comment", "approve", "assign", "version", "publish", "manage"] as const;
+export type CollabAction = (typeof COLLAB_ACTIONS)[number];
+
+export interface CollabMember {
+  id: string;
+  name: string;
+  role: CollabRole;
+  actions: CollabAction[];
+  addedAt: number;
+  department: string;
+}
+
+export interface CollabCommentReply {
+  id: string;
+  authorId: string;
+  at: number;
+  body: string;
+}
+
+export interface CollabComment {
+  id: string;
+  authorId: string;
+  at: number;
+  /** Seconds on the project timeline. */
+  time: number;
+  sceneId: string | null;
+  shotId: string | null;
+  body: string;
+  resolvedAt: number | null;
+  resolvedBy: string | null;
+  replies: CollabCommentReply[];
+}
+
+export interface CollabApproval {
+  id: string;
+  targetType: "scene" | "shot" | "asset" | "version";
+  targetId: string;
+  reviewerId: string;
+  decision: "approved" | "changes-requested" | "pending";
+  at: number;
+  note: string;
+}
+
+export interface CollabActivity {
+  id: string;
+  at: number;
+  actorId: string;
+  action: string;
+  detail: string;
+}
+
+export interface CollabVersion {
+  id: string;
+  label: string;
+  at: number;
+  authorId: string;
+  sceneCount: number;
+  shotCount: number;
+  duration: number;
+  /** JSON snapshot of the scenes (shots included). */
+  snapshot: string;
+}
+
+export interface CollabBranch {
+  id: string;
+  name: string;
+  createdAt: number;
+  authorId: string;
+  /** Version this branch started from, or null for the live project. */
+  fromVersion: string | null;
+  note: string;
+}
+
+export interface CollabLock {
+  id: string;
+  scope: "project" | "scene" | "shot";
+  targetId: string;
+  ownerId: string;
+  ownerName: string;
+  at: number;
+  expiresAt: number;
+  reason: string;
+}
+
+export interface CollabNotification {
+  id: string;
+  at: number;
+  kind: string;
+  title: string;
+  body: string;
+  readAt: number | null;
+  memberId: string | null;
+}
+
+export interface CollabAssignment {
+  shotId: string;
+  memberId: string;
+  status: "assigned" | "in-progress" | "done";
+  dueAt: number | null;
+}
+
+export interface CollabTask {
+  id: string;
+  title: string;
+  shotId: string | null;
+  dependsOn: string | null;
+  status: "open" | "done";
+  createdAt: number;
+}
+
+export interface CollabMilestone {
+  id: string;
+  title: string;
+  targetAt: number;
+  doneAt: number | null;
+  sceneIds: string[];
+}
+
+export interface CollabMessage {
+  id: string;
+  at: number;
+  authorId: string;
+  body: string;
+}
+
+export interface CollabOfflineChange {
+  id: string;
+  at: number;
+  kind: "comment" | "assignment" | "status" | "marker";
+  payload: string;
+  appliedAt: number | null;
+}
+
+export interface CollabPublishRecord {
+  versionId: string;
+  at: number;
+  channel: string;
+  note: string;
+}
+
+export interface CollabState {
+  members: CollabMember[];
+  comments: CollabComment[];
+  approvals: CollabApproval[];
+  activity: CollabActivity[];
+  versions: CollabVersion[];
+  branches: CollabBranch[];
+  locks: CollabLock[];
+  notifications: CollabNotification[];
+  assignments: CollabAssignment[];
+  tasks: CollabTask[];
+  milestones: CollabMilestone[];
+  messages: CollabMessage[];
+  offline: CollabOfflineChange[];
+  published: CollabPublishRecord[];
+  /** Shared review cursor, written by the shared-timeline tools. */
+  cursor: { sceneId: string | null; shotId: string | null; time: number; at: number; by: string } | null;
+  /** Asset ownership: asset id to member id. */
+  owners: Record<string, string>;
+  /** Small collaboration settings (policy, checksums, import notes). */
+  meta: Record<string, string>;
+}
+
+/* ═══════════ Batch 5 — quality assurance ═══════════ */
+
+export type QaSeverity = "error" | "warning" | "info";
+
+export interface QaIssue {
+  id: string;
+  checkId: string;
+  severity: QaSeverity;
+  subject: string;
+  detail: string;
+  fixable: boolean;
+  fixKey: string | null;
+}
+
+export interface QaRun {
+  id: string;
+  at: number;
+  checkId: string;
+  title: string;
+  summary: string;
+  score: number;
+  issues: QaIssue[];
+  stats: Record<string, number>;
 }

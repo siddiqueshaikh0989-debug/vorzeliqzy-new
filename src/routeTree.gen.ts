@@ -46,6 +46,7 @@ import { Route as VzAnimationStudioRouteImport } from './routes/vz-animation-stu
 import { Route as VzBatch2RouteImport } from './routes/vz-batch2'
 import { Route as VzBatch3RouteImport } from './routes/vz-batch3'
 import { Route as VzBatch4RouteImport } from './routes/vz-batch4'
+import { Route as VzBatch5RouteImport } from './routes/vz-batch5'
 import { Route as VzStudioRouteImport } from './routes/vz-studio'
 import { Route as AscendIndexRouteImport } from './routes/ascend/index'
 import { Route as AscendAiCoachRouteImport } from './routes/ascend/ai-coach'
@@ -250,6 +251,11 @@ const VzBatch4Route = VzBatch4RouteImport.update({
   path: '/vz-batch4',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VzBatch5Route = VzBatch5RouteImport.update({
+  id: '/vz-batch5',
+  path: '/vz-batch5',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VzStudioRoute = VzStudioRouteImport.update({
   id: '/vz-studio',
   path: '/vz-studio',
@@ -379,6 +385,7 @@ export interface FileRoutesByFullPath {
   '/vz-batch2': typeof VzBatch2Route
   '/vz-batch3': typeof VzBatch3Route
   '/vz-batch4': typeof VzBatch4Route
+  '/vz-batch5': typeof VzBatch5Route
   '/vz-studio': typeof VzStudioRoute
   '/ascend/ai-coach': typeof AscendAiCoachRoute
   '/ascend/challenges': typeof AscendChallengesRoute
@@ -436,6 +443,7 @@ export interface FileRoutesByTo {
   '/vz-batch2': typeof VzBatch2Route
   '/vz-batch3': typeof VzBatch3Route
   '/vz-batch4': typeof VzBatch4Route
+  '/vz-batch5': typeof VzBatch5Route
   '/vz-studio': typeof VzStudioRoute
   '/ascend/ai-coach': typeof AscendAiCoachRoute
   '/ascend/challenges': typeof AscendChallengesRoute
@@ -494,6 +502,7 @@ export interface FileRoutesById {
   '/vz-batch2': typeof VzBatch2Route
   '/vz-batch3': typeof VzBatch3Route
   '/vz-batch4': typeof VzBatch4Route
+  '/vz-batch5': typeof VzBatch5Route
   '/vz-studio': typeof VzStudioRoute
   '/ascend/ai-coach': typeof AscendAiCoachRoute
   '/ascend/challenges': typeof AscendChallengesRoute
@@ -553,6 +562,7 @@ export interface FileRouteTypes {
     | '/vz-batch2'
     | '/vz-batch3'
     | '/vz-batch4'
+    | '/vz-batch5'
     | '/vz-studio'
     | '/ascend/ai-coach'
     | '/ascend/challenges'
@@ -610,6 +620,7 @@ export interface FileRouteTypes {
     | '/vz-batch2'
     | '/vz-batch3'
     | '/vz-batch4'
+    | '/vz-batch5'
     | '/vz-studio'
     | '/ascend/ai-coach'
     | '/ascend/challenges'
@@ -667,6 +678,7 @@ export interface FileRouteTypes {
     | '/vz-batch2'
     | '/vz-batch3'
     | '/vz-batch4'
+    | '/vz-batch5'
     | '/vz-studio'
     | '/ascend/ai-coach'
     | '/ascend/challenges'
@@ -725,6 +737,7 @@ export interface RootRouteChildren {
   VzBatch2Route: typeof VzBatch2Route
   VzBatch3Route: typeof VzBatch3Route
   VzBatch4Route: typeof VzBatch4Route
+  VzBatch5Route: typeof VzBatch5Route
   VzStudioRoute: typeof VzStudioRoute
   AscendAiCoachRoute: typeof AscendAiCoachRoute
   AscendChallengesRoute: typeof AscendChallengesRoute
@@ -998,6 +1011,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VzBatch4RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vz-batch5': {
+      id: '/vz-batch5'
+      path: '/vz-batch5'
+      fullPath: '/vz-batch5'
+      preLoaderRoute: typeof VzBatch5RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vz-studio': {
       id: '/vz-studio'
       path: '/vz-studio'
@@ -1209,6 +1229,7 @@ const rootRouteChildren: RootRouteChildren = {
   VzBatch2Route: VzBatch2Route,
   VzBatch3Route: VzBatch3Route,
   VzBatch4Route: VzBatch4Route,
+  VzBatch5Route: VzBatch5Route,
   VzStudioRoute: VzStudioRoute,
   AscendAiCoachRoute: AscendAiCoachRoute,
   AscendChallengesRoute: AscendChallengesRoute,

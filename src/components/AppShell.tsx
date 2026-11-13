@@ -68,6 +68,13 @@ const studioLinks = [
     color: "text-cyan-300",
   },
   {
+    to: "/vz-batch5",
+    label: "VZ Team & QA",
+    desc: "Editing, render queue & pipeline",
+    icon: Film,
+    color: "text-cyan-300",
+  },
+  {
     to: "/vz-studio",
     label: "VZ Studio",
     desc: "Rigging, drawing, modelling & UV",
