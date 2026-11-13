@@ -52,7 +52,7 @@ export function scanAssets(ctx: Ctx5, checkId = "S1652"): Finding {
         if (!ref || !ref.startsWith("asset")) continue;
         if (!assetIds.has(ref)) {
           missingRefs += 1;
-          issues.push(qaIssue(checkId, "error", `${scene.name} / ${shot.name}`, `Missing asset reference: ${ref}`, "asset-ref"));
+          issues.push(qaIssue(checkId, "error", `${scene.name} / ${shot.name}`, `Missing asset reference: ${ref}`, null));
         }
       }
     }

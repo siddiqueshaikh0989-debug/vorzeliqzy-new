@@ -31,12 +31,26 @@ type Handler = (ctx: Ctx5, project: AnimProject, opts: B5Options) => B5Result | 
 
 const MEMBER_ROLES = ["owner", "editor", "reviewer", "viewer"] as const;
 
-function backups(projectId: string): Array<{ at: string; size: number }> {
+type BackupEntry = { at: string; key?: string; size: number };
+
+function backups(projectId: string): BackupEntry[] {
   try {
-    return JSON.parse(window.localStorage.getItem(`vz.collab.backup.${projectId}.index`) ?? "[]") as Array<{ at: string; size: number }>;
+    return JSON.parse(window.localStorage.getItem(`vz.collab.backup.${projectId}.index`) ?? "[]") as BackupEntry[];
   } catch {
     return [];
   }
+}
+
+/** Older entries were stored as a colon-free stamp, which is not a date. */
+function backupLabel(at: string): string {
+  /* Early backups stored "2026-11-13T21-10-21-483Z", which Date cannot read. */
+  const repaired = at.replace(/^(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/, "$1T$2:$3:$4.$5Z");
+  const parsed = new Date(repaired);
+  return Number.isNaN(parsed.getTime()) ? at : parsed.toLocaleString();
+}
+
+function backupKey(entry: BackupEntry): string {
+  return entry.key ?? entry.at;
 }
 
 function parsePipe(text: string | undefined, fallback: string[]): string[] {
@@ -61,38 +75,94 @@ export const COLLAB_B: Record<string, Handler> = {
       };
     }
     const wanted = opts.text?.trim() || index[0]!.at;
-    const entry = index.find((item) => item.at === wanted) ?? index[0]!;
+    const entry = index.find((item) => item.at === wanted || backupKey(item) === wanted || backupLabel(item.at) === wanted) ?? index[0]!;
     let payload = "";
     try {
-      payload = window.localStorage.getItem(`vz.collab.backup.${project.meta.id}.${entry.at}`) ?? "";
+      payload = window.localStorage.getItem(`vz.collab.backup.${project.meta.id}.${backupKey(entry)}`) ?? "";
     } catch {
       payload = "";
     }
-    if (!payload) return { summary: `Backup ${entry.at} is no longer readable from this browser.` };
+    if (!payload) return { summary: `Backup ${backupLabel(entry.at)} is no longer readable from this browser.` };
+    let restored: Partial<AnimProject> | null = null;
+    try {
+      const value = JSON.parse(payload) as Partial<AnimProject>;
+      restored = value && Array.isArray(value.scenes) ? value : null;
+    } catch {
+      restored = null;
+    }
+    if (!restored) return { summary: `Backup ${backupLabel(entry.at)} is readable but not a project file, so nothing was restored.` };
+
+    const shots = (scenes: AnimProject["scenes"] | undefined) => (scenes ?? []).reduce((sum, scene) => sum + scene.shots.length, 0);
+    const changes = [
+      `scenes ${project.scenes.length} → ${(restored.scenes ?? []).length}`,
+      `shots ${shots(project.scenes)} → ${shots(restored.scenes)}`,
+      `characters ${project.characters.length} → ${(restored.characters ?? []).length}`,
+      `assets ${project.assets.length} → ${(restored.assets ?? []).length}`,
+      `cues ${project.audioCues.length} → ${(restored.audioCues ?? []).length}`,
+    ];
+
     return {
-      summary: `Restore backup from ${new Date(entry.at).toLocaleString()} (${formatBytes(entry.size)})?`,
-      details: [{ label: "Backups", value: index.map((item) => item.at).join(", ") }],
+      summary: `Restore backup from ${backupLabel(entry.at)} (${formatBytes(entry.size)}).`,
+      details: [
+        { label: "Backups", value: index.map((item) => backupLabel(item.at)).join(", ") },
+        ...changes.map((change) => ({ label: "Change", value: change })),
+      ],
       apply: {
         label: "Restore this backup",
         run: (next) => {
-          const restored = JSON.parse(payload) as AnimProject;
-          next.scenes = restored.scenes;
-          next.characters = restored.characters;
-          next.assets = restored.assets;
-          next.audioCues = restored.audioCues;
-          if (restored.collab) next.collab = restored.collab;
-          logActivity(ensureCollab(next), me(next).id, "restore", `Restored ${entry.at}`);
+          const state = ensureCollab(next);
+          const before = next.scenes.reduce((sum, scene) => sum + scene.shots.length, 0);
+          /* A restore is destructive, so keep the current state as a version first. */
+          state.versions.unshift({
+            id: newId("ver"),
+            label: `Before restore · ${new Date().toLocaleString()}`,
+            at: now(),
+            authorId: me(next).id,
+            sceneCount: next.scenes.length,
+            shotCount: before,
+            duration: projectDuration(next),
+            snapshot: JSON.stringify(next.scenes),
+          });
+          if (state.versions.length > 40) state.versions.length = 40;
+
+          next.scenes = restored!.scenes ?? [];
+          if (Array.isArray(restored!.characters)) next.characters = restored!.characters;
+          if (Array.isArray(restored!.poses)) next.poses = restored!.poses;
+          if (Array.isArray(restored!.templates)) next.templates = restored!.templates;
+          if (Array.isArray(restored!.assets)) next.assets = restored!.assets;
+          if (Array.isArray(restored!.audioCues)) next.audioCues = restored!.audioCues;
+          if (Array.isArray(restored!.renderQueue)) next.renderQueue = restored!.renderQueue;
+          if (Array.isArray(restored!.productionNotes)) next.productionNotes = restored!.productionNotes;
+          if (typeof restored!.script === "string") next.script = restored!.script;
+          if (restored!.jobs) next.jobs = restored!.jobs;
+          if (restored!.meta) {
+            next.meta.name = restored!.meta.name;
+            next.meta.fps = restored!.meta.fps;
+            next.meta.aspect = restored!.meta.aspect;
+          }
+
+          /* Members, comments, versions and activity belong to the current
+             session, so the backup's collab state is deliberately not copied. */
+          const kept = ensureCollab(next);
+          kept.meta["lastRestore"] = entry.at;
+          notify(kept, "Project restored", `Restored ${backupLabel(entry.at)}; ${state.versions[0]!.label} keeps the previous state.`);
+          logActivity(kept, me(next).id, "restore", `${backupLabel(entry.at)} · ${next.scenes.length} scene(s)`);
         },
       },
-      note: "Restoring replaces scenes, characters, assets and cues with the backup contents.",
+      note: "Restoring replaces project content with the backup. Members, comments and version history stay as they are, and a pre-restore version is saved so the change can be undone.",
     };
   },
 
   /* S1627 — compare a stored version with the live project. */
   S1627: (ctx, project, opts) => {
     const state = ensureCollab(project);
-    const version = state.versions.find((entry) => entry.label === opts.text?.trim()) ?? state.versions[0];
-    if (!version) return { summary: "No stored versions to compare against.", note: "Save one with Snapshots (S1610)." };
+    const asked = opts.text?.trim();
+    const version = asked ? state.versions.find((entry) => entry.label.toLowerCase() === asked.toLowerCase()) : state.versions[0];
+    if (!version) {
+      return asked
+        ? { summary: `No stored version is named "${asked}".`, note: "Leave the input empty to compare against the newest version." }
+        : { summary: "No stored versions to compare against.", note: "Save one with Snapshots (S1610)." };
+    }
     let snapshot: AnimProject["scenes"] = [];
     try {
       snapshot = JSON.parse(version.snapshot) as AnimProject["scenes"];
@@ -122,7 +192,8 @@ export const COLLAB_B: Record<string, Handler> = {
   /* S1628 — visual change comparison (shot images and layer counts). */
   S1628: (ctx, project, opts) => {
     const state = ensureCollab(project);
-    const version = state.versions.find((entry) => entry.label === opts.text?.trim()) ?? state.versions[0];
+    const asked = opts.text?.trim();
+    const version = asked ? state.versions.find((entry) => entry.label.toLowerCase() === asked.toLowerCase()) : state.versions[0];
     if (!version) return { summary: "No stored version to compare images against.", note: "Save one with Snapshots (S1610)." };
     let snapshot: AnimProject["scenes"] = [];
     try {

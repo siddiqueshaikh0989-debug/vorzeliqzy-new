@@ -7,7 +7,7 @@
  */
 import type { AnimProject, QaIssue } from "../animation-studio/types";
 import { loadJobBlob } from "../vz-batch4/run";
-import { imageStats, loadImageElement, readProject } from "../vz-batch4/context";
+import { imageStats, loadImageElement } from "../vz-batch4/context";
 import {
   type B5Options,
   type B5Result,
@@ -16,15 +16,12 @@ import {
   formatBytes,
   logActivity,
   me,
-  now,
   qaIssue,
   runRecord,
-  scoreIssues,
-  slug,
   storeRun,
 } from "./context";
 import type { Finding } from "./qa-scan";
-import { scanAssets, scanAudio, scanCharacters, scanCollisions, scanCurves, scanDependencies, scanExportSpec, scanFrames, scanKeys, scanMaterials, scanPerformance, scanRenders, scanRigs, scanScenes, scanSequences, wavPeak } from "./qa-scan";
+import { scanAssets, scanAudio, scanCollisions, scanCurves, scanDependencies, scanExportSpec, scanFrames, scanKeys, scanPerformance, scanRenders, scanRigs, scanScenes, scanSequences } from "./qa-scan";
 
 type Handler = (ctx: Ctx5, project: AnimProject, opts: B5Options) => B5Result | Promise<B5Result>;
 
@@ -234,4 +231,3 @@ export const QA_A: Record<string, Handler> = {
   },
 };
 
-export { readProject, scoreIssues, slug, now, scanCharacters, scanMaterials };

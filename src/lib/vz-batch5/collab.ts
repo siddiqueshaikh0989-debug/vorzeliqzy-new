@@ -31,6 +31,14 @@ type Handler = (ctx: Ctx5, project: AnimProject, opts: B5Options) => B5Result | 
 
 const SNAPSHOT = (project: AnimProject) => JSON.stringify(project.scenes);
 
+/** Avoids two snapshots sharing a label, which made version lookups ambiguous. */
+function uniqueLabel(existing: string[], label: string): string {
+  if (!existing.includes(label)) return label;
+  let n = 2;
+  while (existing.includes(`${label} (${n})`)) n += 1;
+  return `${label} (${n})`;
+}
+
 function findShot(project: AnimProject, shotId: string) {
   for (const scene of project.scenes ?? []) {
     const shot = (scene.shots ?? []).find((entry) => entry.id === shotId);
@@ -338,10 +346,16 @@ export const COLLAB_A: Record<string, Handler> = {
   S1610: (ctx, project, opts) => {
     const block = denied(project, "version");
     if (block) return block;
-    const label = opts.text?.trim() || `Snapshot ${new Date().toLocaleString()}`;
     const state = ensureCollab(project);
+    const typed = (opts.text ?? "").trim();
+    const usable = typed.length > 0 && typed.length <= 60 && !/[\r\n{}[\]]/.test(typed);
+    const label = uniqueLabel(
+      state.versions.map((version) => version.label),
+      usable ? typed.replace(/\s+/g, " ") : `Snapshot ${state.versions.length + 1} · ${ctx.scenes.length} scenes · ${ctx.shots.length} shots`,
+    );
     return {
       summary: `Snapshot "${label}" will store ${ctx.scenes.length} scene(s), ${ctx.shots.length} shot(s), ${projectDuration(project).toFixed(2)}s.`,
+      ...(typed && !usable ? { note: "The pasted text looks like project data, not a label, so a descriptive label was used instead." } : {}),
       apply: {
         label: "Save this version",
         run: (next) => {
@@ -388,7 +402,9 @@ export const COLLAB_A: Record<string, Handler> = {
   /* S1612 — version conflict resolution. */
   S1612: (ctx, project) => {
     const state = ensureCollab(project);
-    const [newer, older] = state.versions;
+    const ordered = [...state.versions].sort((a, b) => b.at - a.at);
+    const newer = ordered[0];
+    const older = ordered[1];
     if (!newer || !older) {
       return {
         summary: "Two versions are needed before a merge can be checked.",
@@ -396,51 +412,92 @@ export const COLLAB_A: Record<string, Handler> = {
         note: "Save versions with the Snapshots tool (S1610).",
       };
     }
-    const parse = (snapshot: string) => {
+    const parse = (snapshot: string): AnimProject["scenes"] | null => {
       try {
-        return JSON.parse(snapshot) as AnimProject["scenes"];
+        const value = JSON.parse(snapshot) as unknown;
+        return Array.isArray(value) ? (value as AnimProject["scenes"]) : null;
       } catch {
-        return [] as AnimProject["scenes"];
+        return null;
       }
     };
     const next = parse(newer.snapshot);
     const prev = parse(older.snapshot);
+    if (!next || !prev) {
+      return { summary: `Versions "${newer.label}" and "${older.label}" could not both be read, so nothing was compared.` };
+    }
     const prevShots = new Map(prev.flatMap((scene) => scene.shots.map((shot) => [shot.id, shot] as const)));
-    const conflicts: Array<{ name: string; changed: string }> = [];
+    const shape = (shot: AnimProject["scenes"][number]["shots"][number]) => ({
+      duration: Number(shot.duration.toFixed(3)),
+      environment: shot.environment,
+      characters: [...shot.characterIds].sort().join(","),
+      layers: shot.layers.length,
+    });
+    type ShotShape = ReturnType<typeof shape>;
+    type Conflict = { id: string; name: string; changed: string; target: ShotShape };
+    const conflicts: Conflict[] = [];
     for (const scene of next) {
       for (const shot of scene.shots) {
         const before = prevShots.get(shot.id);
-        if (before && Math.abs(before.duration - shot.duration) > 1e-6) {
-          conflicts.push({ name: `${scene.name} / ${shot.name}`, changed: `${before.duration}s → ${shot.duration}s` });
+        if (!before) continue;
+        const was = shape(before);
+        const now = shape(shot);
+        const moved = (["duration", "environment", "characters", "layers"] as const).filter((field) => was[field] !== now[field]);
+        if (moved.length) {
+          conflicts.push({
+            id: shot.id,
+            name: `${scene.name} / ${shot.name}`,
+            changed: moved.map((field) => `${field} ${was[field]} → ${now[field]}`).join(", "),
+            target: now,
+          });
         }
       }
     }
+    const live = new Map(ctx.scenes.flatMap((scene) => scene.shots.map((shot) => [shot.id, shot] as const)));
+    const differs = (conflict: Conflict): boolean => {
+      const current = live.get(conflict.id);
+      if (!current) return false;
+      const now = shape(current);
+      return now.duration !== conflict.target.duration || now.environment !== conflict.target.environment || now.characters !== conflict.target.characters;
+    };
+    const pending = conflicts.filter(differs);
     return {
       summary: conflicts.length
-        ? `${conflicts.length} conflicting shot(s) between "${newer.label}" and "${older.label}".`
+        ? `${conflicts.length} conflicting shot(s) between "${newer.label}" and "${older.label}"; ${pending.length} still differ from the live project.`
         : `No conflicts between "${newer.label}" and "${older.label}".`,
       details: conflicts.slice(0, 10).map((conflict) => ({ label: conflict.name, value: conflict.changed })),
-      apply: conflicts.length
+      apply: pending.length
         ? {
-            label: `Resolve using ${newer.label}`,
-            run: (next) => {
-              const nextState = ensureCollab(next);
-              const resolvedShots = new Map(next.scenes.flatMap((scene) => scene.shots.map((shot) => [shot.id, shot.duration] as const)));
+            label: `Resolve ${pending.length} shot(s) using ${newer.label}`,
+            run: (nextProject) => {
+              const nextState = ensureCollab(nextProject);
+              const wanted = new Map(pending.map((conflict) => [conflict.id, conflict.target] as const));
               let changed = 0;
-              for (const scene of next.scenes) {
+              for (const scene of nextProject.scenes) {
                 for (const shot of scene.shots) {
-                  const wanted = resolvedShots.get(shot.id);
-                  if (typeof wanted === "number" && Math.abs(wanted - shot.duration) > 1e-6) {
-                    shot.duration = wanted;
+                  const target = wanted.get(shot.id);
+                  if (!target) continue;
+                  if (Number(shot.duration.toFixed(3)) !== target.duration) {
+                    shot.duration = target.duration;
+                    changed += 1;
+                  }
+                  if (shot.environment !== target.environment) {
+                    shot.environment = target.environment;
+                    changed += 1;
+                  }
+                  const characters = [...shot.characterIds].sort().join(",");
+                  if (characters !== target.characters) {
+                    shot.characterIds = target.characters ? target.characters.split(",") : [];
                     changed += 1;
                   }
                 }
               }
-              nextState.meta["lastMergeResolution"] = `${newer.label} over ${older.label}`;
-              logActivity(nextState, me(next).id, "merge-resolution", `${changed} shot(s) resolved`);
+              nextState.meta["lastMergeResolution"] = `${newer.label} over ${older.label}: ${changed} field(s)`;
+              notify(nextState, `Merge applied from "${newer.label}"`, `${changed} shot field(s) now match the newer version.`);
+              logActivity(nextState, me(nextProject).id, "merge-resolution", `${changed} field(s) resolved`);
             },
           }
         : undefined,
+      note: "Resolution copies the newer version's shot duration, background and cast over the live project. Layer counts are reported, not merged; work that exists only in the live project is not restored.",
     };
   },
 
@@ -667,11 +724,12 @@ export const COLLAB_A: Record<string, Handler> = {
   /* S1625 — project backups. */
   S1625: (ctx, project) => {
     const payload = JSON.stringify(project);
-    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    const iso = new Date().toISOString();
+    const stamp = iso.replace(/[:.]/g, "-");
     const key = `vz.collab.backup.${project.meta.id}`;
-    let stored: Array<{ at: string; size: number }> = [];
+    let stored: Array<{ at: string; key?: string; size: number }> = [];
     try {
-      stored = JSON.parse(window.localStorage.getItem(`${key}.index`) ?? "[]") as Array<{ at: string; size: number }>;
+      stored = JSON.parse(window.localStorage.getItem(`${key}.index`) ?? "[]") as Array<{ at: string; key?: string; size: number }>;
     } catch {
       stored = [];
     }
@@ -681,6 +739,7 @@ export const COLLAB_A: Record<string, Handler> = {
         { label: "Project", value: project.meta.name },
         { label: "Size", value: formatBytes(payload.length) },
         { label: "Storage", value: "this browser + downloadable copy" },
+        { label: "Stored backups", value: stored.length ? `${stored.length} (newest ${stored[0]!.at})` : "none yet" },
       ],
       file: { name: `${slug(project.meta.name)}-backup-${stamp}.json`, mime: "application/json", body: payload },
       apply: stored.length > 8
@@ -690,11 +749,11 @@ export const COLLAB_A: Record<string, Handler> = {
             run: (next) => {
               try {
                 window.localStorage.setItem(`${key}.${stamp}`, payload);
-                const index = [{ at: stamp, size: payload.length }, ...stored].slice(0, 10);
+                const index = [{ at: iso, key: stamp, size: payload.length }, ...stored].slice(0, 10);
                 window.localStorage.setItem(`${key}.index`, JSON.stringify(index));
                 const state = ensureCollab(next);
-                state.meta["lastBackup"] = stamp;
-                logActivity(state, me(next).id, "backup", `${formatBytes(payload.length)} at ${stamp}`);
+                state.meta["lastBackup"] = iso;
+                logActivity(state, me(next).id, "backup", `${formatBytes(payload.length)} at ${iso}`);
               } catch {
                 /* quota exceeded: the downloaded file above is the real backup */
               }
