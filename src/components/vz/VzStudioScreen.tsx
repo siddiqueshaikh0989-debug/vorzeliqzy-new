@@ -53,6 +53,15 @@ import { getAllAnimProjects, getAnimProject } from "@/lib/animation-studio/store
 import { getAIStatus } from "@/lib/animation-studio/ai-availability";
 import { ANIM_FEATURE_REGISTRY } from "@/lib/animation-studio/feature-registry";
 import { VzBatch3Panel } from "@/components/vz/VzBatch3Panel";
+import {
+  downloadBlob,
+  exportFileName,
+  renderSceneToWebm,
+  supportedVideoMime,
+  type RenderResult,
+  type RenderShot,
+} from "@/lib/animation-studio/export-video";
+import { PROJECT_UPDATED_EVENT } from "@/lib/vz-batch3/persist";
 
 /* ── project shape used by the screen ─────────────────────────────────── */
 
@@ -62,6 +71,8 @@ interface Shot {
   duration: number;
   characters: number;
   layers: string[];
+  /** Asset/character ids referenced by the shot's stage, image lookup order. */
+  layerRefs: string[];
   hasCamera: boolean;
   environment: string;
 }
@@ -93,6 +104,10 @@ function toStudioProject(raw: ReturnType<typeof getAnimProject>): StudioProject 
       duration: Math.max(0.5, shot.duration ?? 2),
       characters: shot.characterIds?.length ?? 0,
       layers: (shot.layers ?? []).map((l, i) => l.name || `Layer ${i + 1}`),
+      layerRefs: [
+        ...(shot.layers ?? []).map((l) => l.refId),
+        ...(shot.stage?.items ?? []).map((item) => item.refId),
+      ].filter((ref): ref is string => typeof ref === "string" && ref.length > 0),
       hasCamera: (shot.stage?.camera?.keys?.length ?? 0) > 1,
       environment: shot.environment ?? "",
     }));
@@ -113,26 +128,68 @@ function toStudioProject(raw: ReturnType<typeof getAnimProject>): StudioProject 
   };
 }
 
+/**
+ * Resolve a stage image for a shot: its environment first, then whatever its
+ * layers/stage items reference. Returns null when the shot has no image, so
+ * callers can say so instead of showing an unrelated picture silently.
+ */
+function findShotImage(project: StudioProject | null, ref: string | null | undefined): StudioProject["images"][number] | null {
+  if (!project || !ref) return null;
+  const key = ref.trim();
+  if (!key) return null;
+  return (
+    project.images.find((asset) => asset.id === key) ??
+    project.images.find((asset) => asset.name === key) ??
+    null
+  );
+}
+
+function shotImage(project: StudioProject | null, shot: Shot | null): StudioProject["images"][number] | null {
+  if (!project || !shot) return null;
+  const direct = findShotImage(project, shot.environment);
+  if (direct) return direct;
+  for (const ref of shot.layerRefs) {
+    const asset = findShotImage(project, ref);
+    if (asset) return asset;
+  }
+  return null;
+}
+
 function useStudioProjects() {
   const [projects, setProjects] = useState<StudioProject[]>([]);
   const [projectId, setProjectId] = useState<string>("");
 
-  useEffect(() => {
+  const reload = useCallback(() => {
     const metas = getAllAnimProjects();
     const loaded = metas
       .map((m) => toStudioProject(getAnimProject(m.id)))
       .filter((p): p is StudioProject => !!p);
     setProjects(loaded);
-    let stored = "";
-    try {
-      const raw = window.localStorage.getItem(PROJECT_KEY);
-      if (raw) stored = String(JSON.parse(raw));
-    } catch {
-      /* unreadable preference */
-    }
-    const chosen = loaded.find((p) => p.id === stored) ?? [...loaded].sort((a, b) => b.updatedAt - a.updatedAt)[0];
-    setProjectId(chosen?.id ?? "");
+    setProjectId((current) => {
+      if (current && loaded.some((p) => p.id === current)) return current;
+      let stored = "";
+      try {
+        const raw = window.localStorage.getItem(PROJECT_KEY);
+        if (raw) stored = String(JSON.parse(raw));
+      } catch {
+        /* unreadable preference */
+      }
+      const chosen = loaded.find((p) => p.id === stored) ?? [...loaded].sort((a, b) => b.updatedAt - a.updatedAt)[0];
+      return chosen?.id ?? "";
+    });
   }, []);
+
+  useEffect(() => {
+    reload();
+    /* Re-read after any tool saves an asset, or another tab writes the project. */
+    const onUpdate = () => reload();
+    window.addEventListener(PROJECT_UPDATED_EVENT, onUpdate);
+    window.addEventListener("storage", onUpdate);
+    return () => {
+      window.removeEventListener(PROJECT_UPDATED_EVENT, onUpdate);
+      window.removeEventListener("storage", onUpdate);
+    };
+  }, [reload]);
 
   const select = useCallback((id: string) => {
     setProjectId(id);
@@ -144,7 +201,7 @@ function useStudioProjects() {
   }, []);
 
   const project = projects.find((p) => p.id === projectId) ?? null;
-  return { projects, project, select };
+  return { projects, project, select, reload };
 }
 
 /* ── helpers ──────────────────────────────────────────────────────────── */
@@ -516,6 +573,8 @@ function Viewer({
   project,
   scene,
   shot,
+  stageImage,
+  stageNote,
   time,
   setTime,
   playing,
@@ -524,6 +583,8 @@ function Viewer({
   project: StudioProject | null;
   scene: Scene | null;
   shot: Shot | null;
+  stageImage: string | null;
+  stageNote: string | null;
   time: number;
   setTime: (t: number) => void;
   playing: boolean;
@@ -531,7 +592,7 @@ function Viewer({
 }) {
   const duration = Math.max(0.5, scene?.duration ?? 4);
   const progress = Math.min(100, (time / duration) * 100);
-  const stage = project?.images[0]?.src ?? null;
+  const stage = stageImage;
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-1.5">
       <div className="flex h-8 shrink-0 items-center gap-2 rounded-lg border border-violet-500/15 bg-[#0d0719] px-2 text-[9px] text-white/45">
@@ -539,6 +600,11 @@ function Viewer({
         <span className="flex items-center gap-1">
           <Maximize2 className="h-3 w-3" /> fit
         </span>
+        {stageNote && (
+          <span className="shrink-0 rounded bg-amber-400/10 px-1 text-[8px] text-amber-300" title="This shot has no background of its own">
+            {stageNote}
+          </span>
+        )}
         <span className="ml-auto truncate">
           {scene ? `${scene.name} · ${shot?.name ?? "no shot"}` : "No scene"}
         </span>
@@ -715,19 +781,178 @@ function Timeline({
   );
 }
 
+/* ── render & export ──────────────────────────────────────────────────── */
+
+const RENDER_SIZES = [
+  { id: "1080p", width: 1920, height: 1080 },
+  { id: "720p", width: 1280, height: 720 },
+  { id: "540p", width: 960, height: 540 },
+] as const;
+
+function RenderCard({
+  shots,
+  projectName,
+  sceneName,
+  fps,
+  fallbackCount,
+  onCompositing,
+}: {
+  shots: RenderShot[];
+  projectName: string;
+  sceneName: string;
+  fps: number;
+  fallbackCount: number;
+  onCompositing: () => void;
+}) {
+  const [sizeId, setSizeId] = useState<string>("720p");
+  const [mime, setMime] = useState<string | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<RenderResult | null>(null);
+  const ai = getAIStatus();
+  const total = shots.reduce((n, s) => n + Math.max(0.05, s.duration), 0);
+  const empty = shots.length === 0;
+
+  useEffect(() => {
+    setMime(supportedVideoMime());
+    setChecked(true);
+  }, []);
+
+  const render = async () => {
+    const size = RENDER_SIZES.find((s) => s.id === sizeId) ?? RENDER_SIZES[1];
+    setError(null);
+    setDone(null);
+    setProgress(0);
+    setBusy(true);
+    try {
+      const result = await renderSceneToWebm({
+        shots,
+        fps,
+        width: size.width,
+        height: size.height,
+        onProgress: setProgress,
+      });
+      setDone(result);
+      downloadBlob(result.blob, exportFileName(projectName, sceneName));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-1.5 rounded-lg border border-violet-500/12 bg-[#120a20] p-2">
+      <p className="text-[10px] font-medium text-white/70">Render &amp; Export</p>
+
+      <label className="flex items-center justify-between rounded bg-[#0a0514] px-2 py-1 text-[9px]">
+        <span className="text-white/40">Size</span>
+        <select
+          value={sizeId}
+          onChange={(e) => setSizeId(e.target.value)}
+          disabled={busy}
+          className="rounded bg-transparent text-[9px] text-white/80 outline-none"
+          aria-label="Render resolution"
+        >
+          {RENDER_SIZES.map((s) => (
+            <option key={s.id} value={s.id} className="bg-[#120a20]">
+              {s.id} · {s.width}×{s.height}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <div className="flex items-center justify-between rounded bg-[#0a0514] px-2 py-1 text-[9px]">
+        <span className="text-white/40">Encoder</span>
+        <span className={mime ? "text-white/70" : "text-amber-300/90"}>
+          {!checked ? "checking…" : mime ? mime.replace("video/webm;codecs=", "WebM ") : "unavailable here"}
+        </span>
+      </div>
+
+      <div className="flex items-center justify-between rounded bg-[#0a0514] px-2 py-1 text-[9px]">
+        <span className="text-white/40">Scene</span>
+        <span className="text-white/70">
+          {shots.length} shots · {total.toFixed(1)}s · {fps} fps
+        </span>
+      </div>
+
+      {busy && (
+        <div className="space-y-1 rounded bg-[#0a0514] px-2 py-1">
+          <div className="h-1 overflow-hidden rounded bg-white/10">
+            <div className="h-full bg-violet-400 transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
+          </div>
+          <p className="text-[8px] text-white/50">
+            Rendering {Math.round(progress * 100)}% · {(progress * total).toFixed(1)}s of {total.toFixed(1)}s
+          </p>
+        </div>
+      )}
+
+      {error && <p className="rounded border border-rose-400/30 bg-rose-500/10 px-2 py-1 text-[8px] leading-snug text-rose-200">{error}</p>}
+
+      {done && !busy && (
+        <div className="space-y-1 rounded border border-emerald-400/25 bg-emerald-400/5 px-2 py-1">
+          <p className="text-[8px] text-emerald-200">
+            Rendered {done.frames} frames · {done.duration.toFixed(1)}s · {done.width}×{done.height}
+          </p>
+          <button
+            type="button"
+            onClick={() => downloadBlob(done.blob, exportFileName(projectName, sceneName))}
+            className="flex items-center gap-1 text-[8px] text-emerald-200 underline decoration-dotted"
+          >
+            <Download className="h-2.5 w-2.5" /> Download again
+          </button>
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={render}
+        disabled={busy || empty || !mime}
+        className="flex h-7 w-full items-center justify-center gap-1.5 rounded-md bg-gradient-to-r from-violet-600 to-fuchsia-600 text-[10px] font-semibold text-white disabled:from-white/10 disabled:to-white/10 disabled:text-white/40"
+      >
+        <Film className="h-3 w-3" />
+        {busy ? "Rendering…" : empty ? "No shots to render" : "Render scene"}
+      </button>
+
+      <p className="text-[8px] leading-snug text-white/35">
+        Encodes the real shot images at {fps} fps into a WebM file.
+        {fallbackCount > 0 && ` ${fallbackCount} shot(s) have no background of their own and use the project's first image.`}{" "}
+        Character rigs, VFX nodes and audio tracks are not baked into this file yet.
+      </p>
+
+      <button
+        type="button"
+        onClick={onCompositing}
+        className="flex h-6 w-full items-center justify-center gap-1.5 rounded-md border border-violet-400/30 bg-violet-500/15 text-[9px] font-medium text-violet-100"
+      >
+        <SlidersHorizontal className="h-3 w-3" /> Save results through tools
+      </button>
+      <p className="flex items-center gap-1 text-[8px] text-white/40">
+        <Sparkles className="h-2.5 w-2.5" /> AI: {ai.configured ? "provider configured" : "no provider key"}
+      </p>
+    </div>
+  );
+}
+
 /* ── right column ─────────────────────────────────────────────────────── */
 
 function RightPanel({
   onQuickTool,
   onCompositing,
   project,
+  renderShots,
+  sceneName,
+  fallbackCount,
 }: {
   onQuickTool: (featureId: string) => void;
   onCompositing: () => void;
   project: StudioProject | null;
+  renderShots: RenderShot[];
+  sceneName: string;
+  fallbackCount: number;
 }) {
-  const ai = getAIStatus();
-  const features = ANIM_FEATURE_REGISTRY.length;
   return (
     <section className="hidden w-[240px] shrink-0 flex-col gap-2 overflow-y-auto border-l border-violet-500/15 bg-[#0a0514] px-2 pb-2 xl:flex">
       <div className="flex items-center gap-3 border-b border-violet-500/10 px-1 py-1 text-[10px]">
@@ -806,40 +1031,31 @@ function RightPanel({
         ))}
       </div>
 
-      <div className="space-y-1.5 rounded-lg border border-violet-500/12 bg-[#120a20] p-2">
-        <p className="text-[10px] font-medium text-white/70">Render &amp; Export</p>
-        {[
-          ["Workspace", "Browser preview"],
-          ["Encoder", "not connected"],
-          ["Feature tools", `${features} in registry`],
-        ].map(([k, v]) => (
-          <div key={k} className="flex items-center justify-between rounded bg-[#0a0514] px-2 py-1 text-[9px]">
-            <span className="text-white/40">{k}</span>
-            <span className="text-white/65">{v}</span>
-          </div>
-        ))}
-        <p className="text-[8px] leading-snug text-white/35">
-          No video encoder is connected, so this card does not pretend to render. Compositing and audio results
-          are saved into the project as real assets.
-        </p>
-        <button
-          type="button"
-          onClick={onCompositing}
-          className="flex h-7 w-full items-center justify-center gap-1.5 rounded-md border border-violet-400/30 bg-violet-500/15 text-[10px] font-semibold text-violet-100"
-        >
-          <Download className="h-3 w-3" /> Save through tools
-        </button>
-        <p className="flex items-center gap-1 text-[8px] text-white/40">
-          <SlidersHorizontal className="h-2.5 w-2.5" /> AI: {ai.configured ? "provider configured" : "not connected"}
-        </p>
-      </div>
+      <RenderCard
+        shots={renderShots}
+        projectName={project?.name ?? "vz-animation"}
+        sceneName={sceneName}
+        fps={project?.fps ?? 24}
+        fallbackCount={fallbackCount}
+        onCompositing={onCompositing}
+      />
     </section>
   );
 }
 
 /* ── workspace bodies ─────────────────────────────────────────────────── */
 
-function ShotSheet({ scene, onSelectShot, activeShotId }: { scene: Scene | null; onSelectShot: (id: string) => void; activeShotId: string | null }) {
+function ShotSheet({
+  scene,
+  fps,
+  onSelectShot,
+  activeShotId,
+}: {
+  scene: Scene | null;
+  fps: number;
+  onSelectShot: (id: string) => void;
+  activeShotId: string | null;
+}) {
   const total = Math.max(0.1, scene?.duration ?? 0);
   return (
     <div className="min-h-0 flex-1 overflow-auto rounded-lg border border-violet-500/15 bg-[#0d0719] p-2">
@@ -869,7 +1085,7 @@ function ShotSheet({ scene, onSelectShot, activeShotId }: { scene: Scene | null;
                   <td className="border-b border-white/5 py-1">{shot.name}</td>
                   <td className="border-b border-white/5 py-1 font-mono text-white/50">{start.toFixed(2)}s</td>
                   <td className="border-b border-white/5 py-1 font-mono text-white/50">{shot.duration}s</td>
-                  <td className="border-b border-white/5 py-1 font-mono text-white/50">{Math.round(shot.duration * (scene ? 24 : 24))}</td>
+                  <td className="border-b border-white/5 py-1 font-mono text-white/50">{Math.round(shot.duration * fps)}</td>
                   <td className="border-b border-white/5 py-1 text-white/50">{shot.layers.length}</td>
                 </tr>
               );
@@ -906,8 +1122,19 @@ function LayersWorkspace({ shot }: { shot: Shot | null }) {
   );
 }
 
+/** Capability classes the AI provider flags actually report. */
+const AI_CAPABILITIES: Array<{ key: keyof ReturnType<typeof getAIStatus>; label: string }> = [
+  { key: "text", label: "script → storyboard" },
+  { key: "vision", label: "palette · line cleanup" },
+  { key: "audio", label: "lipsync analysis" },
+  { key: "threeD", label: "3D turnaround" },
+  { key: "vectorize", label: "vectorizer" },
+];
+
 function AiWorkspace({ onQuickTool }: { onQuickTool: (id: string) => void }) {
   const ai = getAIStatus();
+  const available = AI_CAPABILITIES.filter((c) => ai[c.key]).map((c) => c.label);
+  const missing = AI_CAPABILITIES.filter((c) => !ai[c.key]).map((c) => c.label);
   const gated = ANIM_FEATURE_REGISTRY.filter((f) => f.status === "partial").slice(0, 12);
   return (
     <div className="min-h-0 flex-1 overflow-auto rounded-lg border border-violet-500/15 bg-[#0d0719] p-2">
@@ -923,8 +1150,10 @@ function AiWorkspace({ onQuickTool }: { onQuickTool: (id: string) => void }) {
           {ai.configured ? "provider configured" : "no provider key"}
         </span>
       </div>
-      <p className="mt-1 text-[10px] text-white/45">
-        {gated.length} registry features need an AI provider. Everything else on this screen runs locally.
+      <p className="mt-1 text-[10px] leading-snug text-white/45">
+        {ai.configured
+          ? `Provider connected — available now: ${available.join(", ")}${missing.length ? `. Still unset: ${missing.join(", ")}` : " (all capability classes)"}.`
+          : `No provider key, so ${missing.join(", ")} ${missing.length === 1 ? "is" : "are"} unavailable. Everything else on this screen runs locally.`}
       </p>
       <ul className="mt-2 space-y-1">
         {gated.map((f) => (
@@ -948,7 +1177,7 @@ function AiWorkspace({ onQuickTool }: { onQuickTool: (id: string) => void }) {
 
 /* ── mobile dock ──────────────────────────────────────────────────────── */
 
-type Sheet = null | "assets" | "scenes" | "ai";
+type Sheet = null | "assets" | "scenes" | "ai" | "render";
 
 function MobileDock({
   sheet,
@@ -964,6 +1193,7 @@ function MobileDock({
     { id: "scenes", label: "Scenes", icon: Clapperboard },
     { id: "tools", label: "Tools", icon: SlidersHorizontal },
     { id: "ai", label: "AI", icon: Sparkles },
+    { id: "render", label: "Render", icon: Download },
   ];
   return (
     <nav className="flex shrink-0 items-stretch border-t border-violet-500/15 bg-[#0a0514] md:hidden">
@@ -1006,6 +1236,23 @@ export function VzStudioScreen() {
   const duration = Math.max(0.5, scene?.duration ?? 4);
   const tracks = useMemo(() => buildTracks(scene, (project?.audio ?? 0) > 0), [scene, project?.audio]);
 
+  /* Stage content is the selected shot's own image; the first project image
+     is only a labelled stand-in, never silently passed off as the shot. */
+  const firstImage = project?.images[0] ?? null;
+  const shotAsset = shotImage(project, shot);
+  const stageImage = shotAsset?.src ?? firstImage?.src ?? null;
+  const stageNote = stageImage && !shotAsset ? "first project image" : null;
+  const renderPlan = useMemo(() => {
+    const list = scene?.shots ?? [];
+    const shotsOut: RenderShot[] = list.map((s) => ({
+      name: s.name,
+      duration: s.duration,
+      image: (shotImage(project, s) ?? firstImage)?.src ?? null,
+    }));
+    const fallbackCount = list.filter((s) => !shotImage(project, s) && firstImage).length;
+    return { shots: shotsOut, fallbackCount };
+  }, [scene, project, firstImage]);
+
   /* Playback loop over the real scene duration. */
   useEffect(() => {
     if (!playing) {
@@ -1045,6 +1292,52 @@ export function VzStudioScreen() {
     setWorkspace("compositing");
   }, []);
 
+  /* Studio shortcuts: space plays, arrows step frames (shift = seconds). */
+  useEffect(() => {
+    const isTyping = (target: EventTarget | null) => {
+      const el = target as HTMLElement | null;
+      if (!el) return false;
+      const tag = el.tagName?.toLowerCase();
+      return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable;
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (isTyping(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
+      const fps = project?.fps ?? 24;
+      const step = event.shiftKey ? 1 : 1 / Math.max(1, fps);
+      switch (event.key) {
+        case " ":
+          event.preventDefault();
+          setPlaying((value) => !value);
+          return;
+        case "ArrowLeft":
+          event.preventDefault();
+          setPlaying(false);
+          setTime((t) => Math.max(0, t - step));
+          return;
+        case "ArrowRight":
+          event.preventDefault();
+          setPlaying(false);
+          setTime((t) => Math.min(duration, t + step));
+          return;
+        case "Home":
+          event.preventDefault();
+          setTime(0);
+          return;
+        case "End":
+          event.preventDefault();
+          setTime(duration);
+          return;
+        default:
+          break;
+      }
+      const key = event.key.toLowerCase();
+      if (key === "c") setWorkspace("compositing");
+      else if (key === "e") setWorkspace("edit");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [duration, project?.fps]);
+
   return (
     <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#06030d] text-white">
       <Header project={project} />
@@ -1083,6 +1376,8 @@ export function VzStudioScreen() {
                 project={project}
                 scene={scene}
                 shot={shot}
+                stageImage={stageImage}
+                stageNote={stageNote}
                 time={time}
                 setTime={setTime}
                 playing={playing}
@@ -1103,7 +1398,12 @@ export function VzStudioScreen() {
           )}
 
           {workspace === "animate" && (
-            <ShotSheet scene={scene} activeShotId={shot?.id ?? null} onSelectShot={(id) => setActiveShotId(id)} />
+            <ShotSheet
+              scene={scene}
+              fps={project?.fps ?? 24}
+              activeShotId={shot?.id ?? null}
+              onSelectShot={(id) => setActiveShotId(id)}
+            />
           )}
 
           {workspace === "blender" && <LayersWorkspace shot={shot} />}
@@ -1117,7 +1417,14 @@ export function VzStudioScreen() {
           )}
         </main>
 
-        <RightPanel onQuickTool={(id) => openCompositing(id)} onCompositing={() => openCompositing()} project={project} />
+        <RightPanel
+          onQuickTool={(id) => openCompositing(id)}
+          onCompositing={() => openCompositing()}
+          project={project}
+          renderShots={renderPlan.shots}
+          sceneName={scene?.name ?? "no scene"}
+          fallbackCount={renderPlan.fallbackCount}
+        />
       </div>
 
       {sheet && (
@@ -1180,6 +1487,19 @@ export function VzStudioScreen() {
               </button>
             </div>
           )}
+          {sheet === "render" && (
+            <RenderCard
+              shots={renderPlan.shots}
+              projectName={project?.name ?? "vz-animation"}
+              sceneName={scene?.name ?? "no scene"}
+              fps={project?.fps ?? 24}
+              fallbackCount={renderPlan.fallbackCount}
+              onCompositing={() => {
+                openCompositing();
+                setSheet(null);
+              }}
+            />
+          )}
         </div>
       )}
 
@@ -1197,6 +1517,7 @@ export function VzStudioScreen() {
         <span className="ml-auto">FPS {project?.fps ?? 24}</span>
         <span>{ANIM_FEATURE_REGISTRY.length} features in registry</span>
         <span>Workspace: {WORKSPACES.find((w) => w.id === workspace)?.label}</span>
+        <span className="hidden lg:inline">Space play · ←/→ frame · Shift+←/→ second · C compositing</span>
       </footer>
     </div>
   );

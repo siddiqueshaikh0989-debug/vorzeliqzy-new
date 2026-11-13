@@ -17,6 +17,13 @@ export interface SaveResultInput {
 
 export const MAX_SAVED_BYTES = 4 * 1024 * 1024;
 
+/**
+ * Fired after a result is written into a project, so other screens showing
+ * that project (the studio's asset panel and scene list) can re-read it
+ * instead of rendering stale data until a reload.
+ */
+export const PROJECT_UPDATED_EVENT = "vz:project-updated";
+
 export function saveResultAsset(input: SaveResultInput): { ok: true; assetId: string } | { ok: false; reason: string } {
   const project = getAnimProject(input.projectId);
   if (!project) return { ok: false, reason: "That project is no longer available" };
@@ -34,6 +41,9 @@ export function saveResultAsset(input: SaveResultInput): { ok: true; assetId: st
   };
   const updated = { ...project, assets: [...project.assets, asset] };
   saveAnimProject(updated);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(PROJECT_UPDATED_EVENT, { detail: { projectId: input.projectId } }));
+  }
   return { ok: true, assetId: asset.id };
 }
 
