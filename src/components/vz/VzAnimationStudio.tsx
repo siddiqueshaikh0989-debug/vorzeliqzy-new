@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { getAllAnimProjects, getAnimProject } from "@/lib/animation-studio/store";
+import { getAIStatus } from "@/lib/animation-studio/ai-availability";
 import {
   Battery,
   Bell,
@@ -259,6 +260,13 @@ function TopBar({ projectName }: { projectName: string }) {
         <ChevronDown className="h-3 w-3" />
       </Link>
 
+      <span
+        className="ml-2 shrink-0 rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-1 text-[9px] text-amber-300/90"
+        title="This page recreates the studio layout. Panel controls are visual only — they are not wired to an engine yet."
+      >
+        Preview UI
+      </span>
+
       <nav className="ml-3 flex items-center gap-1">
         {nav.map((item) => {
           const Icon = item.icon;
@@ -465,6 +473,7 @@ function LeftPanel({
             type="button"
             onClick={() => project && onSelectScene(s.id)}
             aria-pressed={s.active}
+            data-live="true"
             className={`flex w-full items-center gap-2 rounded-lg border px-2 py-1.5 text-left text-[11px] transition ${
               s.active
                 ? "border-violet-400/40 bg-violet-600/20 text-white"
@@ -807,6 +816,7 @@ function MobileScreen({
           <span className="rounded-md bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 py-1 font-medium">Studio</span>
           <span className="px-2 text-white/50">AI</span>
           <span className="px-2 text-white/50">Assets</span>
+          <span className="ml-auto rounded bg-amber-400/15 px-1.5 py-0.5 text-[6px] text-amber-300/90">Preview</span>
         </div>
 
         {/* hero */}
@@ -874,6 +884,7 @@ function MobileScreen({
                       type="button"
                       onClick={() => onSelectScene?.(s.id)}
                       aria-pressed={active}
+                      data-live="true"
                       className={`flex w-full items-center gap-1.5 rounded-md border px-1.5 py-1 text-left text-[8px] ${
                         active
                           ? "border-violet-400/40 bg-violet-600/25 text-white"
@@ -977,14 +988,18 @@ function FeatureStrip() {
 }
 
 function StatusBar({ project }: { project: StudioProject | null }) {
+  const ai = getAIStatus();
   return (
     <div className="flex shrink-0 items-center gap-3 border-t border-violet-500/15 bg-[#0a0514] px-3 py-1 text-[8px] text-white/40">
       <span>VZ Animation v2.0</span>
       <span className="max-w-[180px] truncate text-white/55">{project ? project.name : "Demo workspace"}</span>
-      <span className="flex items-center gap-1 text-emerald-300/80"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Project Saved Just Now</span>
-      <span className="ml-auto">Performance: 60 FPS</span>
-      <span className="flex items-center gap-1"><Cpu className="h-2.5 w-2.5" /> GPU: RTX Ready</span>
-      <span className="flex items-center gap-1"><Sparkles className="h-2.5 w-2.5" /> AI: Connected</span>
+      <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-amber-300/90">Preview UI — panel controls are visual only</span>
+      <span className="flex items-center gap-1 text-emerald-300/80"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> {project ? "Stored in browser" : "No project selected"}</span>
+      <span className="ml-auto">Project FPS: {project?.fps ?? 24}</span>
+      <span className="flex items-center gap-1"><Cpu className="h-2.5 w-2.5" /> Render: browser preview</span>
+      <span className={`flex items-center gap-1 ${ai.configured ? "text-emerald-300/80" : "text-amber-300/80"}`}>
+        <Sparkles className="h-2.5 w-2.5" /> AI: {ai.configured ? "provider configured" : "not connected"}
+      </span>
       <span>Workspace: Animation Studio <ChevronDown className="inline h-2.5 w-2.5" /></span>
       <span className="flex items-center gap-1">
         <Square className="h-2.5 w-2.5" /><Square className="h-2.5 w-2.5" /><Maximize2 className="h-2.5 w-2.5" />
@@ -1001,7 +1016,7 @@ export function VzAnimationStudio() {
   const tracks = sceneTracks(scene, project?.audio ?? 0);
 
   return (
-    <div className="min-h-screen w-full bg-[#06030d] text-white">
+    <div data-preview="ui" className="min-h-screen w-full bg-[#06030d] text-white">
       {/* ── Mobile app (below lg) ── */}
       <div className="lg:hidden">
         <MobileScreen scene={scene} tracks={tracks} scenes={scenes} onSelectScene={setActiveSceneId} />

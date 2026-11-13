@@ -191,20 +191,22 @@
   }
 
   /* ── workspace surfaces ── */
-  --vz-app: oklch(0.105 0.017 280);
-  --vz-panel: oklch(0.155 0.02 278);
-  --vz-panel-2: oklch(0.132 0.017 278);
-  --vz-sunken: oklch(0.082 0.012 280);
-  --vz-line: oklch(1 0 0 / 0.06);
-  --vz-line-strong: oklch(1 0 0 / 0.10);
-  --vz-purple-soft: oklch(0.62 0.245 296 / 0.12);
-  --vz-cyan: oklch(0.79 0.13 205);
-  --vz-blue: oklch(0.66 0.17 258);
-  --vz-glow: 0 0 24px -6px oklch(0.62 0.245 296 / 0.55);
+  :root {
+    --vz-app: oklch(0.105 0.017 280);
+    --vz-panel: oklch(0.155 0.02 278);
+    --vz-panel-2: oklch(0.132 0.017 278);
+    --vz-sunken: oklch(0.082 0.012 280);
+    --vz-line: oklch(1 0 0 / 0.06);
+    --vz-line-strong: oklch(1 0 0 / 0.10);
+    --vz-purple-soft: oklch(0.62 0.245 296 / 0.12);
+    --vz-cyan: oklch(0.79 0.13 205);
+    --vz-blue: oklch(0.66 0.17 258);
+    --vz-glow: 0 0 24px -6px oklch(0.62 0.245 296 / 0.55);
 
-  /* future workspace spec props */
-  --vz-glow-hover: 0 0 20px -6px oklch(0.62 0.245 296 / 0.35);
-  --vz-tab-glow: 0 0 16px -4px oklch(0.62 0.245 296 / 0.2);
+    /* future workspace spec props */
+    --vz-glow-hover: 0 0 20px -6px oklch(0.62 0.245 296 / 0.35);
+    --vz-tab-glow: 0 0 16px -4px oklch(0.62 0.245 296 / 0.2);
+  }
 }
 
 /* ---------- timeline track chrome ---------- */
@@ -1819,4 +1821,18 @@ html.light {
   .bezier-curve {
     transition: none !important;
   }
+}
+
+/*
+ * VZ Animation Studio — layout preview.
+ * Controls that are not wired to an engine yet are marked as preview-only:
+ * live controls opt in with data-live, everything else gets a blocked cursor
+ * and a dashed amber outline on hover.
+ */
+[data-preview="ui"] button:not([data-live]) {
+  cursor: not-allowed;
+}
+[data-preview="ui"] button:not([data-live]):hover {
+  outline: 1px dashed rgba(251, 191, 36, 0.55);
+  outline-offset: 2px;
 }
