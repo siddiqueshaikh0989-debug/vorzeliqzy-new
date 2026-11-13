@@ -2900,6 +2900,8 @@ export interface RenderQueueJob {
   bytes: number | null;
   frames: number | null;
   error: string | null;
+  /** Real audio cues mixed into the exported file. */
+  audioCues?: number | undefined;
   /** Id of another job that must finish first. */
   dependsOn: string | null;
   log: string[];

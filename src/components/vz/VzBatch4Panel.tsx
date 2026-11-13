@@ -28,7 +28,7 @@ import {
   type B4Context,
   type Vz4Result,
 } from "@/lib/vz-batch4/context";
-import { hasVz4Handler, jobBlob, runNextQueueJob, runVz4 } from "@/lib/vz-batch4/run";
+import { hasVz4Handler, loadJobBlob, runNextQueueJob, runVz4 } from "@/lib/vz-batch4/run";
 import { recoverInterruptedJobs } from "@/lib/vz-batch4/run";
 import { getAllAnimProjects } from "@/lib/animation-studio/store";
 
@@ -55,6 +55,7 @@ export function VzBatch4Panel({ initialFeatureId, projectId }: { initialFeatureI
   const [file, setFile] = useState<{ name: string; size: number; text?: string; dataUrl?: string } | null>(null);
   const [applyNote, setApplyNote] = useState<string | null>(null);
   const [queueProgress, setQueueProgress] = useState<string | null>(null);
+  const [storedBlobs, setStoredBlobs] = useState<Record<string, boolean>>({});
   const fileInput = useRef<HTMLInputElement | null>(null);
   const activeRef = useRef("");
 
@@ -118,6 +119,28 @@ export function VzBatch4Panel({ initialFeatureId, projectId }: { initialFeatureI
       window.removeEventListener("storage", onStorage);
     };
   }, [load, projectId, reloadActive]);
+
+  /* Renders are stored in IndexedDB, so finished jobs remain downloadable after a reload. */
+  useEffect(() => {
+    let cancelled = false;
+    const done = (ctx?.renderQueue ?? []).filter((job) => job.status === "done");
+    if (!done.length) return;
+    void (async () => {
+      const found: Record<string, boolean> = {};
+      for (const job of done) found[job.id] = (await loadJobBlob(job.id)) !== null;
+      if (!cancelled) setStoredBlobs((prev) => ({ ...prev, ...found }));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [ctx]);
+
+  const downloadJob = async (jobId: string, name: string) => {
+    const blob = await loadJobBlob(jobId);
+    if (!blob) return;
+    downloadAny(blob, `${name}.webm`);
+    setStoredBlobs((prev) => ({ ...prev, [jobId]: true }));
+  };
 
   useEffect(() => {
     if (!initialFeatureId) return;
@@ -421,7 +444,7 @@ export function VzBatch4Panel({ initialFeatureId, projectId }: { initialFeatureI
               {queue.length ? (
                 <ul className="space-y-0.5">
                   {queue.map((job) => {
-                    const blob = jobBlob(job.id);
+                    const blob = storedBlobs[job.id] === true;
                     const tone =
                       job.status === "done"
                         ? "text-emerald-200"
@@ -436,6 +459,7 @@ export function VzBatch4Panel({ initialFeatureId, projectId }: { initialFeatureI
                         <span className={`shrink-0 ${tone}`}>
                           {job.status}
                           {job.status === "done" ? ` · ${formatBytes(job.bytes)}` : null}
+                          {job.status === "done" ? (job.audioCues ? ` · ${job.audioCues} cue(s)` : " · silent") : null}
                           {job.status === "running" ? ` · ${job.progress ?? 0}%` : null}
                           {job.status === "failed" ? ` · ${job.error ?? "failed"}` : null}
                         </span>
@@ -443,12 +467,8 @@ export function VzBatch4Panel({ initialFeatureId, projectId }: { initialFeatureI
                           <button
                             type="button"
                             disabled={!blob}
-                            title={
-                              blob
-                                ? "Download the encoded WebM"
-                                : "That encoded file was in a previous session; run the queue again to download it"
-                            }
-                            onClick={() => blob && downloadAny(blob, `${job.sceneName}.webm`)}
+                            title={blob ? "Download the stored WebM" : "No stored file for this job; run the queue again"}
+                            onClick={() => void downloadJob(job.id, job.sceneName)}
                             className="flex shrink-0 items-center gap-1 rounded border border-emerald-400/30 px-1.5 py-0.5 text-emerald-200 disabled:border-white/10 disabled:text-white/30"
                           >
                             <Download className="h-2.5 w-2.5" /> WebM

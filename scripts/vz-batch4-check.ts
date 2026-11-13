@@ -324,6 +324,42 @@ check("S1573 converts subtitles", typeof subTool.file?.body === "string" && subT
 const importTool = await runVz4("S1553", ctx, project, { text: JSON.stringify({ meta: { name: "Imported", fps: 24, id: "x" }, scenes: [{ id: "s", name: "S", shots: [] }] }) });
 check("S1553 accepts a project JSON", importTool.summary.includes("1 scene"), importTool.summary);
 
+/* ── audio planning for exports ───────────────────────────────────────── */
+
+const { planSceneAudio, sceneStartTime } = await import("../src/lib/vz-batch4/audio-mix");
+const audioProject = cloneProject(fixture as unknown as Parameters<typeof cloneProject>[0]);
+audioProject.assets.push({ id: "aud1", kind: "audio", name: "line.wav", data: "data:audio/wav;base64,AAAA", tags: [], createdAt: 0 });
+audioProject.audioCues = [
+  { id: "a1", kind: "dialogue", name: "Line", start: 0.5, duration: 2, assetId: "aud1", characterId: null, transcript: "", mouthTrack: [], volume: 0.5, trimStart: 0.25 },
+  { id: "a2", kind: "music", name: "Muted", start: 1, duration: 2, assetId: "aud1", characterId: null, transcript: "", mouthTrack: [], muted: true },
+  { id: "a3", kind: "sfx", name: "No asset", start: 1, duration: 1, assetId: null, characterId: null, transcript: "", mouthTrack: [] },
+  { id: "a4", kind: "music", name: "Later", start: 8, duration: 2, assetId: "aud1", characterId: null, transcript: "", mouthTrack: [] },
+  { id: "a5", kind: "music", name: "Crosses end", start: 2, duration: 3, assetId: "aud1", characterId: null, transcript: "", mouthTrack: [] },
+] as unknown as typeof audioProject.audioCues;
+const plan = planSceneAudio(audioProject, 0, 3);
+const planned = new Map(plan.map((cue) => [cue.cueId, cue]));
+check(
+  "audio plan keeps only audible in-scene cues",
+  plan.length === 2 && planned.has("a1") && planned.has("a5"),
+  [...planned.keys()].join(","),
+);
+check(
+  "audio plan clips a cue at the scene end",
+  Math.abs((planned.get("a5")?.playFor ?? 0) - 1) < 0.001 && planned.get("a5")?.at === 2,
+  JSON.stringify(planned.get("a5")),
+);
+check(
+  "audio plan carries source trim and volume",
+  Math.abs((planned.get("a1")?.offset ?? 0) - 0.25) < 0.001 && planned.get("a1")?.gain === 0.5,
+  JSON.stringify(planned.get("a1")),
+);
+const firstSceneDuration = audioProject.scenes[0]!.shots.reduce((sum, item) => sum + Math.max(0, item.duration), 0);
+check(
+  "scene start sums earlier scenes",
+  Math.abs(sceneStartTime(audioProject, "scene_2") - firstSceneDuration) < 0.001 && firstSceneDuration > 0,
+  `${sceneStartTime(audioProject, "scene_2")} vs ${firstSceneDuration}`,
+);
+
 /* ── specific real math checks ────────────────────────────────────────── */
 
 const continuity = await runVz4("S1460", ctx, project);

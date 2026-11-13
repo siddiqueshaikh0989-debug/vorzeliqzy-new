@@ -10,6 +10,7 @@
 import type { AnimProject, RenderQueueJob } from "../animation-studio/types";
 import { getAllAnimProjects } from "../animation-studio/store";
 import { renderSceneToWebm, supportedVideoMime } from "../animation-studio/export-video";
+import { planSceneAudio, sceneStartTime } from "./audio-mix";
 import {
   type B4Context,
   type Vz4Options,
@@ -123,6 +124,7 @@ export interface JobRunOutcome {
   width: number;
   height: number;
   missing: string[];
+  audioCues: number;
 }
 
 /** Encode one queued job from the project's real scene shots. */
@@ -142,11 +144,23 @@ export async function runQueueJob(
   const fps = Math.min(60, Math.max(1, Math.round(job.fps || 24)));
   const width = Math.min(3840, Math.max(16, Math.round(job.width || 1280)));
   const height = Math.min(2160, Math.max(16, Math.round(job.height || 720)));
+  const sceneStart = sceneStartTime(project, scene.id);
+  const sceneLength = shots.reduce((sum, shot) => sum + shot.duration, 0);
+  const audio = planSceneAudio(project, sceneStart, sceneLength).map((cue) => ({
+    data: cue.data,
+    at: cue.at,
+    offset: cue.offset,
+    playFor: cue.playFor,
+    gain: cue.gain,
+    fadeIn: cue.fadeIn,
+    fadeOut: cue.fadeOut,
+  }));
   const result = await renderSceneToWebm({
     shots,
     fps,
     width,
     height,
+    audio,
     ...(onProgress ? { onProgress } : {}),
   });
   return result;

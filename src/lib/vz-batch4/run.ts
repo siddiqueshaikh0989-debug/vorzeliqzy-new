@@ -21,6 +21,8 @@ import {
 } from "./farm";
 
 export { recoverInterruptedJobs } from "./farm";
+
+import { loadRenderBlob, saveRenderBlob } from "./render-store";
 import { INTEROP } from "./interop";
 
 type Handler = (ctx: B4Context, project: AnimProject, opts: Vz4Options) => Vz4Result | Promise<Vz4Result>;
@@ -128,9 +130,21 @@ export async function runNextQueueJob(
       entry.finishedAt = Date.now();
       entry.bytes = outcome.blob.size;
       entry.frames = outcome.frames;
-      entry.log.push(`encoded ${outcome.frames} frames · ${outcome.blob.size} bytes`, check.ok ? "verified" : `verification failed: ${check.reason}`);
+      entry.audioCues = outcome.audioCues;
+      entry.log.push(
+        `encoded ${outcome.frames} frames · ${outcome.blob.size} bytes`,
+        outcome.audioCues ? `${outcome.audioCues} audio cue(s) mixed` : "no audio cues in this scene",
+        check.ok ? "verified" : `verification failed: ${check.reason}`,
+      );
     });
     if (finished) Object.assign(live, finished);
+    /* Bytes go to IndexedDB so the render survives a reload. */
+    const stored = await saveRenderBlob(live.id, outcome.blob);
+    if (!stored) {
+      patchJob(projectId, live.id, (entry) => {
+        entry.log.push("file kept in memory only (IndexedDB unavailable)");
+      });
+    }
   } catch (error) {
     const message = (error as Error).message;
     patchJob(projectId, live.id, (entry) => {
@@ -154,6 +168,15 @@ export async function runNextQueueJob(
 /** Output blob for a finished job, when it is still in this session. */
 export function jobBlob(jobId: string): Blob | null {
   return JOB_BLOBS.get(jobId) ?? null;
+}
+
+/** Output blob for a finished job, from memory or from IndexedDB after a reload. */
+export async function loadJobBlob(jobId: string): Promise<Blob | null> {
+  const cached = JOB_BLOBS.get(jobId);
+  if (cached) return cached;
+  const stored = await loadRenderBlob(jobId);
+  if (stored) cacheJobBlob(jobId, stored);
+  return stored;
 }
 
 export type { Vz4Result, Vz4Options, B4Context };

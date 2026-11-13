@@ -3,9 +3,10 @@
  *
  * Draws the scene's shot images into a canvas at the project frame rate and
  * records that canvas with MediaRecorder, so "Render scene" produces an actual
- * playable video file of the frames the studio can show today. It does not
- * bake character rigs, VFX nodes or audio yet — callers must say so; nothing
- * here pretends to render what it cannot draw.
+ * playable video file of the frames the studio can show today. Real audio cues
+ * can be mixed in through `audio`; undecodable cues are skipped rather than
+ * replaced with silence tones. It does not bake character rigs or VFX nodes —
+ * callers must say so; nothing here pretends to render what it cannot draw.
  */
 
 export interface RenderShot {
@@ -16,11 +17,28 @@ export interface RenderShot {
   image: string | null;
 }
 
+export interface RenderAudioCue {
+  /** Data URL of the audio source. */
+  data: string;
+  /** Seconds from the start of the render to begin playback. */
+  at: number;
+  /** Seconds into the source to start from. */
+  offset: number;
+  /** Seconds of source to play. */
+  playFor: number;
+  /** 0–1.5 volume multiplier. */
+  gain: number;
+  fadeIn?: number | undefined;
+  fadeOut?: number | undefined;
+}
+
 export interface RenderRequest {
   shots: RenderShot[];
   fps: number;
   width: number;
   height: number;
+  /** Real cues to mix into the recording. */
+  audio?: RenderAudioCue[] | undefined;
   /** 0–1, called on every drawn frame. */
   onProgress?: (progress: number) => void;
   /** Aborts between frames when it returns true. */
@@ -36,6 +54,8 @@ export interface RenderResult {
   height: number;
   /** Shots that had no image and were drawn as a labelled slate. */
   missing: string[];
+  /** Real audio cues mixed into the recording. */
+  audioCues: number;
 }
 
 /** Best WebM codec this browser can actually record, or null when none can. */
@@ -122,6 +142,98 @@ function drawSlate(
   ctx.textAlign = "start";
 }
 
+type AudioContextCtor = typeof AudioContext;
+
+interface SceneAudioMix {
+  track: MediaStreamTrack | null;
+  /** Schedule every decoded cue, `delay` seconds from now. */
+  start: (delay: number) => void;
+  close: () => void;
+  /** Cues that decoded and will play. */
+  cues: number;
+}
+
+/**
+ * Decode the requested cues and build a single audio track for the recorder.
+ * A cue that fails to decode is dropped, never replaced with a tone.
+ */
+async function buildSceneAudio(cues: RenderAudioCue[]): Promise<SceneAudioMix | null> {
+  if (cues.length === 0) return null;
+  const ctor: AudioContextCtor | undefined =
+    typeof AudioContext !== "undefined"
+      ? AudioContext
+      : ((window as unknown as { webkitAudioContext?: AudioContextCtor }).webkitAudioContext ?? undefined);
+  if (!ctor) return null;
+  let context: AudioContext;
+  try {
+    context = new ctor();
+  } catch {
+    return null;
+  }
+  try {
+    await context.resume();
+  } catch {
+    /* suspended is fine; start() schedules from currentTime */
+  }
+  const destination = context.createMediaStreamDestination();
+  const decoded: Array<{ buffer: AudioBuffer; at: number; offset: number; playFor: number; gain: number; fadeIn: number; fadeOut: number }> = [];
+  for (const cue of cues) {
+    try {
+      const response = await fetch(cue.data);
+      const bytes = await response.arrayBuffer();
+      const buffer = await context.decodeAudioData(bytes);
+      decoded.push({
+        buffer,
+        at: Math.max(0, cue.at),
+        offset: Math.max(0, cue.offset),
+        playFor: Math.max(0.02, cue.playFor),
+        gain: Math.min(1.5, Math.max(0, cue.gain)),
+        fadeIn: Math.max(0, cue.fadeIn ?? 0),
+        fadeOut: Math.max(0, cue.fadeOut ?? 0),
+      });
+    } catch {
+      /* undecodable or unreachable source: skip it */
+    }
+  }
+
+  return {
+    track: destination.stream.getAudioTracks()[0] ?? null,
+    cues: decoded.length,
+    start: (delay: number) => {
+      const base = context.currentTime + delay;
+      for (const item of decoded) {
+        const offset = Math.min(item.offset, Math.max(0, item.buffer.duration - 0.02));
+        const playFor = Math.min(item.playFor, Math.max(0.02, item.buffer.duration - offset));
+        if (playFor < 0.02) continue;
+        const source = context.createBufferSource();
+        source.buffer = item.buffer;
+        const gain = context.createGain();
+        const level = item.gain;
+        const startAt = base + item.at;
+        const endAt = startAt + playFor;
+        gain.gain.setValueAtTime(level, startAt);
+        if (item.fadeIn > 0) {
+          gain.gain.setValueAtTime(0, startAt);
+          gain.gain.linearRampToValueAtTime(level, startAt + Math.min(item.fadeIn, playFor));
+        }
+        if (item.fadeOut > 0) {
+          gain.gain.setValueAtTime(level, Math.max(startAt, endAt - Math.min(item.fadeOut, playFor)));
+          gain.gain.linearRampToValueAtTime(0, endAt);
+        }
+        source.connect(gain).connect(destination);
+        source.start(startAt, offset, playFor);
+      }
+    },
+    close: () => {
+      try {
+        void context.close();
+      } catch {
+        /* already closed */
+      }
+    },
+  };
+}
+
 /**
  * Render the scene to a WebM blob. Frames are drawn in real time because
  * MediaRecorder timestamps by wall clock; a 4 s scene takes about 4 s.
@@ -156,7 +268,10 @@ export async function renderSceneToWebm(request: RenderRequest): Promise<RenderR
     throw new Error("This browser gave no 2D canvas context for rendering");
   }
 
+  /* Real cue audio, mixed before the recorder opens so it starts on frame 1. */
+  const audioMix = await buildSceneAudio(request.audio ?? []);
   const stream = canvas.captureStream(fps);
+  if (audioMix?.track) stream.addTrack(audioMix.track);
   const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6_000_000 });
   const chunks: Blob[] = [];
   recorder.ondataavailable = (event) => {
@@ -191,6 +306,7 @@ export async function renderSceneToWebm(request: RenderRequest): Promise<RenderR
 
     draw(0);
     recorder.start(250);
+    audioMix?.start(0.05);
     const startedAt = performance.now();
 
     await new Promise<void>((resolve) => {
@@ -217,6 +333,7 @@ export async function renderSceneToWebm(request: RenderRequest): Promise<RenderR
     await stopped;
   } finally {
     if (raf) cancelAnimationFrame(raf);
+    audioMix?.close();
     stream.getTracks().forEach((track) => track.stop());
     canvas.remove();
   }
@@ -226,7 +343,7 @@ export async function renderSceneToWebm(request: RenderRequest): Promise<RenderR
   /* captureStream(fps) samples the canvas at this rate, so this is the frame
      budget of the file — not the number of rAF draw calls. */
   const frames = Math.max(1, Math.round(total * fps));
-  return { blob, mimeType, frames, duration: total, width, height, missing };
+  return { blob, mimeType, frames, duration: total, width, height, missing, audioCues: audioMix?.cues ?? 0 };
 }
 
 /** Trigger a browser download for a rendered blob. */
