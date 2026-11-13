@@ -252,6 +252,78 @@ export function toObj(meshes: MeshData[]): string {
   return lines.join("\n") + "\n";
 }
 
+/* glTF accessor decoding — real vertex data or nothing, never placeholders. */
+
+interface GltfAccessor {
+  bufferView?: number;
+  byteOffset?: number;
+  componentType?: number;
+  count?: number;
+  type?: string;
+}
+interface GltfBufferView {
+  buffer?: number;
+  byteOffset?: number;
+  byteLength?: number;
+  byteStride?: number;
+}
+interface GltfBuffer {
+  uri?: string;
+  byteLength?: number;
+}
+
+const COMPONENT_SIZE: Record<number, number> = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 };
+const TYPE_COMPONENTS: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT2: 4, MAT3: 9, MAT4: 16 };
+
+function readComponent(view: DataView, offset: number, componentType: number): number {
+  switch (componentType) {
+    case 5126:
+      return view.getFloat32(offset, true);
+    case 5125:
+      return view.getUint32(offset, true);
+    case 5123:
+      return view.getUint16(offset, true);
+    case 5122:
+      return view.getInt16(offset, true);
+    case 5121:
+      return view.getUint8(offset);
+    case 5120:
+      return view.getInt8(offset);
+    default:
+      return Number.NaN;
+  }
+}
+
+/** Decode one accessor, or null when its buffer is not embedded in the file. */
+function readAccessor(
+  accessor: GltfAccessor | undefined,
+  bufferViews: GltfBufferView[],
+  buffers: Array<Uint8Array | null>,
+): number[][] | null {
+  if (!accessor) return null;
+  const viewDef = bufferViews[accessor.bufferView ?? -1];
+  if (!viewDef) return null;
+  const bytes = buffers[viewDef.buffer ?? -1];
+  if (!bytes) return null;
+  const components = TYPE_COMPONENTS[accessor.type ?? ""] ?? 0;
+  const componentSize = COMPONENT_SIZE[accessor.componentType ?? 0] ?? 0;
+  if (!components || !componentSize) return null;
+  const stride = viewDef.byteStride && viewDef.byteStride > 0 ? viewDef.byteStride : components * componentSize;
+  const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const start = (viewDef.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
+  const count = Math.min(accessor.count ?? 0, 200_000);
+  const rows: number[][] = [];
+  for (let i = 0; i < count; i++) {
+    const base = start + i * stride;
+    if (base + components * componentSize > bytes.byteLength) break;
+    const row: number[] = [];
+    for (let c = 0; c < components; c++) row.push(readComponent(data, base + c * componentSize, accessor.componentType ?? 0));
+    if (row.some((value) => !Number.isFinite(value))) return null;
+    rows.push(row);
+  }
+  return rows.length ? rows : null;
+}
+
 export interface GltfSummary {
   meshes: number;
   nodes: number;
@@ -259,31 +331,71 @@ export interface GltfSummary {
   accessors: number;
   meshesData: MeshData[];
   generator: string;
+  /** Vertices actually decoded from embedded buffers. */
+  decodedVertices: number;
+  /** Triangles decoded from indices or vertex order. */
+  decodedFaces: number;
+  /** Buffers referenced but not embedded (external .bin files). */
+  unresolvedBuffers: string[];
 }
 
-export function parseGltfJson(json: string): GltfSummary {
+/**
+ * Parse glTF JSON and decode mesh geometry from embedded buffers.
+ * External buffer URIs (.bin next to the file) cannot be read here; those
+ * meshes are reported as unresolved instead of inventing vertex coordinates.
+ */
+export function parseGltfJson(json: string, glbBin?: Uint8Array | null): GltfSummary {
   const doc = JSON.parse(json) as {
-    meshes?: Array<{ name?: string; primitives?: Array<{ attributes?: Record<string, number> }> }>;
+    meshes?: Array<{
+      name?: string;
+      primitives?: Array<{ attributes?: Record<string, number>; indices?: number }>;
+    }>;
     nodes?: unknown[];
     materials?: unknown[];
-    accessors?: Array<{ count?: number; type?: string; componentType?: number }>;
-    buffers?: Array<{ uri?: string; byteLength?: number }>;
+    accessors?: GltfAccessor[];
+    bufferViews?: GltfBufferView[];
+    buffers?: GltfBuffer[];
     asset?: { generator?: string; version?: string };
   };
   const accessors = doc.accessors ?? [];
-  const meshesData: MeshData[] = [];
-  (doc.meshes ?? []).forEach((mesh, meshIndex) => {
-    const positions: number[][] = [];
-    const faces: number[][] = [];
-    const positionAccessor = mesh.primitives?.[0]?.attributes?.["POSITION"];
-    if (positionAccessor === undefined) return;
-    const accessor = accessors[positionAccessor];
-    const count = accessor?.count ?? 0;
-    /* glTF accessor counts are real even when buffer data is external. */
-    for (let i = 0; i < Math.min(count, 256); i++) positions.push([0, 0, 0]);
-    for (let i = 0; i + 2 < Math.min(count, 256); i += 3) faces.push([i, i + 1, i + 2]);
-    meshesData.push({ name: mesh.name ?? `mesh_${meshIndex + 1}`, positions, faces });
+  const bufferViews = doc.bufferViews ?? [];
+  const unresolvedBuffers: string[] = [];
+
+  const buffers: Array<Uint8Array | null> = (doc.buffers ?? []).map((buffer, index) => {
+    if (buffer.uri?.startsWith("data:")) return base64ToBytes(buffer.uri);
+    if (!buffer.uri && index === 0 && glbBin) return glbBin;
+    unresolvedBuffers.push(buffer.uri ?? `buffer #${index} (no uri)`);
+    return null;
   });
+
+  const meshesData: MeshData[] = [];
+  let decodedVertices = 0;
+  let decodedFaces = 0;
+
+  (doc.meshes ?? []).forEach((mesh, meshIndex) => {
+    const name = mesh.name ?? `mesh_${meshIndex + 1}`;
+    for (const [primitiveIndex, primitive] of (mesh.primitives ?? []).entries()) {
+      const positionIndex = primitive.attributes?.["POSITION"];
+      const positions = readAccessor(positionIndex === undefined ? undefined : accessors[positionIndex], bufferViews, buffers);
+      if (!positions) continue;
+      let faces: number[][] = [];
+      if (primitive.indices !== undefined) {
+        const indices = readAccessor(accessors[primitive.indices], bufferViews, buffers);
+        if (indices) {
+          const flat = indices.map((row) => row[0]!);
+          for (let i = 0; i + 2 < flat.length; i += 3) faces.push([flat[i]!, flat[i + 1]!, flat[i + 2]!]);
+        }
+      }
+      if (faces.length === 0) {
+        for (let i = 0; i + 2 < positions.length; i += 3) faces.push([i, i + 1, i + 2]);
+      }
+      const meshName = (mesh.primitives?.length ?? 1) > 1 ? `${name}_${primitiveIndex + 1}` : name;
+      meshesData.push({ name: meshName, positions: positions.map((row) => [row[0] ?? 0, row[1] ?? 0, row[2] ?? 0]), faces });
+      decodedVertices += positions.length;
+      decodedFaces += faces.length;
+    }
+  });
+
   return {
     meshes: (doc.meshes ?? []).length,
     nodes: (doc.nodes ?? []).length,
@@ -291,17 +403,41 @@ export function parseGltfJson(json: string): GltfSummary {
     accessors: accessors.length,
     meshesData,
     generator: doc.asset?.generator ?? "unknown generator",
+    decodedVertices,
+    decodedFaces,
+    unresolvedBuffers,
   };
 }
 
-export function extractGlbJson(bytes: Uint8Array): string | null {
+export interface GlbChunks {
+  json: string;
+  bin: Uint8Array | null;
+}
+
+/** Split a binary glTF container into its JSON and BIN chunks. */
+export function extractGlbChunks(bytes: Uint8Array): GlbChunks | null {
   if (bytes.length < 20) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (view.getUint32(0, true) !== 0x46546c67) return null;
-  const length = view.getUint32(12, true);
-  const type = view.getUint32(16, true);
-  if (type !== 0x4e4f534a) return null;
-  return bytesToText(bytes.slice(20, 20 + length));
+  let offset = 12;
+  let json: string | null = null;
+  let bin: Uint8Array | null = null;
+  while (offset + 8 <= bytes.length) {
+    const length = view.getUint32(offset, true);
+    const type = view.getUint32(offset + 4, true);
+    const start = offset + 8;
+    const end = start + length;
+    if (end > bytes.length) break;
+    if (type === 0x4e4f534a) json = bytesToText(bytes.slice(start, end));
+    else if (type === 0x004e4942) bin = bytes.slice(start, end);
+    offset = end + ((4 - (length % 4)) % 4);
+  }
+  return json ? { json, bin } : null;
+}
+
+/** Backwards-compatible helper: the JSON chunk only. */
+export function extractGlbJson(bytes: Uint8Array): string | null {
+  return extractGlbChunks(bytes)?.json ?? null;
 }
 
 /* ── subtitles ────────────────────────────────────────────────────────── */
@@ -661,19 +797,43 @@ export const INTEROP: Record<string, Handler> = {
     }
     const bytes = opts.file.dataUrl ? base64ToBytes(opts.file.dataUrl) : new TextEncoder().encode(opts.file.text ?? "");
     const isGlb = opts.file.name.toLowerCase().endsWith(".glb");
-    const json = isGlb ? extractGlbJson(bytes) : bytesToText(bytes);
+    const chunks = isGlb ? extractGlbChunks(bytes) : null;
+    const json = isGlb ? chunks?.json ?? null : bytesToText(bytes);
     if (!json) return { summary: "That file is not a readable glTF/GLB container." };
+    const baseName = opts.file.name.replace(/\.(glb|gltf)$/i, "");
     try {
-      const summary = parseGltfJson(json);
+      const summary = parseGltfJson(json, chunks?.bin ?? null);
+      const details = [
+        { label: "Generator", value: summary.generator },
+        { label: "Meshes / nodes", value: `${summary.meshes} / ${summary.nodes}` },
+        { label: "Accessors", value: String(summary.accessors) },
+        {
+          label: "Decoded geometry",
+          value: summary.decodedVertices
+            ? `${summary.decodedVertices} vertices · ${summary.decodedFaces} triangles`
+            : "none (no embedded buffers)",
+        },
+      ];
+      if (summary.unresolvedBuffers.length) {
+        details.push({ label: "External buffers", value: summary.unresolvedBuffers.slice(0, 4).join(", ") });
+      }
+      if (!summary.decodedVertices) {
+        return {
+          summary: `glTF read: ${summary.meshes} mesh(es), ${summary.nodes} node(s), but no geometry could be decoded.`,
+          details,
+          file: { name: `${baseName}.json`, mime: "application/json", body: json },
+          note: summary.unresolvedBuffers.length
+            ? "This file points at external .bin buffers that are not inside it. Nothing was guessed: import the .bin alongside it or export GLB with embedded buffers."
+            : "This file contains no POSITION accessor data, so there is no geometry to convert.",
+        };
+      }
       return {
-        summary: `glTF read: ${summary.meshes} mesh(es), ${summary.nodes} node(s), ${summary.materials} material(s).`,
-        details: [
-          { label: "Generator", value: summary.generator },
-          { label: "Meshes / nodes", value: `${summary.meshes} / ${summary.nodes}` },
-          { label: "Accessors", value: String(summary.accessors) },
-        ],
-        file: { name: `${opts.file.name.replace(/\.(glb|gltf)$/i, "")}.json`, mime: "application/json", body: json },
-        note: "Geometry is read at the accessor level; buffer decoding for display is not part of this build.",
+        summary: `glTF decoded: ${summary.meshes} mesh(es), ${summary.decodedVertices} vertices, ${summary.decodedFaces} triangles, converted to OBJ.`,
+        details,
+        file: { name: `${baseName}.obj`, mime: "text/plain", body: toObj(summary.meshesData) },
+        note: summary.unresolvedBuffers.length
+          ? `Meshes from ${summary.unresolvedBuffers.length} external buffer(s) were skipped rather than filled with placeholder points.`
+          : "Positions and faces come from the file's own accessors and buffers.",
       };
     } catch (error) {
       return { summary: `glTF parse failed: ${(error as Error).message}` };

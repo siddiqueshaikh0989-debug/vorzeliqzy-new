@@ -9,7 +9,18 @@ import { readProject, writeProject } from "./context";
 import { BLOCK_REASON, DONE_IDS, vz4Status, type Vz4Status } from "./catalog";
 import type { B4Context, Vz4Options, Vz4Result } from "./context";
 import { EDITING } from "./editing";
-import { FARM, JOB_BLOBS, nextRunnableJob, runQueueJob, verifyVideoBlob } from "./farm";
+import {
+  FARM,
+  JOB_BLOBS,
+  cacheJobBlob,
+  markDeadlockedJobs,
+  nextRunnableJob,
+  recoverInterruptedJobs,
+  runQueueJob,
+  verifyVideoBlob,
+} from "./farm";
+
+export { recoverInterruptedJobs } from "./farm";
 import { INTEROP } from "./interop";
 
 type Handler = (ctx: B4Context, project: AnimProject, opts: Vz4Options) => Vz4Result | Promise<Vz4Result>;
@@ -61,52 +72,82 @@ export interface QueueRunResult {
  * Encode the next runnable job of a project and persist its real metadata.
  * Returns null when the queue has nothing runnable.
  */
+/** Write one job back onto the newest stored project, never a stale snapshot. */
+function patchJob(projectId: string, jobId: string, mutate: (job: RenderQueueJob) => void): RenderQueueJob | null {
+  const latest = readProject(projectId);
+  if (!latest) return null;
+  const job = (latest.renderQueue ?? []).find((entry) => entry.id === jobId);
+  if (!job) return null;
+  mutate(job);
+  writeProject(latest);
+  return job;
+}
+
 export async function runNextQueueJob(
   projectId: string,
   onProgress?: (job: RenderQueueJob, progress: number) => void,
 ): Promise<QueueRunResult | null> {
   const project = readProject(projectId);
   if (!project) return null;
+
+  /* Requeue jobs orphaned by a reload, and fail jobs whose dependency died. */
+  if (recoverInterruptedJobs(project)) writeProject(project);
+
   const job = nextRunnableJob(project);
   if (!job) return null;
 
-  const live = project.renderQueue?.find((entry) => entry.id === job.id);
+  const live = patchJob(projectId, job.id, (entry) => {
+    entry.status = "running";
+    entry.progress = 0;
+    entry.startedAt = Date.now();
+    entry.error = null;
+    entry.attempts += 1;
+    entry.log.push(`run #${entry.attempts} started`);
+  });
   if (!live) return null;
-  live.status = "running";
-  live.progress = 0;
-  live.startedAt = Date.now();
-  live.error = null;
-  live.attempts += 1;
-  live.log.push(`run #${live.attempts} started`);
-  writeProject(project);
 
+  let lastWritten = -1;
   try {
     const outcome = await runQueueJob(project, live, (progress) => {
       live.progress = Math.round(progress * 100);
       onProgress?.(live, progress);
+      /* Heartbeat so a reload shows near-real progress and stale runs are visible. */
+      if (live.progress >= lastWritten + 25) {
+        lastWritten = live.progress - (live.progress % 25);
+        patchJob(projectId, live.id, (entry) => {
+          entry.progress = live.progress;
+          entry.startedAt = live.startedAt;
+        });
+      }
     });
-    JOB_BLOBS.set(live.id, outcome.blob);
+    cacheJobBlob(live.id, outcome.blob);
     const check = verifyVideoBlob(outcome.blob);
-    live.status = "done";
-    live.progress = 100;
-    live.finishedAt = Date.now();
-    live.bytes = outcome.blob.size;
-    live.frames = outcome.frames;
-    live.log.push(`encoded ${outcome.frames} frames · ${outcome.blob.size} bytes`, check.ok ? "verified" : `verification failed: ${check.reason}`);
+    const finished = patchJob(projectId, live.id, (entry) => {
+      entry.status = "done";
+      entry.progress = 100;
+      entry.finishedAt = Date.now();
+      entry.bytes = outcome.blob.size;
+      entry.frames = outcome.frames;
+      entry.log.push(`encoded ${outcome.frames} frames · ${outcome.blob.size} bytes`, check.ok ? "verified" : `verification failed: ${check.reason}`);
+    });
+    if (finished) Object.assign(live, finished);
   } catch (error) {
+    const message = (error as Error).message;
+    patchJob(projectId, live.id, (entry) => {
+      entry.status = "failed";
+      entry.progress = 0;
+      entry.finishedAt = Date.now();
+      entry.error = message;
+      entry.log.push(`failed: ${message}`);
+    });
     live.status = "failed";
-    live.progress = 0;
-    live.finishedAt = Date.now();
-    live.error = (error as Error).message;
-    live.log.push(`failed: ${live.error}`);
+    live.error = message;
+    /* Anything waiting on this job can never run now. */
+    patchJob(projectId, live.id, () => {});
+    const after = readProject(projectId);
+    if (after && markDeadlockedJobs(after)) writeProject(after);
   }
 
-  const latest = readProject(projectId);
-  if (latest) {
-    const idx = (latest.renderQueue ?? []).findIndex((entry) => entry.id === live.id);
-    if (idx >= 0) latest.renderQueue![idx] = live;
-    writeProject(latest);
-  }
   return { job: live, verified: live.status === "done", reason: live.error ?? `${live.frames ?? 0} frames` };
 }
 

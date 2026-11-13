@@ -32,7 +32,10 @@ const { VZ4_FEATURES, DONE_IDS, CONFIG_IDS, vz4Status } = await import("../src/l
 const { buildContext } = await import("../src/lib/vz-batch4/context");
 const { runVz4, implementedIds, hasVz4Handler } = await import("../src/lib/vz-batch4/run");
 const { cloneProject } = await import("../src/lib/vz-batch4/context");
-const { buildZip, detectFormat, parseObj, toObj, parseSubtitles, toSrt, parseGltfJson } = await import("../src/lib/vz-batch4/interop");
+const { buildZip, detectFormat, parseObj, toObj, parseSubtitles, toSrt, parseGltfJson, extractGlbChunks } = await import(
+  "../src/lib/vz-batch4/interop"
+);
+const { recoverInterruptedJobs, markDeadlockedJobs } = await import("../src/lib/vz-batch4/farm");
 
 type Fixture = Parameters<typeof buildContext>[0];
 
@@ -235,11 +238,82 @@ const cues = parseSubtitles("1\n00:00:01,000 --> 00:00:02,500\nHello there\n");
 check("SRT parse", cues.length === 1 && cues[0]!.text === "Hello there" && Math.abs(cues[0]!.end - 2.5) < 0.001);
 check("SRT→SRT writer", toSrt(cues).includes("00:00:01,000 --> 00:00:02,500"));
 
-const gltf = parseGltfJson(JSON.stringify({ asset: { version: "2.0", generator: "test" }, meshes: [{ name: "m", primitives: [{ attributes: { POSITION: 0 } }] }], accessors: [{ count: 9, type: "VEC3" }], nodes: [{}], materials: [{}] }));
-check("glTF parse", gltf.meshes === 1 && gltf.nodes === 1 && gltf.accessors === 1, `${gltf.meshes}/${gltf.nodes}`);
+/* Real glTF: a triangle whose positions and indices live in an embedded buffer. */
+const positions = new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]);
+const indices = new Uint16Array([0, 1, 2]);
+const gltfBytes = new Uint8Array(44);
+gltfBytes.set(new Uint8Array(positions.buffer), 0);
+gltfBytes.set(new Uint8Array(indices.buffer), 36);
+const gltfB64 = Buffer.from(gltfBytes).toString("base64");
+const triangleDoc = {
+  asset: { version: "2.0", generator: "check-fixture" },
+  buffers: [{ uri: `data:application/octet-stream;base64,${gltfB64}`, byteLength: 44 }],
+  bufferViews: [
+    { buffer: 0, byteOffset: 0, byteLength: 36 },
+    { buffer: 0, byteOffset: 36, byteLength: 6 },
+  ],
+  accessors: [
+    { bufferView: 0, componentType: 5126, count: 3, type: "VEC3" },
+    { bufferView: 1, componentType: 5123, count: 3, type: "SCALAR" },
+  ],
+  meshes: [{ name: "tri", primitives: [{ attributes: { POSITION: 0 }, indices: 1 }] }],
+  nodes: [{}],
+  materials: [{}],
+};
+const gltf = parseGltfJson(JSON.stringify(triangleDoc));
+check("glTF parse", gltf.meshes === 1 && gltf.nodes === 1 && gltf.accessors === 2, `${gltf.meshes}/${gltf.nodes}`);
+check(
+  "glTF decodes real vertices",
+  gltf.decodedVertices === 3 && gltf.decodedFaces === 1 && gltf.meshesData[0]!.positions[1]!.join(",") === "1,0,0",
+  `${gltf.decodedVertices}v/${gltf.decodedFaces}f ${JSON.stringify(gltf.meshesData[0]?.positions)}`,
+);
+check("glTF faces come from indices", JSON.stringify(gltf.meshesData[0]!.faces[0]) === "[0,1,2]", JSON.stringify(gltf.meshesData[0]!.faces));
 
-const gltfTool = await runVz4("S1566", ctx, project, { file: { name: "box.gltf", size: 100, text: JSON.stringify({ asset: { version: "2.0" }, meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }], accessors: [{ count: 3 }], nodes: [] }) } });
-check("S1566 reads an uploaded glTF", gltfTool.summary.includes("1 mesh"), gltfTool.summary);
+const externalDoc = { ...triangleDoc, buffers: [{ uri: "tri.bin", byteLength: 44 }] };
+const external = parseGltfJson(JSON.stringify(externalDoc));
+check(
+  "glTF never invents geometry for an external buffer",
+  external.decodedVertices === 0 && external.meshesData.length === 0 && external.unresolvedBuffers.length === 1,
+  `${external.decodedVertices}v unresolved=${external.unresolvedBuffers.length}`,
+);
+
+/* GLB: JSON chunk followed by the BIN chunk, padded to 4 bytes. */
+const jsonChunk = Buffer.from(JSON.stringify({ ...triangleDoc, buffers: [{ byteLength: 44 }] }), "utf8");
+const jsonPad = Buffer.concat([jsonChunk, Buffer.alloc((4 - (jsonChunk.length % 4)) % 4, 0x20)]);
+const glbChunk = (type: number, body: Buffer) => {
+  const head = Buffer.alloc(8);
+  head.writeUInt32LE(body.length, 0);
+  head.writeUInt32LE(type, 4);
+  return Buffer.concat([head, body]);
+};
+const binPad = Buffer.concat([Buffer.from(gltfBytes), Buffer.alloc((4 - (gltfBytes.length % 4)) % 4)]);
+const glbBody = Buffer.concat([glbChunk(0x4e4f534a, jsonPad), glbChunk(0x004e4942, binPad)]);
+const glbHead = Buffer.alloc(12);
+glbHead.writeUInt32LE(0x46546c67, 0);
+glbHead.writeUInt32LE(2, 4);
+glbHead.writeUInt32LE(12 + glbBody.length, 8);
+const glb = Buffer.concat([glbHead, glbBody]);
+const chunks = extractGlbChunks(new Uint8Array(glb));
+const glbSummary = chunks ? parseGltfJson(chunks.json, chunks.bin) : null;
+check(
+  "GLB decodes from its BIN chunk",
+  !!glbSummary && glbSummary.decodedVertices === 3 && glbSummary.decodedFaces === 1,
+  glbSummary ? `${glbSummary.decodedVertices}v/${glbSummary.decodedFaces}f` : "no chunks",
+);
+
+const gltfTool = await runVz4("S1566", ctx, project, { file: { name: "tri.gltf", size: 200, text: JSON.stringify(triangleDoc) } });
+check(
+  "S1566 converts decoded glTF to OBJ",
+  gltfTool.summary.includes("3 vertices") && gltfTool.file?.name.endsWith(".obj") && String(gltfTool.file?.body).includes("v 1.000000 0.000000 0.000000"),
+  `${gltfTool.summary} → ${gltfTool.file?.name}`,
+);
+
+const gltfExternal = await runVz4("S1566", ctx, project, { file: { name: "tri.gltf", size: 200, text: JSON.stringify(externalDoc) } });
+check(
+  "S1566 refuses to fake external-buffer geometry",
+  gltfExternal.summary.includes("no geometry could be decoded") && !gltfExternal.file?.name.endsWith(".obj"),
+  gltfExternal.summary,
+);
 
 const objTool = await runVz4("S1567", ctx, project, { file: { name: "box.obj", size: 40, text: objText } });
 check("S1567 reads an uploaded OBJ", objTool.summary.includes("3 vertices"), objTool.summary);
@@ -273,6 +347,30 @@ check("queue-every-scene offers an apply", !!queue.apply, queue.summary);
 const queued = cloneProject(project);
 queue.apply?.run(queued);
 check("queue apply adds jobs", (queued.renderQueue ?? []).length === 2, `${queued.renderQueue?.length}`);
+
+const interrupted = cloneProject(queued);
+interrupted.renderQueue![0]!.status = "running";
+interrupted.renderQueue![0]!.startedAt = Date.now() - 60_000;
+check(
+  "reload requeues an interrupted job",
+  recoverInterruptedJobs(interrupted) === 1 && interrupted.renderQueue![0]!.status === "queued",
+  interrupted.renderQueue![0]!.status,
+);
+const fresh = cloneProject(queued);
+fresh.renderQueue![0]!.status = "running";
+fresh.renderQueue![0]!.startedAt = Date.now();
+check("a live run is not stolen", recoverInterruptedJobs(fresh) === 0 && fresh.renderQueue![0]!.status === "running");
+
+const deadlocked = cloneProject(queued);
+deadlocked.renderQueue![0]!.status = "failed";
+deadlocked.renderQueue![1]!.dependsOn = deadlocked.renderQueue![0]!.id;
+check(
+  "a job whose dependency failed is marked, not left queued",
+  markDeadlockedJobs(deadlocked) === 1 &&
+    deadlocked.renderQueue![1]!.status === "failed" &&
+    (deadlocked.renderQueue![1]!.error ?? "").includes("dependency"),
+  deadlocked.renderQueue![1]!.error ?? "no error",
+);
 
 const roll = await runVz4("S1458", ctx, project);
 const rolled = cloneProject(project);

@@ -30,6 +30,18 @@ const fmt = (n: number, digits = 2) => n.toFixed(digits);
 /** Output blobs for finished jobs. Metadata lives in the project; bytes do not. */
 export const JOB_BLOBS = new Map<string, Blob>();
 
+/** Keep only the most recent renders so a long session cannot grow without bound. */
+const MAX_CACHED_BLOBS = 8;
+export function cacheJobBlob(jobId: string, blob: Blob): void {
+  JOB_BLOBS.delete(jobId);
+  JOB_BLOBS.set(jobId, blob);
+  while (JOB_BLOBS.size > MAX_CACHED_BLOBS) {
+    const oldest = JOB_BLOBS.keys().next();
+    if (oldest.done) break;
+    JOB_BLOBS.delete(oldest.value);
+  }
+}
+
 export function queue(project: AnimProject): RenderQueueJob[] {
   project.renderQueue = project.renderQueue ?? [];
   return project.renderQueue;
@@ -55,6 +67,55 @@ export function nextRunnableJob(project: AnimProject): RenderQueueJob | null {
   );
 }
 
+/**
+ * A queued job waiting on a dependency that failed (directly or further up the
+ * chain) would wait forever. Mark those failed with the reason instead of
+ * leaving the queue looking empty while jobs sit in it.
+ */
+export function markDeadlockedJobs(project: AnimProject): number {
+  const jobs = project.renderQueue ?? [];
+  const byId = new Map(jobs.map((job) => [job.id, job]));
+  let changed = 0;
+  for (const job of jobs) {
+    if (job.status !== "queued" || !job.dependsOn) continue;
+    let cursor = byId.get(job.dependsOn);
+    for (let guard = 0; cursor && guard < 64; guard++) {
+      if (cursor.status === "failed" || cursor.status === "done") break;
+      cursor = cursor.dependsOn ? byId.get(cursor.dependsOn) : undefined;
+    }
+    if (cursor?.status !== "failed") continue;
+    job.status = "failed";
+    job.error = `dependency failed: ${cursor.sceneName}`;
+    job.finishedAt = Date.now();
+    job.log.push(`blocked: dependency ${cursor.id} failed`);
+    changed += 1;
+  }
+  return changed;
+}
+
+/**
+ * The encoder runs in the page, so any job left "running" by a reload or a
+ * crash will never finish. Requeue it (after a short grace period so a live
+ * run in another tab is not stolen).
+ */
+export function recoverInterruptedJobs(project: AnimProject, graceMs = 10_000): number {
+  const jobs = project.renderQueue ?? [];
+  const now = Date.now();
+  let changed = 0;
+  for (const job of jobs) {
+    if (job.status !== "running") continue;
+    const started = job.startedAt ?? 0;
+    if (now - started < graceMs) continue;
+    job.status = "queued";
+    job.progress = 0;
+    job.error = null;
+    job.log.push("requeued after an interrupted run");
+    changed += 1;
+  }
+  changed += markDeadlockedJobs(project);
+  return changed;
+}
+
 export interface JobRunOutcome {
   blob: Blob;
   frames: number;
@@ -78,11 +139,14 @@ export async function runQueueJob(
     image: resolveShotImage(project, shot)?.data ?? null,
   }));
   if (shots.length === 0) throw new Error("That scene has no shots to render");
+  const fps = Math.min(60, Math.max(1, Math.round(job.fps || 24)));
+  const width = Math.min(3840, Math.max(16, Math.round(job.width || 1280)));
+  const height = Math.min(2160, Math.max(16, Math.round(job.height || 720)));
   const result = await renderSceneToWebm({
     shots,
-    fps: job.fps,
-    width: job.width,
-    height: job.height,
+    fps,
+    width,
+    height,
     ...(onProgress ? { onProgress } : {}),
   });
   return result;
