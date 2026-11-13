@@ -2863,6 +2863,57 @@ export interface AnimProject {
   storyBible?: StoryBible;
   /** Reusable shot setups (production speed). Optional → legacy = none. */
   shotPresets?: ShotPreset[];
+  /** Batch 4: editorial markers on the project timeline. Optional → legacy = none. */
+  markers?: ProjectMarker[];
+  /** Batch 4: render queue jobs for this project. Optional → legacy = none. */
+  renderQueue?: RenderQueueJob[];
+  /** Batch 4: named cut versions (handoff points, EDL snapshots). Optional → legacy = none. */
+  cuts?: ProjectCutVersion[];
+}
+
+/** Batch 4 editorial marker (a labelled time on the project timeline). */
+export interface ProjectMarker {
+  id: string;
+  /** Seconds from the start of the project timeline. */
+  time: number;
+  label: string;
+  color: string;
+  createdAt: number;
+}
+
+/** Batch 4 render queue job. Metadata only — output blobs stay in memory. */
+export interface RenderQueueJob {
+  id: string;
+  sceneId: string;
+  sceneName: string;
+  width: number;
+  height: number;
+  fps: number;
+  status: "queued" | "running" | "done" | "failed";
+  /** 0–100 */
+  progress: number;
+  priority: number;
+  attempts: number;
+  createdAt: number;
+  startedAt: number | null;
+  finishedAt: number | null;
+  bytes: number | null;
+  frames: number | null;
+  error: string | null;
+  /** Id of another job that must finish first. */
+  dependsOn: string | null;
+  log: string[];
+}
+
+/** Batch 4 cut version: a named snapshot of the editorial state. */
+export interface ProjectCutVersion {
+  id: string;
+  label: string;
+  createdAt: number;
+  /** JSON snapshot of the scenes (shots included). */
+  scenes: string;
+  totalDuration: number;
+  shotCount: number;
 }
 
 /* ═══════ Production workflow — Story Bible (section H, lockable continuity) ═══════ */

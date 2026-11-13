@@ -53,6 +53,7 @@ import { getAllAnimProjects, getAnimProject } from "@/lib/animation-studio/store
 import { getAIStatus } from "@/lib/animation-studio/ai-availability";
 import { ANIM_FEATURE_REGISTRY } from "@/lib/animation-studio/feature-registry";
 import { VzBatch3Panel } from "@/components/vz/VzBatch3Panel";
+import { VzBatch4Panel } from "@/components/vz/VzBatch4Panel";
 import {
   downloadBlob,
   exportFileName,
@@ -215,13 +216,14 @@ const timecode = (seconds: number, fps: number) => {
     .join(":");
 };
 
-type WorkspaceId = "edit" | "animate" | "blender" | "compositing" | "ai";
+type WorkspaceId = "edit" | "animate" | "blender" | "compositing" | "pipeline" | "ai";
 
 const WORKSPACES: Array<{ id: WorkspaceId; label: string }> = [
   { id: "edit", label: "Edit" },
   { id: "animate", label: "Animate" },
   { id: "blender", label: "Blender" },
   { id: "compositing", label: "Compositing" },
+  { id: "pipeline", label: "Film & Render" },
   { id: "ai", label: "AI Director" },
 ];
 
@@ -1333,6 +1335,7 @@ export function VzStudioScreen() {
       const key = event.key.toLowerCase();
       if (key === "c") setWorkspace("compositing");
       else if (key === "e") setWorkspace("edit");
+      else if (key === "f") setWorkspace("pipeline");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -1407,6 +1410,12 @@ export function VzStudioScreen() {
           )}
 
           {workspace === "blender" && <LayersWorkspace shot={shot} />}
+
+          {workspace === "pipeline" && (
+            <div className="min-h-0 flex-1 overflow-hidden rounded-lg border border-violet-500/15 bg-[#0b0616]">
+              <VzBatch4Panel projectId={project?.id} />
+            </div>
+          )}
 
           {workspace === "ai" && <AiWorkspace onQuickTool={(id) => openCompositing(id)} />}
 
@@ -1517,7 +1526,7 @@ export function VzStudioScreen() {
         <span className="ml-auto">FPS {project?.fps ?? 24}</span>
         <span>{ANIM_FEATURE_REGISTRY.length} features in registry</span>
         <span>Workspace: {WORKSPACES.find((w) => w.id === workspace)?.label}</span>
-        <span className="hidden lg:inline">Space play · ←/→ frame · Shift+←/→ second · C compositing</span>
+        <span className="hidden lg:inline">Space play · ←/→ frame · Shift+←/→ second · C compositing · F film &amp; render</span>
       </footer>
     </div>
   );

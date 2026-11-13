@@ -16,6 +16,7 @@ import {
   Palette,
   Plus,
   Layers,
+  Film,
 } from "lucide-react";
 import { CommandPaletteLauncher } from "./CommandPalette";
 import { AICommandDock } from "./AICommandDock";
@@ -58,6 +59,13 @@ const studioLinks = [
     desc: "Scene studio, timeline & AI tools",
     icon: Clapperboard,
     color: "text-violet-400",
+  },
+  {
+    to: "/vz-batch4",
+    label: "VZ Film & Render",
+    desc: "Editing, render queue & pipeline",
+    icon: Film,
+    color: "text-cyan-300",
   },
   {
     to: "/vz-studio",
