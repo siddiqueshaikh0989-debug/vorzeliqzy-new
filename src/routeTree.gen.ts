@@ -42,6 +42,10 @@ import { Route as StoryboardRouteImport } from './routes/storyboard'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as StudiosRouteImport } from './routes/studios'
 import { Route as TemplatesRouteImport } from './routes/templates'
+import { Route as VzAnimationStudioRouteImport } from './routes/vz-animation-studio'
+import { Route as VzBatch2RouteImport } from './routes/vz-batch2'
+import { Route as VzBatch3RouteImport } from './routes/vz-batch3'
+import { Route as VzStudioRouteImport } from './routes/vz-studio'
 import { Route as AscendIndexRouteImport } from './routes/ascend/index'
 import { Route as AscendAiCoachRouteImport } from './routes/ascend/ai-coach'
 import { Route as AscendChallengesRouteImport } from './routes/ascend/challenges'
@@ -225,6 +229,26 @@ const TemplatesRoute = TemplatesRouteImport.update({
   path: '/templates',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VzAnimationStudioRoute = VzAnimationStudioRouteImport.update({
+  id: '/vz-animation-studio',
+  path: '/vz-animation-studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VzBatch2Route = VzBatch2RouteImport.update({
+  id: '/vz-batch2',
+  path: '/vz-batch2',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VzBatch3Route = VzBatch3RouteImport.update({
+  id: '/vz-batch3',
+  path: '/vz-batch3',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VzStudioRoute = VzStudioRouteImport.update({
+  id: '/vz-studio',
+  path: '/vz-studio',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AscendIndexRoute = AscendIndexRouteImport.update({
   id: '/ascend/',
   path: '/ascend/',
@@ -345,6 +369,10 @@ export interface FileRoutesByFullPath {
   '/studio': typeof StudioRoute
   '/studios': typeof StudiosRoute
   '/templates': typeof TemplatesRoute
+  '/vz-animation-studio': typeof VzAnimationStudioRoute
+  '/vz-batch2': typeof VzBatch2Route
+  '/vz-batch3': typeof VzBatch3Route
+  '/vz-studio': typeof VzStudioRoute
   '/ascend/ai-coach': typeof AscendAiCoachRoute
   '/ascend/challenges': typeof AscendChallengesRoute
   '/ascend/discover': typeof AscendDiscoverRoute
@@ -397,6 +425,10 @@ export interface FileRoutesByTo {
   '/studio': typeof StudioRoute
   '/studios': typeof StudiosRoute
   '/templates': typeof TemplatesRoute
+  '/vz-animation-studio': typeof VzAnimationStudioRoute
+  '/vz-batch2': typeof VzBatch2Route
+  '/vz-batch3': typeof VzBatch3Route
+  '/vz-studio': typeof VzStudioRoute
   '/ascend/ai-coach': typeof AscendAiCoachRoute
   '/ascend/challenges': typeof AscendChallengesRoute
   '/ascend/discover': typeof AscendDiscoverRoute
@@ -450,6 +482,10 @@ export interface FileRoutesById {
   '/studio': typeof StudioRoute
   '/studios': typeof StudiosRoute
   '/templates': typeof TemplatesRoute
+  '/vz-animation-studio': typeof VzAnimationStudioRoute
+  '/vz-batch2': typeof VzBatch2Route
+  '/vz-batch3': typeof VzBatch3Route
+  '/vz-studio': typeof VzStudioRoute
   '/ascend/ai-coach': typeof AscendAiCoachRoute
   '/ascend/challenges': typeof AscendChallengesRoute
   '/ascend/discover': typeof AscendDiscoverRoute
@@ -504,6 +540,10 @@ export interface FileRouteTypes {
     | '/studio'
     | '/studios'
     | '/templates'
+    | '/vz-animation-studio'
+    | '/vz-batch2'
+    | '/vz-batch3'
+    | '/vz-studio'
     | '/ascend/ai-coach'
     | '/ascend/challenges'
     | '/ascend/discover'
@@ -556,6 +596,10 @@ export interface FileRouteTypes {
     | '/studio'
     | '/studios'
     | '/templates'
+    | '/vz-animation-studio'
+    | '/vz-batch2'
+    | '/vz-batch3'
+    | '/vz-studio'
     | '/ascend/ai-coach'
     | '/ascend/challenges'
     | '/ascend/discover'
@@ -608,6 +652,10 @@ export interface FileRouteTypes {
     | '/studio'
     | '/studios'
     | '/templates'
+    | '/vz-animation-studio'
+    | '/vz-batch2'
+    | '/vz-batch3'
+    | '/vz-studio'
     | '/ascend/ai-coach'
     | '/ascend/challenges'
     | '/ascend/discover'
@@ -661,6 +709,10 @@ export interface RootRouteChildren {
   StudioRoute: typeof StudioRoute
   StudiosRoute: typeof StudiosRoute
   TemplatesRoute: typeof TemplatesRoute
+  VzAnimationStudioRoute: typeof VzAnimationStudioRoute
+  VzBatch2Route: typeof VzBatch2Route
+  VzBatch3Route: typeof VzBatch3Route
+  VzStudioRoute: typeof VzStudioRoute
   AscendAiCoachRoute: typeof AscendAiCoachRoute
   AscendChallengesRoute: typeof AscendChallengesRoute
   AscendDiscoverRoute: typeof AscendDiscoverRoute
@@ -905,6 +957,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TemplatesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vz-animation-studio': {
+      id: '/vz-animation-studio'
+      path: '/vz-animation-studio'
+      fullPath: '/vz-animation-studio'
+      preLoaderRoute: typeof VzAnimationStudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vz-batch2': {
+      id: '/vz-batch2'
+      path: '/vz-batch2'
+      fullPath: '/vz-batch2'
+      preLoaderRoute: typeof VzBatch2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vz-batch3': {
+      id: '/vz-batch3'
+      path: '/vz-batch3'
+      fullPath: '/vz-batch3'
+      preLoaderRoute: typeof VzBatch3RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vz-studio': {
+      id: '/vz-studio'
+      path: '/vz-studio'
+      fullPath: '/vz-studio'
+      preLoaderRoute: typeof VzStudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ascend/': {
       id: '/ascend/'
       path: '/ascend'
@@ -1105,6 +1185,10 @@ const rootRouteChildren: RootRouteChildren = {
   StudioRoute: StudioRoute,
   StudiosRoute: StudiosRoute,
   TemplatesRoute: TemplatesRoute,
+  VzAnimationStudioRoute: VzAnimationStudioRoute,
+  VzBatch2Route: VzBatch2Route,
+  VzBatch3Route: VzBatch3Route,
+  VzStudioRoute: VzStudioRoute,
   AscendAiCoachRoute: AscendAiCoachRoute,
   AscendChallengesRoute: AscendChallengesRoute,
   AscendDiscoverRoute: AscendDiscoverRoute,
