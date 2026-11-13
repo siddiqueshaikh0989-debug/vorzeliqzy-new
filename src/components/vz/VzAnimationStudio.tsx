@@ -381,7 +381,7 @@ function LeftPanel({
     { icon: Layers, label: "My Library" },
     { icon: Star, label: "Favorites" },
   ];
-  const assetCount = project ? String(project.characters + project.assets + project.audio) : "128";
+  const assetCount = project ? String(project.characters + project.assets + project.audio) : "—";
   const sceneRows =
     project && project.scenes.length > 0
       ? project.scenes.slice(0, 3).map((s) => ({
@@ -497,7 +497,7 @@ function LeftPanel({
   );
 }
 
-function Stage({ scene, tracks }: { scene: SceneLite | undefined; tracks: TrackRow[] }) {
+function Stage({ scene, tracks, fps }: { scene: SceneLite | undefined; tracks: TrackRow[]; fps: number }) {
   const duration = Math.max(1, scene?.duration ?? 30);
   const playhead = Math.min(12, duration);
   const progress = (playhead / duration) * 100;
@@ -590,7 +590,7 @@ function Stage({ scene, tracks }: { scene: SceneLite | undefined; tracks: TrackR
               <Icon className="h-3 w-3" />
             </IconButton>
           ))}
-          <span className="ml-auto text-[9px] text-white/35">30 FPS</span>
+          <span className="ml-auto text-[9px] text-white/35">{fps} FPS</span>
         </div>
 
         <div className="flex">
@@ -868,15 +868,20 @@ function MobileScreen({
         </div>
 
         {/* scenes + quick tools (full-screen app only, fills the column) */}
-        {!framed && scenes && scenes.length > 0 && (
+        {!framed && (
           <>
             <div className="mt-2 rounded-xl border border-violet-500/15 bg-[#0d0719] p-1.5">
               <div className="flex items-center justify-between text-[9px] text-white/65">
                 <span className="font-medium">Scenes</span>
-                <span className="text-[7px] text-white/35">{scenes.length} total</span>
+                <span className="text-[7px] text-white/35">{(scenes ?? []).length} total</span>
               </div>
               <div className="mt-1 space-y-1">
-                {scenes.slice(0, 4).map((s) => {
+                {(scenes ?? []).length === 0 && (
+                  <p className="rounded-md border border-dashed border-white/10 px-1.5 py-1 text-[7px] text-white/35">
+                    No project loaded — demo layout
+                  </p>
+                )}
+                {(scenes ?? []).slice(0, 4).map((s) => {
                   const active = s.id === scene?.id;
                   return (
                     <button
@@ -926,7 +931,7 @@ function MobileScreen({
                 <Folder className="h-3 w-3" />
               </span>
               <span className="min-w-0">
-                <span className="block text-white/75">{scenes.length} scenes · {tracks?.length ?? 0} tracks</span>
+                <span className="block text-white/75">{(scenes ?? []).length} scenes · {tracks?.length ?? 0} tracks</span>
                 <span className="block text-[6px] text-white/35">Open full project in Animation Studio</span>
               </span>
               <ChevronDown className="ml-auto h-3 w-3 -rotate-90 text-white/40" />
@@ -1030,7 +1035,7 @@ export function VzAnimationStudio() {
           <div className="flex min-h-0 flex-1 gap-2 px-2 py-2">
             <div className="flex min-h-0 flex-1 gap-2 rounded-2xl border border-violet-500/15 bg-[#08040f]/80 p-2 shadow-[0_30px_80px_-40px_rgba(139,92,246,0.8)]">
               <LeftPanel project={project} activeSceneId={scene?.id ?? null} onSelectScene={setActiveSceneId} />
-              <Stage scene={scene} tracks={tracks} />
+              <Stage scene={scene} tracks={tracks} fps={project?.fps ?? 24} />
               <RightPanel />
             </div>
             <div className="hidden min-[1400px]:block">
