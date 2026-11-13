@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { getAllAnimProjects, getAnimProject } from "@/lib/animation-studio/store";
 import { getAIStatus } from "@/lib/animation-studio/ai-availability";
+import { ANIM_FEATURE_REGISTRY } from "@/lib/animation-studio/feature-registry";
 import {
   Battery,
   Bell,
@@ -60,6 +61,22 @@ import {
    ────────────────────────────────────────────────────────────────────────── */
 
 const CARD = "rounded-xl border border-violet-500/15 bg-[#0d0719]";
+
+/**
+ * This page is a layout recreation. Controls without data-live are inert, so
+ * they carry aria-disabled + this explanation for sighted and assistive users.
+ */
+const PREVIEW_HINT = "Preview only — this control is not wired to an engine yet.";
+
+/** HH:MM:SS:FF using the project frame rate. */
+function timecode(seconds: number, fps: number) {
+  const safe = Math.max(0, seconds);
+  const whole = Math.floor(safe);
+  const frames = Math.min(Math.max(fps - 1, 0), Math.round((safe - whole) * fps));
+  return [Math.floor(whole / 3600), Math.floor((whole % 3600) / 60), whole % 60, frames]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+}
 const SOFT = "rounded-lg border border-violet-500/12 bg-[#120a20]";
 
 const ASSETS = [
@@ -218,10 +235,10 @@ function IconButton({
   className?: string;
 }) {
   return (
-    <button
+    <button aria-disabled="true"
       type="button"
       aria-label={label}
-      title={label}
+      
       className={`grid h-8 w-8 place-items-center rounded-md text-white/60 transition hover:bg-white/5 hover:text-white ${className}`}
     >
       {children}
@@ -271,7 +288,7 @@ function TopBar({ projectName }: { projectName: string }) {
         {nav.map((item) => {
           const Icon = item.icon;
           return (
-            <button
+            <button aria-disabled="true" title={PREVIEW_HINT}
               key={item.label}
               type="button"
               className={`flex items-center gap-2 rounded-lg px-3 py-2 text-[12px] transition ${
@@ -288,13 +305,13 @@ function TopBar({ projectName }: { projectName: string }) {
       </nav>
 
       <div className="ml-auto flex items-center gap-2">
-        <button
+        <button aria-disabled="true" title={PREVIEW_HINT}
           type="button"
           className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3.5 py-2 text-[12px] font-medium shadow-[0_0_24px_-8px_rgba(192,38,211,1)]"
         >
           <Crown className="h-4 w-4" /> Upgrade
         </button>
-        <button type="button" aria-label="Notifications" className="relative grid h-8 w-8 place-items-center rounded-lg hover:bg-white/5">
+        <button aria-disabled="true" title={PREVIEW_HINT} type="button" aria-label="Notifications" className="relative grid h-8 w-8 place-items-center rounded-lg hover:bg-white/5">
           <Bell className="h-4 w-4 text-white/70" />
           <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-fuchsia-500 ring-2 ring-[#0a0514]" />
         </button>
@@ -325,11 +342,11 @@ function Rail() {
   return (
     <aside className="flex w-12 shrink-0 flex-col items-center gap-1 border-r border-violet-500/15 bg-[#0a0514] py-2">
       {top.map(({ icon: Icon, label, active }) => (
-        <button
+        <button aria-disabled="true"
           key={label}
           type="button"
           aria-label={label}
-          title={label}
+          
           className={`grid h-9 w-9 place-items-center rounded-lg transition ${
             active
               ? "bg-violet-600/25 text-violet-200 shadow-[inset_0_0_0_1px_rgba(167,139,250,0.45)]"
@@ -341,17 +358,16 @@ function Rail() {
       ))}
       <div className="mt-auto flex flex-col items-center gap-1">
         {bottom.map(({ icon: Icon, label }) => (
-          <button
+          <button aria-disabled="true" title={PREVIEW_HINT}
             key={label}
             type="button"
             aria-label={label}
-            title={label}
             className="grid h-8 w-8 place-items-center rounded-lg text-white/35 hover:bg-white/5 hover:text-white/70"
           >
             <Icon className="h-4 w-4" />
           </button>
         ))}
-        <button type="button" aria-label="Close" className="grid h-8 w-8 place-items-center rounded-lg text-white/35 hover:bg-white/5 hover:text-white/70">
+        <button aria-disabled="true" title={PREVIEW_HINT} type="button" aria-label="Close" className="grid h-8 w-8 place-items-center rounded-lg text-white/35 hover:bg-white/5 hover:text-white/70">
           <Plus className="h-4 w-4 rotate-45" />
         </button>
       </div>
@@ -374,9 +390,9 @@ function LeftPanel({
     { icon: Sparkles, label: "Effects" },
     { icon: Wand2, label: "AI" },
   ];
-  const tree = [
-    { icon: Folder, label: "Project Assets", count: "128", active: true },
-    { icon: Box, label: "Stock Library", count: "50K+" },
+  const tree: Array<{ icon: typeof Users; label: string; count?: string; active?: boolean }> = [
+    { icon: Folder, label: "Project Assets", active: true },
+    { icon: Box, label: "Stock Library" },
     { icon: Sparkles, label: "Generated Assets" },
     { icon: Layers, label: "My Library" },
     { icon: Star, label: "Favorites" },
@@ -399,7 +415,7 @@ function LeftPanel({
     <section className="flex w-[232px] shrink-0 flex-col gap-2 overflow-y-auto border-r border-violet-500/15 bg-[#0a0514] px-2 pb-2 xl:w-[248px]">
       <div className="grid grid-cols-4 gap-1 rounded-xl border border-violet-500/15 bg-[#0d0719] p-1">
         {tabs.map(({ icon: Icon, label, active }) => (
-          <button
+          <button aria-disabled="true" title={PREVIEW_HINT}
             key={label}
             type="button"
             className={`flex flex-col items-center gap-1 rounded-lg py-1.5 text-[9px] transition ${
@@ -414,7 +430,7 @@ function LeftPanel({
 
       <div className="space-y-0.5">
         {tree.map(({ icon: Icon, label, count, active }) => (
-          <button
+          <button aria-disabled="true" title={PREVIEW_HINT}
             key={label}
             type="button"
             className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] transition ${
@@ -447,7 +463,7 @@ function LeftPanel({
           <figure key={a.name} className="overflow-hidden rounded-lg border border-violet-500/15 bg-[#120a20]">
             <div className="relative aspect-[16/10]">
               <img src={a.src} alt={a.name} className="h-full w-full object-cover" />
-              <button
+              <button aria-disabled="true" title={PREVIEW_HINT}
                 type="button"
                 aria-label={`Download ${a.name}`}
                 className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded bg-black/60 text-white/80 backdrop-blur"
@@ -462,7 +478,7 @@ function LeftPanel({
 
       <div className="mt-1 flex items-center justify-between">
         <p className="text-[11px] font-medium text-white/80">Scene Manager</p>
-        <button type="button" className="flex items-center gap-0.5 text-[9px] text-violet-300">
+        <button aria-disabled="true" title={PREVIEW_HINT} type="button" className="flex items-center gap-0.5 text-[9px] text-violet-300">
           <Plus className="h-3 w-3" /> Add Scene
         </button>
       </div>
@@ -487,7 +503,7 @@ function LeftPanel({
           </button>
         ))}
       </div>
-      <button
+      <button aria-disabled="true" title={PREVIEW_HINT}
         type="button"
         className="flex items-center gap-1.5 rounded-lg border border-dashed border-violet-500/25 px-2 py-1.5 text-[10px] text-violet-300/80"
       >
@@ -499,7 +515,7 @@ function LeftPanel({
 
 function Stage({ scene, tracks, fps }: { scene: SceneLite | undefined; tracks: TrackRow[]; fps: number }) {
   const duration = Math.max(1, scene?.duration ?? 30);
-  const playhead = Math.min(12, duration);
+  const playhead = Number((duration * 0.42).toFixed(2));
   const progress = (playhead / duration) * 100;
   const ruler = Array.from({ length: 7 }, (_, i) => `${Math.round((duration / 6) * i)}s`);
   return (
@@ -516,7 +532,7 @@ function Stage({ scene, tracks, fps }: { scene: SceneLite | undefined; tracks: T
         ))}
         <div className="ml-2 flex items-center gap-1 rounded-lg border border-violet-500/15 bg-[#0a0514] p-0.5">
           {["Edit", "Animate", "Blender", "Compositing", "AI Director"].map((t, i) => (
-            <button
+            <button aria-disabled="true" title={PREVIEW_HINT}
               key={t}
               type="button"
               className={`rounded-md px-2 py-1 text-[10px] ${
@@ -548,7 +564,7 @@ function Stage({ scene, tracks, fps }: { scene: SceneLite | undefined; tracks: T
           <div className="absolute left-2 top-2 flex gap-1">
             <span className="rounded bg-black/60 px-1.5 py-0.5 text-[9px] text-white/70">{scene?.name ?? "Scene 1"}</span>
           </div>
-          <button
+          <button aria-disabled="true" title={PREVIEW_HINT}
             type="button"
             aria-label="Download frame"
             className="absolute bottom-2 left-2 grid h-6 w-6 place-items-center rounded bg-black/60 text-white/70 backdrop-blur"
@@ -565,14 +581,14 @@ function Stage({ scene, tracks, fps }: { scene: SceneLite | undefined; tracks: T
           </div>
           <div className="flex items-center gap-1 text-white/70">
             <IconButton label="Previous frame"><SkipBack className="h-3.5 w-3.5" /></IconButton>
-            <button type="button" aria-label="Play" className="grid h-7 w-7 place-items-center rounded-full bg-white text-black">
+            <button aria-disabled="true" title={PREVIEW_HINT} type="button" aria-label="Play" className="grid h-7 w-7 place-items-center rounded-full bg-white text-black">
               <Play className="h-3.5 w-3.5" />
             </button>
             <IconButton label="Next frame"><SkipForward className="h-3.5 w-3.5" /></IconButton>
             <IconButton label="Pause"><Pause className="h-3.5 w-3.5" /></IconButton>
           </div>
           <span className="rounded bg-[#0a0514] px-1.5 py-0.5 font-mono text-[9px] text-white/55">
-            00:00:{String(Math.round(playhead)).padStart(2, "0")}:00 / 00:00:{String(Math.round(duration)).padStart(2, "0")}:00
+            {timecode(playhead, fps)} / {timecode(duration, fps)}
           </span>
           <div className="flex items-center gap-1 text-white/45">
             <Volume2 className="h-3.5 w-3.5" />
@@ -599,7 +615,7 @@ function Stage({ scene, tracks, fps }: { scene: SceneLite | undefined; tracks: T
             <div className="mb-1 flex justify-between font-mono text-[8px] text-white/35">
               {ruler.map((r) => <span key={r}>{r}</span>)}
             </div>
-            <span className="absolute left-[42%] top-0 h-full">
+            <span className="absolute top-0 h-full" style={{ left: `${progress}%` }}>
               <span className="block h-2 w-2 -translate-x-1/2 rotate-45 bg-violet-400" />
               <span className="block h-full w-px bg-violet-400/80" />
             </span>
@@ -667,7 +683,7 @@ function RightPanel() {
           </div>
         </div>
         <img src="/vz/studio/bg-city.jpg" alt="" className="h-[54px] w-full rounded object-cover" />
-        <button type="button" className="h-6 w-full rounded-md bg-gradient-to-r from-violet-600 to-fuchsia-600 text-[10px] font-medium">
+        <button aria-disabled="true" title={PREVIEW_HINT} type="button" className="h-6 w-full rounded-md bg-gradient-to-r from-violet-600 to-fuchsia-600 text-[10px] font-medium">
           Apply
         </button>
       </div>
@@ -682,7 +698,7 @@ function RightPanel() {
         </div>
         <div className="flex items-center gap-2">
           <img src="/vz/studio/char-main.jpg" alt="" className="h-10 w-10 rounded object-cover" />
-          <button type="button" className="ml-auto h-6 rounded-md bg-violet-600 px-4 text-[10px] font-medium">Start</button>
+          <button aria-disabled="true" title={PREVIEW_HINT} type="button" className="ml-auto h-6 rounded-md bg-violet-600 px-4 text-[10px] font-medium">Start</button>
         </div>
       </div>
 
@@ -695,7 +711,7 @@ function RightPanel() {
           </div>
         </div>
         <img src="/vz/studio/effect-magic.jpg" alt="" className="h-[46px] w-full rounded object-cover" />
-        <button type="button" className="h-6 w-full rounded-md bg-gradient-to-r from-violet-600 to-fuchsia-600 text-[10px] font-medium">
+        <button aria-disabled="true" title={PREVIEW_HINT} type="button" className="h-6 w-full rounded-md bg-gradient-to-r from-violet-600 to-fuchsia-600 text-[10px] font-medium">
           Generate
         </button>
       </div>
@@ -712,7 +728,7 @@ function RightPanel() {
           { icon: MousePointer2, label: "Motion" },
           { icon: Upload, label: "Export" },
         ].map(({ icon: Icon, label }) => (
-          <button
+          <button aria-disabled="true" title={PREVIEW_HINT}
             key={label}
             type="button"
             className="flex flex-col items-center gap-1 rounded-lg border border-violet-500/10 bg-[#0d0719] py-1.5 text-[8px] text-white/55 hover:border-violet-400/30 hover:text-white"
@@ -729,17 +745,20 @@ function RightPanel() {
           Export <Upload className="h-3 w-3" />
         </div>
         {[
-          ["Quality", "Ultra HD (4K)"],
-          ["Format", "MP4"],
-          ["FPS", "60 FPS"],
+          ["Quality", "Not rendered"],
+          ["Format", "MP4 (planned)"],
+          ["FPS", "Not rendered"],
         ].map(([k, v]) => (
           <div key={k} className="flex items-center justify-between rounded bg-[#0a0514] px-2 py-1 text-[9px]">
             <span className="text-white/40">{k}</span>
-            <span className="text-white/65">{v} <ChevronDown className="inline h-2.5 w-2.5" /></span>
+            <span className="text-white/65">{v}</span>
           </div>
         ))}
-        <button type="button" className="h-7 w-full rounded-md bg-gradient-to-r from-violet-600 to-fuchsia-600 text-[10px] font-semibold shadow-[0_0_20px_-6px_rgba(168,85,247,1)]">
-          Render Now
+        <p className="text-[8px] leading-snug text-amber-300/70">
+          No encoder is connected in this preview, so nothing is rendered or exported.
+        </p>
+        <button aria-disabled="true" title={PREVIEW_HINT} type="button" className="h-7 w-full rounded-md border border-white/10 bg-white/5 text-[10px] font-semibold text-white/40">
+          Render unavailable
         </button>
       </div>
     </section>
@@ -759,6 +778,10 @@ function MobileScreen({
   scenes?: SceneLite[];
   onSelectScene?: (id: string) => void;
 }) {
+  const total = Math.max(1, scene?.duration ?? 30);
+  const pos = Number((total * 0.42).toFixed(1));
+  const mmss = (s: number) =>
+    `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   const tiles = [
     { icon: Scissors, label: "Edit" },
     { icon: Sparkles, label: "Animate" },
@@ -812,10 +835,10 @@ function MobileScreen({
         </div>
 
         {/* tabs */}
-        <div className="mt-2 flex items-center gap-1 rounded-lg bg-[#0d0719] p-1 text-[10px]">
-          <span className="rounded-md bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 py-1 font-medium">Studio</span>
-          <span className="px-2 text-white/50">AI</span>
-          <span className="px-2 text-white/50">Assets</span>
+        <div role="tablist" aria-label="Studio sections (preview)" className="mt-2 flex items-center gap-1 rounded-lg bg-[#0d0719] p-1 text-[10px]">
+          <span role="tab" aria-selected="true" aria-disabled="true" title={PREVIEW_HINT} className="rounded-md bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 py-1 font-medium">Studio</span>
+          <span role="tab" aria-selected="false" aria-disabled="true" title={PREVIEW_HINT} className="px-2 text-white/50">AI</span>
+          <span role="tab" aria-selected="false" aria-disabled="true" title={PREVIEW_HINT} className="px-2 text-white/50">Assets</span>
           <span className="ml-auto rounded bg-amber-400/15 px-1.5 py-0.5 text-[6px] text-amber-300/90">Preview</span>
         </div>
 
@@ -825,16 +848,16 @@ function MobileScreen({
           <div className="absolute inset-x-1.5 bottom-1.5 flex items-center gap-1.5 rounded-md bg-black/55 px-1.5 py-1 backdrop-blur">
             <span className="grid h-4 w-4 place-items-center rounded-full bg-white text-black"><Play className="h-2 w-2" /></span>
             <div className="h-0.5 flex-1 rounded-full bg-white/25">
-              <div className="h-full w-[18%] rounded-full bg-violet-400" />
+              <div className="h-full rounded-full bg-violet-400" style={{ width: "42%" }} />
             </div>
-            <span className="font-mono text-[7px] text-white/70">00:00 / 00:30</span>
+            <span className="font-mono text-[7px] text-white/70">{mmss(pos)} / {mmss(total)}</span>
           </div>
         </div>
 
         {/* tool tiles */}
         <div className="mt-2 grid grid-cols-3 gap-1.5">
           {tiles.map(({ icon: Icon, label }) => (
-            <button
+            <button aria-disabled="true" title={PREVIEW_HINT}
               key={label}
               type="button"
               className="flex flex-col items-center gap-1 rounded-lg border border-violet-500/15 bg-[#0d0719] py-2 text-[8px] text-white/65"
@@ -852,7 +875,9 @@ function MobileScreen({
             <SlidersHorizontal className="h-2.5 w-2.5 text-white/40" />
           </div>
           <div className="mt-1 flex justify-between font-mono text-[6px] text-white/30">
-            <span>0s</span><span>5s</span><span>10s</span><span>15s</span><span>20s</span><span>25s</span><span>30s</span>
+            {Array.from({ length: 7 }, (_, i) => (
+              <span key={i}>{Math.round((total / 6) * i)}s</span>
+            ))}
           </div>
           <div className={framed ? "mt-0.5 space-y-1" : "mt-1 space-y-1"}>
             {rows.map((r) => (
@@ -912,7 +937,7 @@ function MobileScreen({
                 { icon: Crop, label: "Crop" },
                 { icon: Upload, label: "Export" },
               ].map(({ icon: Icon, label }) => (
-                <button
+                <button aria-disabled="true" title={PREVIEW_HINT}
                   key={label}
                   type="button"
                   className="flex flex-col items-center gap-0.5 rounded-lg border border-violet-500/12 bg-[#0d0719] py-1.5 text-[7px] text-white/55"
@@ -964,10 +989,10 @@ function MobileScreen({
 
 function FeatureStrip() {
   const cards = [
-    { icon: Star, title: "1700 Features", sub: "One Complete Studio" },
+    { icon: Star, title: `${ANIM_FEATURE_REGISTRY.length} Features`, sub: "Animation registry" },
     { icon: Layers, title: "3-in-1 Platform", sub: "Editing · Animation · Nexus" },
-    { icon: Wand2, title: "AI-Powered", sub: "Create Smarter" },
-    { icon: Gauge, title: "Professional Tools", sub: "Pro-Grade Quality" },
+    { icon: Wand2, title: "AI-Ready", sub: "Provider key required" },
+    { icon: Gauge, title: "Status-labelled", sub: "Ready · Partial · Planned" },
     { icon: Clapperboard, title: "Cross-Platform", sub: "PC · Mobile · Web" },
   ];
   return (
@@ -1022,6 +1047,10 @@ export function VzAnimationStudio() {
 
   return (
     <div data-preview="ui" className="min-h-screen w-full bg-[#06030d] text-white">
+      <p className="sr-only" role="note">
+        {PREVIEW_HINT} Scene rows in the Scene Manager and the mobile Scenes list are live and switch the
+        preview; project names, scenes, shots and tracks come from the selected animation project.
+      </p>
       {/* ── Mobile app (below lg) ── */}
       <div className="lg:hidden">
         <MobileScreen scene={scene} tracks={tracks} scenes={scenes} onSelectScene={setActiveSceneId} />
