@@ -13,6 +13,8 @@ import {
   searchVz3,
 } from "../src/lib/vz-batch3/catalog";
 import type { AnimProject } from "../src/lib/animation-studio/types";
+import * as AI from "../src/lib/vz-batch3/advanced-image";
+import * as AA from "../src/lib/vz-batch3/advanced-audio";
 
 let pass = 0;
 let fail = 0;
@@ -299,6 +301,109 @@ const consistency = A.consistency(tone, A.compress(tone, { ratio: 2 }));
 check("consistency compares two tracks", Number.isFinite(consistency.levelDeltaDb) && consistency.verdict.length > 0, `${consistency.verdict}`);
 const spec = A.spectrogram(tone, 256, 128, 8);
 check("spectrogram has frames and bins", spec.length > 0 && spec[0]!.length === 8, `${spec.length} frames × ${spec[0]?.length} bins`);
+
+/* ── advanced image engines ──────────────────────────────────────────── */
+
+const softMatte = AI.smartMatte(img);
+check("smart matte produces soft alpha", softMatte.partial > 0 && softMatte.mean >= 0 && softMatte.mean <= 1, `${softMatte.partial} soft px, edge ${softMatte.edgeWidth}`);
+const seg = AI.kmeansSegments(img, 4);
+check(
+  "k-means labels every pixel",
+  seg.labels.length === img.w * img.h && seg.sizes.reduce((a, b) => a + b, 0) === img.w * img.h,
+  seg.sizes.join("/"),
+);
+const objectMask = AI.maskFromCluster(seg, AI.pickObjectCluster(seg, img.w, img.h));
+const removed = AI.inpaint(img, objectMask, 3);
+check("exemplar inpainting fills masked pixels", removed.filled > 0 && I.psnr(img, removed.out) > 0, `${removed.filled} px filled`);
+let grownCount2 = 0;
+const grownRegion = AI.regionGrow(img, img.w >> 1, img.h >> 1, 0.25);
+for (const v of grownRegion) if (v) grownCount2++;
+check("region grow covers the seed", grownCount2 > 0, `${grownCount2} px`);
+const guided = AI.guidedFilter(Float32Array.from(objectMask), I.toGray(img), img.w, img.h, 2);
+let guidedSoft = 0;
+for (const v of guided) if (v > 0.02 && v < 0.98) guidedSoft++;
+check("guided filter softens mask edges", guidedSoft > 0, `${guidedSoft} soft px`);
+const corners = AI.harrisCorners(I.toGray(img), img.w, img.h, 20);
+check("Harris finds corners", corners.length > 0, `${corners.length} corners`);
+const srcQuad: Array<[number, number]> = [
+  [0, 0],
+  [20, 0],
+  [20, 12],
+  [0, 12],
+];
+const dstQuad = srcQuad.map(([x, y]) => [x + 5, y - 3] as [number, number]);
+const homography = AI.solveHomography(srcQuad, dstQuad);
+check("homography solves a known translation", !!homography && AI.homographyError(homography, srcQuad, dstQuad) < 0.5, homography ? `${AI.homographyError(homography, srcQuad, dstQuad)} px` : "no solve");
+const pose = homography ? AI.decomposeHomography(homography, srcQuad, dstQuad) : null;
+check("homography decomposes to focal + rotation", !!pose && Number.isFinite(pose.focal) && Number.isFinite(pose.rotationDeg), pose ? `focal ${pose.focal}, rot ${pose.rotationDeg}°` : "no pose");
+const radial = AI.estimateRadialK(img);
+check("lens distortion estimate is finite", Number.isFinite(radial.k) && Math.abs(radial.k) <= 0.3, `k=${radial.k}`);
+const shiftedFrame = I.makeImage(img.w, img.h, (x, y) => {
+  const p = (y * img.w + Math.max(0, x - 2)) * 4;
+  return [img.data[p]!, img.data[p + 1]!, img.data[p + 2]!, img.data[p + 3]!];
+});
+const energy = AI.motionEnergy(img, shiftedFrame, { x: 0, y: 0, w: img.w, h: img.h });
+check("motion energy reacts to change", energy > 0, energy);
+const medianPlate = AI.temporalMedian([img, blurred, brighter]);
+check("temporal median returns the plate", medianPlate.w === img.w && medianPlate.data.length === img.data.length, `${medianPlate.w}×${medianPlate.h}`);
+check("relight changes pixels", I.psnr(img, AI.relight(img)) < 80, `PSNR ${I.psnr(img, AI.relight(img)).toFixed(2)} dB`);
+const wire = AI.liveWire(I.toGray(img), img.w, img.h, [1, 1], [img.w - 2, img.h - 2]);
+check("live wire returns a path", wire.length > 2, `${wire.length} px`);
+const snapped = AI.snapContour(Float32Array.from(objectMask), img);
+check("contour snapping reports alignment", Number.isFinite(snapped.alignment) && snapped.contourPixels >= 0, `${snapped.contourPixels} px, ${snapped.alignment}`);
+
+/* ── advanced audio engines ──────────────────────────────────────────── */
+
+const parts = AA.hpss(tone.left, 512, 128, 2);
+check(
+  "HPSS splits harmonic and percussive energy",
+  parts.harmonic.length === tone.left.length && parts.harmonic.some((v) => v !== 0) && parts.percussive.some((v) => v !== 0),
+  `${parts.harmonic.length} samples each`,
+);
+const stems = AA.centerExtract(tone);
+check("centre extraction produces a mid stem", stems.mid.left.length === tone.left.length && Math.abs(stems.mid.left[100]! - (tone.left[100]! + tone.right[100]!) / 2) < 1e-5, `sample ${stems.mid.left[100]!.toFixed(4)}`);
+const enhanced = AA.enhanceVoice(tone);
+check("voice enhancement preserves length", enhanced.left.length === tone.left.length && Number.isFinite(A.rms(enhanced)), `${A.rms(enhanced)} RMS`);
+const effect = AA.synthesizeEffect("impact", 22050, 0.5);
+check("synthesised SFX is audible", A.peak(effect) > 0.05, `peak ${A.peak(effect)}`);
+const foley = AA.foleyFromOnsets(clickAudio);
+check("foley fires on detected onsets", foley.hits === onsets.length, `${foley.hits} hits`);
+const arrangement = AA.arrangeMusic(clickAudio, 2);
+check("arrangement follows the detected tempo", arrangement.bpm > 80 && arrangement.out.left.length > 0, `${arrangement.bpm} BPM, ${arrangement.bars} bars`);
+const withSilence = { sampleRate: tone.sampleRate, left: new Float32Array(tone.left.length + Math.round(0.25 * tone.sampleRate)), right: new Float32Array(tone.left.length + Math.round(0.25 * tone.sampleRate)) };
+withSilence.left.set(tone.left, Math.round(0.25 * tone.sampleRate));
+withSilence.right.set(tone.right, Math.round(0.25 * tone.sampleRate));
+const alignedDialogue = AA.alignDialogue(withSilence, 24);
+check("dialogue alignment measures the lead-in", alignedDialogue.trimmedMs >= 240 && alignedDialogue.trimmedMs <= 260, `${alignedDialogue.trimmedMs} ms trimmed`);
+const loopResult = AA.extractLoop(clickAudio, 2);
+check("loop extraction lands on the bar grid", loopResult.loopSeconds > 0.1 && loopResult.bpm > 80, `${loopResult.loopSeconds} s at ${loopResult.bpm} BPM`);
+const descriptor = AA.mfcc(tone);
+check("MFCC descriptor is normalised", Math.abs(Math.hypot(...descriptor) - 1) < 1e-3, `|v| ${Math.hypot(...descriptor).toFixed(4)}`);
+check("similarity of a segment with itself is exact", AA.descriptorDistance(descriptor, descriptor) === 0, "0");
+const matches = AA.similarSegments({ sampleRate: clickAudio.sampleRate, left: new Float32Array([...clickAudio.left, ...clickAudio.left]), right: new Float32Array([...clickAudio.right, ...clickAudio.right]) }, 2);
+check("similar segments are ranked", matches.length === 2 && matches[1]!.distance >= 0, matches.map((m) => m.distance).join("/"));
+
+/* ── second-pass runners ─────────────────────────────────────────────── */
+
+const secondPass = [
+  "S1306", "S1307", "S1315", "S1320", "S1329", "S1344", "S1345", "S1351", "S1353", "S1357",
+  "S1360", "S1363", "S1367", "S1369", "S1375", "S1376", "S1377", "S1378", "S1379", "S1381",
+  "S1382", "S1386", "S1388", "S1390", "S1391", "S1398", "S1405", "S1408", "S1409", "S1410",
+  "S1411", "S1416", "S1417", "S1421", "S1422", "S1428", "S1435", "S1442", "S1443",
+];
+const stillMissing = secondPass.filter((id) => !hasVz3Runner(id));
+check("second-pass tools all have runners", stillMissing.length === 0, stillMissing.join(",") || `${secondPass.length}/${secondPass.length} wired`);
+check("counts after the second pass", counts.done === 149 && counts.partial === 0 && counts.config === 1, JSON.stringify(counts));
+check("only transcription still needs a model", vz3Status("S1427") === "config" && !hasVz3Runner("S1427"), "S1427 config");
+const matteRun = runVz3("S1306", withMedia);
+const matteOut = (matteRun?.data as { out?: I.Img } | undefined)?.out;
+check("smart matte runner returns a matte image", !!matteOut && matteOut.data.some((v, i) => i % 4 === 3 && v < 1), matteRun?.summary.slice(0, 48));
+const removalRun = runVz3("S1329", withMedia);
+const removalOut = (removalRun?.data as { out?: I.Img } | undefined)?.out;
+check("object removal changes the frame", !!removalOut && I.psnr(realFrame, removalOut) < 90, removalRun?.summary.slice(0, 48));
+check("camera rebuild reports a focal length", /focal/.test(runVz3("S1363", withMedia)?.summary ?? ""), runVz3("S1363", withMedia)?.summary.slice(0, 56));
+const separation = runVz3("S1416", withMedia);
+check("vocal separation returns audio", !!separation?.data && !!(separation.data as { out?: unknown }).out, separation?.summary.slice(0, 48));
 
 /* ── endpoint checks ─────────────────────────────────────────────────── */
 

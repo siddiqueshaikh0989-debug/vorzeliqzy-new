@@ -12,6 +12,8 @@ import * as T from "./tracking";
 import * as A from "./audio";
 import { demoFrame, demoTone, type Vz3Context } from "./project-source";
 import { radius } from "./tracking-frames";
+import * as AI from "./advanced-image";
+import * as AA from "./advanced-audio";
 
 export interface Vz3RunResult {
   summary: string;
@@ -841,6 +843,390 @@ const AUDIO_OPS: Record<string, AudioOp> = {
     return { out: mastered.audio, summary: `Sound & music studio finished ${round(A.duration(mastered.audio), 2)} s at ${mastered.after} LUFS` };
   },
 };
+
+/* ── advanced compositing: matting, inpainting, relight, graphics ─────── */
+
+const ADV_IMAGE: Record<string, ImageOp> = {
+  S1306: (img) => {
+    const matte = AI.smartMatte(img);
+    const out = I.cloneImage(img);
+    for (let i = 0, p = 3; i < matte.alpha.length; i++, p += 4) out.data[p] = matte.alpha[i]!;
+    return {
+      out,
+      summary: `Smart matte: ${matte.partial} soft px, edge width ${matte.edgeWidth} px, mean alpha ${matte.mean} (trimap + local colour-line solve)`,
+      data: { partial: matte.partial, mean: matte.mean, edgeWidth: matte.edgeWidth },
+    };
+  },
+  S1315: (img) => {
+    const out = AI.relight(img);
+    return { out, summary: "Relit with Lambert shading from the estimated normal map (light 0.5/0.6/0.62, ambient 0.25)" };
+  },
+  S1320: (img) => {
+    const depth = I.depthEstimate(img);
+    const out = I.makeImage(img.w, img.h, (x, y) => {
+      const d = depth[y * img.w + x]!;
+      return [d, d, d, 1];
+    });
+    let mean = 0;
+    for (let i = 0; i < depth.length; i++) mean += depth[i]!;
+    return {
+      out,
+      summary: `Depth map ${img.w}×${img.h} from luminance/sharpness cues — mean ${round(mean / Math.max(1, depth.length), 3)} (deterministic, no model weights)`,
+      data: { mean: round(mean / Math.max(1, depth.length), 3) },
+    };
+  },
+  S1329: (img) => {
+    const seg = AI.kmeansSegments(img, 4);
+    const index = AI.pickObjectCluster(seg, img.w, img.h);
+    const mask = AI.maskFromCluster(seg, index);
+    const { out, filled } = AI.inpaint(img, mask, 3);
+    return { out, summary: `Removed the ${seg.sizes[index]} px object cluster — ${filled} px rebuilt by exemplar inpainting` };
+  },
+  S1344: (img, ctx) => {
+    const bands = Math.max(1, Math.min(6, ctx.scenes.length || 1));
+    const { out, delta } = AI.matchSceneBands(img, bands);
+    return { out, summary: `Matched ${bands} scene band(s) to the reel statistics — largest channel shift ${delta}` };
+  },
+  S1345: (img, ctx) => {
+    const nodes = 6;
+    const t = Math.max(1, ctx.frames.length) / Math.max(1, ctx.fps);
+    const overlay = AI.motionGraphicFrame(img.w, img.h, t, nodes);
+    const out = I.blend(img, overlay, "screen", 0.6);
+    return { out, summary: `${nodes} motion-graphics nodes evaluated at t=${round(t, 3)} s and composited over the frame (screen 60%)` };
+  },
+};
+
+/* ── advanced tracking: camera solve, geometry, plates, sync ─────────── */
+
+const ADV_FRAMES: Record<string, FramesOp> = {
+  S1307: (frames) => {
+    const a = frames[0]!;
+    const pan = T.cameraPan(a, frames[1] ?? a);
+    const moved = T.propagateMask(matteFromFrame(a), a.w, a.h, { dx: pan.dx, dy: pan.dy });
+    let covered = 0;
+    for (let i = 0; i < moved.length; i++) if (moved[i]! > 0.5) covered++;
+    return { out: AI.alphaToImage(moved, a.w, a.h), summary: `Mask tracked through the measured ${pan.dx},${pan.dy} px move — ${covered} px covered` };
+  },
+  S1357: (frames) => {
+    const a = frames[0]!;
+    const gray = I.toGray(a);
+    const path = AI.liveWire(gray, a.w, a.h, [Math.round(a.w * 0.2), Math.round(a.h * 0.6)], [Math.round(a.w * 0.8), Math.round(a.h * 0.4)]);
+    const out = I.cloneImage(a);
+    for (const [x, y] of path) {
+      const p = (y * a.w + x) * 4;
+      out.data[p] = 1;
+      out.data[p + 1] = 0.5;
+      out.data[p + 2] = 0.1;
+    }
+    return { out, summary: `Magnetic edge path snapped across ${path.length} px (Dijkstra over image gradient cost)` };
+  },
+  S1363: (frames) => {
+    const a = frames[0]!;
+    const b = frames[1] ?? a;
+    const pan = T.cameraPan(a, b);
+    const src: Array<[number, number]> = [[0, 0], [a.w - 1, 0], [a.w - 1, a.h - 1], [0, a.h - 1]];
+    const dst = src.map(([x, y]) => [x + pan.dx, y + pan.dy] as [number, number]);
+    const m = AI.solveHomography(src, dst);
+    const pose = m ? AI.decomposeHomography(m, src, dst) : null;
+    return {
+      ...(m ? { out: AI.warpByHomography(b, m) } : {}),
+      summary: pose
+        ? `3D camera rebuilt: ${pose.focalRecoverable ? `focal ${pose.focal}×width, ` : "focal unconstrained (pure translation), "}rotation ${pose.rotationDeg}°, solve residual ${pose.residual} px`
+        : "Camera solve rejected — degenerate correspondences",
+      data: pose ?? { solved: false },
+    };
+  },
+  S1367: (frames) => {
+    const a = frames[0]!;
+    const src: Array<[number, number]> = [[0, 0], [a.w - 1, 0], [a.w - 1, a.h - 1], [0, a.h - 1]];
+    const pan = T.cameraPan(a, frames[1] ?? a);
+    const dst = src.map(([x, y]) => [x + pan.dx, y + pan.dy] as [number, number]);
+    const m = AI.solveHomography(src, dst);
+    const pose = m ? AI.decomposeHomography(m, src, dst) : null;
+    const fx = pose ? round(pose.focal * a.w, 1) : 0;
+    return {
+      summary: pose
+        ? `Camera calibrated: fx ≈ ${fx} px, cx ${round(a.w / 2, 1)}, cy ${round(a.h / 2, 1)}, skew 0, ${a.w}×${a.h} sensor`
+        : "Calibration failed — no usable correspondences",
+      data: { fx, cx: a.w / 2, cy: a.h / 2 },
+    };
+  },
+  S1369: (frames) => {
+    const a = frames[0]!;
+    const b = frames[1] ?? a;
+    const pan = T.cameraPan(a, b);
+    const src: Array<[number, number]> = [[0, 0], [a.w - 1, 0], [a.w - 1, a.h - 1], [0, a.h - 1]];
+    const dst = src.map(([x, y]) => [x + pan.dx, y + pan.dy] as [number, number]);
+    const m = AI.solveHomography(src, dst);
+    if (!m) return { summary: "Scene geometry rejected — the plane solve was degenerate" };
+    const pose = AI.decomposeHomography(m, src, dst);
+    const points = AI.sparseGeometry(I.toGray(a), I.toGray(b), a.w, a.h, pose.focal * a.w, 1);
+    const depths = points.map((p) => p.depth);
+    return {
+      summary: `${points.length} matched corners triangulated — depth ${round(depths.length ? Math.min(...depths) : 0, 2)}–${round(depths.length ? Math.max(...depths) : 0, 2)} units`,
+      data: points.slice(0, 40),
+    };
+  },
+  S1375: (frames) => {
+    const a = frames[0]!;
+    const b = frames[1] ?? a;
+    const pan = T.cameraPan(a, b);
+    const src: Array<[number, number]> = [[0, 0], [a.w - 1, 0], [a.w - 1, a.h - 1], [0, a.h - 1]];
+    const dst = src.map(([x, y]) => [x + pan.dx, y - pan.dy] as [number, number]);
+    const m = AI.solveHomography(src, dst);
+    if (!m) return { summary: "Perspective solve failed — points were degenerate" };
+    const err = AI.homographyError(m, src, dst);
+    return { out: AI.warpByHomography(b, m), summary: `Perspective tracked with a 4-point homography — reprojection error ${err} px` };
+  },
+  S1376: (frames) => {
+    let x = 0;
+    let y = 0;
+    let distance = 0;
+    const steps: Array<[number, number]> = [];
+    for (let i = 1; i < Math.max(2, frames.length); i++) {
+      const pan = T.cameraPan(frames[i - 1] ?? frames[0]!, frames[i] ?? frames[0]!);
+      x += pan.dx;
+      y += pan.dy;
+      distance += Math.hypot(pan.dx, pan.dy);
+      steps.push([pan.dx, pan.dy]);
+    }
+    return { summary: `Camera path rebuilt over ${steps.length} step(s): ${round(x, 2)},${round(y, 2)} px total, ${round(distance, 2)} px travelled`, data: steps };
+  },
+  S1377: (frames) => {
+    const a = frames[0]!;
+    const boxes = [0.2, 0.62].map((fx) => ({
+      x: Math.round(a.w * fx),
+      y: Math.round(a.h * 0.3),
+      w: Math.max(6, Math.round(a.w * 0.18)),
+      h: Math.max(6, Math.round(a.h * 0.2)),
+    }));
+    const tracks = boxes.map((box) => T.trackBox(frames as unknown as Parameters<typeof T.trackBox>[0], box));
+    const delta = tracks.map((t) => t.reduce((n, p) => n + Math.hypot(p.x - boxes[0]!.x, p.y - boxes[0]!.y), 0) / Math.max(1, t.length));
+    const offset = round((delta[0] ?? 0) - (delta[1] ?? 0), 2);
+    return { summary: `Two camera tracks synchronised — relative offset ${offset} px over ${tracks[0]?.length ?? 0} frame(s)`, data: { offset, samples: tracks[0]?.length ?? 0 } };
+  },
+  S1378: (frames) => {
+    const a = frames[0]!;
+    const plate = AI.temporalMedian(frames);
+    const mask = new Uint8Array(a.w * a.h);
+    for (let i = 0; i < mask.length; i++) {
+      const p = i * 4;
+      const diff = Math.abs(a.data[p]! - plate.data[p]!) + Math.abs(a.data[p + 1]! - plate.data[p + 1]!) + Math.abs(a.data[p + 2]! - plate.data[p + 2]!);
+      if (diff > 0.18) mask[i] = 1;
+    }
+    const cleaned = AI.inpaint(plate, mask, 2);
+    return { out: cleaned.out, summary: `Background plate rebuilt from ${frames.length} frame(s) — ${cleaned.filled} moving px filled` };
+  },
+  S1381: (frames) => {
+    const a = frames[0]!;
+    const corners = AI.harrisCorners(I.toGray(a), a.w, a.h, 48);
+    const out = I.cloneImage(a);
+    for (const c of corners) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const x = c.x + dx;
+          const y = c.y + dy;
+          if (x < 0 || y < 0 || x >= a.w || y >= a.h) continue;
+          const p = (y * a.w + x) * 4;
+          out.data[p] = 0.1;
+          out.data[p + 1] = 1;
+          out.data[p + 2] = 0.4;
+        }
+      }
+    }
+    return { out, summary: `${corners.length} Harris tracking points generated (top response ${round(corners[0]?.score ?? 0, 4)})`, data: corners.slice(0, 30) };
+  },
+  S1382: (frames) => {
+    const a = frames[0]!;
+    const estimate = AI.estimateRadialK(a);
+    const out = I.lensDistort(a, -estimate.k);
+    return { out, summary: `Lens distortion solved: k=${estimate.k}, residual bowing ${estimate.curvature} (edge-straightness search)` };
+  },
+  S1386: (frames) => {
+    const a = frames[0]!;
+    const snapped = AI.snapContour(matteFromFrame(a), a);
+    return { out: AI.alphaToImage(snapped.mask, a.w, a.h), summary: `Character outline tracked: ${snapped.contourPixels} contour px, mean edge alignment ${snapped.alignment}` };
+  },
+  S1388: (frames) => {
+    const a = frames[0]!;
+    const b = frames[1] ?? a;
+    const pan = T.cameraPan(a, b);
+    const src: Array<[number, number]> = [[0, 0], [a.w - 1, 0], [a.w - 1, a.h - 1], [0, a.h - 1]];
+    const dst = src.map(([x, y]) => [x + pan.dx, y + pan.dy] as [number, number]);
+    const m = AI.solveHomography(src, dst);
+    if (!m) return { summary: "Scene alignment failed — no plane could be solved" };
+    const aligned = AI.warpByHomography(b, m);
+    return { out: aligned, summary: `3D scene aligned to the reference frame — residual ${AI.homographyError(m, src, dst)} px, PSNR ${round(I.psnr(a, aligned), 2)} dB` };
+  },
+  S1390: (frames) => {
+    const a = frames[0]!;
+    const box = { x: Math.round(a.w * 0.3), y: Math.round(a.h * 0.3), w: Math.max(6, Math.round(a.w * 0.2)), h: Math.max(6, Math.round(a.h * 0.2)) };
+    const track = T.trackBox(frames as unknown as Parameters<typeof T.trackBox>[0], box);
+    const depth = I.depthEstimate(a);
+    const at = (x: number, y: number) => depth[Math.min(a.h - 1, Math.max(0, Math.round(y))) * a.w + Math.min(a.w - 1, Math.max(0, Math.round(x)))]!;
+    const last = track[track.length - 1] ?? { x: box.x, y: box.y };
+    const d0 = at(box.x + box.w / 2, box.y + box.h / 2);
+    const d1 = at(last.x + box.w / 2, last.y + box.h / 2);
+    return { summary: `Depth-aware track: ${track.length} sample(s), object depth ${round(d0, 3)} → ${round(d1, 3)} (Δ${round(Math.abs(d1 - d0), 3)})` };
+  },
+  S1391: (frames) => {
+    const a = frames[0]!;
+    const boxes = [0.15, 0.45, 0.72].map((fx) => ({
+      x: Math.round(a.w * fx),
+      y: Math.round(a.h * 0.35),
+      w: Math.max(4, Math.round(a.w * 0.12)),
+      h: Math.max(4, Math.round(a.h * 0.15)),
+    }));
+    const tracks = boxes.map((b) => T.trackBox(frames as unknown as Parameters<typeof T.trackBox>[0], b));
+    const scores = tracks.map((t) => round(t.reduce((n, p) => n + p.score, 0) / Math.max(1, t.length), 3));
+    return { summary: `${boxes.length} tracking references validated — mean scores ${scores.join(", ")}`, data: scores };
+  },
+  S1398: (frames) => {
+    const a = frames[0]!;
+    const b = frames[1] ?? a;
+    const pan = T.cameraPan(a, b);
+    const src: Array<[number, number]> = [[0, 0], [a.w - 1, 0], [a.w - 1, a.h - 1], [0, a.h - 1]];
+    const dst = src.map(([x, y]) => [x + pan.dx, y + pan.dy] as [number, number]);
+    const m = AI.solveHomography(src, dst);
+    const residual = m ? AI.homographyError(m, src, dst) : Number.NaN;
+    const stabilized = I.makeImage(b.w, b.h, (x, y) => {
+      const sx = Math.min(b.w - 1, Math.max(0, x + pan.dx));
+      const sy = Math.min(b.h - 1, Math.max(0, y + pan.dy));
+      const p = (sy * b.w + sx) * 4;
+      return [b.data[p]!, b.data[p + 1]!, b.data[p + 2]!, b.data[p + 3]!];
+    });
+    return { out: stabilized, summary: `Tracking workspace solved ${pan.dx},${pan.dy} px motion, homography residual ${residual} px, stabilized frame produced` };
+  },
+  S1428: (frames, ctx) => {
+    const a = frames[0]!;
+    const region = { x: Math.round(a.w * 0.35), y: Math.round(a.h * 0.55), w: Math.round(a.w * 0.3), h: Math.round(a.h * 0.3) };
+    const energies: number[] = [];
+    for (let i = 1; i < frames.length; i++) energies.push(AI.motionEnergy(frames[i - 1]!, frames[i]!, region));
+    const peak = Math.max(...energies, 0);
+    const peakFrame = energies.length ? energies.indexOf(peak) + 1 : 0;
+    const { audio } = audioOf(ctx);
+    const onsets = A.detectOnsets(audio).slice(0, 6);
+    const deltas = onsets.map((o) => Math.abs(o.time * ctx.fps - peakFrame));
+    const meanDelta = deltas.length ? deltas.reduce((n, v) => n + v, 0) / deltas.length : 0;
+    return {
+      summary: `Lip-sync: mouth-region motion peaks at frame ${peakFrame} (energy ${peak}), ${onsets.length} audio onset(s) compared — mean offset ${round(meanDelta, 2)} frame(s)`,
+      data: { peakFrame, energies, onsets: onsets.map((o) => round(o.time, 3)) },
+    };
+  },
+};
+
+/* ── advanced roto: segmentation, hair detail, brush ─────────────────── */
+
+const ADV_MASK: Record<string, MaskOp> = {
+  S1351: (_mask, img) => {
+    const grown = AI.regionGrow(img, Math.round(img.w / 2), Math.round(img.h / 2), 0.16);
+    const refined = AI.refineMaskEdges(Float32Array.from(grown), img, 3);
+    return { out: AI.alphaToImage(refined, img.w, img.h), summary: `Smart roto: region grown from the subject seed and refined — coverage ${T.maskCoverage(refined)}` };
+  },
+  S1353: (_mask, img) => {
+    const seg = AI.kmeansSegments(img, 5);
+    const index = AI.pickObjectCluster(seg, img.w, img.h);
+    const component = AI.largestComponent(AI.maskFromCluster(seg, index), img.w, img.h);
+    const refined = AI.refineMaskEdges(Float32Array.from(component), img, 2);
+    let covered = 0;
+    for (const v of refined) if (v > 0.5) covered++;
+    return { out: AI.alphaToImage(refined, img.w, img.h), summary: `Video object selected: 5-colour segmentation, largest component ${covered} px, edge-refined` };
+  },
+  S1360: (mask, img) => {
+    const guide = I.toGray(img);
+    const refined = AI.guidedFilter(mask, guide, img.w, img.h, 1, 1e-4);
+    let soft = 0;
+    for (const v of refined) if (v > 0.02 && v < 0.98) soft++;
+    return { out: AI.alphaToImage(refined, img.w, img.h), summary: `Fine-detail matte: guided filter at r=1 kept ${soft} hair/edge px soft — coverage ${T.maskCoverage(refined)}` };
+  },
+  S1379: (_mask, img) => {
+    const grown = AI.regionGrow(img, Math.round(img.w * 0.35), Math.round(img.h * 0.4), 0.2);
+    const snapped = AI.snapContour(Float32Array.from(grown), img, 4);
+    return { out: AI.alphaToImage(snapped.mask, img.w, img.h), summary: `Roto brush: seed stroke grown, contour snapped to edges (${snapped.contourPixels} px, alignment ${snapped.alignment})` };
+  },
+};
+
+/* ── advanced audio: separation, synthesis, arrangement, matching ─────── */
+
+const ADV_AUDIO: Record<string, AudioOp> = {
+  S1405: (audio) => {
+    const out = AA.enhanceVoice(audio);
+    return { out, summary: `Speech enhanced: HPSS denoise + 2.6 kHz presence + 3:1 compression — peak ${A.truePeakDb(out)} dBTP` };
+  },
+  S1408: (audio, ctx) => {
+    const aligned = AA.alignDialogue(audio, ctx.fps);
+    return { out: aligned.out, summary: `Dialogue aligned: ${aligned.trimmedMs} ms of lead-in trimmed, snapped ${aligned.offsetMs} ms onto the frame grid at ${ctx.fps} fps` };
+  },
+  S1409: (audio) => {
+    const arranged = AA.arrangeMusic(audio, 4);
+    return {
+      out: arranged.out,
+      summary: `Arranged ${arranged.bars} bar(s) at ${arranged.bpm} BPM${arranged.tempoDetected ? " (detected)" : " (no tempo detected — 120 BPM fallback)"} — bass, pad and hats synthesised on the grid`,
+    };
+  },
+  S1410: (audio, ctx) => {
+    const sr = audio.sampleRate;
+    const impact = AA.synthesizeEffect("impact", sr, 1.2);
+    const whoosh = AA.synthesizeEffect("whoosh", sr, 1.4);
+    const n = Math.max(impact.left.length, whoosh.left.length);
+    const left = new Float32Array(n);
+    const right = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      left[i] = (impact.left[i] ?? 0) + (whoosh.left[i] ?? 0) * 0.8;
+      right[i] = (impact.right[i] ?? 0) + (whoosh.right[i] ?? 0) * 0.8;
+    }
+    const out = A.limit({ sampleRate: sr, left, right }, -1);
+    return { out, summary: `Sound effects synthesised at ${Math.round(sr / 1000)} kHz — impact + whoosh, ${ctx.scenes.length} scene(s) available`, data: { duration: A.duration(out) } };
+  },
+  S1411: (audio) => {
+    const foley = AA.foleyFromOnsets(audio);
+    return { out: foley.out, summary: `Foley studio: ${foley.hits} transient hit(s) placed on detected onsets and mixed under the dry track` };
+  },
+  S1416: (audio) => {
+    const stems = AA.centerExtract(audio);
+    const midLevel = A.rms(stems.mid);
+    const sideLevel = A.rms(stems.side);
+    return {
+      out: stems.mid,
+      summary: `Vocal stem from mid/side separation — mid ${midLevel}, side ${sideLevel}${sideLevel < 0.001 ? " (mono source: no side content to separate)" : ""}`,
+      data: { midLevel, sideLevel },
+    };
+  },
+  S1417: (audio) => {
+    const parts = AA.hpss(audio.left, 1024, 256, 2);
+    const out = { sampleRate: audio.sampleRate, left: parts.harmonic, right: parts.harmonic };
+    return { out, summary: `Instrument stem isolated with harmonic–percussive separation — ${round(A.duration(out), 2)} s harmonic component` };
+  },
+  S1421: (audio) => {
+    const out = AA.characterVoice(audio, -3);
+    return { out, summary: `Character voice: −3 semitones, formant tilt and soft saturation — peak ${A.truePeakDb(out)} dBTP` };
+  },
+  S1422: (audio) => {
+    const shifted = A.pitchShift(audio, 2);
+    const out = A.compress(shifted, { thresholdDb: -22, ratio: 2.5, attackMs: 10, releaseMs: 140 });
+    return { out, summary: `Vocal take edited: +2 semitones and 2.5:1 levelling — ${round(A.duration(out), 2)} s` };
+  },
+  S1435: (audio) => {
+    const loop = AA.loopDataUrl(audio, 2);
+    return { out: loop.loop, summary: `Loop extracted: 2 bars at ${loop.bpm} BPM (${round(A.duration(loop.loop), 2)} s), crossfaded and exported as WAV`, data: { url: loop.url, bpm: loop.bpm } };
+  },
+  S1442: (audio) => {
+    const segments = AA.similarSegments(audio, 4);
+    const best = [...segments].sort((a, b) => a.distance - b.distance)[1];
+    return { summary: `Audio similarity search over ${segments.length} segments — closest to the head is segment ${best?.index ?? 0} (distance ${best?.distance ?? 0})`, data: segments };
+  },
+  S1443: (audio) => {
+    const centre = AA.centerExtract(audio).mid;
+    const gated = AA.speechGate(centre);
+    const out = A.filterAudio(gated.out, "bandpass", 1600, 0.9);
+    return { out, summary: `Dialogue isolated: centre channel + speech gate (${Math.round(gated.speechRatio * 100)}% speech) + 1.6 kHz band` };
+  },
+};
+
+Object.assign(IMAGE_OPS, ADV_IMAGE);
+Object.assign(FRAME_OPS, ADV_FRAMES);
+Object.assign(MASK_OPS, ADV_MASK);
+Object.assign(AUDIO_OPS, ADV_AUDIO);
 
 /* ── assembly ────────────────────────────────────────────────────────── */
 

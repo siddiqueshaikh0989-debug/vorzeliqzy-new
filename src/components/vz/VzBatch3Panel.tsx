@@ -42,6 +42,27 @@ function asAudio(value: unknown): Stereo | undefined {
     : undefined;
 }
 
+/**
+ * Load an image element for a data URL. `img.decode()` can stay pending for
+ * detached images in some browsers, so this settles on onload/onerror with a
+ * timeout and treats an already-complete image as loaded.
+ */
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const timer = window.setTimeout(() => reject(new Error("image load timed out")), 5000);
+    const done = (ok: boolean) => {
+      window.clearTimeout(timer);
+      if (ok) resolve(img);
+      else reject(new Error("image could not be decoded"));
+    };
+    img.onload = () => done(true);
+    img.onerror = () => done(false);
+    img.src = src;
+    if (img.complete && img.naturalWidth > 0) done(true);
+  });
+}
+
 const TABS: Array<{ id: Vz3CategoryId; short: string }> = [
   { id: 7, short: "Compositing" },
   { id: 8, short: "Roto & Tracking" },
@@ -116,9 +137,7 @@ export function VzBatch3Panel() {
     setBusy("image");
     setMediaNote(null);
     try {
-      const img = new Image();
-      img.src = asset.src;
-      await img.decode();
+      const img = await loadImage(asset.src);
       const scale = Math.min(1, 320 / Math.max(1, img.width));
       const canvas = document.createElement("canvas");
       canvas.width = Math.max(1, Math.round(img.width * scale));
