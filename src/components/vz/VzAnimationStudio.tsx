@@ -205,9 +205,9 @@ function sceneTracks(scene: SceneLite | null | undefined, audio: number): TrackR
     const left = (cursor / total) * 100;
     const width = Math.max(3, (shot.duration / total) * 100);
     cursor += shot.duration;
-    if (shot.layerNames.length > 0 || shot.characters > 0) {
-      rows.character.push({ label: shot.layerNames[0] ?? shot.name, left, width, tone: "violet" });
-    }
+    // Every shot is a real block on the character row; layer names win when
+    // present so the timeline never renders an empty shot lane.
+    rows.character.push({ label: shot.layerNames[0] ?? shot.name, left, width, tone: "violet" });
     if (shot.layerNames.length > 1) {
       rows.effects.push({ label: shot.layerNames[1]!, left, width, tone: "purple" });
     }
