@@ -71,7 +71,7 @@ const TABS: Array<{ id: Vz3CategoryId; short: string }> = [
 
 type ProjectOption = { id: string; name: string; updatedAt: number };
 
-export function VzBatch3Panel() {
+export function VzBatch3Panel({ initialFeatureId }: { initialFeatureId?: string | undefined } = {}) {
   const [projectId, setProjectId] = useState("");
   const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [ctx, setCtx] = useState<Vz3Context>(() => emptyContext("Loading project…"));
@@ -115,6 +115,15 @@ export function VzBatch3Panel() {
     setImageId(next.images[0]?.id ?? "");
     setSoundId(next.sounds[0]?.id ?? "");
   }, []);
+
+  /* Jump straight to a tool picked from the studio's Quick Tools / AI cards. */
+  useEffect(() => {
+    if (!initialFeatureId) return;
+    const feature = VZ3_FEATURES.find((f) => f.id === initialFeatureId);
+    if (!feature) return;
+    setCategory(feature.category);
+    setSelectedId(feature.id);
+  }, [initialFeatureId]);
 
   const categoryFeatures = useMemo(() => VZ3_FEATURES.filter((f) => f.category === category), [category]);
   const counts = useMemo(() => vz3StatusCounts(categoryFeatures), [categoryFeatures]);

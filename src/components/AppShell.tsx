@@ -53,13 +53,6 @@ const studioLinks = [
     color: "text-teal",
   },
   {
-    to: "/vz-batch3",
-    label: "VZ Compositing",
-    desc: "Nodes, roto, tracking & audio",
-    icon: Layers,
-    color: "text-cyan-300",
-  },
-  {
     to: "/vz-animation-studio",
     label: "VZ Animation",
     desc: "Scene studio, timeline & AI tools",

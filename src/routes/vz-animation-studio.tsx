@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { VzAnimationStudio } from "@/components/vz/VzAnimationStudio";
+import { VzStudioScreen } from "@/components/vz/VzStudioScreen";
 
 export const Route = createFileRoute("/vz-animation-studio")({
   head: () => ({
@@ -17,5 +17,5 @@ export const Route = createFileRoute("/vz-animation-studio")({
 function VzAnimationStudioRoute() {
   // Full studio shell: no AppShell chrome, so the workspace owns the viewport
   // exactly like the product design (no second rail or floating assistant).
-  return <VzAnimationStudio />;
+  return <VzStudioScreen />;
 }
