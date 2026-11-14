@@ -1,0 +1,199 @@
+/**
+ * The whole VZ Animation feature catalogue, S001–S1700, in one list.
+ *
+ * Every id is present exactly once and belongs to exactly one category. Status
+ * is per-batch honest metadata, never a claim:
+ *  - "naming"   : S001–S1000, naming rows only, no dispatcher in this build
+ *  - "done"     : a dispatcher answers and the tool works on real data
+ *  - "partial"  : the computation runs but part of the workflow is not wired
+ *  - "config"   : needs an AI key, capture device or service that is not set up
+ *  - "blocked"  : needs infrastructure this build cannot provide
+ *  - "planned"  : catalogue entry only, no implementation yet
+ */
+import type { AnimProject } from "../animation-studio/types";
+import { VZ_FEATURES } from "../vz/registry";
+import { runFeature } from "../vz/run";
+import { VZ2_FEATURES, vz2Status } from "../vz-batch2/catalog";
+import { contextFromProject as ctxVz2, sampleContext } from "../vz-batch2/project-source";
+import { runVz2 } from "../vz-batch2/run";
+import { VZ3_FEATURES, vz3Status } from "../vz-batch3/catalog";
+import { contextFromProject as ctxVz3, emptyContext } from "../vz-batch3/project-source";
+import { runVz3 } from "../vz-batch3/run";
+import { BLOCK_REASON, VZ4_FEATURES, vz4Status } from "../vz-batch4/catalog";
+import { buildContext as buildCtx4 } from "../vz-batch4/context";
+import { runVz4 } from "../vz-batch4/run";
+import { BLOCK_REASON as BLOCK_REASON5, FEATURE_NOTE, VZ5_FEATURES, vz5Status } from "../vz-batch5/catalog";
+import { buildCtx5 } from "../vz-batch5/context";
+import { runVz5 } from "../vz-batch5/run";
+import { CATALOGUE_A } from "./catalog-a";
+
+export type AllStatus = "done" | "partial" | "config" | "blocked" | "planned" | "naming";
+
+export interface AllCategory {
+  id: string;
+  label: string;
+  range: string;
+  blurb: string;
+  /** Verified categories have a dispatcher; naming categories do not. */
+  verified: boolean;
+}
+
+export interface AllFeature {
+  id: string;
+  number: number;
+  original: string;
+  professional: string;
+  easy: string;
+  category: string;
+  status: AllStatus;
+  note?: string;
+}
+
+export const ALL_CATEGORIES: AllCategory[] = [
+  { id: "b1", label: "Catalogue B · Batch 1", range: "S001–S250", blurb: "Naming catalogue only — no tool runs these ids yet.", verified: false },
+  { id: "b2", label: "Catalogue B · Batch 2", range: "S251–S500", blurb: "Naming catalogue only — no tool runs these ids yet.", verified: false },
+  { id: "b3", label: "Catalogue B · Batch 3", range: "S501–S750", blurb: "Naming catalogue only — no tool runs these ids yet.", verified: false },
+  { id: "b4", label: "Catalogue B · Batch 4", range: "S751–S1000", blurb: "Naming catalogue only — no tool runs these ids yet.", verified: false },
+  { id: "2d", label: "2D Drawing & Painting", range: "S1001–S1050", blurb: "Raster, vector, colour and brush engines with a real Run per tool.", verified: true },
+  { id: "3d", label: "3D Modelling & Sculpting", range: "S1051–S1100", blurb: "Mesh, brush and UV engines; sculpt-only tools are marked planned.", verified: true },
+  { id: "uv", label: "UV Mapping & Retopology", range: "S1101–S1150", blurb: "Unwrapping, packing, baking and texel-density maths.", verified: true },
+  { id: "director", label: "AI Anime Production Director", range: "S1151–S1200", blurb: "Script breakdown, continuity and planning over project data.", verified: true },
+  { id: "mocap", label: "Motion Capture & Performance", range: "S1201–S1250", blurb: "Keyframe, retargeting and cleanup maths on real clips.", verified: true },
+  { id: "face", label: "Facial Animation & Expression", range: "S1251–S1300", blurb: "Blendshape, viseme and gaze curves on project data.", verified: true },
+  { id: "comp", label: "Node Compositing", range: "S1301–S1350", blurb: "Pixel operators on frames decoded from the project.", verified: true },
+  { id: "track", label: "Rotoscoping & Camera Tracking", range: "S1351–S1400", blurb: "NCC tracking, mask propagation and homography.", verified: true },
+  { id: "sound", label: "Sound & Music Production", range: "S1401–S1450", blurb: "Biquad EQ, dynamics, reverb and loudness analysis.", verified: true },
+  { id: "edit", label: "Film Editing & Assembly", range: "S1451–S1500", blurb: "Scene, shot, timeline, cue and marker operations.", verified: true },
+  { id: "farm", label: "Render Farm & Distributed Rendering", range: "S1501–S1550", blurb: "Local render queue that really encodes; remote nodes need infrastructure.", verified: true },
+  { id: "pipe", label: "Industry Pipeline & Interoperability", range: "S1551–S1600", blurb: "File detection, conversion, packaging and validation.", verified: true },
+  { id: "collab", label: "Studio Collaboration", range: "S1601–S1650", blurb: "Local collaboration state in the project; servers are declared blocked.", verified: true },
+  { id: "qa", label: "Automated Animation QA", range: "S1651–S1700", blurb: "Real scanners over project data, stored runs and honest scores.", verified: true },
+];
+
+const CATEGORY_BY_NUMBER = (n: number): string =>
+  n <= 250 ? "b1" : n <= 500 ? "b2" : n <= 750 ? "b3" : n <= 1000 ? "b4" : n <= 1050 ? "2d" : n <= 1100 ? "3d" : n <= 1150 ? "uv" : n <= 1200 ? "director" : n <= 1250 ? "mocap" : n <= 1300 ? "face" : n <= 1350 ? "comp" : n <= 1400 ? "track" : n <= 1450 ? "sound" : n <= 1500 ? "edit" : n <= 1550 ? "farm" : n <= 1600 ? "pipe" : n <= 1650 ? "collab" : "qa";
+
+function build(): AllFeature[] {
+  const list: AllFeature[] = [];
+  for (const row of CATALOGUE_A) {
+    const number = Number(row.id.slice(1));
+    list.push({
+      ...row,
+      number,
+      category: CATEGORY_BY_NUMBER(number),
+      status: "naming",
+      note: "Naming row only: this build has no engine, dispatcher or workspace for S001–S1000.",
+    });
+  }
+  for (const feature of VZ_FEATURES) {
+    const number = Number(feature.id.slice(1));
+    list.push({
+      id: feature.id,
+      number,
+      original: feature.original,
+      professional: feature.professional,
+      easy: feature.easy,
+      category: CATEGORY_BY_NUMBER(number),
+      status: feature.status,
+      ...(feature.note ? { note: feature.note } : {}),
+    });
+  }
+  for (const feature of VZ2_FEATURES) {
+    list.push({ id: feature.id, number: Number(feature.id.slice(1)), original: feature.original, professional: feature.professional, easy: feature.easy, category: CATEGORY_BY_NUMBER(Number(feature.id.slice(1))), status: vz2Status(feature.id) });
+  }
+  for (const feature of VZ3_FEATURES) {
+    list.push({ id: feature.id, number: Number(feature.id.slice(1)), original: feature.original, professional: feature.professional, easy: feature.easy, category: CATEGORY_BY_NUMBER(Number(feature.id.slice(1))), status: vz3Status(feature.id) });
+  }
+  for (const feature of VZ4_FEATURES) {
+    const status = vz4Status(feature.id);
+    const reason = BLOCK_REASON[feature.id];
+    list.push({ id: feature.id, number: Number(feature.id.slice(1)), original: feature.original, professional: feature.professional, easy: feature.easy, category: CATEGORY_BY_NUMBER(Number(feature.id.slice(1))), status, ...(reason ? { note: reason } : {}) });
+  }
+  for (const feature of VZ5_FEATURES) {
+    const status = vz5Status(feature.id);
+    const note = BLOCK_REASON5[feature.id] ?? FEATURE_NOTE[feature.id];
+    list.push({ id: feature.id, number: Number(feature.id.slice(1)), original: feature.advanced, professional: feature.professional, easy: feature.easy, category: CATEGORY_BY_NUMBER(Number(feature.id.slice(1))), status, ...(note ? { note } : {}) });
+  }
+  return list.sort((a, b) => a.number - b.number);
+}
+
+export const ALL_FEATURES: AllFeature[] = build();
+export const ALL_BY_ID = new Map(ALL_FEATURES.map((feature) => [feature.id, feature]));
+
+export const STATUS_LABEL: Record<AllStatus, string> = {
+  done: "Ready",
+  partial: "Partial",
+  config: "Needs service",
+  blocked: "Blocked",
+  planned: "Planned",
+  naming: "Naming only",
+};
+
+export function allStatusCounts(features: AllFeature[] = ALL_FEATURES): Record<AllStatus, number> {
+  const counts: Record<AllStatus, number> = { done: 0, partial: 0, config: 0, blocked: 0, planned: 0, naming: 0 };
+  for (const feature of features) counts[feature.status] += 1;
+  return counts;
+}
+
+export function categoryFeatures(categoryId: string): AllFeature[] {
+  return ALL_FEATURES.filter((feature) => feature.category === categoryId);
+}
+
+export function categoryCounts(categoryId: string): Record<AllStatus, number> {
+  return allStatusCounts(categoryFeatures(categoryId));
+}
+
+export function searchAll(features: AllFeature[], query: string): AllFeature[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return features;
+  return features.filter((feature) => [feature.id, feature.easy, feature.professional, feature.original].some((value) => value.toLowerCase().includes(q)));
+}
+
+export interface AnyRun {
+  ok: boolean;
+  message: string;
+  note?: string | undefined;
+  source: "engine" | "project" | "sample" | "none";
+}
+
+const missing = (id: string): AnyRun => ({ ok: false, message: `No handler answers ${id} in this build.`, source: "none" });
+const needProject = (id: string): AnyRun => ({ ok: false, message: `${id} needs an open project: it reads the scenes, shots, cues or files you have.`, source: "none" });
+
+/** Runs one tool through its real dispatcher; never fabricates a result. */
+export async function runAnyFeature(id: string, project: AnimProject | null): Promise<AnyRun> {
+  const feature = ALL_BY_ID.get(id);
+  if (!feature) return { ok: false, message: `Unknown feature id ${id}.`, source: "none" };
+  const n = feature.number;
+  try {
+    if (n <= 1000) return { ok: false, message: `S001–S1000 are naming rows only: ${feature.easy} has no implementation in this build.`, note: feature.note, source: "none" };
+    if (n <= 1150) {
+      const out = runFeature(id);
+      return { ok: out.ok, message: out.message, source: "engine" };
+    }
+    if (n <= 1300) {
+      if (feature.status === "planned") return { ok: false, message: `${feature.easy} is planned: no implementation yet.`, source: "none" };
+      const out = runVz2(id, project ? ctxVz2(project as unknown as Parameters<typeof ctxVz2>[0]) : sampleContext("No project open"));
+      if (!out) return missing(id);
+      return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: out.source };
+    }
+    if (n <= 1450) {
+      if (feature.status === "planned") return { ok: false, message: `${feature.easy} is planned: no implementation yet.`, source: "none" };
+      const out = runVz3(id, project ? ctxVz3(project) : emptyContext("No project open"));
+      if (!out) return missing(id);
+      return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: out.source };
+    }
+    if (n <= 1600) {
+      if (!project) return needProject(id);
+      if (feature.status === "blocked") return { ok: false, message: `${feature.easy} is blocked in this build.`, note: feature.note, source: "none" };
+      const out = await runVz4(id, buildCtx4(project), project, {});
+      if (!out) return missing(id);
+      return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project" };
+    }
+    if (!project) return needProject(id);
+    if (feature.status === "blocked") return { ok: false, message: `${feature.easy} is blocked in this build.`, note: feature.note, source: "none" };
+    const out = await runVz5(id, buildCtx5(project), project, {});
+    return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project" };
+  } catch (error) {
+    return { ok: false, message: `${id} threw: ${error instanceof Error ? error.message : String(error)}`, source: "none" };
+  }
+}

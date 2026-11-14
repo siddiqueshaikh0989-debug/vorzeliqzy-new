@@ -68,6 +68,13 @@ const studioLinks = [
     color: "text-cyan-300",
   },
   {
+    to: "/vz-features",
+    label: "VZ Feature Index",
+    desc: "All 1,700 features by category",
+    icon: Film,
+    color: "text-fuchsia-300",
+  },
+  {
     to: "/vz-batch5",
     label: "VZ Team & QA",
     desc: "Editing, render queue & pipeline",

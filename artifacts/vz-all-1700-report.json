@@ -1,0 +1,354 @@
+{
+  "generatedAt": "2026-11-13T21:45:22.941Z",
+  "totals": {
+    "done": 476,
+    "partial": 47,
+    "config": 102,
+    "blocked": 6,
+    "planned": 69,
+    "naming": 1000
+  },
+  "ranSuccessfully": 511,
+  "categories": [
+    {
+      "id": "b1",
+      "label": "Catalogue B · Batch 1",
+      "range": "S001–S250",
+      "verified": false,
+      "counts": {
+        "done": 0,
+        "partial": 0,
+        "config": 0,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 250
+      },
+      "rows": 250,
+      "ranOk": 0
+    },
+    {
+      "id": "b2",
+      "label": "Catalogue B · Batch 2",
+      "range": "S251–S500",
+      "verified": false,
+      "counts": {
+        "done": 0,
+        "partial": 0,
+        "config": 0,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 250
+      },
+      "rows": 250,
+      "ranOk": 0
+    },
+    {
+      "id": "b3",
+      "label": "Catalogue B · Batch 3",
+      "range": "S501–S750",
+      "verified": false,
+      "counts": {
+        "done": 0,
+        "partial": 0,
+        "config": 0,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 250
+      },
+      "rows": 250,
+      "ranOk": 0
+    },
+    {
+      "id": "b4",
+      "label": "Catalogue B · Batch 4",
+      "range": "S751–S1000",
+      "verified": false,
+      "counts": {
+        "done": 0,
+        "partial": 0,
+        "config": 0,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 250
+      },
+      "rows": 250,
+      "ranOk": 0
+    },
+    {
+      "id": "2d",
+      "label": "2D Drawing & Painting",
+      "range": "S1001–S1050",
+      "verified": true,
+      "counts": {
+        "done": 35,
+        "partial": 5,
+        "config": 3,
+        "blocked": 0,
+        "planned": 7,
+        "naming": 0
+      },
+      "rows": 50,
+      "ranOk": 36
+    },
+    {
+      "id": "3d",
+      "label": "3D Modelling & Sculpting",
+      "range": "S1051–S1100",
+      "verified": true,
+      "counts": {
+        "done": 10,
+        "partial": 7,
+        "config": 7,
+        "blocked": 0,
+        "planned": 26,
+        "naming": 0
+      },
+      "rows": 50,
+      "ranOk": 13
+    },
+    {
+      "id": "uv",
+      "label": "UV Mapping & Retopology",
+      "range": "S1101–S1150",
+      "verified": true,
+      "counts": {
+        "done": 15,
+        "partial": 4,
+        "config": 0,
+        "blocked": 0,
+        "planned": 31,
+        "naming": 0
+      },
+      "rows": 50,
+      "ranOk": 19
+    },
+    {
+      "id": "director",
+      "label": "AI Anime Production Director",
+      "range": "S1151–S1200",
+      "verified": true,
+      "counts": {
+        "done": 16,
+        "partial": 6,
+        "config": 28,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 0
+      },
+      "rows": 50,
+      "ranOk": 16
+    },
+    {
+      "id": "mocap",
+      "label": "Motion Capture & Performance",
+      "range": "S1201–S1250",
+      "verified": true,
+      "counts": {
+        "done": 17,
+        "partial": 11,
+        "config": 18,
+        "blocked": 0,
+        "planned": 4,
+        "naming": 0
+      },
+      "rows": 50,
+      "ranOk": 17
+    },
+    {
+      "id": "face",
+      "label": "Facial Animation & Expression",
+      "range": "S1251–S1300",
+      "verified": true,
+      "counts": {
+        "done": 17,
+        "partial": 14,
+        "config": 18,
+        "blocked": 0,
+        "planned": 1,
+        "naming": 0
+      },
+      "rows": 50,
+      "ranOk": 17
+    },
+    {
+      "id": "comp",
+      "label": "Node Compositing",
+      "range": "S1301–S1350",
+      "verified": true,
+      "counts": {
+        "done": 50,
+        "partial": 0,
+        "config": 0,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 0
+      },
+      "rows": 50,
+      "ranOk": 50
+    },
+    {
+      "id": "track",
+      "label": "Rotoscoping & Camera Tracking",
+      "range": "S1351–S1400",
+      "verified": true,
+      "counts": {
+        "done": 50,
+        "partial": 0,
+        "config": 0,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 0
+      },
+      "rows": 50,
+      "ranOk": 50
+    },
+    {
+      "id": "sound",
+      "label": "Sound & Music Production",
+      "range": "S1401–S1450",
+      "verified": true,
+      "counts": {
+        "done": 49,
+        "partial": 0,
+        "config": 1,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 0
+      },
+      "rows": 50,
+      "ranOk": 49
+    },
+    {
+      "id": "edit",
+      "label": "Film Editing & Assembly",
+      "range": "S1451–S1500",
+      "verified": true,
+      "counts": {
+        "done": 50,
+        "partial": 0,
+        "config": 0,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 0
+      },
+      "rows": 50,
+      "ranOk": 50
+    },
+    {
+      "id": "farm",
+      "label": "Render Farm & Distributed Rendering",
+      "range": "S1501–S1550",
+      "verified": true,
+      "counts": {
+        "done": 38,
+        "partial": 0,
+        "config": 11,
+        "blocked": 1,
+        "planned": 0,
+        "naming": 0
+      },
+      "rows": 50,
+      "ranOk": 49
+    },
+    {
+      "id": "pipe",
+      "label": "Industry Pipeline & Interoperability",
+      "range": "S1551–S1600",
+      "verified": true,
+      "counts": {
+        "done": 36,
+        "partial": 0,
+        "config": 13,
+        "blocked": 1,
+        "planned": 0,
+        "naming": 0
+      },
+      "rows": 50,
+      "ranOk": 49
+    },
+    {
+      "id": "collab",
+      "label": "Studio Collaboration",
+      "range": "S1601–S1650",
+      "verified": true,
+      "counts": {
+        "done": 43,
+        "partial": 0,
+        "config": 3,
+        "blocked": 4,
+        "planned": 0,
+        "naming": 0
+      },
+      "rows": 50,
+      "ranOk": 46
+    },
+    {
+      "id": "qa",
+      "label": "Automated Animation QA",
+      "range": "S1651–S1700",
+      "verified": true,
+      "counts": {
+        "done": 50,
+        "partial": 0,
+        "config": 0,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 0
+      },
+      "rows": 50,
+      "ranOk": 50
+    }
+  ],
+  "failures": [],
+  "notImplemented": 1000,
+  "sampleResults": [
+    {
+      "id": "S1002",
+      "message": "23 stamps rasterised, 346 px covered."
+    },
+    {
+      "id": "S1003",
+      "message": "Paint spread to 9 px after diffusion."
+    },
+    {
+      "id": "S1004",
+      "message": "Jitter 5.00 → 2.00 px after stabilising."
+    },
+    {
+      "id": "S1005",
+      "message": "Overlay composite changed 222 channel values."
+    },
+    {
+      "id": "S1006",
+      "message": "Paint spread to 9 px after diffusion."
+    },
+    {
+      "id": "S1007",
+      "message": "Edge smoothing applied over 48×48 px."
+    },
+    {
+      "id": "S1008",
+      "message": "Median denoise over 2304 px."
+    },
+    {
+      "id": "S1009",
+      "message": "6500K → 3200K gives #c88254."
+    },
+    {
+      "id": "S1010",
+      "message": "Undo returned 1; 2 steps stored."
+    },
+    {
+      "id": "S1011",
+      "message": "15 symmetric strokes generated."
+    },
+    {
+      "id": "S1013",
+      "message": "Grain field mean 0.92."
+    },
+    {
+      "id": "S1014",
+      "message": "137 contours traced, 275 points after simplification."
+    }
+  ]
+}
