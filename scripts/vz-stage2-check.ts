@@ -1,5 +1,5 @@
 /**
- * Batch 2, Stage 1 acceptance — S251–S275 on real character rigs.
+ * Batch 2, stages 1–2 acceptance — S251–S300 on real character rigs.
  *
  *   npx --yes esbuild@0.28.2 scripts/vz-stage2-check.ts --bundle \
  *     --platform=node --format=esm --outfile=/tmp/vzs2.mjs && node /tmp/vzs2.mjs
@@ -25,7 +25,7 @@ const win = {
 const { STAGE2_FEATURES } = await import("../src/lib/vz-stage2/catalog");
 const { runStage2, hasStage2 } = await import("../src/lib/vz-stage2/run");
 const { solveFK, chainBones } = await import("../src/lib/animation-studio/rig");
-const { defaultRigState, defaultScene } = await import("../src/lib/animation-studio/types");
+const { defaultRigState, defaultScene, defaultShot } = await import("../src/lib/animation-studio/types");
 const { saveAnimProject, getAnimProject } = await import("../src/lib/animation-studio/store");
 
 let passed = 0;
@@ -66,8 +66,8 @@ const run = (project: Fixture, id: string, text = "") => {
 
 /* ── catalogue ─────────────────────────────────────────────────────── */
 
-check("25 stage-2 features", STAGE2_FEATURES.length === 25, String(STAGE2_FEATURES.length));
-check("ids S251–S275", STAGE2_FEATURES.every((feature, index) => feature.id === `S${251 + index}`));
+check("50 stage-2 features", STAGE2_FEATURES.length === 50, String(STAGE2_FEATURES.length));
+check("ids S251–S300", STAGE2_FEATURES.every((feature, index) => feature.id === `S${251 + index}`));
 check("every id has a handler", STAGE2_FEATURES.every((feature) => hasStage2(feature.id)));
 check("three names on every feature", STAGE2_FEATURES.every((feature) => feature.original.length > 5 && feature.professional.length > 5 && feature.easy.length > 2));
 const originals = [
@@ -79,6 +79,12 @@ const originals = [
   "Automated Rig Error & Joint Flip Neutralizer", "Infinite-Scale Character Rig Pose Vault", "Real-Time Sub-Surface Rig Deformation Previewer",
   "Multi-Segment Spine & Neck Rig Controller", "Universal Character Rigging Master Suite", "Sub-Atomic Joint Binding Synthesizer",
   "Non-Linear Curve IK Solver", "Volumetric Skin Tension Estimator", "Multi-Limb Synchronization Rig Mesh", "Real-Time Weight Paint Brush Array",
+  "Bone Weight Symmetry Enforcer", "Dynamic Rig Constraint Matrix", "Universal MoCap Bone Mapping Interface", "Retargeting Velocity Matcher",
+  "Rig Pose Interpolation Engine", "Custom Rig Widget UI Designer", "Spatial Parent Constraint System", "Orientation Lock Constraint Engine",
+  "Point Position Constraint Tool", "Scale Factor Constraint Editor", "Re-Parenting Space Switcher Core", "Symmetrical Bone Mirroring Engine",
+  "Modular Rig Asset Library", "Biped Humanoid Rig Blueprint", "Quadruped Beast Rig Blueprint", "Mecha Articulation Builder",
+  "Vehicle Kinematics Rig Tool", "Prop Hierarchy Manager", "Rig Health Inspector Engine", "Joint Flip Mitigation Mesh",
+  "Vertex Weight Table Editor", "Rig Execution Profiler", "Rig Version Snapshot Vault", "Rig Preset Control Manager", "Granular Rig Lock Manager",
 ];
 check("original names preserved verbatim", STAGE2_FEATURES.every((feature, index) => feature.original === originals[index]), STAGE2_FEATURES.filter((feature, index) => feature.original !== originals[index]).map((feature) => feature.id).join(","));
 const counts = {
@@ -86,7 +92,7 @@ const counts = {
   partial: STAGE2_FEATURES.filter((feature) => feature.status === "partial").length,
   planned: STAGE2_FEATURES.filter((feature) => feature.status === "planned").length,
 };
-check("status split 14 ready / 9 partial / 2 planned", counts.done === 14 && counts.partial === 9 && counts.planned === 2, JSON.stringify(counts));
+check("status split 31 ready / 16 partial / 3 planned", counts.done === 31 && counts.partial === 16 && counts.planned === 3, JSON.stringify(counts));
 check("non-ready rows carry a reason", STAGE2_FEATURES.filter((feature) => feature.status !== "done").every((feature) => (feature.note ?? "").length > 30));
 
 /* ── auto-rig and skeleton authoring ───────────────────────────────── */
@@ -283,6 +289,185 @@ const brushTotals = new Map<string, number>();
 for (const row of Object.values(rigOf(p16).weights ?? {})) for (const [joint, value] of Object.entries(row)) brushTotals.set(joint, (brushTotals.get(joint) ?? 0) + value);
 check("S275 leaves columns normalised", [...brushTotals.values()].every((sum) => Math.abs(sum - 1) < 1e-6));
 
+/* ── stage 2b: S276–S300 ───────────────────────────────────────────── */
+
+const p17 = freshProject();
+run(p17, "S251");
+run(p17, "S253", "chest,2");
+const s276Left = rigOf(p17).bones.find((bone) => bone.name === "upperarm.L")!;
+const s276Right = rigOf(p17).bones.find((bone) => bone.name === "upperarm.R")!;
+rigOf(p17).weights![s276Left.id] = { [s276Left.id]: 1 };
+rigOf(p17).weights![s276Right.id] = { [rigOf(p17).bones.find((bone) => bone.name === "hips")!.id]: 1 };
+const s276 = run(p17, "S276");
+check("S276 mirrors weight rows", /Symmetry enforced/.test(s276.summary), s276.summary);
+const s276Columns = new Map<string, number>();
+for (const row of Object.values(rigOf(p17).weights ?? {})) for (const [joint, value] of Object.entries(row)) s276Columns.set(joint, (s276Columns.get(joint) ?? 0) + value);
+check("S276 keeps columns normalised", [...s276Columns.values()].every((sum) => Math.abs(sum - 1) < 1e-6), [...s276Columns.values()].slice(0, 3).map((sum) => sum.toFixed(3)).join(","));
+
+const p18 = freshProject();
+run(p18, "S251");
+const s277Hand = rigOf(p18).bones.find((bone) => bone.name === "hand.L")!;
+const s277Hips = rigOf(p18).bones.find((bone) => bone.name === "hips")!;
+const s277 = run(p18, "S277", "add parent hand.L hips");
+check("S277 stores a parent constraint", !!rigOf(p18).constraints?.some((entry) => entry.kind === "parent"), s277.summary);
+check("S277 solves the constraint", s277Hand.parentId === s277Hips.id, String(s277Hand.parentId));
+const s277list = run(p18, "S277");
+check("S277 lists the constraint matrix", /stored constraint/.test(s277list.summary), s277list.summary);
+
+const s278 = run(p18, "S278", "map bvh:Hips hips");
+check("S278 stores a bone map", rigOf(p18).boneMap?.["bvh:Hips"] === s277Hips.id, s278.summary);
+const s278bad = runStage2("S278", p18, { text: "map Ghost missing" })!;
+check("S278 refuses unknown bones", /must exist/.test(s278bad.summary), s278bad.summary);
+
+const p19 = freshProject();
+run(p19, "S251");
+if (!p19.scenes[0]!.shots.length) p19.scenes[0]!.shots.push(defaultShot("Shot", 2));
+const shot19 = p19.scenes[0]!.shots[0]!;
+const s279Bone = rigOf(p19).bones[0]!;
+shot19.charTracks = [{
+  characterId: "char_1",
+  keyframes: [0, 10, 20].map((frame) => ({
+    frame,
+    bones: { [s279Bone.id]: { x: 0, y: 0, rotation: frame * 2 } },
+    face: { ...rigOf(p19).face },
+    ease: "linear" as const,
+  })),
+}];
+const s279 = run(p19, "S279", "2");
+check("S279 measures key velocity", /°\/frame/.test(s279.summary), s279.summary);
+check("S279 retimes the keys", shot19.charTracks[0]!.keyframes.map((key) => key.frame).join(",") === "0,5,10", shot19.charTracks[0]!.keyframes.map((key) => key.frame).join(","));
+
+const s280Bone = rigOf(p19).bones.find((bone) => bone.name === "spine.01")!;
+s280Bone.rotation = 0;
+run(p19, "S267", "save A");
+s280Bone.rotation = 40;
+run(p19, "S267", "save B");
+const s280 = run(p19, "S280", "A,B,0.25");
+check("S280 interpolates between poses", Math.abs(s280Bone.rotation - 10) < 0.01, `${s280Bone.rotation} · ${s280.summary}`);
+const s281 = runStage2("S281", p19, {})!;
+check("S281 is honest about the widget model", /not stored/i.test(s281.summary), s281.summary);
+
+const p20 = freshProject();
+run(p20, "S251");
+const s282Hand = rigOf(p20).bones.find((bone) => bone.name === "hand.R")!;
+const s282Chest = rigOf(p20).bones.find((bone) => bone.name === "chest")!;
+const s282Before = solveFK(rigOf(p20).bones).get(s282Hand.id)!;
+const s282 = run(p20, "S282", "hand.R, chest");
+const s282After = solveFK(rigOf(p20).bones).get(s282Hand.id)!;
+check("S282 parent constraint reparents", s282Hand.parentId === s282Chest.id, s282.summary);
+check("S282 keeps the world pose", Math.hypot(s282After.ox - s282Before.ox, s282After.oy - s282Before.oy) < 0.05, `${s282Before.ox},${s282Before.oy} → ${s282After.ox},${s282After.oy}`);
+
+const p21 = freshProject();
+run(p21, "S251");
+const s283Head = rigOf(p21).bones.find((bone) => bone.name === "head")!;
+s283Head.rotation = 25;
+const s283 = run(p21, "S283", "head, chest");
+const s283Worlds = solveFK(rigOf(p21).bones);
+const s283Chest = rigOf(p21).bones.find((bone) => bone.name === "chest")!;
+check("S283 locks world orientation", Math.abs(s283Worlds.get(s283Head.id)!.rot - s283Worlds.get(s283Chest.id)!.rot) < 0.01, s283.summary);
+
+const s284 = run(p21, "S284", "hand.R, hips");
+const s284Worlds = solveFK(rigOf(p21).bones);
+const s284Hand = rigOf(p21).bones.find((bone) => bone.name === "hand.R")!;
+const s284Hips = rigOf(p21).bones.find((bone) => bone.name === "hips")!;
+check("S284 point constraint lands on target", Math.hypot(s284Worlds.get(s284Hand.id)!.ox - s284Worlds.get(s284Hips.id)!.ox, s284Worlds.get(s284Hand.id)!.oy - s284Worlds.get(s284Hips.id)!.oy) < 0.01, s284.summary);
+
+const s285 = run(p21, "S285", "upperarm.L, spine.01, 1.5");
+const s285Arm = rigOf(p21).bones.find((bone) => bone.name === "upperarm.L")!;
+const s285Spine = rigOf(p21).bones.find((bone) => bone.name === "spine.01")!;
+check("S285 scale constraint drives length", Math.abs(s285Arm.length - s285Spine.length * 1.5) < 0.01, `${s285Arm.length} · ${s285.summary}`);
+
+const s286 = run(p21, "S286", "hand, hips");
+check("S286 reparents a bone group", rigOf(p21).bones.filter((bone) => /^hand\./.test(bone.name)).every((bone) => bone.parentId === s284Hips.id), s286.summary);
+
+const p22 = freshProject();
+run(p22, "S251");
+const s287ArmL = rigOf(p22).bones.find((bone) => bone.name === "upperarm.L")!;
+rigOf(p22).bones = rigOf(p22).bones.filter((bone) => !/^(upperarm|forearm|hand)\.R$/.test(bone.name));
+const s287 = run(p22, "S287");
+const s287ArmR = rigOf(p22).bones.find((bone) => bone.name === "upperarm.R");
+check("S287 rebuilds missing right bones", !!s287ArmR, s287.summary);
+check("S287 mirrors the rest transform", !!s287ArmR && Math.abs(s287ArmR.x + s287ArmL.x) < 0.01 && Math.abs(s287ArmR.rotation + s287ArmL.rotation) < 0.01, `${s287ArmR?.x}/${s287ArmR?.rotation}`);
+
+const p23 = freshProject();
+run(p23, "S251");
+const s288 = run(p23, "S288", "save Hero");
+check("S288 saves a rig asset", /rig asset/i.test(s288.summary) && p23.templates.length === 1, s288.summary);
+const s288ArmBefore = rigOf(p23).bones.find((bone) => bone.name === "upperarm.L")!;
+const s288Length = s288ArmBefore.length;
+s288ArmBefore.length = 1;
+const s288apply = run(p23, "S288", "apply Hero");
+check("S288 restores the saved rig", Math.abs(rigOf(p23).bones.find((bone) => bone.name === "upperarm.L")!.length - s288Length) < 0.01, s288apply.summary);
+
+const p24 = freshProject();
+const s289 = run(p24, "S289");
+check("S289 builds the biped blueprint", rigOf(p24).bones.length === 20, `${rigOf(p24).bones.length} · ${s289.summary}`);
+
+const p25 = freshProject();
+const s290 = run(p25, "S290");
+check("S290 builds the quadruped blueprint", rigOf(p25).bones.length === 14, `${rigOf(p25).bones.length} · ${s290.summary}`);
+check("S290 has four legs", ["leg.front.L", "leg.front.R", "leg.back.L", "leg.back.R"].every((name) => rigOf(p25).bones.some((bone) => bone.name === name)));
+
+const p26 = freshProject();
+const s291 = run(p26, "S291");
+check("S291 builds the mecha skeleton", rigOf(p26).bones.length === 17, `${rigOf(p26).bones.length} · ${s291.summary}`);
+check("S291 stores joint limits", Object.keys(rigOf(p26).limits ?? {}).length === 12, String(Object.keys(rigOf(p26).limits ?? {}).length));
+
+const p27 = freshProject();
+const s292 = run(p27, "S292", "120,80");
+check("S292 builds a vehicle rig", rigOf(p27).bones.length === 6, `${rigOf(p27).bones.length} · ${s292.summary}`);
+check("S292 has four wheels", rigOf(p27).bones.filter((bone) => /^wheel\./.test(bone.name)).length === 4);
+
+const p28 = freshProject();
+run(p28, "S251");
+const s293 = run(p28, "S293", "create sword 0 0 hand.R");
+const s293Prop = rigOf(p28).bones.find((bone) => bone.name === "prop.sword");
+check("S293 creates a prop bone", !!s293Prop, s293.summary);
+check("S293 parents the prop to the hand", s293Prop?.parentId === rigOf(p28).bones.find((bone) => bone.name === "hand.R")!.id);
+
+const s294 = run(p28, "S294");
+check("S294 scores rig health", /health \d+\/100/.test(s294.summary), s294.summary);
+check("S294 is read-only", !s294.apply);
+
+const s295Bone = rigOf(p28).bones[0]!;
+s295Bone.rotation = 540;
+const s295 = run(p28, "S295");
+check("S295 neutralises out-of-range rotations", Math.abs(s295Bone.rotation) <= 180, `${s295Bone.rotation} · ${s295.summary}`);
+
+const s296 = run(p28, "S296", "set upperarm.L hips 0.5");
+const s296Row = rigOf(p28).weights?.[rigOf(p28).bones.find((bone) => bone.name === "upperarm.L")!.id] ?? {};
+check("S296 writes a weight value", (s296Row[rigOf(p28).bones.find((bone) => bone.name === "hips")!.id] ?? 0) > 0, s296.summary);
+const s296Totals = new Map<string, number>();
+for (const row of Object.values(rigOf(p28).weights ?? {})) for (const [joint, value] of Object.entries(row)) s296Totals.set(joint, (s296Totals.get(joint) ?? 0) + value);
+check("S296 keeps columns normalised", [...s296Totals.values()].every((sum) => Math.abs(sum - 1) < 1e-6));
+
+const s297 = run(p28, "S297");
+check("S297 reports real per-eval timings", /ms\/eval/.test(s297.summary), s297.summary);
+
+const s298Bone = rigOf(p28).bones.find((bone) => bone.name === "neck")!;
+s298Bone.rotation = 12;
+const s298 = run(p28, "S298", "save v1");
+s298Bone.rotation = -60;
+const s298restore = run(p28, "S298", "restore v1");
+check("S298 snapshots and restores the rig", Math.abs((rigOf(p28).bones.find((bone) => bone.name === "neck")?.rotation ?? 0) - 12) < 0.01, `${rigOf(p28).bones.find((bone) => bone.name === "neck")?.rotation} · ${s298.summary} · ${s298restore.summary}`);
+
+const p29 = freshProject();
+run(p29, "S251");
+run(p29, "S254", "neck,-30,30");
+const s299 = run(p29, "S299", "save Base");
+rigOf(p29).limits = {};
+const s299apply = run(p29, "S299", "apply Base");
+check("S299 saves a control preset", /control preset/i.test(s299.summary), s299.summary);
+check("S299 restores limits", Object.keys(rigOf(p29).limits ?? {}).length === 1, `${Object.keys(rigOf(p29).limits ?? {}).length} · ${s299apply.summary}`);
+
+const p30 = freshProject();
+run(p30, "S251");
+const s300Hand = rigOf(p30).bones.find((bone) => bone.name === "hand.R")!;
+const s300 = run(p30, "S300", "lock hand.R");
+check("S300 locks a bone", rigOf(p30).locks?.[s300Hand.id] === true, s300.summary);
+const s300unlock = run(p30, "S300", "unlock all");
+check("S300 unlocks bones", Object.keys(rigOf(p30).locks ?? {}).length === 0, s300unlock.summary);
+
 /* ── persistence ───────────────────────────────────────────────────── */
 
 saveAnimProject(p12 as never);
@@ -294,6 +479,13 @@ check("limits survive reopening", Object.keys(reopened12.characters[0]!.rig.limi
 saveAnimProject(p4 as never);
 const reopened4 = getAnimProject(p4.meta.id)!;
 check("rig exports survive reopening", reopened4.templates.length === 1 && reopened4.templates[0]!.payload.includes('"bones"'));
+saveAnimProject(p18 as never);
+const reopened18 = getAnimProject(p18.meta.id)!;
+check("constraints survive reopening", (reopened18.characters[0]!.rig.constraints ?? []).length > 0);
+check("bone maps survive reopening", Object.keys(reopened18.characters[0]!.rig.boneMap ?? {}).length > 0);
+saveAnimProject(p30 as never);
+const reopened30 = getAnimProject(p30.meta.id)!;
+check("locks survive reopening", Object.keys(reopened30.characters[0]!.rig.locks ?? {}).length === 0);
 
 /* ── unified dispatcher and honest refusals ───────────────────────── */
 
@@ -302,8 +494,12 @@ const dispatchDone = await runAnyFeature("S255", p2, { text: "" });
 check("dispatcher runs a stage-2 tool", dispatchDone.ok && dispatchDone.source === "project", dispatchDone.message);
 const dispatchPlanned = await runAnyFeature("S264", p12, {});
 check("dispatcher refuses a planned tool", !dispatchPlanned.ok && /planned/i.test(dispatchPlanned.message), dispatchPlanned.message);
-const dispatchNaming = await runAnyFeature("S276", p12, {});
-check("S276 is still naming-only", !dispatchNaming.ok && /naming/i.test(dispatchNaming.message), dispatchNaming.message);
+const dispatchNaming = await runAnyFeature("S301", p12, {});
+check("S301 is still naming-only", !dispatchNaming.ok && /naming/i.test(dispatchNaming.message), dispatchNaming.message);
+const dispatchBlueprint = await runAnyFeature("S290", freshProject(), {});
+check("dispatcher runs a stage-2 blueprint", dispatchBlueprint.ok && /Quadruped blueprint/i.test(dispatchBlueprint.message), dispatchBlueprint.message);
+const dispatchPlannedB = await runAnyFeature("S281", p12, {});
+check("dispatcher refuses the planned widget designer", !dispatchPlannedB.ok && /planned/i.test(dispatchPlannedB.message), dispatchPlannedB.message);
 
 const emptyProject = freshProject();
 emptyProject.characters = [];
@@ -312,7 +508,7 @@ check("no characters refused honestly", /no characters/i.test(refused.summary), 
 const wrongCharacter = runStage2("S252", p12, { character: "Nobody" })!;
 check("unknown character refused honestly", /No character named/i.test(wrongCharacter.summary), wrongCharacter.summary);
 
-console.log(`\nbatch 2 stage 1: ${STAGE2_FEATURES.length} features · ${counts.done} ready · ${counts.partial} partial · ${counts.planned} planned`);
+console.log(`\nbatch 2 stages 1–2: ${STAGE2_FEATURES.length} features · ${counts.done} ready · ${counts.partial} partial · ${counts.planned} planned`);
 console.log(`fixture rig: ${rigOf(p1).bones.length} bones · ${rigOf(p2).chains.length} chains · ${Object.keys(rigOf(p1).weights ?? {}).length} weight rows`);
 console.log(`passed ${passed}, failed ${failures.length}`);
 if (failures.length) {
@@ -320,5 +516,5 @@ if (failures.length) {
   for (const failure of failures) console.log(` - ${failure}`);
   process.exitCode = 1;
 } else {
-  console.log("all batch-2 stage-1 checks passed");
+  console.log("all batch-2 stage 1–2 checks passed");
 }

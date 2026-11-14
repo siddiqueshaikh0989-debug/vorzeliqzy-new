@@ -540,6 +540,21 @@ export interface RigBone {
   length: number;
 }
 
+/**
+ * Batch 2 stage 2 (S277/S282–S285): a constraint stored on the rig and
+ * evaluated by the rig tools. Playback does not run constraints yet.
+ */
+export type RigConstraintKind = "parent" | "orient" | "point" | "scale";
+
+export interface RigConstraint {
+  id: string;
+  kind: RigConstraintKind;
+  boneId: string;
+  targetId: string;
+  /** Solve blend 0..1 (1 = fully constrained). */
+  weight: number;
+}
+
 /** An IK chain: end bone solves toward a movable target. */
 export interface IKChain {
   id: string;
@@ -601,6 +616,12 @@ export interface CharacterRigState {
   weights?: Record<string, Record<string, number>> | undefined;
   /** Stage 1 (S007): joint rotation limits in degrees, keyed by bone id. */
   limits?: Record<string, { min: number; max: number }> | undefined;
+  /** Batch 2 stage 2 (S277/S282–S285): stored constraints, solved by the tools. */
+  constraints?: RigConstraint[] | undefined;
+  /** Batch 2 stage 2 (S278): external bone name → rig bone id mapping. */
+  boneMap?: Record<string, string> | undefined;
+  /** Batch 2 stage 2 (S300): locked bones, keyed by bone id. */
+  locks?: Record<string, boolean> | undefined;
 }
 
 /** Neutral facial controls. */

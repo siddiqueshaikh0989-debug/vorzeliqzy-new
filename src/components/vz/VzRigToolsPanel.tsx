@@ -1,6 +1,6 @@
 /**
  * VZ Animation rig tools inside the studio: batch 1 stage 1 (S001–S025) and
- * batch 2 stage 1 (S251–S275).
+ * batch 2 stages 1–2 (S251–S300).
  *
  * Runs a tool against the open project's selected character rig and shows the
  * measured result before anything is saved. "Apply & save" writes the real
@@ -27,7 +27,7 @@ interface ToolFeature {
 
 const STAGES: Array<{ id: 1 | 2; label: string; range: string; features: ToolFeature[] }> = [
   { id: 1, label: "Stage 1", range: "S001–S025", features: STAGE1_FEATURES },
-  { id: 2, label: "Stage 2", range: "S251–S275", features: STAGE2_FEATURES },
+  { id: 2, label: "Stage 2", range: "S251–S300", features: STAGE2_FEATURES },
 ];
 
 const STATUS_STYLE = {
@@ -186,7 +186,7 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
             <input
               value={text}
               onChange={(event) => setText(event.target.value)}
-              placeholder="e.g. hand, 120, 80  ·  arm.L, 45  ·  spine, 3"
+              placeholder="e.g. hand, 120, 80  ·  lock hand.R  ·  save Hero"
               className="mt-1 w-full rounded-lg border border-white/15 bg-black/30 px-2 py-2 text-xs text-white placeholder:text-white/25 focus:border-fuchsia-400/50 focus:outline-none"
             />
           </label>

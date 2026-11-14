@@ -35,6 +35,7 @@ const { hasVz2Runner } = await import("../src/lib/vz-batch2/run");
 const { hasVz3Runner } = await import("../src/lib/vz-batch3/run");
 const { hasVz4Handler } = await import("../src/lib/vz-batch4/run");
 const { hasVz5Handler } = await import("../src/lib/vz-batch5/run");
+const { hasStage2 } = await import("../src/lib/vz-stage2/run");
 const { defaultScene, defaultShot, defaultRigState } = await import("../src/lib/animation-studio/types");
 const { saveAnimProject } = await import("../src/lib/animation-studio/store");
 
@@ -77,12 +78,12 @@ check("category ranges end at 1700", bounds(ALL_CATEGORIES[ALL_CATEGORIES.length
 /* ── wiring ──────────────────────────────────────────────────────────── */
 
 const naming = ALL_FEATURES.filter((feature) => feature.status === "naming");
-check("unimplemented S001–S1000 rows are naming-only", naming.length === 950, String(naming.length));
+check("unimplemented S001–S1000 rows are naming-only", naming.length === 925, String(naming.length));
 
 const implemented = ALL_FEATURES.filter((feature) => feature.status === "done");
 const noDispatcher = implemented.filter((feature) => {
   const n = feature.number;
-  if (n <= 1150) return false; // runFeature covers the range; proved by execution below
+  if (n <= 1150) return n >= 251 && n <= 300 ? !hasStage2(feature.id) : false; // runFeature covers the other ranges; proved by execution below
   if (n <= 1300) return !hasVz2Runner(feature.id);
   if (n <= 1450) return !hasVz3Runner(feature.id);
   if (n <= 1600) return !hasVz4Handler(feature.id);

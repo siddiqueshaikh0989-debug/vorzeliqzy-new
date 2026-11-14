@@ -58,7 +58,7 @@ export const ALL_CATEGORIES: AllCategory[] = [
   { id: "anim", label: "Keyframes, Retargeting & Deformation", range: "S066–S130", blurb: "Naming catalogue only so far — stage 4 of this batch implements it.", verified: false },
   { id: "camera", label: "Cameras, Lighting & Rendering", range: "S131–S195", blurb: "Naming catalogue only so far — stage 6/7 of this batch implement it.", verified: false },
   { id: "proc", label: "Procedural Animation & Simulation", range: "S196–S250", blurb: "Naming catalogue only so far — stages 8–10 of this batch implement it.", verified: false },
-  { id: "rig2", label: "Neural Hands-On Rigging & Kinematics", range: "S251–S315", blurb: "Batch 2 stage 1: auto-rig, mirroring, constraints, pose vault and rig health on the open character.", verified: true },
+  { id: "rig2", label: "Neural Hands-On Rigging & Kinematics", range: "S251–S315", blurb: "Batch 2 stages 1–2: auto-rig, mirroring, constraints, blueprints, pose vault and rig health on the open character.", verified: true },
   { id: "graph", label: "Advanced Graph Editing & Timeline Mastery", range: "S316–S380", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
   { id: "render2", label: "Photonic Rendering & Ray-Traced Cinematics", range: "S381–S445", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
   { id: "sim2", label: "Real-Time Simulation & Multi-Agent Swarms", range: "S446–S500", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
@@ -204,7 +204,7 @@ export async function runAnyFeature(id: string, project: AnimProject | null, opt
       if (!out) return missing(id);
       return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project", ...(out.apply ? { apply: out.apply } : {}) };
     }
-    if (n >= 251 && n <= 275) {
+    if (n >= 251 && n <= 300) {
       if (!project) return needProject(id);
       if (feature.status === "planned") return { ok: false, message: `${feature.easy} is planned: ${feature.note ?? "no implementation yet."}`, source: "none" };
       const out = runStage2(id, project, opts);
