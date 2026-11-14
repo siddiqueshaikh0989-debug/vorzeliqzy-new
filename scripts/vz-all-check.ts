@@ -78,12 +78,12 @@ check("category ranges end at 1700", bounds(ALL_CATEGORIES[ALL_CATEGORIES.length
 /* ── wiring ──────────────────────────────────────────────────────────── */
 
 const naming = ALL_FEATURES.filter((feature) => feature.status === "naming");
-check("unimplemented S001–S1000 rows are naming-only", naming.length === 700, String(naming.length));
+check("unimplemented S001–S1000 rows are naming-only", naming.length === 675, String(naming.length));
 
 const implemented = ALL_FEATURES.filter((feature) => feature.status === "done");
 const noDispatcher = implemented.filter((feature) => {
   const n = feature.number;
-  if (n <= 1150) return n >= 251 && n <= 525 ? !hasStage2(feature.id) : false; // runFeature covers the other ranges; proved by execution below
+  if (n <= 1150) return n >= 251 && n <= 550 ? !hasStage2(feature.id) : false; // runFeature covers the other ranges; proved by execution below
   if (n <= 1300) return !hasVz2Runner(feature.id);
   if (n <= 1450) return !hasVz3Runner(feature.id);
   if (n <= 1600) return !hasVz4Handler(feature.id);
