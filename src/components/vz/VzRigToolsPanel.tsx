@@ -1,0 +1,194 @@
+/**
+ * VZ Animation — Stage 1 rig tools (S001–S025) inside the studio.
+ *
+ * Runs a tool against the open project's selected character rig and shows the
+ * measured result before anything is saved. "Apply & save" writes the real
+ * mutation to the project, so reopening the project keeps it.
+ */
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Check, Loader2, Play, RotateCcw } from "lucide-react";
+import { STAGE1_FEATURES, type Stage1Feature } from "@/lib/vz-stage1/catalog";
+import { runStage1, type Stage1Result } from "@/lib/vz-stage1/run";
+import { PROJECT_UPDATED_EVENT, readProject, writeProject } from "@/lib/vz-batch4/context";
+import { getAllAnimProjects } from "@/lib/animation-studio/store";
+import type { AnimCharacter, AnimProject } from "@/lib/animation-studio/types";
+
+const STATUS_STYLE = {
+  done: "border-emerald-400/40 bg-emerald-400/10 text-emerald-300",
+  partial: "border-amber-400/40 bg-amber-400/10 text-amber-300",
+} as const;
+
+export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined } = {}) {
+  const [projects, setProjects] = useState<Array<{ id: string; name: string }>>([]);
+  const [activeId, setActiveId] = useState(projectId ?? "");
+  const [project, setProject] = useState<AnimProject | null>(null);
+  const [characterId, setCharacterId] = useState("");
+  const [selected, setSelected] = useState<Stage1Feature>(STAGE1_FEATURES[0]!);
+  const [text, setText] = useState("");
+  const [preview, setPreview] = useState<Stage1Result | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
+  const [undo, setUndo] = useState<{ project: AnimProject; label: string } | null>(null);
+
+  const load = useCallback((id: string) => {
+    const next = id ? readProject(id) : null;
+    setActiveId(id);
+    setProject(next);
+    setCharacterId((current) => (next?.characters.some((character) => character.id === current) ? current : next?.characters[0]?.id ?? ""));
+    setPreview(null);
+    setSaved(null);
+  }, []);
+
+  useEffect(() => {
+    const metas = getAllAnimProjects().map((meta) => ({ id: meta.id, name: meta.name }));
+    setProjects(metas);
+    load(projectId ?? metas[0]?.id ?? "");
+    const onUpdate = () => {
+      setProject((current) => {
+        if (!current) return current;
+        return readProject(current.meta.id);
+      });
+    };
+    window.addEventListener(PROJECT_UPDATED_EVENT, onUpdate);
+    return () => window.removeEventListener(PROJECT_UPDATED_EVENT, onUpdate);
+  }, [load, projectId]);
+
+  const characters: AnimCharacter[] = useMemo(() => project?.characters ?? [], [project]);
+  const character = characters.find((entry) => entry.id === characterId) ?? characters[0] ?? null;
+
+  const run = useCallback(() => {
+    if (!project) return;
+    setBusy(true);
+    try {
+      const working = JSON.parse(JSON.stringify(project)) as AnimProject;
+      const result = runStage1(selected.id, working, { text, character: character?.name });
+      setPreview(result);
+      setSaved(null);
+    } catch (error) {
+      setPreview({ summary: `The tool failed: ${error instanceof Error ? error.message : String(error)}`, details: [] });
+    } finally {
+      setBusy(false);
+    }
+  }, [character?.name, project, selected.id, text]);
+
+  const apply = useCallback(() => {
+    if (!project || !preview) return;
+    const fresh = readProject(project.meta.id);
+    if (!fresh) return;
+    const target = runStage1(selected.id, fresh, { text, character: character?.name });
+    if (!target?.apply) {
+      setSaved("This tool only reports on the rig; there is nothing to save.");
+      return;
+    }
+    setUndo({ project: JSON.parse(JSON.stringify(project)) as AnimProject, label: selected.easy });
+    try {
+      target.apply(fresh);
+      writeProject(fresh);
+      setSaved(`Saved to ${fresh.meta.name} · ${selected.id} ${selected.easy}`);
+      setProject(readProject(fresh.meta.id));
+    } catch (error) {
+      setSaved(`Could not apply: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }, [character?.name, preview, project, selected, text]);
+
+  const revert = useCallback(() => {
+    if (!undo) return;
+    writeProject(undo.project);
+    setProject(readProject(undo.project.meta.id));
+    setUndo(null);
+    setSaved(`Reverted ${undo.label}`);
+  }, [undo]);
+
+  return (
+    <div className="flex h-full min-h-0 flex-col bg-[#06030d] text-white">
+      <header className="shrink-0 border-b border-white/10 px-4 py-3">
+        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-fuchsia-300/70">VZ Animation · stage 1 · S001–S025</p>
+        <h1 className="text-lg font-semibold">Character rig tools</h1>
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+          <select value={activeId} onChange={(event) => load(event.target.value)} className="rounded-lg border border-white/15 bg-white/5 px-2 py-1.5 text-xs text-white">
+            {projects.length === 0 && <option value="">No project</option>}
+            {projects.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+          </select>
+          <select value={character?.id ?? ""} onChange={(event) => setCharacterId(event.target.value)} className="rounded-lg border border-white/15 bg-white/5 px-2 py-1.5 text-xs text-white" disabled={!characters.length}>
+            {characters.length === 0 && <option value="">No character</option>}
+            {characters.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+          </select>
+          <span className="text-white/40">
+            {character ? `${character.rig?.bones.length ?? 0} bone(s) · ${character.rig?.chains.length ?? 0} chain(s)` : "no character rig"}
+          </span>
+        </div>
+      </header>
+
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-hidden p-3 lg:grid-cols-[minmax(280px,360px)_1fr]">
+        <div className="min-h-0 overflow-y-auto rounded-xl border border-white/10 bg-white/[0.02]">
+          <ul className="divide-y divide-white/5">
+            {STAGE1_FEATURES.map((feature) => (
+              <li key={feature.id}>
+                <button
+                  type="button"
+                  onClick={() => { setSelected(feature); setPreview(null); setSaved(null); }}
+                  className={`flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] transition ${selected.id === feature.id ? "bg-fuchsia-500/15 text-white" : "text-white/70 hover:bg-white/5"}`}
+                >
+                  <span className="w-12 shrink-0 font-mono text-[10px] text-white/40">{feature.id}</span>
+                  <span className="flex-1">{feature.easy}</span>
+                  <span className={`rounded border px-1.5 py-0.5 text-[9px] font-mono ${STATUS_STYLE[feature.status]}`}>{feature.status === "done" ? "Ready" : "Partial"}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="min-h-0 overflow-y-auto rounded-xl border border-white/10 bg-white/[0.02] p-3">
+          <h2 className="text-base font-semibold">{selected.easy}</h2>
+          <p className="text-[11px] text-white/40">{selected.professional} · original: “{selected.original}”</p>
+          {selected.note && <p className="mt-1 text-[11px] text-amber-200/70">{selected.note}</p>}
+
+          <label className="mt-3 block text-[11px] text-white/50">
+            Tool input (format is shown in the result note; optional)
+            <input
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder="e.g. hand, 120, 80  ·  arm.L, 45  ·  spine, 3"
+              className="mt-1 w-full rounded-lg border border-white/15 bg-black/30 px-2 py-2 text-xs text-white placeholder:text-white/25 focus:border-fuchsia-400/50 focus:outline-none"
+            />
+          </label>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={run} disabled={!project || busy} className="inline-flex items-center gap-1.5 rounded-lg border border-fuchsia-400/40 bg-fuchsia-500/20 px-3 py-1.5 text-xs text-white disabled:opacity-40">
+              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />} Run preview
+            </button>
+            <button type="button" onClick={apply} disabled={!preview || !project} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-3 py-1.5 text-xs text-emerald-200 disabled:opacity-40">
+              <Check className="h-3.5 w-3.5" /> Apply &amp; save
+            </button>
+            {undo && (
+              <button type="button" onClick={revert} className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-1.5 text-xs text-white/70">
+                <RotateCcw className="h-3.5 w-3.5" /> Revert last
+              </button>
+            )}
+          </div>
+
+          {saved && <p className="mt-2 text-[11px] text-emerald-300/90">{saved}</p>}
+
+          {preview ? (
+            <div className="mt-3 rounded-lg border border-white/10 bg-black/20 p-3">
+              <p className="text-[13px] text-white/85">{preview.summary}</p>
+              {preview.details.length > 0 && (
+                <ul className="mt-2 space-y-1">
+                  {preview.details.slice(0, 14).map((row) => (
+                    <li key={`${row.label}-${row.value}`} className="flex justify-between gap-3 text-[11px]">
+                      <span className="text-white/45">{row.label}</span>
+                      <span className="text-right font-mono text-white/75">{row.value}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {preview.note && <p className="mt-2 text-[11px] text-white/35">{preview.note}</p>}
+            </div>
+          ) : (
+            <p className="mt-3 text-[11px] text-white/30">Run a tool to see what it measures on this rig before saving anything.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

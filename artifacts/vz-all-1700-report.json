@@ -1,19 +1,35 @@
 {
-  "generatedAt": "2026-11-13T21:45:22.941Z",
+  "generatedAt": "2026-11-14T09:05:05.467Z",
   "totals": {
-    "done": 476,
-    "partial": 47,
+    "done": 495,
+    "partial": 53,
     "config": 102,
     "blocked": 6,
     "planned": 69,
-    "naming": 1000
+    "naming": 975
   },
-  "ranSuccessfully": 511,
+  "ranSuccessfully": 536,
   "categories": [
     {
-      "id": "b1",
-      "label": "Catalogue B · Batch 1",
-      "range": "S001–S250",
+      "id": "rig",
+      "label": "Character Rigging & Inverse Kinematics",
+      "range": "S001–S065",
+      "verified": true,
+      "counts": {
+        "done": 19,
+        "partial": 6,
+        "config": 0,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 40
+      },
+      "rows": 65,
+      "ranOk": 25
+    },
+    {
+      "id": "anim",
+      "label": "Keyframes, Retargeting & Deformation",
+      "range": "S066–S130",
       "verified": false,
       "counts": {
         "done": 0,
@@ -21,9 +37,41 @@
         "config": 0,
         "blocked": 0,
         "planned": 0,
-        "naming": 250
+        "naming": 65
       },
-      "rows": 250,
+      "rows": 65,
+      "ranOk": 0
+    },
+    {
+      "id": "camera",
+      "label": "Cameras, Lighting & Rendering",
+      "range": "S131–S195",
+      "verified": false,
+      "counts": {
+        "done": 0,
+        "partial": 0,
+        "config": 0,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 65
+      },
+      "rows": 65,
+      "ranOk": 0
+    },
+    {
+      "id": "proc",
+      "label": "Procedural Animation & Simulation",
+      "range": "S196–S250",
+      "verified": false,
+      "counts": {
+        "done": 0,
+        "partial": 0,
+        "config": 0,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 55
+      },
+      "rows": 55,
       "ranOk": 0
     },
     {
@@ -300,55 +348,55 @@
     }
   ],
   "failures": [],
-  "notImplemented": 1000,
+  "notImplemented": 975,
   "sampleResults": [
     {
-      "id": "S1002",
-      "message": "23 stamps rasterised, 346 px covered."
+      "id": "S001",
+      "message": "Ren: created a 5-bone starter skeleton (root, spine, head, two arms)."
     },
     {
-      "id": "S1003",
-      "message": "Paint spread to 9 px after diffusion."
+      "id": "S002",
+      "message": "Ren: 3D skeleton editing is limited to the XY rig plane."
     },
     {
-      "id": "S1004",
-      "message": "Jitter 5.00 → 2.00 px after stabilising."
+      "id": "S003",
+      "message": "Create 1 bone(s) on Ren."
     },
     {
-      "id": "S1005",
-      "message": "Overlay composite changed 222 channel values."
+      "id": "S004",
+      "message": "Ren: 5 bones on 3 level(s)."
     },
     {
-      "id": "S1006",
-      "message": "Paint spread to 9 px after diffusion."
+      "id": "S005",
+      "message": "Rename 5 bone(s) from their hierarchy and side."
     },
     {
-      "id": "S1007",
-      "message": "Edge smoothing applied over 48×48 px."
+      "id": "S006",
+      "message": "2 joint(s) are detached from their parent's tail on Ren."
     },
     {
-      "id": "S1008",
-      "message": "Median denoise over 2304 px."
+      "id": "S007",
+      "message": "Ren: 0 bone(s) have rotation limits."
     },
     {
-      "id": "S1009",
-      "message": "6500K → 3200K gives #c88254."
+      "id": "S008",
+      "message": "Pass `child,parent` naming two existing bones."
     },
     {
-      "id": "S1010",
-      "message": "Undo returned 1; 2 steps stored."
+      "id": "S009",
+      "message": "Paint root influence over 5 joint(s) within 160u on Ren."
     },
     {
-      "id": "S1011",
-      "message": "15 symmetric strokes generated."
+      "id": "S010",
+      "message": "Auto-weight 5 bone(s) over 5 joint(s) on Ren."
     },
     {
-      "id": "S1013",
-      "message": "Grain field mean 0.92."
+      "id": "S011",
+      "message": "Ren: 0 bone weight row(s) stored."
     },
     {
-      "id": "S1014",
-      "message": "137 contours traced, 275 points after simplification."
+      "id": "S012",
+      "message": "No weights stored yet."
     }
   ]
 }

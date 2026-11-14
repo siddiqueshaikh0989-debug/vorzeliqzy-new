@@ -22,6 +22,7 @@ import {
   type AnyRun,
 } from "@/lib/vz-all";
 import { getAllAnimProjects, getAnimProject } from "@/lib/animation-studio/store";
+import { readProject, writeProject } from "@/lib/vz-batch4/context";
 
 const STATUS_STYLE: Record<AllStatus, string> = {
   done: "border-emerald-400/40 bg-emerald-400/10 text-emerald-300",
@@ -45,6 +46,7 @@ export function VzAllFeaturesPanel() {
   const [showAll, setShowAll] = useState<Record<string, boolean>>({});
   const [results, setResults] = useState<Record<string, AnyRun>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const [toolInput, setToolInput] = useState("");
 
   useEffect(() => {
     const metas = getAllAnimProjects().map((meta) => ({ id: meta.id, name: meta.name }));
@@ -73,12 +75,23 @@ export function VzAllFeaturesPanel() {
   const run = useCallback(
     async (feature: AllFeature) => {
       setBusy(feature.id);
-      const project = projectId ? getAnimProject(projectId) : null;
-      const outcome = await runAnyFeature(feature.id, project);
-      setResults((current) => ({ ...current, [feature.id]: outcome }));
+      const fresh = projectId ? readProject(projectId) : null;
+      const working = fresh ? (JSON.parse(JSON.stringify(fresh)) as typeof fresh) : null;
+      const outcome = await runAnyFeature(feature.id, working, toolInput ? { text: toolInput } : {});
+      if (working && outcome.apply) {
+        try {
+          outcome.apply(working);
+          writeProject(working);
+          setResults((current) => ({ ...current, [feature.id]: { ...outcome, message: `${outcome.message} · saved to project` } }));
+        } catch (error) {
+          setResults((current) => ({ ...current, [feature.id]: { ok: false, message: `Could not save: ${error instanceof Error ? error.message : String(error)}`, source: "none" } }));
+        }
+      } else {
+        setResults((current) => ({ ...current, [feature.id]: outcome }));
+      }
       setBusy(null);
     },
-    [projectId],
+    [projectId, toolInput],
   );
 
   return (
@@ -133,6 +146,12 @@ export function VzAllFeaturesPanel() {
               </option>
             ))}
           </select>
+          <input
+            value={toolInput}
+            onChange={(event) => setToolInput(event.target.value)}
+            placeholder="Tool input for S001–S025 (e.g. spine, 4)"
+            className="min-w-[200px] rounded-lg border border-white/12 bg-white/5 px-2 py-2 text-xs text-white placeholder:text-white/25"
+          />
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value as "all" | AllStatus)}

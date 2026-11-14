@@ -153,7 +153,7 @@ export function solveIKCCD(
   const endBone = chainArr[chainArr.length - 1]!;
   let poses = solveFK(bones, pose);
   let reached = false;
-  const ITER = 14;
+  const ITER = 60;
   for (let i = 0; i < ITER && !reached; i++) {
     // iterate from the bone closest to the root inward to the end effector
     for (let j = 0; j < chainArr.length && !reached; j++) {

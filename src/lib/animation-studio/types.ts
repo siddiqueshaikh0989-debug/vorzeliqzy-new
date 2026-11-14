@@ -593,6 +593,14 @@ export interface CharacterRigState {
   mouthCues: MouthCue[];
   /** Whether character templates may flatten this rig. */
   rigEnabled: boolean;
+  /**
+   * Stage 1 (S009–S013): bone influence weights over rig joints.
+   * boneId → jointBoneId → weight (0..1). Joint columns sum to 1 after
+   * normalization. Optional so older rigs load unchanged.
+   */
+  weights?: Record<string, Record<string, number>> | undefined;
+  /** Stage 1 (S007): joint rotation limits in degrees, keyed by bone id. */
+  limits?: Record<string, { min: number; max: number }> | undefined;
 }
 
 /** Neutral facial controls. */

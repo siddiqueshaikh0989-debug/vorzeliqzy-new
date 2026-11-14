@@ -62,7 +62,7 @@ const categoryIds = new Set(ALL_CATEGORIES.map((entry) => entry.id));
 check("every feature has a known category", ALL_FEATURES.every((feature) => categoryIds.has(feature.category)));
 const categorySum = ALL_CATEGORIES.reduce((sum, entry) => sum + ALL_FEATURES.filter((feature) => feature.category === entry.id).length, 0);
 check("categories partition all 1700", categorySum === 1700, String(categorySum));
-check("18 categories", ALL_CATEGORIES.length === 18, String(ALL_CATEGORIES.length));
+check("21 categories", ALL_CATEGORIES.length === 21, String(ALL_CATEGORIES.length));
 const bounds = (range: string): [number, number] => {
   const match = /S(\d+)–S(\d+)/.exec(range);
   return match ? [Number(match[1]), Number(match[2])] : [0, 0];
@@ -77,7 +77,7 @@ check("category ranges end at 1700", bounds(ALL_CATEGORIES[ALL_CATEGORIES.length
 /* ── wiring ──────────────────────────────────────────────────────────── */
 
 const naming = ALL_FEATURES.filter((feature) => feature.status === "naming");
-check("S001–S1000 are marked naming-only", naming.length === 1000, String(naming.length));
+check("S026–S1000 are marked naming-only", naming.length === 975, String(naming.length));
 
 const implemented = ALL_FEATURES.filter((feature) => feature.status === "done");
 const noDispatcher = implemented.filter((feature) => {

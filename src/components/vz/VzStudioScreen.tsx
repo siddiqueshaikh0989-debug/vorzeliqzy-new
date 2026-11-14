@@ -55,6 +55,7 @@ import { ANIM_FEATURE_REGISTRY } from "@/lib/animation-studio/feature-registry";
 import { VzBatch3Panel } from "@/components/vz/VzBatch3Panel";
 import { VzBatch4Panel } from "@/components/vz/VzBatch4Panel";
 import { VzBatch5Panel } from "@/components/vz/VzBatch5Panel";
+import { VzRigToolsPanel } from "@/components/vz/VzRigToolsPanel";
 import {
   downloadBlob,
   exportFileName,
@@ -217,7 +218,7 @@ const timecode = (seconds: number, fps: number) => {
     .join(":");
 };
 
-type WorkspaceId = "edit" | "animate" | "blender" | "compositing" | "pipeline" | "collab" | "ai";
+type WorkspaceId = "edit" | "animate" | "blender" | "compositing" | "pipeline" | "collab" | "rigtools" | "ai";
 
 const WORKSPACES: Array<{ id: WorkspaceId; label: string }> = [
   { id: "edit", label: "Edit" },
@@ -226,6 +227,7 @@ const WORKSPACES: Array<{ id: WorkspaceId; label: string }> = [
   { id: "compositing", label: "Compositing" },
   { id: "pipeline", label: "Film & Render" },
   { id: "collab", label: "Team & QA" },
+  { id: "rigtools", label: "Rig Tools" },
   { id: "ai", label: "AI Director" },
 ];
 
@@ -1339,6 +1341,7 @@ export function VzStudioScreen() {
       else if (key === "e") setWorkspace("edit");
       else if (key === "f") setWorkspace("pipeline");
       else if (key === "t") setWorkspace("collab");
+      else if (key === "r") setWorkspace("rigtools");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -1414,6 +1417,11 @@ export function VzStudioScreen() {
 
           {workspace === "blender" && <LayersWorkspace shot={shot} />}
 
+          {workspace === "rigtools" && project && (
+            <div className="min-h-0 flex-1 overflow-hidden">
+              <VzRigToolsPanel projectId={project?.id} />
+            </div>
+          )}
           {workspace === "collab" && project && (
             <div className="min-h-0 flex-1 overflow-hidden">
               <VzBatch5Panel projectId={project?.id} />

@@ -26,6 +26,8 @@ import { BLOCK_REASON as BLOCK_REASON5, FEATURE_NOTE, VZ5_FEATURES, vz5Status } 
 import { buildCtx5 } from "../vz-batch5/context";
 import { runVz5 } from "../vz-batch5/run";
 import { CATALOGUE_A } from "./catalog-a";
+import { STAGE1_FEATURES } from "../vz-stage1/catalog";
+import { runStage1 } from "../vz-stage1/run";
 
 export type AllStatus = "done" | "partial" | "config" | "blocked" | "planned" | "naming";
 
@@ -50,7 +52,10 @@ export interface AllFeature {
 }
 
 export const ALL_CATEGORIES: AllCategory[] = [
-  { id: "b1", label: "Catalogue B · Batch 1", range: "S001–S250", blurb: "Naming catalogue only — no tool runs these ids yet.", verified: false },
+  { id: "rig", label: "Character Rigging & Inverse Kinematics", range: "S001–S065", blurb: "Stage 1: bones, hierarchy, FK/IK chains, skin weights and rig validation on the open character.", verified: true },
+  { id: "anim", label: "Keyframes, Retargeting & Deformation", range: "S066–S130", blurb: "Naming catalogue only so far — stage 4 of this batch implements it.", verified: false },
+  { id: "camera", label: "Cameras, Lighting & Rendering", range: "S131–S195", blurb: "Naming catalogue only so far — stage 6/7 of this batch implement it.", verified: false },
+  { id: "proc", label: "Procedural Animation & Simulation", range: "S196–S250", blurb: "Naming catalogue only so far — stages 8–10 of this batch implement it.", verified: false },
   { id: "b2", label: "Catalogue B · Batch 2", range: "S251–S500", blurb: "Naming catalogue only — no tool runs these ids yet.", verified: false },
   { id: "b3", label: "Catalogue B · Batch 3", range: "S501–S750", blurb: "Naming catalogue only — no tool runs these ids yet.", verified: false },
   { id: "b4", label: "Catalogue B · Batch 4", range: "S751–S1000", blurb: "Naming catalogue only — no tool runs these ids yet.", verified: false },
@@ -71,18 +76,33 @@ export const ALL_CATEGORIES: AllCategory[] = [
 ];
 
 const CATEGORY_BY_NUMBER = (n: number): string =>
-  n <= 250 ? "b1" : n <= 500 ? "b2" : n <= 750 ? "b3" : n <= 1000 ? "b4" : n <= 1050 ? "2d" : n <= 1100 ? "3d" : n <= 1150 ? "uv" : n <= 1200 ? "director" : n <= 1250 ? "mocap" : n <= 1300 ? "face" : n <= 1350 ? "comp" : n <= 1400 ? "track" : n <= 1450 ? "sound" : n <= 1500 ? "edit" : n <= 1550 ? "farm" : n <= 1600 ? "pipe" : n <= 1650 ? "collab" : "qa";
+  n <= 65 ? "rig" : n <= 130 ? "anim" : n <= 195 ? "camera" : n <= 250 ? "proc" : n <= 500 ? "b2" : n <= 750 ? "b3" : n <= 1000 ? "b4" : n <= 1050 ? "2d" : n <= 1100 ? "3d" : n <= 1150 ? "uv" : n <= 1200 ? "director" : n <= 1250 ? "mocap" : n <= 1300 ? "face" : n <= 1350 ? "comp" : n <= 1400 ? "track" : n <= 1450 ? "sound" : n <= 1500 ? "edit" : n <= 1550 ? "farm" : n <= 1600 ? "pipe" : n <= 1650 ? "collab" : "qa";
 
 function build(): AllFeature[] {
   const list: AllFeature[] = [];
+  const stage1 = new Map(STAGE1_FEATURES.map((feature) => [feature.id, feature]));
   for (const row of CATALOGUE_A) {
     const number = Number(row.id.slice(1));
+    const implemented = stage1.get(row.id);
+    if (implemented) {
+      list.push({
+        id: row.id,
+        number,
+        original: implemented.original,
+        professional: implemented.professional,
+        easy: implemented.easy,
+        category: CATEGORY_BY_NUMBER(number),
+        status: implemented.status,
+        ...(implemented.note ? { note: implemented.note } : {}),
+      });
+      continue;
+    }
     list.push({
       ...row,
       number,
       category: CATEGORY_BY_NUMBER(number),
       status: "naming",
-      note: "Naming row only: this build has no engine, dispatcher or workspace for S001–S1000.",
+      note: "Naming row only: this build has no engine, dispatcher or workspace for this id yet.",
     });
   }
   for (const feature of VZ_FEATURES) {
@@ -154,17 +174,25 @@ export interface AnyRun {
   message: string;
   note?: string | undefined;
   source: "engine" | "project" | "sample" | "none";
+  /** Stage 1 mutations: apply to the project and save it. */
+  apply?: ((project: AnimProject) => void) | undefined;
 }
 
 const missing = (id: string): AnyRun => ({ ok: false, message: `No handler answers ${id} in this build.`, source: "none" });
 const needProject = (id: string): AnyRun => ({ ok: false, message: `${id} needs an open project: it reads the scenes, shots, cues or files you have.`, source: "none" });
 
 /** Runs one tool through its real dispatcher; never fabricates a result. */
-export async function runAnyFeature(id: string, project: AnimProject | null): Promise<AnyRun> {
+export async function runAnyFeature(id: string, project: AnimProject | null, opts: { text?: string; character?: string } = {}): Promise<AnyRun> {
   const feature = ALL_BY_ID.get(id);
   if (!feature) return { ok: false, message: `Unknown feature id ${id}.`, source: "none" };
   const n = feature.number;
   try {
+    if (n <= 25) {
+      if (!project) return needProject(id);
+      const out = runStage1(id, project, opts);
+      if (!out) return missing(id);
+      return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project", ...(out.apply ? { apply: out.apply } : {}) };
+    }
     if (n <= 1000) return { ok: false, message: `S001–S1000 are naming rows only: ${feature.easy} has no implementation in this build.`, note: feature.note, source: "none" };
     if (n <= 1150) {
       const out = runFeature(id);
