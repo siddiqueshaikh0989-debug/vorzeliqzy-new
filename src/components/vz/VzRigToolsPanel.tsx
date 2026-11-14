@@ -1,6 +1,6 @@
 /**
  * VZ Animation rig tools inside the studio: batch 1 stage 1 (S001–S025) and
- * batch 2 stages 1–10 (S251–S500).
+ * batch 2 stages 1–10 (S251–S500) and batch 3 stage 1 (S501–S525).
  *
  * Runs a tool against the open project's selected character rig and shows the
  * measured result before anything is saved. "Apply & save" writes the real
@@ -11,6 +11,8 @@ import { Check, Loader2, Play, RotateCcw } from "lucide-react";
 import { STAGE1_FEATURES } from "@/lib/vz-stage1/catalog";
 import { runStage1, type Stage1Result } from "@/lib/vz-stage1/run";
 import { STAGE2_ALL_FEATURES } from "@/lib/vz-stage2/catalog";
+import { STAGE3_FEATURES } from "@/lib/vz-stage3/catalog";
+import { runStage3 } from "@/lib/vz-stage3/run";
 import { runStage2 } from "@/lib/vz-stage2/run";
 import { PROJECT_UPDATED_EVENT, readProject, writeProject } from "@/lib/vz-batch4/context";
 import { getAllAnimProjects } from "@/lib/animation-studio/store";
@@ -25,9 +27,10 @@ interface ToolFeature {
   note?: string | undefined;
 }
 
-const STAGES: Array<{ id: 1 | 2; label: string; range: string; features: ToolFeature[] }> = [
+const STAGES: Array<{ id: 1 | 2 | 3; label: string; range: string; features: ToolFeature[] }> = [
   { id: 1, label: "Stage 1", range: "S001–S025", features: STAGE1_FEATURES },
   { id: 2, label: "Stage 2", range: "S251–S500", features: STAGE2_ALL_FEATURES },
+  { id: 3, label: "Stage 3", range: "S501–S525", features: STAGE3_FEATURES },
 ];
 
 const STATUS_STYLE = {
@@ -43,7 +46,7 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
   const [activeId, setActiveId] = useState(projectId ?? "");
   const [project, setProject] = useState<AnimProject | null>(null);
   const [characterId, setCharacterId] = useState("");
-  const [stage, setStage] = useState<1 | 2>(1);
+  const [stage, setStage] = useState<1 | 2 | 3>(1);
   const [selected, setSelected] = useState<ToolFeature>(STAGE1_FEATURES[0]!);
   const [text, setText] = useState("");
   const [preview, setPreview] = useState<Stage1Result | null>(null);
@@ -85,7 +88,9 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
       const working = JSON.parse(JSON.stringify(project)) as AnimProject;
       const result = stage === 1
         ? runStage1(selected.id, working, { text, character: character?.name })
-        : runStage2(selected.id, working, { text, character: character?.name });
+        : stage === 2
+          ? runStage2(selected.id, working, { text, character: character?.name })
+          : runStage3(selected.id, working, { text, character: character?.name });
       setPreview(result);
       setSaved(null);
     } catch (error) {
@@ -101,7 +106,9 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
     if (!fresh) return;
     const target = stage === 1
       ? runStage1(selected.id, fresh, { text, character: character?.name })
-      : runStage2(selected.id, fresh, { text, character: character?.name });
+      : stage === 2
+        ? runStage2(selected.id, fresh, { text, character: character?.name })
+        : runStage3(selected.id, fresh, { text, character: character?.name });
     if (!target?.apply) {
       setSaved("This tool only reports on the rig; there is nothing to save.");
       return;

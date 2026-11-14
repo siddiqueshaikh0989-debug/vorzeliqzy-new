@@ -79,6 +79,772 @@ const EXPRESSIONS = (rig: CharacterRigState) => [{ name: "neutral", face: { eyeL
 
 const FACE_KEYS: Array<keyof FaceControls> = ["eyeL", "eyeR", "browL", "browR", "mouthOpen", "mouthWide", "jaw"];
 
+/* ══════════════════════════════════════════════════════════════════════
+   Batch 3 stage 1 — S501–S525 owner functions
+   Shared engines: FK/pose, two-bone pole and CCD IK, weight matrix,
+   constraints, export/import and the rig hierarchy.
+   ══════════════════════════════════════════════════════════════════════ */
+
+type WeightMatrix = Record<string, Record<string, number>>;
+
+function weightMatrixOf(rig: CharacterRigState): WeightMatrix {
+  return (rig.weights ? JSON.parse(JSON.stringify(rig.weights)) : computeWeights(rig)) as WeightMatrix;
+}
+
+const influenceOf = (weights: WeightMatrix, boneId: string) =>
+  Object.values(weights[boneId] ?? {}).reduce((sum, value) => sum + value, 0);
+
+function boneAt(rig: CharacterRigState, token: string | undefined, fallback = -1): RigBone | null {
+  return findBone(rig, token) ?? rig.bones[fallback < 0 ? rig.bones.length - 1 : fallback] ?? null;
+}
+
+/* S502 — resolve constraints across the hierarchy in one pass. */
+function resolveJointConstraints(rig: CharacterRigState): number {
+  let resolved = 0;
+  for (const [boneId, limit] of Object.entries(rig.limits ?? {})) {
+    const bone = rig.bones.find((entry) => entry.id === boneId);
+    if (!bone) continue;
+    const clamped = Math.min(limit.max, Math.max(limit.min, bone.rotation));
+    if (Math.abs(clamped - bone.rotation) > 1e-9) {
+      bone.rotation = clamped;
+      resolved += 1;
+    }
+  }
+  return resolved;
+}
+
+/* S504 — CCD solve, returning the baked rotations so preview and apply agree. */
+function solveHyperIK(rig: CharacterRigState, chain: IKChain): { rotations: Record<string, number>; reached: boolean; error: number } {
+  const solved = solveIKCCD(rig.bones, chain);
+  const worlds = solveFK(rig.bones, Object.fromEntries(Object.entries(solved.rotations).map(([id, rotation]) => {
+    const bone = rig.bones.find((entry) => entry.id === id);
+    return [id, { x: bone?.x ?? 0, y: bone?.y ?? 0, rotation }];
+  })));
+  const end = worlds.get(chain.endBoneId);
+  return { rotations: solved.rotations, reached: solved.reached, error: end ? Math.hypot(end.tx - chain.tx, end.ty - chain.ty) : 0 };
+}
+
+/* S505/S522/S521 — shared weight column normaliser. */
+function normaliseColumns(weights: WeightMatrix): { scaled: number; columns: number } {
+  const columns = new Set<string>();
+  for (const row of Object.values(weights)) for (const jointId of Object.keys(row)) columns.add(jointId);
+  let scaled = 0;
+  for (const jointId of columns) {
+    const total = Object.values(weights).reduce((sum, row) => sum + (row[jointId] ?? 0), 0);
+    if (total <= 0) continue;
+    if (Math.abs(total - 1) > 1e-9) scaled += 1;
+    for (const row of Object.values(weights)) {
+      if (row[jointId] !== undefined) row[jointId] = row[jointId]! / total;
+    }
+  }
+  return { scaled, columns: columns.size };
+}
+
+/* S507 — find and parse a rig payload from the project template library. */
+function latestRigPayload(project: AnimProject): { name: string; rig: CharacterRigState } | null {
+  for (const template of [...project.templates].reverse()) {
+    if (!/"rig"\s*:/.test(template.payload)) continue;
+    try {
+      const data = JSON.parse(template.payload) as { rig?: CharacterRigState };
+      if (data.rig?.bones) return { name: template.name, rig: data.rig };
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+/* S508/S510 — L/R pose mirror pairs. */
+function mirrorPairs(rig: CharacterRigState): Array<{ left: RigBone; right: RigBone }> {
+  return rig.bones
+    .filter((bone) => /\.L$/i.test(bone.name))
+    .map((left) => ({ left, right: rig.bones.find((bone) => bone.name.toLowerCase() === left.name.replace(/\.L$/i, ".R").toLowerCase()) }))
+    .filter((pair): pair is { left: RigBone; right: RigBone } => !!pair.right);
+}
+
+/* S524/S525 — surface-contact solvers used by feet and hands in the XY plane. */
+function closestPointOnSegment(p: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const lengthSq = dx * dx + dy * dy;
+  const t = lengthSq > 0 ? clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSq, 0, 1) : 0;
+  return { x: a.x + dx * t, y: a.y + dy * t, t };
+}
+
+/* S523 — store FK/IK blend on a chain (the timeline solver already honours it). */
+function setChainBlend(rig: CharacterRigState, chain: IKChain, blend: number): void {
+  chain.blend = blend;
+  chain.enabled = blend < 0.999;
+}
+
+/* S519 — create the eye/iris bones and store the gaze target in boneMap. */
+function ensureEyeRig(rig: CharacterRigState): RigBone[] {
+  const head = rig.bones.find((bone) => /head/i.test(bone.name)) ?? rig.bones[0] ?? null;
+  const eyes: RigBone[] = [];
+  for (const side of ["L", "R"] as const) {
+    const existing = rig.bones.find((bone) => bone.name.toLowerCase() === `eye.${side}`.toLowerCase());
+    const eye = existing ?? addBone(rig, `eye.${side}`, head, side === "L" ? 6 : -6, 2, 0, 6);
+    if (!existing) {
+      addBone(rig, `iris.${side}`, eye, 0, 0, 0, 4);
+    }
+    eyes.push(eye);
+  }
+  rig.boneMap = { ...(rig.boneMap ?? {}) };
+  for (const eye of eyes) rig.boneMap[`gaze:${eye.name}`] = eye.id;
+  return eyes;
+}
+
+/* S517 — rebuild spine/neck from an explicit curve (bend per segment). */
+function rebuildSpineCurve(rig: CharacterRigState, spineCount: number, neckCount: number, bend: number): RigBone[] {
+  const hips = rig.bones.find((bone) => /^(hips|root|torso)$/i.test(bone.name)) ?? rig.bones[0] ?? null;
+  const existing = rig.bones.filter((bone) => /^(spine|neck)(\.|$)/i.test(bone.name));
+  const removable = new Set(existing.map((bone) => bone.id));
+  for (const bone of rig.bones) {
+    if (bone.parentId && removable.has(bone.parentId) && !removable.has(bone.id)) bone.parentId = hips ? hips.id : null;
+  }
+  rig.bones = rig.bones.filter((bone) => !removable.has(bone.id));
+  const made: RigBone[] = [];
+  let parent = hips;
+  for (let index = 0; index < spineCount; index += 1) {
+    parent = addBone(rig, `spine.${String(index + 1).padStart(2, "0")}`, parent, 0, 0, bend, 24);
+    made.push(parent);
+  }
+  for (let index = 0; index < neckCount; index += 1) {
+    parent = addBone(rig, `neck.${String(index + 1).padStart(2, "0")}`, parent, 0, 0, -bend / 2, 12);
+    made.push(parent);
+  }
+  const head = rig.bones.find((bone) => /^head$/i.test(bone.name));
+  if (head) head.parentId = parent ? parent.id : null;
+  return made;
+}
+/* ══════════════════════════════════════════════════════════════════════
+   Stage 3A handlers — S501–S525
+   ══════════════════════════════════════════════════════════════════════ */
+
+const STAGE3A_HANDLERS: Record<string, Handler> = {
+  S501: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    if (!rig.bones.length) return { summary: "Create bones before binding weights.", details: [] };
+    const tokens = parts(opts.text)[0] ?? [];
+    const bone = boneAt(rig, tokens[0]);
+    if (!bone) return { summary: "No bone to inspect.", details: [] };
+    const joints = (tokens[1] ?? "").split("|").map((entry) => entry.trim()).filter(Boolean)
+      .map((token) => findBone(rig, token)).filter((entry): entry is RigBone => !!entry);
+    const weights = weightMatrixOf(rig);
+    const chosen = joints.length ? joints : rig.bones;
+    return {
+      summary: `Bind ${chosen.length} joint(s) to ${bone.name}: ${chosen.length * rig.bones.length} matrix cell(s), total influence ${round(influenceOf(weights, bone.id), 3)}.`,
+      details: chosen.slice(0, 10).map((joint) => ({ label: joint.name, value: round(weights[bone.id]?.[joint.id] ?? 0, 4).toFixed(4) })),
+      apply: (fresh) => {
+        const target = pickCharacter(fresh, character.id);
+        if (!target) return;
+        rigOf(target).weights = weights;
+      },
+      note: "Weights are stored per rig joint; there is no per-vertex mesh binding in this build.",
+    };
+  },
+
+  S502: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const limits = Object.entries(rig.limits ?? {});
+    if (!limits.length) return { summary: "No joint limits stored yet.", details: [], note: "Set limits with the joint limit tool, then resolve." };
+    const violations = limits.filter(([id, limit]) => {
+      const bone = rig.bones.find((entry) => entry.id === id);
+      return !!bone && (bone.rotation < limit.min || bone.rotation > limit.max);
+    });
+    return {
+      summary: `${limits.length} stored joint limit(s); ${violations.length} rotation(s) outside their range.`,
+      details: violations.slice(0, 10).map(([id, limit]) => ({ label: rig.bones.find((bone) => bone.id === id)?.name ?? id, value: `${round(limit.min, 0)}°…${round(limit.max, 0)}°` })),
+      apply: (fresh) => {
+        const target = pickCharacter(fresh, character.id);
+        if (target) resolveJointConstraints(rigOf(target));
+      },
+      note: "Planar rotation limits only; there is no non-Euclidean constraint space.",
+    };
+  },
+
+  S503: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const tokens = parts(opts.text)[0] ?? [];
+    const bone = boneAt(rig, tokens[0]);
+    if (!bone) return { summary: "Create bones before deforming muscle volume.", details: [] };
+    const factor = clamp(num(tokens[1], 1.2), 0.5, 2);
+    const children = rig.bones.filter((entry) => entry.parentId === bone.id);
+    return {
+      summary: `${bone.name}: ${round(bone.length, 1)}u → ${round(bone.length * factor, 1)}u, ${children.length} child bone(s) bulge ×${round(factor ** 0.5, 2)}.`,
+      details: [{ label: "Factor", value: `${round(factor, 2)}×` }, { label: "Children", value: String(children.length) }],
+      apply: (fresh) => {
+        const target = pickCharacter(fresh, character.id);
+        if (!target) return;
+        const live = rigOf(target).bones.find((entry) => entry.id === bone.id);
+        if (!live) return;
+        live.length = Math.max(1, live.length * factor);
+        for (const child of rigOf(target).bones.filter((entry) => entry.parentId === live.id)) {
+          child.length = Math.max(1, child.length * factor ** 0.5);
+        }
+      },
+      note: "Bone-length volume proxy only; no muscle mesh exists in this project.",
+    };
+  },
+
+  S504: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const tokens = parts(opts.text)[0] ?? [];
+    const end = boneAt(rig, tokens[0]);
+    if (!end) return { summary: "Create bones before solving IK.", details: [] };
+    const length = clamp(Math.round(num(tokens[1], 3)), 2, 6);
+    const world = pose(rig).get(end.id);
+    const chain = ensureChain(rig, end, length, num(tokens[2], (world?.tx ?? 0) + 20), num(tokens[3], (world?.ty ?? 0) + 10));
+    const solved = solveHyperIK(rig, chain);
+    return {
+      summary: `${chainBones(rig.bones, chain).length}-bone CCD solve on ${end.name}: ${solved.reached ? "target reached" : `closest reach, ${round(solved.error, 1)}u error`}.`,
+      details: Object.entries(solved.rotations).slice(0, 8).map(([id, rotation]) => ({ label: rig.bones.find((bone) => bone.id === id)?.name ?? id, value: `${round(rotation, 1)}°` })),
+      apply: (fresh) => {
+        const target = pickCharacter(fresh, character.id);
+        if (!target) return;
+        const live = rigOf(target).bones.find((entry) => entry.id === end.id);
+        if (!live) return;
+        const stored = ensureChain(rigOf(target), live, length, chain.tx, chain.ty);
+        for (const bone of chainBones(rigOf(target).bones, stored)) {
+          const rotation = solved.rotations[bone.id];
+          if (rotation !== undefined) bone.rotation = rotation;
+        }
+      },
+    };
+  },
+
+  S505: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    if (rig.bones.length < 2) return { summary: "Need at least two bones to smooth skin weights.", details: [] };
+    const weights = weightMatrixOf(rig);
+    const worlds = pose(rig);
+    let touched = 0;
+    for (const bone of rig.bones) {
+      const world = worlds.get(bone.id);
+      if (!world) continue;
+      const nearest = rig.bones.filter((other) => other.id !== bone.id)
+        .map((other) => ({ other, distance: Math.hypot((worlds.get(other.id)?.ox ?? 0) - world.ox, (worlds.get(other.id)?.oy ?? 0) - world.oy) }))
+        .sort((a, b) => a.distance - b.distance).slice(0, 2);
+      const row = weights[bone.id] ?? {};
+      for (const { other, distance } of nearest) {
+        const falloff = 1 / (1 + distance / 80);
+        for (const [jointId, value] of Object.entries(weights[other.id] ?? {})) {
+          row[jointId] = (row[jointId] ?? 0) * (1 - falloff * 0.3) + value * falloff * 0.3;
+        }
+      }
+      weights[bone.id] = row;
+      touched += 1;
+    }
+    const normalised = normaliseColumns(weights);
+    return {
+      summary: `Smoothed ${touched} weight row(s); ${normalised.scaled} of ${normalised.columns} column(s) rebalanced.`,
+      details: [{ label: "Rows", value: String(touched) }, { label: "Columns", value: String(normalised.columns) }],
+      apply: (fresh) => {
+        const target = pickCharacter(fresh, character.id);
+        if (target) rigOf(target).weights = weights;
+      },
+      note: "Joint weights only; no dermal/vertex skin layer exists.",
+    };
+  },
+
+  S506: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const cues = rig.mouthCues ?? [];
+    const jaw = rig.bones.find((bone) => /jaw/i.test(bone.name)) ?? null;
+    const shapes = cues.map((cue) => (cue as unknown as { shape?: string }).shape).filter((shape): shape is string => !!shape);
+    const open: Record<string, number> = { A: 90, E: 55, I: 35, O: 80, U: 45 };
+    const value = open[(shapes[0] ?? "A").toUpperCase()] ?? 60;
+    return {
+      summary: `${cues.length} cue(s), ${new Set(shapes).size} viseme(s) → jaw ${value}${jaw ? ` on ${jaw.name}` : " (adds a jaw bone)"}.`,
+      details: [...new Set(shapes)].slice(0, 8).map((shape) => ({ label: shape, value: String(open[shape.toUpperCase()] ?? 60) })),
+      apply: (fresh) => {
+        const target = pickCharacter(fresh, character.id);
+        if (!target) return;
+        const live = rigOf(target);
+        live.face = { ...live.face, jaw: value, mouthOpen: value };
+        let liveJaw = live.bones.find((bone) => /jaw/i.test(bone.name)) ?? null;
+        if (!liveJaw) {
+          const head = live.bones.find((bone) => /head/i.test(bone.name)) ?? live.bones[0] ?? null;
+          liveJaw = addBone(live, "jaw", head, 0, 0, 0, 12);
+        }
+        liveJaw.rotation = (value - 50) * 0.4;
+        live.boneMap = { ...(live.boneMap ?? {}), "viseme:jaw": liveJaw.id };
+      },
+      note: "Maps stored cue shapes to face controls and the jaw bone; no audio-driven solver.",
+    };
+  },
+
+  S507: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const payload = latestRigPayload(project);
+    if (!payload) return { summary: "No rig export in this project to decompile.", details: [], note: "Export a rig first." };
+    return {
+      summary: `Convert “${payload.name}”: ${payload.rig.bones.length} bone(s), ${payload.rig.chains.length} chain(s).`,
+      details: [{ label: "Source", value: payload.name }, { label: "Weights", value: payload.rig.weights ? "present" : "none" }],
+      apply: (fresh) => {
+        const target = pickCharacter(fresh, character.id);
+        if (target) target.rig = JSON.parse(JSON.stringify(payload.rig)) as CharacterRigState;
+      },
+    };
+  },
+
+  S508: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const pairs = mirrorPairs(rig);
+    if (!pairs.length) return { summary: "No left/right pose pairs to mirror.", details: [] };
+    const sync = /sync/i.test(opts.text ?? "");
+    return {
+      summary: sync ? `Sync ${pairs.length} pair(s): right-side rotations follow the left.` : `Mirror the current pose across ${pairs.length} bone pair(s).`,
+      details: pairs.slice(0, 8).map(({ left, right }) => ({ label: `${left.name} → ${right.name}`, value: sync ? `${round(left.rotation, 1)}°` : `${round(rotWrap(-left.rotation), 1)}°` })),
+      apply: (fresh) => {
+        const target = pickCharacter(fresh, character.id);
+        if (!target) return;
+        for (const { left, right } of mirrorPairs(rigOf(target))) {
+          if (sync) {
+            right.rotation = left.rotation;
+            continue;
+          }
+          right.x = -left.x;
+          right.y = left.y;
+          right.rotation = rotWrap(-left.rotation);
+          right.length = left.length;
+        }
+      },
+    };
+  },
+
+  S509: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const tokens = parts(opts.text)[0] ?? [];
+    const target = pickCharacter(project, tokens[0]);
+    if (!target) return { summary: "Pass the target creature's name.", details: project.characters.map((entry) => ({ label: entry.name, value: "character" })) };
+    const defaults: Array<[string, string]> = [["thigh", "leg.front"], ["shin", "shin.front"], ["upperarm", "arm"], ["forearm", "forearm"], ["hand", "hand"], ["foot", "foot"]];
+    const mappings = tokens.slice(1).map((entry) => entry.split("=")).filter((pair) => pair.length === 2) as Array<[string, string]>;
+    const rules = mappings.length ? mappings : defaults;
+    const mapName = (name: string) => {
+      for (const [from, to] of rules) {
+        if (name.toLowerCase().includes(from.toLowerCase())) return name.toLowerCase().replace(from.toLowerCase(), to);
+      }
+      return name;
+    };
+    const sourceRig = rigOf(character);
+    const targetRig = rigOf(target);
+    const pairs = sourceRig.bones
+      .map((bone) => ({ from: bone, to: targetRig.bones.find((entry) => entry.name.toLowerCase() === mapName(bone.name).toLowerCase()) }))
+      .filter((pair): pair is { from: RigBone; to: RigBone } => !!pair.to);
+    return {
+      summary: pairs.length ? `Retarget ${pairs.length} bone rotation(s) from ${character.name} to ${target.name}.` : "No name-compatible bones between the two rigs.",
+      details: pairs.slice(0, 10).map(({ from, to }) => ({ label: from.name, value: to.name })),
+      apply: () => {
+        for (const { from, to } of pairs) to.rotation = from.rotation;
+      },
+      note: "Name-pattern mapping; quadruped limbs need review before baking a gait.",
+    };
+  },
+
+  S510: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const scale = clamp(num((opts.text ?? "").trim().split(/[\s,;]+/)[0], 1), 0.5, 2);
+    if (rig.bones.length && !/replace|rebuild/i.test(opts.text ?? "")) {
+      return { summary: `${character.name} already has ${rig.bones.length} bone(s).`, details: [], note: "Pass `replace` to build the mecha rig." };
+    }
+    return {
+      summary: `Mecha rig at ${round(scale, 2)}×: pelvis, torso, head, segmented arms and legs with piston limits.`,
+      details: [{ label: "Bones", value: "17" }, { label: "Limited joints", value: "12" }],
+      apply: () => { mechaBlueprint(rig, scale); },
+    };
+  },
+
+  S511: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const tokens = parts(opts.text)[0] ?? [];
+    const strands = clamp(Math.round(num(tokens[0], 5)), 1, 30);
+    const segments = clamp(Math.round(num(tokens[1], 3)), 1, 5);
+    const length = clamp(num(tokens[2], 10), 2, 40);
+    const head = rig.bones.find((bone) => /head/i.test(bone.name)) ?? rig.bones[0] ?? null;
+    return {
+      summary: `${strands} strand(s) × ${segments} bones from ${head?.name ?? "the rig root"}.`,
+      details: [{ label: "Bones to add", value: String(strands * segments) }],
+      apply: () => {
+        for (let index = 0; index < strands; index += 1) {
+          let parent = addBone(rig, `hair.s${index + 1}.01`, head, (index - (strands - 1) / 2) * 3, 0, 0, length);
+          for (let segment = 2; segment <= segments; segment += 1) {
+            parent = addBone(rig, `hair.s${index + 1}.0${segment}`, parent, 0, 0, 0, length);
+          }
+        }
+      },
+    };
+  },
+
+  S512: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    if (!rig.bones.length) return { summary: "No rig to profile.", details: [] };
+    const start = typeof performance !== "undefined" ? performance.now() : Date.now();
+    for (let index = 0; index < 200; index += 1) solveFK(rig.bones);
+    const elapsed = (typeof performance !== "undefined" ? performance.now() : Date.now()) - start;
+    return {
+      summary: `${rig.bones.length}-bone rig: ${round(elapsed, 2)}ms for 200 solves (${round(elapsed / 200, 3)}ms/eval).`,
+      details: [{ label: "Evaluations", value: "200" }, { label: "Avg", value: `${round((elapsed / 200) * 1000, 1)}µs` }],
+      note: "CPU evaluation only; viewport and GPU timings are not measured.",
+    };
+  },
+
+  S513: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const tokens = parts(opts.text)[0] ?? [];
+    const prefixes = (tokens[0] ?? "hand").split("|").map((entry) => entry.trim().toLowerCase()).filter(Boolean);
+    const target = findBone(rig, tokens[1]) ?? rig.bones[0] ?? null;
+    if (!target) return { summary: "Create bones before switching spaces.", details: [] };
+    const matches = rig.bones.filter((bone) => bone.id !== target.id && prefixes.some((prefix) => bone.name.toLowerCase().startsWith(prefix)) && !isDescendant(rig, target.id, bone.id));
+    if (!matches.length) return { summary: `No bones match “${prefixes.join(", ")}”.`, details: [] };
+    return {
+      summary: `Switch ${matches.length} bone(s) into ${target.name}, preserving world pose.`,
+      details: matches.slice(0, 10).map((bone) => ({ label: bone.name, value: `→ ${target.name}` })),
+      apply: () => {
+        for (const bone of matches) {
+          const worlds = pose(rig);
+          const own = worlds.get(bone.id);
+          const next = worlds.get(target.id);
+          if (!own || !next) continue;
+          const angle = -(next.rot * Math.PI) / 180;
+          const dx = own.ox - next.tx;
+          const dy = own.oy - next.ty;
+          bone.x = dx * Math.cos(angle) - dy * Math.sin(angle);
+          bone.y = dx * Math.sin(angle) + dy * Math.cos(angle);
+          bone.rotation = rotWrap(own.rot - next.rot);
+          bone.parentId = target.id;
+        }
+      },
+    };
+  },
+
+  S514: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const flipped = rig.bones.filter((bone) => Math.abs(rotWrap(bone.rotation) - bone.rotation) > 1e-6);
+    const pairs = mirrorPairs(rig).filter(({ left, right }) => Math.abs(rotWrap(-left.rotation) - rotWrap(right.rotation)) > 90);
+    return {
+      summary: `${flipped.length} out-of-range rotation(s), ${pairs.length} mirrored flip(s).`,
+      details: [
+        ...flipped.slice(0, 6).map((bone) => ({ label: bone.name, value: `${round(bone.rotation, 0)}° → ${round(rotWrap(bone.rotation), 0)}°` })),
+        ...pairs.slice(0, 4).map(({ left, right }) => ({ label: `${left.name}/${right.name}`, value: "mirror flip" })),
+      ],
+      apply: () => {
+        for (const bone of flipped) bone.rotation = rotWrap(bone.rotation);
+        for (const { left, right } of pairs) right.rotation = rotWrap(-left.rotation);
+      },
+    };
+  },
+
+  S515: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const tokens = (opts.text ?? "").trim().split(/\s+/).filter(Boolean);
+    const command = (tokens[0] ?? "list").toLowerCase();
+    const label = tokens.slice(1).join(" ");
+    const saved = project.poses.filter((entry) => entry.characterId === character.id && entry.rigPose);
+    if (command === "save") {
+      const name = label || `Rig pose ${saved.length + 1}`;
+      const snapshot = { bones: Object.fromEntries(rig.bones.map((bone) => [bone.id, { x: bone.x, y: bone.y, rotation: bone.rotation }])), face: { ...rig.face } };
+      return {
+        summary: `Save ${rig.bones.length} bone transform(s) as “${name}”.`,
+        details: [{ label: "Poses", value: String(saved.length + 1) }],
+        apply: () => {
+          project.poses.push({
+            id: `pose_${Date.now().toString(36)}`, characterId: character.id, name, view: "front", imageUrl: null,
+            category: "rig-stage3", tags: ["rig"], favorite: false, createdAt: Date.now(), rigPose: snapshot,
+          } as AnimPose);
+        },
+      };
+    }
+    if (command === "apply" || command === "load") {
+      const entry = saved.find((pose) => pose.name.toLowerCase() === label.toLowerCase()) ?? saved[saved.length - 1];
+      if (!entry?.rigPose) return { summary: "No saved rig pose to apply.", details: [] };
+      const data = entry.rigPose;
+      return {
+        summary: `Apply pose “${entry.name}”: ${Object.keys(data.bones).length} bone transform(s).`,
+        details: [{ label: "Pose", value: entry.name }],
+        apply: () => {
+          for (const bone of rig.bones) {
+            const savedBone = data.bones[bone.id];
+            if (!savedBone) continue;
+            bone.x = savedBone.x;
+            bone.y = savedBone.y;
+            bone.rotation = savedBone.rotation;
+          }
+          rig.face = { ...data.face };
+        },
+      };
+    }
+    return {
+      summary: `${saved.length} rig pose(s) stored for ${character.name}.`,
+      details: saved.slice(0, 10).map((entry) => ({ label: entry.name, value: `${Object.keys(entry.rigPose?.bones ?? {}).length} bone(s)` })),
+      note: "Pass `save <name>` or `apply <name>`.",
+    };
+  },
+
+  S516: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    if (!rig.bones.length) return { summary: "No rig to preview.", details: [] };
+    const tokens = parts(opts.text)[0] ?? [];
+    const bone = boneAt(rig, tokens[0]);
+    if (!bone) return { summary: "No bone to preview.", details: [] };
+    const angle = clamp(num(tokens[1], 30), -180, 180);
+    const before = pose(rig);
+    const bent = rig.bones.map((entry) => (entry.id === bone.id ? { ...entry, rotation: entry.rotation + angle } : entry));
+    const after = solveFK(bent);
+    let max = 0;
+    let name = "none";
+    for (const [id, world] of after) {
+      const old = before.get(id);
+      if (!old) continue;
+      const move = Math.hypot(world.tx - old.tx, world.ty - old.ty);
+      if (move > max) { max = move; name = rig.bones.find((entry) => entry.id === id)?.name ?? id; }
+    }
+    return {
+      summary: `Rotating ${bone.name} ${round(angle, 0)}° moves joints up to ${round(max, 1)}u (${name}).`,
+      details: [{ label: "Bone", value: bone.name }, { label: "Max joint move", value: `${round(max, 1)}u` }],
+      note: "Joint displacement only; there is no bound mesh to preview.",
+    };
+  },
+
+  S517: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const tokens = parts(opts.text)[0] ?? [];
+    const spine = clamp(Math.round(num(tokens[0], 4)), 1, 8);
+    const neck = clamp(Math.round(num(tokens[1], 2)), 1, 4);
+    const bend = clamp(num(tokens[2], 8), -30, 30);
+    return {
+      summary: `Rebuild ${spine}-segment spine + ${neck} neck bones, bending ${round(bend, 0)}° per joint.`,
+      details: [{ label: "Spine", value: String(spine) }, { label: "Neck", value: String(neck) }],
+      apply: () => { rebuildSpineCurve(rig, spine, neck, bend); },
+    };
+  },
+
+  S518: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    if (!rig.bones.length) return { summary: "Create bones before rigging.", details: [], note: "Run the auto-rig or place bones first." };
+    const weightsMissing = !rig.weights || !Object.keys(rig.weights).length;
+    const limitMissing = rig.bones.filter((bone) => !rig.limits?.[bone.id]).length;
+    const score = Math.round(clamp((rig.bones.length / 20) * 40 + (weightsMissing ? 0 : 30) + (limitMissing ? 0 : 20) + (rig.chains.length ? 10 : 0), 0, 100));
+    return {
+      summary: `${character.name}: ${rig.bones.length} bone(s), ${rig.chains.length} chain(s), rig strength ${score}/100.`,
+      details: [{ label: "Weights", value: weightsMissing ? "to compute" : "present" }, { label: "Unlimited joints", value: String(limitMissing) }],
+      apply: () => {
+        if (weightsMissing) { const weights = computeWeights(rig); normaliseColumns(weights); rig.weights = weights; }
+        rig.limits ??= {};
+        for (const bone of rig.bones) {
+          if (rig.limits[bone.id] || !/shoulder|upperarm|forearm|thigh|shin|neck|head/i.test(bone.name)) continue;
+          const span = /upperarm|thigh/i.test(bone.name) ? 110 : /forearm|shin/i.test(bone.name) ? 140 : 45;
+          rig.limits[bone.id] = { min: -span, max: span };
+        }
+      },
+    };
+  },
+
+  S519: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const tokens = parts(opts.text)[0] ?? [];
+    const targetBone = findBone(rig, tokens[0]);
+    const eyes = rig.bones.filter((bone) => /^eye\./i.test(bone.name));
+    const worlds = pose(rig);
+    const targetWorld = targetBone ? worlds.get(targetBone.id) : null;
+    const plan = eyes.map((eye) => {
+      const world = worlds.get(eye.id);
+      if (!world || !targetWorld) return { eye, rotation: eye.rotation, pitch: 0 };
+      const dx = targetWorld.ox - world.ox;
+      const dy = targetWorld.oy - world.oy;
+      return { eye, rotation: Math.atan2(-dx, dy) * (180 / Math.PI) - world.rot, pitch: clamp(dy / 4, -20, 20) };
+    });
+    return {
+      summary: `${eyes.length} eye bone(s); gaze ${targetBone ? `toward ${targetBone.name}` : "straight ahead"}.`,
+      details: eyes.map((eye) => ({ label: eye.name, value: "tracking" })),
+      apply: () => {
+        if (!eyes.length) ensureEyeRig(rig);
+        for (const { eye, rotation } of plan) {
+          const live = rig.bones.find((entry) => entry.id === eye.id);
+          if (live) live.rotation = rotWrap(rotation);
+        }
+        rig.boneMap = { ...(rig.boneMap ?? {}), ...(targetBone ? { "gaze:target": targetBone.id } : {}) };
+      },
+      note: "Eye bones are real 2D rig bones; “anamorphic” is the product name, not a lens model.",
+    };
+  },
+
+  S520: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const tokens = parts(opts.text)[0] ?? [];
+    const side = /\.R$/i.test(tokens[0] ?? "") ? "R" : "L";
+    const wrist = findBone(rig, tokens[0]) ?? findBone(rig, `hand.${side}`) ?? rig.bones.find((bone) => /hand|wrist/i.test(bone.name)) ?? null;
+    if (!wrist) return { summary: "No hand bone found.", details: [] };
+    const names = ["index", "middle", "ring", "pinky"];
+    const existing = rig.bones.filter((bone) => bone.parentId === wrist.id && /finger|thumb/i.test(bone.name));
+    const curls = (tokens[1] ?? "20,35,25,15").split("|").map((value) => num(value, 20));
+    return {
+      summary: `${existing.length ? `${existing.length} finger bone(s)` : "creates 4 fingers with 2 joints"} on ${wrist.name}; joints ${curls.join("° / ")}°.`,
+      details: [{ label: "Hand", value: wrist.name }, { label: "Joints", value: String(curls.length) }],
+      apply: () => {
+        const live = rig.bones.find((bone) => bone.id === wrist.id);
+        if (!live) return;
+        if (!existing.length) {
+          names.forEach((name, index) => {
+            const finger = addBone(rig, `finger.${name}`, live, (index - 1.5) * 4, 0, 0, 9);
+            addBone(rig, `finger.${name}.02`, finger, 0, 0, 0, 7);
+          });
+        }
+        rig.bones.filter((bone) => bone.parentId === live.id && /finger|thumb/i.test(bone.name)).forEach((finger, index) => {
+          finger.rotation = curls[index % curls.length] ?? 20;
+        });
+      },
+      note: "Creates real finger joint bones; no mesh vertices are sculpted.",
+    };
+  },
+
+  S521: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const weights = weightMatrixOf(rig);
+    const joints = rig.bones.map((bone) => ({
+      name: bone.name,
+      influence: influenceOf(weights, bone.id),
+      bones: Object.keys(weights[bone.id] ?? {}).length,
+    })).sort((a, b) => b.influence - a.influence);
+    return {
+      summary: `${joints.length} joint row(s); strongest influence ${joints[0]?.name ?? "none"} at ${round(joints[0]?.influence ?? 0, 2)}.`,
+      details: joints.slice(0, 10).map((joint) => ({ label: joint.name, value: `${round(joint.influence, 2)} · ${joint.bones} bone(s)` })),
+      note: "Ranked numeric influence; no heatmap overlay is rendered yet.",
+    };
+  },
+
+  S522: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    if (!rig.bones.length) return { summary: "No rig bones to balance.", details: [] };
+    const weights = weightMatrixOf(rig);
+    const result = normaliseColumns(weights);
+    return {
+      summary: `Balanced ${result.columns} joint column(s); ${result.scaled} needed scaling to 1.0.`,
+      details: [{ label: "Rows", value: String(Object.keys(weights).length) }, { label: "Columns", value: String(result.columns) }],
+      apply: () => { rig.weights = weights; },
+      note: "Per-joint weights; no vertex-level skin weights exist.",
+    };
+  },
+
+  S523: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const tokens = parts(opts.text)[0] ?? [];
+    const end = boneAt(rig, tokens[0]);
+    if (!end) return { summary: "Create bones before switching FK/IK.", details: [] };
+    const blend = clamp(num(tokens[1], 0.5), 0, 1);
+    const world = pose(rig).get(end.id);
+    const chain = rig.chains.find((entry) => entry.endBoneId === end.id) ?? ensureChain(rig, end, Math.min(2, rig.bones.length), world?.tx ?? 0, world?.ty ?? 0);
+    return {
+      summary: `${end.name}: chain ${chain.id} at ${Math.round(blend * 100)}% IK / ${Math.round((1 - blend) * 100)}% FK.`,
+      details: [{ label: "Chain", value: chain.id }, { label: "Bones", value: String(chainBones(rig.bones, chain).length) }],
+      apply: () => {
+        const live = rigOf(character).chains.find((entry) => entry.id === chain.id);
+        if (live) setChainBlend(rigOf(character), live, blend);
+      },
+      note: "The stored chain blend is read by the timeline IK solver.",
+    };
+  },
+
+  S524: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const tokens = parts(opts.text)[0] ?? [];
+    const ground = num(tokens[0], 0);
+    const feet = rig.bones.filter((bone) => /foot|toe/i.test(bone.name));
+    if (!feet.length) return { summary: "No foot bones to place.", details: [], note: "Name foot bones with “foot” or “toe”." };
+    const worlds = pose(rig);
+    const plan = feet.map((foot) => {
+      const world = worlds.get(foot.id);
+      const parent = foot.parentId ? worlds.get(foot.parentId) : null;
+      if (!world) return { foot, x: foot.x, y: foot.y, drop: 0 };
+      const base = parent ?? { tx: 0, ty: 0, rot: 0 };
+      const angle = -(base.rot * Math.PI) / 180;
+      const dx = world.ox - base.tx;
+      const dy = ground - base.ty;
+      return { foot, x: dx * Math.cos(angle) - dy * Math.sin(angle), y: dx * Math.sin(angle) + dy * Math.cos(angle), drop: world.oy - ground };
+    });
+    return {
+      summary: `${feet.length} foot bone(s) snapped to ground y=${round(ground, 1)}; largest drop ${round(Math.max(...plan.map((entry) => Math.abs(entry.drop))), 1)}u.`,
+      details: plan.map(({ foot, drop }) => ({ label: foot.name, value: `${round(drop, 1)}u` })),
+      apply: () => {
+        for (const { foot, x, y } of plan) {
+          const live = rig.bones.find((entry) => entry.id === foot.id);
+          if (live) { live.x = x; live.y = y; }
+        }
+      },
+      note: "Flat XY ground plane; no terrain mesh or foot roll.",
+    };
+  },
+
+  S525: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    const tokens = parts(opts.text)[0] ?? [];
+    const hand = boneAt(rig, tokens[0] ?? "hand.R");
+    const target = findBone(rig, tokens[1]) ?? findBone(rig, "hips") ?? rig.bones[0] ?? null;
+    if (!hand || !target) return { summary: "Need a hand bone and a surface/target bone.", details: [] };
+    if (hand.id === target.id) return { summary: "A hand cannot lock to itself.", details: [] };
+    const worlds = pose(rig);
+    const own = worlds.get(hand.id);
+    const other = worlds.get(target.id);
+    return {
+      summary: `${hand.name} locks to ${target.name}${own && other ? `, closing ${round(Math.hypot(other.ox - own.ox, other.oy - own.oy), 1)}u` : ""}.`,
+      details: [{ label: "Hand", value: hand.name }, { label: "Surface", value: target.name }],
+      apply: () => {
+        upsertConstraint(rig, "point", hand, target, 1);
+        solveConstraints(rig);
+      },
+      note: "Stored point constraint solved by the rig tools; contact is a point, not a surface mesh.",
+    };
+  },
+};
+
 const STAGE2A_HANDLERS: Record<string, Handler> = {
   S251: (project, opts) => {
     const character = pickCharacter(project, opts.character);
@@ -2089,7 +2855,7 @@ const STAGE2C_HANDLERS: Record<string, Handler> = {
 };
 
 
-export const STAGE2_ALL_HANDLERS: Record<string, Handler> = { ...STAGE2A_HANDLERS, ...STAGE2B_HANDLERS, ...STAGE2C_HANDLERS };
+export const STAGE2_ALL_HANDLERS: Record<string, Handler> = { ...STAGE2A_HANDLERS, ...STAGE2B_HANDLERS, ...STAGE2C_HANDLERS, ...STAGE3A_HANDLERS };
 export const STAGE2_HANDLERS = STAGE2_ALL_HANDLERS;
 
 export function hasStage2(id: string): boolean {

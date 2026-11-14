@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-14T12:36:58.592Z",
+  "generatedAt": "2026-11-14T20:03:16.248Z",
   "totals": {
-    "done": 592,
-    "partial": 155,
+    "done": 607,
+    "partial": 165,
     "config": 102,
     "blocked": 6,
     "planned": 120,
-    "naming": 725
+    "naming": 700
   },
-  "ranSuccessfully": 735,
+  "ranSuccessfully": 760,
   "categories": [
     {
       "id": "rig",
@@ -142,17 +142,17 @@
       "id": "b3",
       "label": "Catalogue B · Batch 3",
       "range": "S501–S750",
-      "verified": false,
+      "verified": true,
       "counts": {
-        "done": 0,
-        "partial": 0,
+        "done": 15,
+        "partial": 10,
         "config": 0,
         "blocked": 0,
         "planned": 0,
-        "naming": 250
+        "naming": 225
       },
       "rows": 250,
-      "ranOk": 0
+      "ranOk": 25
     },
     {
       "id": "b4",
@@ -396,7 +396,7 @@
     }
   ],
   "failures": [],
-  "notImplemented": 725,
+  "notImplemented": 700,
   "sampleResults": [
     {
       "id": "S001",
