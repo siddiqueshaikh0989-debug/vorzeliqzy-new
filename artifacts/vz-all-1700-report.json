@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-14T09:05:05.467Z",
+  "generatedAt": "2026-11-14T11:11:46.757Z",
   "totals": {
-    "done": 495,
-    "partial": 53,
+    "done": 509,
+    "partial": 62,
     "config": 102,
     "blocked": 6,
-    "planned": 69,
-    "naming": 975
+    "planned": 71,
+    "naming": 950
   },
-  "ranSuccessfully": 536,
+  "ranSuccessfully": 559,
   "categories": [
     {
       "id": "rig",
@@ -75,9 +75,25 @@
       "ranOk": 0
     },
     {
-      "id": "b2",
-      "label": "Catalogue B · Batch 2",
-      "range": "S251–S500",
+      "id": "rig2",
+      "label": "Neural Hands-On Rigging & Kinematics",
+      "range": "S251–S315",
+      "verified": true,
+      "counts": {
+        "done": 14,
+        "partial": 9,
+        "config": 0,
+        "blocked": 0,
+        "planned": 2,
+        "naming": 40
+      },
+      "rows": 65,
+      "ranOk": 23
+    },
+    {
+      "id": "graph",
+      "label": "Advanced Graph Editing & Timeline Mastery",
+      "range": "S316–S380",
       "verified": false,
       "counts": {
         "done": 0,
@@ -85,9 +101,41 @@
         "config": 0,
         "blocked": 0,
         "planned": 0,
-        "naming": 250
+        "naming": 65
       },
-      "rows": 250,
+      "rows": 65,
+      "ranOk": 0
+    },
+    {
+      "id": "render2",
+      "label": "Photonic Rendering & Ray-Traced Cinematics",
+      "range": "S381–S445",
+      "verified": false,
+      "counts": {
+        "done": 0,
+        "partial": 0,
+        "config": 0,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 65
+      },
+      "rows": 65,
+      "ranOk": 0
+    },
+    {
+      "id": "sim2",
+      "label": "Real-Time Simulation & Multi-Agent Swarms",
+      "range": "S446–S500",
+      "verified": false,
+      "counts": {
+        "done": 0,
+        "partial": 0,
+        "config": 0,
+        "blocked": 0,
+        "planned": 0,
+        "naming": 55
+      },
+      "rows": 55,
       "ranOk": 0
     },
     {
@@ -348,7 +396,7 @@
     }
   ],
   "failures": [],
-  "notImplemented": 975,
+  "notImplemented": 950,
   "sampleResults": [
     {
       "id": "S001",

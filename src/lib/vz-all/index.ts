@@ -28,6 +28,8 @@ import { runVz5 } from "../vz-batch5/run";
 import { CATALOGUE_A } from "./catalog-a";
 import { STAGE1_FEATURES } from "../vz-stage1/catalog";
 import { runStage1 } from "../vz-stage1/run";
+import { STAGE2_FEATURES } from "../vz-stage2/catalog";
+import { runStage2 } from "../vz-stage2/run";
 
 export type AllStatus = "done" | "partial" | "config" | "blocked" | "planned" | "naming";
 
@@ -56,7 +58,10 @@ export const ALL_CATEGORIES: AllCategory[] = [
   { id: "anim", label: "Keyframes, Retargeting & Deformation", range: "S066–S130", blurb: "Naming catalogue only so far — stage 4 of this batch implements it.", verified: false },
   { id: "camera", label: "Cameras, Lighting & Rendering", range: "S131–S195", blurb: "Naming catalogue only so far — stage 6/7 of this batch implement it.", verified: false },
   { id: "proc", label: "Procedural Animation & Simulation", range: "S196–S250", blurb: "Naming catalogue only so far — stages 8–10 of this batch implement it.", verified: false },
-  { id: "b2", label: "Catalogue B · Batch 2", range: "S251–S500", blurb: "Naming catalogue only — no tool runs these ids yet.", verified: false },
+  { id: "rig2", label: "Neural Hands-On Rigging & Kinematics", range: "S251–S315", blurb: "Batch 2 stage 1: auto-rig, mirroring, constraints, pose vault and rig health on the open character.", verified: true },
+  { id: "graph", label: "Advanced Graph Editing & Timeline Mastery", range: "S316–S380", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
+  { id: "render2", label: "Photonic Rendering & Ray-Traced Cinematics", range: "S381–S445", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
+  { id: "sim2", label: "Real-Time Simulation & Multi-Agent Swarms", range: "S446–S500", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
   { id: "b3", label: "Catalogue B · Batch 3", range: "S501–S750", blurb: "Naming catalogue only — no tool runs these ids yet.", verified: false },
   { id: "b4", label: "Catalogue B · Batch 4", range: "S751–S1000", blurb: "Naming catalogue only — no tool runs these ids yet.", verified: false },
   { id: "2d", label: "2D Drawing & Painting", range: "S1001–S1050", blurb: "Raster, vector, colour and brush engines with a real Run per tool.", verified: true },
@@ -76,14 +81,20 @@ export const ALL_CATEGORIES: AllCategory[] = [
 ];
 
 const CATEGORY_BY_NUMBER = (n: number): string =>
-  n <= 65 ? "rig" : n <= 130 ? "anim" : n <= 195 ? "camera" : n <= 250 ? "proc" : n <= 500 ? "b2" : n <= 750 ? "b3" : n <= 1000 ? "b4" : n <= 1050 ? "2d" : n <= 1100 ? "3d" : n <= 1150 ? "uv" : n <= 1200 ? "director" : n <= 1250 ? "mocap" : n <= 1300 ? "face" : n <= 1350 ? "comp" : n <= 1400 ? "track" : n <= 1450 ? "sound" : n <= 1500 ? "edit" : n <= 1550 ? "farm" : n <= 1600 ? "pipe" : n <= 1650 ? "collab" : "qa";
+  n <= 65 ? "rig" : n <= 130 ? "anim" : n <= 195 ? "camera" : n <= 250 ? "proc"
+    : n <= 315 ? "rig2" : n <= 380 ? "graph" : n <= 445 ? "render2" : n <= 500 ? "sim2"
+    : n <= 750 ? "b3" : n <= 1000 ? "b4" : n <= 1050 ? "2d" : n <= 1100 ? "3d" : n <= 1150 ? "uv"
+    : n <= 1200 ? "director" : n <= 1250 ? "mocap" : n <= 1300 ? "face" : n <= 1350 ? "comp"
+    : n <= 1400 ? "track" : n <= 1450 ? "sound" : n <= 1500 ? "edit" : n <= 1550 ? "farm"
+    : n <= 1600 ? "pipe" : n <= 1650 ? "collab" : "qa";
 
 function build(): AllFeature[] {
   const list: AllFeature[] = [];
   const stage1 = new Map(STAGE1_FEATURES.map((feature) => [feature.id, feature]));
+  const stage2 = new Map(STAGE2_FEATURES.map((feature) => [feature.id, feature]));
   for (const row of CATALOGUE_A) {
     const number = Number(row.id.slice(1));
-    const implemented = stage1.get(row.id);
+    const implemented = stage1.get(row.id) ?? stage2.get(row.id);
     if (implemented) {
       list.push({
         id: row.id,
@@ -190,6 +201,13 @@ export async function runAnyFeature(id: string, project: AnimProject | null, opt
     if (n <= 25) {
       if (!project) return needProject(id);
       const out = runStage1(id, project, opts);
+      if (!out) return missing(id);
+      return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project", ...(out.apply ? { apply: out.apply } : {}) };
+    }
+    if (n >= 251 && n <= 275) {
+      if (!project) return needProject(id);
+      if (feature.status === "planned") return { ok: false, message: `${feature.easy} is planned: ${feature.note ?? "no implementation yet."}`, source: "none" };
+      const out = runStage2(id, project, opts);
       if (!out) return missing(id);
       return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project", ...(out.apply ? { apply: out.apply } : {}) };
     }

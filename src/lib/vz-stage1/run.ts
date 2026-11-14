@@ -21,11 +21,11 @@ export interface Stage1Result {
   note?: string | undefined;
 }
 
-type Handler = (project: AnimProject, opts: Stage1Options) => Stage1Result;
+export type Handler = (project: AnimProject, opts: Stage1Options) => Stage1Result;
 
-const round = (n: number, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
-const deg = (r: number) => (r * 180) / Math.PI;
-const rad = (d: number) => (d * Math.PI) / 180;
+export const round = (n: number, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
+export const deg = (r: number) => (r * 180) / Math.PI;
+export const rad = (d: number) => (d * Math.PI) / 180;
 
 export function pickCharacter(project: AnimProject, wanted?: string | undefined): AnimCharacter | null {
   const list = project.characters ?? [];
@@ -35,44 +35,44 @@ export function pickCharacter(project: AnimProject, wanted?: string | undefined)
   return list.find((character) => character.id.toLowerCase() === key || character.name.toLowerCase() === key) ?? null;
 }
 
-const noCharacter = (): Stage1Result => ({
+export const noCharacter = (): Stage1Result => ({
   summary: "This project has no characters to rig.",
   details: [],
   note: "Add a character in the studio first; these tools edit a character's real rig.",
 });
 
-const badCharacter = (wanted: string): Stage1Result => ({
+export const badCharacter = (wanted: string): Stage1Result => ({
   summary: `No character named "${wanted}" in this project.`,
   details: [{ label: "Characters", value: "see the character list" }],
 });
 
-function rigOf(character: AnimCharacter): CharacterRigState {
+export function rigOf(character: AnimCharacter): CharacterRigState {
   if (!character.rig) {
     character.rig = { bones: [], chains: [], face: { eyeL: 50, eyeR: 50, browL: 50, browR: 50, mouthOpen: 50, mouthWide: 50, jaw: 50 }, expressions: [], mouthCues: [], rigEnabled: true };
   }
   return character.rig;
 }
 
-function parts(text: string | undefined): string[][] {
+export function parts(text: string | undefined): string[][] {
   return (text ?? "")
     .split(";")
     .map((chunk) => chunk.split(",").map((cell) => cell.trim()))
     .filter((cells) => cells.length > 0 && cells.some((cell) => cell.length > 0));
 }
 
-function findBone(rig: CharacterRigState, token: string | undefined): RigBone | null {
+export function findBone(rig: CharacterRigState, token: string | undefined): RigBone | null {
   if (!token) return null;
   const key = token.trim().toLowerCase();
   return rig.bones.find((bone) => bone.id.toLowerCase() === key || bone.name.toLowerCase() === key) ?? null;
 }
 
-function newBoneId(rig: CharacterRigState): string {
+export function newBoneId(rig: CharacterRigState): string {
   let n = rig.bones.length + 1;
   while (rig.bones.some((bone) => bone.id === `bone_${n}`)) n += 1;
   return `bone_${n}`;
 }
 
-function isDescendant(rig: CharacterRigState, candidateId: string, ancestorId: string): boolean {
+export function isDescendant(rig: CharacterRigState, candidateId: string, ancestorId: string): boolean {
   let current = rig.bones.find((bone) => bone.id === candidateId);
   let guard = 0;
   while (current?.parentId && guard++ < 128) {
@@ -82,7 +82,7 @@ function isDescendant(rig: CharacterRigState, candidateId: string, ancestorId: s
   return false;
 }
 
-function tree(rig: CharacterRigState): Array<{ bone: RigBone; depth: number }> {
+export function tree(rig: CharacterRigState): Array<{ bone: RigBone; depth: number }> {
   const out: Array<{ bone: RigBone; depth: number }> = [];
   const walk = (parentId: string | null, depth: number) => {
     for (const bone of rig.bones.filter((entry) => entry.parentId === parentId)) {
@@ -95,9 +95,9 @@ function tree(rig: CharacterRigState): Array<{ bone: RigBone; depth: number }> {
   return out;
 }
 
-const pose = (rig: CharacterRigState): Map<string, BoneWorldPose> => solveFK(rig.bones);
+export const pose = (rig: CharacterRigState): Map<string, BoneWorldPose> => solveFK(rig.bones);
 
-function starterSkeleton(rig: CharacterRigState): number {
+export function starterSkeleton(rig: CharacterRigState): number {
   if (rig.bones.length) return 0;
   const add = (name: string, parentId: string | null, x: number, y: number, rotation: number, length: number): RigBone => {
     const bone: RigBone = { id: `bone_${rig.bones.length + 1}`, name, parentId, x, y, rotation, length };
@@ -112,7 +112,7 @@ function starterSkeleton(rig: CharacterRigState): number {
   return rig.bones.length;
 }
 
-function addBoneFrom(rig: CharacterRigState, cells: string[], fallbackParent: RigBone | null): { bone: RigBone | null; error?: string } {
+export function addBoneFrom(rig: CharacterRigState, cells: string[], fallbackParent: RigBone | null): { bone: RigBone | null; error?: string } {
   const name = cells[0] || `Bone ${rig.bones.length + 1}`;
   const x = Number(cells[1] ?? 0);
   const y = Number(cells[2] ?? 0);
@@ -150,7 +150,7 @@ function autoName(rig: CharacterRigState): Array<{ from: string; to: string }> {
 }
 
 /** Inverse-distance weights from every bone to every rig joint, per-joint normalised. */
-function computeWeights(rig: CharacterRigState, radius = 160): Record<string, Record<string, number>> {
+export function computeWeights(rig: CharacterRigState, radius = 160): Record<string, Record<string, number>> {
   const worlds = pose(rig);
   const joints = rig.bones.map((bone) => ({ id: bone.id, p: worlds.get(bone.id) }));
   const out: Record<string, Record<string, number>> = {};
@@ -175,7 +175,7 @@ function computeWeights(rig: CharacterRigState, radius = 160): Record<string, Re
   return out;
 }
 
-function normalize(weights: Record<string, Record<string, number>>): number {
+export function normalize(weights: Record<string, Record<string, number>>): number {
   const joints = new Set<string>();
   for (const row of Object.values(weights)) for (const jointId of Object.keys(row)) joints.add(jointId);
   let fixed = 0;
@@ -192,7 +192,7 @@ function normalize(weights: Record<string, Record<string, number>>): number {
   return fixed;
 }
 
-function ensureChain(rig: CharacterRigState, endBone: RigBone, length: number, tx: number, ty: number): IKChain {
+export function ensureChain(rig: CharacterRigState, endBone: RigBone, length: number, tx: number, ty: number): IKChain {
   const id = `chain_${endBone.id}`;
   let chain = rig.chains.find((entry) => entry.id === id);
   if (!chain) {
@@ -213,7 +213,7 @@ function ensureChain(rig: CharacterRigState, endBone: RigBone, length: number, t
  * origin actually lands, instead of assuming A's length. The solution that
  * brings B within reach while keeping the elbow on the pole side wins.
  */
-function solveTwoBonePole(rig: CharacterRigState, chain: IKChain, pole: { x: number; y: number } | null): { rotations: Record<string, number>; elbow: { x: number; y: number }; error: number; reached: boolean } | null {
+export function solveTwoBonePole(rig: CharacterRigState, chain: IKChain, pole: { x: number; y: number } | null): { rotations: Record<string, number>; elbow: { x: number; y: number }; error: number; reached: boolean } | null {
   const bones = chainBones(rig.bones, { ...chain, length: 2 });
   if (bones.length < 2) return null;
   const worlds = pose(rig);
@@ -268,7 +268,7 @@ function solveTwoBonePole(rig: CharacterRigState, chain: IKChain, pole: { x: num
   };
 }
 
-function chainReport(rig: CharacterRigState, chain: IKChain): { error: number; reached: boolean } {
+export function chainReport(rig: CharacterRigState, chain: IKChain): { error: number; reached: boolean } {
   const result = solveIKCCD(rig.bones, chain);
   const end = result.poses.get(chain.endBoneId);
   const error = end ? Math.hypot(end.tx - chain.tx, end.ty - chain.ty) : Number.POSITIVE_INFINITY;

@@ -1,5 +1,6 @@
 /**
- * VZ Animation — Stage 1 rig tools (S001–S025) inside the studio.
+ * VZ Animation rig tools inside the studio: batch 1 stage 1 (S001–S025) and
+ * batch 2 stage 1 (S251–S275).
  *
  * Runs a tool against the open project's selected character rig and shows the
  * measured result before anything is saved. "Apply & save" writes the real
@@ -7,23 +8,43 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Loader2, Play, RotateCcw } from "lucide-react";
-import { STAGE1_FEATURES, type Stage1Feature } from "@/lib/vz-stage1/catalog";
+import { STAGE1_FEATURES } from "@/lib/vz-stage1/catalog";
 import { runStage1, type Stage1Result } from "@/lib/vz-stage1/run";
+import { STAGE2_FEATURES } from "@/lib/vz-stage2/catalog";
+import { runStage2 } from "@/lib/vz-stage2/run";
 import { PROJECT_UPDATED_EVENT, readProject, writeProject } from "@/lib/vz-batch4/context";
 import { getAllAnimProjects } from "@/lib/animation-studio/store";
 import type { AnimCharacter, AnimProject } from "@/lib/animation-studio/types";
 
+interface ToolFeature {
+  id: string;
+  original: string;
+  professional: string;
+  easy: string;
+  status: "done" | "partial" | "planned";
+  note?: string | undefined;
+}
+
+const STAGES: Array<{ id: 1 | 2; label: string; range: string; features: ToolFeature[] }> = [
+  { id: 1, label: "Stage 1", range: "S001–S025", features: STAGE1_FEATURES },
+  { id: 2, label: "Stage 2", range: "S251–S275", features: STAGE2_FEATURES },
+];
+
 const STATUS_STYLE = {
   done: "border-emerald-400/40 bg-emerald-400/10 text-emerald-300",
   partial: "border-amber-400/40 bg-amber-400/10 text-amber-300",
+  planned: "border-white/20 bg-white/5 text-white/50",
 } as const;
+
+const STATUS_TEXT: Record<ToolFeature["status"], string> = { done: "Ready", partial: "Partial", planned: "Planned" };
 
 export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined } = {}) {
   const [projects, setProjects] = useState<Array<{ id: string; name: string }>>([]);
   const [activeId, setActiveId] = useState(projectId ?? "");
   const [project, setProject] = useState<AnimProject | null>(null);
   const [characterId, setCharacterId] = useState("");
-  const [selected, setSelected] = useState<Stage1Feature>(STAGE1_FEATURES[0]!);
+  const [stage, setStage] = useState<1 | 2>(1);
+  const [selected, setSelected] = useState<ToolFeature>(STAGE1_FEATURES[0]!);
   const [text, setText] = useState("");
   const [preview, setPreview] = useState<Stage1Result | null>(null);
   const [busy, setBusy] = useState(false);
@@ -53,6 +74,7 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
     return () => window.removeEventListener(PROJECT_UPDATED_EVENT, onUpdate);
   }, [load, projectId]);
 
+  const activeStage = STAGES.find((entry) => entry.id === stage) ?? STAGES[0]!;
   const characters: AnimCharacter[] = useMemo(() => project?.characters ?? [], [project]);
   const character = characters.find((entry) => entry.id === characterId) ?? characters[0] ?? null;
 
@@ -61,7 +83,9 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
     setBusy(true);
     try {
       const working = JSON.parse(JSON.stringify(project)) as AnimProject;
-      const result = runStage1(selected.id, working, { text, character: character?.name });
+      const result = stage === 1
+        ? runStage1(selected.id, working, { text, character: character?.name })
+        : runStage2(selected.id, working, { text, character: character?.name });
       setPreview(result);
       setSaved(null);
     } catch (error) {
@@ -69,13 +93,15 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
     } finally {
       setBusy(false);
     }
-  }, [character?.name, project, selected.id, text]);
+  }, [character?.name, project, selected.id, stage, text]);
 
   const apply = useCallback(() => {
     if (!project || !preview) return;
     const fresh = readProject(project.meta.id);
     if (!fresh) return;
-    const target = runStage1(selected.id, fresh, { text, character: character?.name });
+    const target = stage === 1
+      ? runStage1(selected.id, fresh, { text, character: character?.name })
+      : runStage2(selected.id, fresh, { text, character: character?.name });
     if (!target?.apply) {
       setSaved("This tool only reports on the rig; there is nothing to save.");
       return;
@@ -89,7 +115,7 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
     } catch (error) {
       setSaved(`Could not apply: ${error instanceof Error ? error.message : String(error)}`);
     }
-  }, [character?.name, preview, project, selected, text]);
+  }, [character?.name, preview, project, selected, stage, text]);
 
   const revert = useCallback(() => {
     if (!undo) return;
@@ -102,8 +128,20 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
   return (
     <div className="flex h-full min-h-0 flex-col bg-[#06030d] text-white">
       <header className="shrink-0 border-b border-white/10 px-4 py-3">
-        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-fuchsia-300/70">VZ Animation · stage 1 · S001–S025</p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-fuchsia-300/70">VZ Animation · {activeStage.label} · {activeStage.range}</p>
         <h1 className="text-lg font-semibold">Character rig tools</h1>
+        <div className="mt-2 flex gap-1.5">
+          {STAGES.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              onClick={() => { setStage(entry.id); setSelected(entry.features[0]!); setPreview(null); setSaved(null); setText(""); }}
+              className={`rounded-lg border px-2 py-1 text-[11px] ${stage === entry.id ? "border-fuchsia-400/60 bg-fuchsia-500/20 text-white" : "border-white/10 text-white/50 hover:text-white/80"}`}
+            >
+              {entry.label} · {entry.range}
+            </button>
+          ))}
+        </div>
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
           <select value={activeId} onChange={(event) => load(event.target.value)} className="rounded-lg border border-white/15 bg-white/5 px-2 py-1.5 text-xs text-white">
             {projects.length === 0 && <option value="">No project</option>}
@@ -122,7 +160,7 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-hidden p-3 lg:grid-cols-[minmax(280px,360px)_1fr]">
         <div className="min-h-0 overflow-y-auto rounded-xl border border-white/10 bg-white/[0.02]">
           <ul className="divide-y divide-white/5">
-            {STAGE1_FEATURES.map((feature) => (
+            {activeStage.features.map((feature) => (
               <li key={feature.id}>
                 <button
                   type="button"
@@ -131,7 +169,7 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
                 >
                   <span className="w-12 shrink-0 font-mono text-[10px] text-white/40">{feature.id}</span>
                   <span className="flex-1">{feature.easy}</span>
-                  <span className={`rounded border px-1.5 py-0.5 text-[9px] font-mono ${STATUS_STYLE[feature.status]}`}>{feature.status === "done" ? "Ready" : "Partial"}</span>
+                  <span className={`rounded border px-1.5 py-0.5 text-[9px] font-mono ${STATUS_STYLE[feature.status]}`}>{STATUS_TEXT[feature.status]}</span>
                 </button>
               </li>
             ))}
