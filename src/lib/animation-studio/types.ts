@@ -2863,6 +2863,81 @@ export interface AnimUndoState {
   future: string[];
 }
 
+/** Batch 2 stage 3+ (S381–S445): stored render settings. */
+export interface AnimRenderState {
+  width: number;
+  height: number;
+  fps: number;
+  samples: number;
+  quality: number;
+  aovs: string[];
+  passes: string[];
+  layers: string[];
+  region: { x: number; y: number; w: number; h: number } | null;
+  dof: { focus: number; fstop: number; bokeh: number };
+  lens: { focal: number; aberration: number; flare: number };
+  ink: { color: string; thickness: number; opacity: number; aa: number; density: number; outline: boolean };
+  cel: { palette: string[]; highlight: number; shadow: number };
+  hdr: { intensity: number; rotation: number; exposure: number; tint: string };
+  fog: { density: number; haze: number; clouds: number };
+  sss: { depth: number; tint: string; strength: number };
+  fire: { heat: number; color: string };
+  blend: string;
+  shading: "wireframe" | "flat" | "toon" | "pbr";
+  shaders: string[];
+}
+
+export function defaultRenderState(): AnimRenderState {
+  return {
+    width: 1920, height: 1080, fps: 24, samples: 16, quality: 80,
+    aovs: ["beauty"], passes: ["color"], layers: ["main"], region: null,
+    dof: { focus: 50, fstop: 2.8, bokeh: 50 },
+    lens: { focal: 35, aberration: 0, flare: 0 },
+    ink: { color: "#101014", thickness: 2, opacity: 100, aa: 50, density: 50, outline: true },
+    cel: { palette: ["#f8e8d8", "#d8554f", "#2f3b6b"], highlight: 50, shadow: 50 },
+    hdr: { intensity: 60, rotation: 0, exposure: 0, tint: "#ffffff" },
+    fog: { density: 20, haze: 10, clouds: 20 },
+    sss: { depth: 30, tint: "#ffd9c8", strength: 40 },
+    fire: { heat: 60, color: "#ff7a1a" },
+    blend: "normal",
+    shading: "toon",
+    shaders: ["toon"],
+  };
+}
+
+/** Batch 2 stage 4+ (S446–S500): stored simulation settings. */
+export interface AnimSimState {
+  wind: { speed: number; turbulence: number; direction: number };
+  cloth: { stiffness: number; friction: number; thickness: number; pinning: number; tearing: number };
+  hair: { strands: number; stiffness: number; damping: number };
+  fluid: { viscosity: number; surfaceTension: number; drag: number; boundary: boolean };
+  smoke: { density: number; dissipation: number };
+  fire: { heat: number; sparks: number };
+  crowd: { agents: number; speed: number; avoid: number; seek: number; gait: number };
+  fracture: { strength: number; debris: number };
+  audio: { band: number; gain: number };
+  cache: { frames: number; compressed: boolean; version: number; playback: number };
+  blend: number;
+  motionBlur: number;
+}
+
+export function defaultSimState(): AnimSimState {
+  return {
+    wind: { speed: 30, turbulence: 20, direction: 0 },
+    cloth: { stiffness: 50, friction: 40, thickness: 4, pinning: 100, tearing: 0 },
+    hair: { strands: 20, stiffness: 50, damping: 50 },
+    fluid: { viscosity: 30, surfaceTension: 40, drag: 30, boundary: true },
+    smoke: { density: 40, dissipation: 30 },
+    fire: { heat: 60, sparks: 20 },
+    crowd: { agents: 20, speed: 40, avoid: 50, seek: 50, gait: 50 },
+    fracture: { strength: 50, debris: 30 },
+    audio: { band: 1, gain: 60 },
+    cache: { frames: 120, compressed: true, version: 1, playback: 0 },
+    blend: 0,
+    motionBlur: 20,
+  };
+}
+
 export interface AnimProject {
   meta: AnimProjectMeta;
   scenes: AnimScene[];
@@ -2896,6 +2971,10 @@ export interface AnimProject {
   markers?: ProjectMarker[];
   /** Batch 4: render queue jobs for this project. Optional → legacy = none. */
   renderQueue?: RenderQueueJob[];
+  /** Batch 2 stage 3+ (S381–S445): stored render settings. */
+  render?: AnimRenderState | undefined;
+  /** Batch 2 stage 4+ (S446–S500): stored simulation settings. */
+  sim?: AnimSimState | undefined;
   /** Batch 4: named cut versions (handoff points, EDL snapshots). Optional → legacy = none. */
   cuts?: ProjectCutVersion[];
   /** Batch 5: collaboration state (team, comments, versions, locks, activity). */

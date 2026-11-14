@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-14T12:01:35.882Z",
+  "generatedAt": "2026-11-14T12:36:58.592Z",
   "totals": {
-    "done": 526,
-    "partial": 69,
+    "done": 592,
+    "partial": 155,
     "config": 102,
     "blocked": 6,
-    "planned": 72,
-    "naming": 925
+    "planned": 120,
+    "naming": 725
   },
-  "ranSuccessfully": 583,
+  "ranSuccessfully": 735,
   "categories": [
     {
       "id": "rig",
@@ -80,15 +80,15 @@
       "range": "S251–S315",
       "verified": true,
       "counts": {
-        "done": 31,
-        "partial": 16,
+        "done": 40,
+        "partial": 22,
         "config": 0,
         "blocked": 0,
         "planned": 3,
-        "naming": 15
+        "naming": 0
       },
       "rows": 65,
-      "ranOk": 47
+      "ranOk": 62
     },
     {
       "id": "graph",
@@ -96,15 +96,15 @@
       "range": "S316–S380",
       "verified": false,
       "counts": {
-        "done": 0,
-        "partial": 0,
+        "done": 52,
+        "partial": 5,
         "config": 0,
         "blocked": 0,
-        "planned": 0,
-        "naming": 65
+        "planned": 8,
+        "naming": 0
       },
       "rows": 65,
-      "ranOk": 0
+      "ranOk": 57
     },
     {
       "id": "render2",
@@ -112,15 +112,15 @@
       "range": "S381–S445",
       "verified": false,
       "counts": {
-        "done": 0,
-        "partial": 0,
+        "done": 4,
+        "partial": 49,
         "config": 0,
         "blocked": 0,
-        "planned": 0,
-        "naming": 65
+        "planned": 12,
+        "naming": 0
       },
       "rows": 65,
-      "ranOk": 0
+      "ranOk": 53
     },
     {
       "id": "sim2",
@@ -128,15 +128,15 @@
       "range": "S446–S500",
       "verified": false,
       "counts": {
-        "done": 0,
-        "partial": 0,
+        "done": 1,
+        "partial": 26,
         "config": 0,
         "blocked": 0,
-        "planned": 0,
-        "naming": 55
+        "planned": 28,
+        "naming": 0
       },
       "rows": 55,
-      "ranOk": 0
+      "ranOk": 27
     },
     {
       "id": "b3",
@@ -396,7 +396,7 @@
     }
   ],
   "failures": [],
-  "notImplemented": 925,
+  "notImplemented": 725,
   "sampleResults": [
     {
       "id": "S001",

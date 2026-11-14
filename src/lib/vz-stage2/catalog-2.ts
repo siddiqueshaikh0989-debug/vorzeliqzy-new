@@ -1,0 +1,97 @@
+/**
+ * Batch 2, stages 3–10 (S301–S500).
+ *
+ * Names come from the S001–S1000 naming catalogue, so every id keeps the
+ * original title verbatim plus its professional and easy names. Status is
+ * honest: `done` when the tool changes real project data and the change is
+ * visible in the editor, `partial` when only stored settings/metadata can be
+ * changed, `planned` when the data model needed for the feature does not exist.
+ */
+import { CATALOGUE_A } from "../vz-all/catalog-a";
+
+export interface Stage2FeatureRow {
+  id: string;
+  original: string;
+  professional: string;
+  easy: string;
+  status: "done" | "partial" | "planned";
+  note?: string;
+}
+
+const NOTE: Record<string, string> = {
+  mesh: "The project stores a bone rig, not a bound mesh, so this runs on rig and bone data only.",
+  vector: "Frame drawing data is read, but there is no stroke inbetweening engine in this build.",
+  cage: "Needs a persisted deformation-cage or lattice model; the project stores bones only.",
+  deform: "Needs a bound mesh with vertices; this build has no mesh deformer.",
+  raster: "The raster drawing document is read, but there is no raster paint engine behind this tool.",
+  rt: "No ray tracer exists in this build: the preview is a 2D raster stage.",
+  gi: "Global illumination needs a ray-traced renderer, which this build does not have.",
+  volume: "Volumetric rendering is not implemented; the parameters are stored only.",
+  shader: "Shader nodes are stored as project settings; no shader compiler or GPU pipeline runs them.",
+  gpu: "Physics needs a solver and GPU pipeline this build does not have; settings are stored only.",
+  sim: "Simulation parameters are stored on the project; no solver runs them yet.",
+  crowd: "No agent simulation runs; population and behaviour parameters are stored only.",
+  audio: "Drives layer motion from the stored cue volume; there is no FFT analysis of decoded audio here.",
+  cache: "Simulation cache metadata is stored; no simulation frames are baked.",
+  settings: "Stored in the project render settings; the raster preview does not shade with it yet.",
+  precision: "No skeleton mesh is generated; “Sub-Planckian” is the product name, not a physical claim.",
+  viseme: "Maps cue shapes to face controls and stores the mapping; there is no audio-driven lip-sync solver.",
+  retarget: "Name-pattern bone mapping between bipeds and quadrupeds; review limb pairing before baking.",
+  linkage: "Adds a two-bone piston linkage with stroke limits; no hydraulic dynamics run.",
+  cpu: "CPU timings only; viewport and GPU time are not measured.",
+};
+
+/** Status + reason for every id that is not ready. Everything else is done. */
+const STATE: Record<string, [Stage2FeatureRow["status"], string]> = {
+  S303: ["partial", "precision"], S305: ["partial", "mesh"], S308: ["partial", "viseme"],
+  S311: ["partial", "retarget"], S312: ["partial", "linkage"], S314: ["partial", "cpu"],
+
+  S320: ["partial", "vector"], S328: ["planned", "cage"], S329: ["planned", "deform"],
+  S335: ["partial", "raster"], S343: ["planned", "cage"], S344: ["planned", "deform"],
+  S351: ["partial", "raster"], S359: ["planned", "cage"], S360: ["planned", "deform"],
+  S365: ["partial", "vector"], S373: ["planned", "deform"], S374: ["planned", "deform"],
+  S379: ["partial", "vector"],
+
+  S381: ["planned", "rt"], S389: ["planned", "rt"], S391: ["planned", "rt"],
+  S399: ["planned", "rt"], S401: ["planned", "rt"], S411: ["planned", "rt"],
+  S415: ["planned", "volume"], S421: ["planned", "volume"], S426: ["planned", "shader"],
+  S431: ["planned", "rt"], S441: ["planned", "gi"], S445: ["planned", "volume"],
+
+  S446: ["planned", "gpu"], S447: ["planned", "sim"], S448: ["planned", "sim"],
+  S449: ["planned", "crowd"], S450: ["planned", "sim"], S456: ["planned", "sim"],
+  S457: ["planned", "sim"], S458: ["planned", "crowd"], S459: ["planned", "sim"],
+  S465: ["planned", "sim"], S466: ["planned", "sim"], S467: ["planned", "crowd"],
+  S468: ["planned", "sim"], S472: ["planned", "sim"], S473: ["planned", "sim"],
+  S474: ["planned", "crowd"], S475: ["planned", "sim"], S480: ["planned", "gpu"],
+  S481: ["planned", "sim"], S482: ["planned", "sim"], S483: ["planned", "crowd"],
+  S484: ["planned", "sim"], S488: ["planned", "sim"], S489: ["planned", "sim"],
+  S491: ["planned", "sim"], S496: ["planned", "gpu"], S497: ["planned", "sim"],
+  S498: ["planned", "volume"],
+
+  S451: ["partial", "audio"], S454: ["partial", "sim"], S460: ["partial", "audio"],
+  S469: ["partial", "audio"], S476: ["partial", "audio"], S485: ["partial", "audio"],
+  S492: ["partial", "audio"], S499: ["partial", "crowd"],
+};
+
+const RENDER_PARTIAL = [382, 383, 384, 385, 386, 387, 388, 390, 392, 393, 394, 395, 396, 397, 398, 400, 402, 403, 404, 405, 406, 407, 408, 409, 410, 412, 413, 414, 416, 417, 418, 420, 422, 423, 424, 425, 427, 428, 430, 432, 433, 434, 435, 436, 437, 440, 442, 443, 444];
+for (const n of RENDER_PARTIAL) STATE[`S${n}`] = ["partial", "settings"];
+
+const SIM_PARTIAL = [452, 453, 455, 461, 462, 463, 464, 470, 471, 477, 478, 479, 486, 487, 490, 493, 494, 495];
+for (const n of SIM_PARTIAL) STATE[`S${n}`] = ["partial", "sim"];
+
+const rows: Stage2FeatureRow[] = [];
+for (const row of CATALOGUE_A) {
+  const number = Number(row.id.slice(1));
+  if (number < 301 || number > 500) continue;
+  const state = STATE[row.id];
+  rows.push({
+    id: row.id,
+    original: row.original,
+    professional: row.professional,
+    easy: row.easy,
+    status: state ? state[0] : "done",
+    ...(state ? { note: NOTE[state[1]] ?? "Stored project data only; no solver runs it." } : {}),
+  });
+}
+
+export const STAGE2B_FEATURES: Stage2FeatureRow[] = rows;

@@ -1,6 +1,6 @@
 /**
  * VZ Animation rig tools inside the studio: batch 1 stage 1 (S001–S025) and
- * batch 2 stages 1–2 (S251–S300).
+ * batch 2 stages 1–10 (S251–S500).
  *
  * Runs a tool against the open project's selected character rig and shows the
  * measured result before anything is saved. "Apply & save" writes the real
@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Loader2, Play, RotateCcw } from "lucide-react";
 import { STAGE1_FEATURES } from "@/lib/vz-stage1/catalog";
 import { runStage1, type Stage1Result } from "@/lib/vz-stage1/run";
-import { STAGE2_FEATURES } from "@/lib/vz-stage2/catalog";
+import { STAGE2_ALL_FEATURES } from "@/lib/vz-stage2/catalog";
 import { runStage2 } from "@/lib/vz-stage2/run";
 import { PROJECT_UPDATED_EVENT, readProject, writeProject } from "@/lib/vz-batch4/context";
 import { getAllAnimProjects } from "@/lib/animation-studio/store";
@@ -27,7 +27,7 @@ interface ToolFeature {
 
 const STAGES: Array<{ id: 1 | 2; label: string; range: string; features: ToolFeature[] }> = [
   { id: 1, label: "Stage 1", range: "S001–S025", features: STAGE1_FEATURES },
-  { id: 2, label: "Stage 2", range: "S251–S300", features: STAGE2_FEATURES },
+  { id: 2, label: "Stage 2", range: "S251–S500", features: STAGE2_ALL_FEATURES },
 ];
 
 const STATUS_STYLE = {

@@ -28,7 +28,7 @@ import { runVz5 } from "../vz-batch5/run";
 import { CATALOGUE_A } from "./catalog-a";
 import { STAGE1_FEATURES } from "../vz-stage1/catalog";
 import { runStage1 } from "../vz-stage1/run";
-import { STAGE2_FEATURES } from "../vz-stage2/catalog";
+import { STAGE2_ALL_FEATURES } from "../vz-stage2/catalog";
 import { runStage2 } from "../vz-stage2/run";
 
 export type AllStatus = "done" | "partial" | "config" | "blocked" | "planned" | "naming";
@@ -91,7 +91,7 @@ const CATEGORY_BY_NUMBER = (n: number): string =>
 function build(): AllFeature[] {
   const list: AllFeature[] = [];
   const stage1 = new Map(STAGE1_FEATURES.map((feature) => [feature.id, feature]));
-  const stage2 = new Map(STAGE2_FEATURES.map((feature) => [feature.id, feature]));
+  const stage2 = new Map(STAGE2_ALL_FEATURES.map((feature) => [feature.id, feature]));
   for (const row of CATALOGUE_A) {
     const number = Number(row.id.slice(1));
     const implemented = stage1.get(row.id) ?? stage2.get(row.id);
@@ -204,7 +204,7 @@ export async function runAnyFeature(id: string, project: AnimProject | null, opt
       if (!out) return missing(id);
       return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project", ...(out.apply ? { apply: out.apply } : {}) };
     }
-    if (n >= 251 && n <= 300) {
+    if (n >= 251 && n <= 500) {
       if (!project) return needProject(id);
       if (feature.status === "planned") return { ok: false, message: `${feature.easy} is planned: ${feature.note ?? "no implementation yet."}`, source: "none" };
       const out = runStage2(id, project, opts);

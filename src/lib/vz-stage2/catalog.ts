@@ -1,5 +1,5 @@
 /**
- * Batch 2, stages 1–2: S251–S300 (neural hands-on rigging & kinematics).
+ * Batch 2, stages 1–10: S251–S500 (rigging, graph/timeline, render, simulation).
  *
  * Original names come verbatim from the batch-2 specification. Features whose
  * name claims a technology this build does not have (neural models, sub-pixel
@@ -67,4 +67,8 @@ export const STAGE2_FEATURES: Stage2Feature[] = [
   { id: "S300", original: "Granular Rig Lock Manager", professional: "Detailed Rig Lock Manager", easy: "Lock Rig Controls", status: "partial", note: "Lock state is stored on the rig and reported; other editors do not refuse edits on locked bones yet." },
 ];
 
-export const STAGE2_BY_ID = new Map(STAGE2_FEATURES.map((feature) => [feature.id, feature]));
+import { STAGE2B_FEATURES } from "./catalog-2";
+
+export const STAGE2_ALL_FEATURES: Stage2Feature[] = [...STAGE2_FEATURES, ...STAGE2B_FEATURES];
+
+export const STAGE2_BY_ID = new Map(STAGE2_ALL_FEATURES.map((feature) => [feature.id, feature]));

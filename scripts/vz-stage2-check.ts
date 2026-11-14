@@ -22,7 +22,8 @@ const win = {
 (globalThis as unknown as { window: unknown }).window = win;
 (globalThis as unknown as { localStorage: unknown }).localStorage = win.localStorage;
 
-const { STAGE2_FEATURES } = await import("../src/lib/vz-stage2/catalog");
+const { STAGE2_ALL_FEATURES: STAGE2_FEATURES } = await import("../src/lib/vz-stage2/catalog");
+const { CATALOGUE_A } = await import("../src/lib/vz-all/catalog-a");
 const { runStage2, hasStage2 } = await import("../src/lib/vz-stage2/run");
 const { solveFK, chainBones } = await import("../src/lib/animation-studio/rig");
 const { defaultRigState, defaultScene, defaultShot } = await import("../src/lib/animation-studio/types");
@@ -66,33 +67,19 @@ const run = (project: Fixture, id: string, text = "") => {
 
 /* ── catalogue ─────────────────────────────────────────────────────── */
 
-check("50 stage-2 features", STAGE2_FEATURES.length === 50, String(STAGE2_FEATURES.length));
-check("ids S251–S300", STAGE2_FEATURES.every((feature, index) => feature.id === `S${251 + index}`));
-check("every id has a handler", STAGE2_FEATURES.every((feature) => hasStage2(feature.id)));
+check("250 batch-2 features", STAGE2_FEATURES.length === 250, String(STAGE2_FEATURES.length));
+check("ids S251–S500", STAGE2_FEATURES.every((feature, index) => feature.id === `S${251 + index}`));
+check("every ready/partial id has a handler", STAGE2_FEATURES.every((feature) => feature.status === "planned" || hasStage2(feature.id)), STAGE2_FEATURES.filter((feature) => feature.status !== "planned" && !hasStage2(feature.id)).map((feature) => feature.id).join(","));
+check("planned rows explain or refuse", STAGE2_FEATURES.filter((feature) => feature.status === "planned").every((feature) => (feature.note ?? "").length > 30), String(STAGE2_FEATURES.filter((feature) => feature.status === "planned").length));
 check("three names on every feature", STAGE2_FEATURES.every((feature) => feature.original.length > 5 && feature.professional.length > 5 && feature.easy.length > 2));
-const originals = [
-  "Deep Neural Auto-Rigging & Skeleton Generator", "Real-Time Muscle Mass & Squish Deformer", "Sub-Pixel Vertex Weight Smoothing Brush",
-  "Non-Euclidean Joint Constraint & Rotation Limits Mesh", "Dynamic Inverse Kinematics (IK) Pole Target Solver", "Automated Sakuga Hand & Finger Pose Generator",
-  "Real-Time Facial Blendshape Vector Morphing Suite", "Trans-Format Universal Rig Decompiler & Exporter", "Symmetrical Rig Mirroring & Synchronizer",
-  "Bipedal & Quadrupedal Hybrid Creature Rig Core", "Mechanical & Mecha Articulated Piston Rig System", "Spatial Cloth & Hair Rig Bone Generator",
-  "Real-Time Viewport Rig Performance Profiler", "Custom Controller Shape & UI Builder Engine", "Dynamic Space-Switching & Parent Constraint Core",
-  "Automated Rig Error & Joint Flip Neutralizer", "Infinite-Scale Character Rig Pose Vault", "Real-Time Sub-Surface Rig Deformation Previewer",
-  "Multi-Segment Spine & Neck Rig Controller", "Universal Character Rigging Master Suite", "Sub-Atomic Joint Binding Synthesizer",
-  "Non-Linear Curve IK Solver", "Volumetric Skin Tension Estimator", "Multi-Limb Synchronization Rig Mesh", "Real-Time Weight Paint Brush Array",
-  "Bone Weight Symmetry Enforcer", "Dynamic Rig Constraint Matrix", "Universal MoCap Bone Mapping Interface", "Retargeting Velocity Matcher",
-  "Rig Pose Interpolation Engine", "Custom Rig Widget UI Designer", "Spatial Parent Constraint System", "Orientation Lock Constraint Engine",
-  "Point Position Constraint Tool", "Scale Factor Constraint Editor", "Re-Parenting Space Switcher Core", "Symmetrical Bone Mirroring Engine",
-  "Modular Rig Asset Library", "Biped Humanoid Rig Blueprint", "Quadruped Beast Rig Blueprint", "Mecha Articulation Builder",
-  "Vehicle Kinematics Rig Tool", "Prop Hierarchy Manager", "Rig Health Inspector Engine", "Joint Flip Mitigation Mesh",
-  "Vertex Weight Table Editor", "Rig Execution Profiler", "Rig Version Snapshot Vault", "Rig Preset Control Manager", "Granular Rig Lock Manager",
-];
+const originals = STAGE2_FEATURES.map((feature) => CATALOGUE_A.find((row) => row.id === feature.id)?.original ?? "");
 check("original names preserved verbatim", STAGE2_FEATURES.every((feature, index) => feature.original === originals[index]), STAGE2_FEATURES.filter((feature, index) => feature.original !== originals[index]).map((feature) => feature.id).join(","));
 const counts = {
   done: STAGE2_FEATURES.filter((feature) => feature.status === "done").length,
   partial: STAGE2_FEATURES.filter((feature) => feature.status === "partial").length,
   planned: STAGE2_FEATURES.filter((feature) => feature.status === "planned").length,
 };
-check("status split 31 ready / 16 partial / 3 planned", counts.done === 31 && counts.partial === 16 && counts.planned === 3, JSON.stringify(counts));
+check("status split 97 ready / 102 partial / 51 planned", counts.done === 97 && counts.partial === 102 && counts.planned === 51, JSON.stringify(counts));
 check("non-ready rows carry a reason", STAGE2_FEATURES.filter((feature) => feature.status !== "done").every((feature) => (feature.note ?? "").length > 30));
 
 /* ── auto-rig and skeleton authoring ───────────────────────────────── */
@@ -468,6 +455,109 @@ check("S300 locks a bone", rigOf(p30).locks?.[s300Hand.id] === true, s300.summar
 const s300unlock = run(p30, "S300", "unlock all");
 check("S300 unlocks bones", Object.keys(rigOf(p30).locks ?? {}).length === 0, s300unlock.summary);
 
+/* ── stages 3–10: S301–S500 ─────────────────────────────────────────── */
+
+const p31 = freshProject();
+run(p31, "S251");
+const s301 = run(p31, "S301", "vz-rig");
+check("S301 exports a rig payload", p31.templates.length === 1 && p31.templates[0]!.payload.includes('"version"'), s301.summary);
+const s302 = run(p31, "S302");
+check("S302 fills weights and limits", !!rigOf(p31).weights && Object.keys(rigOf(p31).limits ?? {}).length > 0, s302.summary);
+const bones302 = rigOf(p31).bones.length;
+const s304 = run(p31, "S304", "spine.01,3,15");
+check("S304 subdivides a curved chain", rigOf(p31).bones.length === bones302 + 3, `${bones302} → ${rigOf(p31).bones.length} · ${s304.summary}`);
+const s306 = run(p31, "S306", "hand.L,3,120,150");
+check("S306 solves a CCD chain", rigOf(p31).chains.some((chain) => chain.length === 3), s306.summary);
+const s307 = run(p31, "S307");
+check("S307 smooths joint weights", /smoothing/i.test(s307.summary), s307.summary);
+const s310 = run(p31, "S310");
+check("S310 mirrors the current pose", /Mirror the current pose/.test(s310.summary), s310.summary);
+const before313 = rigOf(p31).bones.length;
+const s313 = run(p31, "S313", "4,10");
+check("S313 creates hair strands", rigOf(p31).bones.length === before313 + 12, `${before313} → ${rigOf(p31).bones.length} · ${s313.summary}`);
+const s315 = run(p31, "S315", "hair,chest");
+check("S315 switches bone space", rigOf(p31).bones.some((bone) => /^hair\./.test(bone.name) && bone.parentId === rigOf(p31).bones.find((entry) => entry.name === "chest")!.id), s315.summary);
+const s309 = run(p31, "S309");
+check("S309 decompiles the saved rig", /bone\(s\)/.test(s309.summary), s309.summary);
+
+/* graph/timeline fixture: one shot, one layer with three keys */
+function graphFixture() {
+  const project = freshProject();
+  if (!project.scenes[0]!.shots.length) project.scenes[0]!.shots.push(defaultShot("Shot", 2));
+  const shot = project.scenes[0]!.shots[0]!;
+  shot.layers = [{
+    id: "layer_1", kind: "character", name: "Ren", refId: "char_1",
+    x: 50, y: 50, rotation: 0, scale: 1, opacity: 100, blendMode: "normal", color: "#ffffff", text: "",
+    keyframes: [
+      { id: "k1", t: 0, prop: "rotation", value: 0, ease: "linear" },
+      { id: "k2", t: 1, prop: "rotation", value: 30, ease: "ease-in-out" },
+      { id: "k3", t: 2, prop: "opacity", value: 100, ease: "linear" },
+    ],
+    paths: [], visible: true, locked: false,
+  } as unknown as Parameters<typeof runStage2>[1]["scenes"][0]["shots"][0]["layers"][0]];
+  return project;
+}
+
+const p32 = graphFixture();
+const s316 = run(p32, "S316");
+const keyCount = (project: Fixture) => project.scenes[0]!.shots[0]!.layers[0]!.keyframes.length;
+check("S316 inserts an in-between key", keyCount(p32) === 4, `${keyCount(p32)} · ${s316.summary}`);
+const s322 = run(p32, "S322", "2");
+check("S322 time-scales keyframes", p32.scenes[0]!.shots[0]!.layers[0]!.keyframes.every((key) => key.t <= 1.5), s322.summary);
+run(p32, "S345", "0.5");
+check("S345 snaps keys to a grid", p32.scenes[0]!.shots[0]!.layers[0]!.keyframes.every((key) => Math.abs(key.t * 2 - Math.round(key.t * 2)) < 1e-6), "grid");
+const s350 = run(p32, "S350");
+check("S350 syncs an exposure sheet", p32.scenes[0]!.shots[0]!.xsheets?.[0]?.cells.length === keyCount(p32), s350.summary);
+const s366 = run(p32, "S366", "3");
+check("S366 enables onion skinning", p32.scenes[0]!.shots[0]!.onionSkin === true, s366.summary);
+const s368 = run(p32, "S368", "multiply");
+check("S368 changes layer blending", p32.scenes[0]!.shots[0]!.layers[0]!.blendMode === "multiply", s368.summary);
+const s367 = run(p32, "S367", "2");
+check("S367 applies a time-warp curve", p32.scenes[0]!.shots[0]!.layers[0]!.keyframes.every((key) => key.t <= 2), s367.summary);
+const s375 = run(p32, "S375", "2");
+check("S375 quantises keys to frames", p32.scenes[0]!.shots[0]!.layers[0]!.keyframes.every((key) => Math.abs(key.t * 24 - Math.round(key.t * 24)) < 0.01), s375.summary);
+
+const p33 = freshProject();
+run(p33, "S251");
+const s342 = run(p33, "S342", "walk");
+check("S342 generates a cycle track", (p33.scenes[0]!.shots[0]?.charTracks ?? []).some((track) => track.keyframes.length > 12), s342.summary);
+const s325 = run(p33, "S325", "0.6");
+check("S325 cleans pose keys", /Smooth \d+ pose key/.test(s325.summary), s325.summary);
+
+/* render/simulation stored settings */
+const p34 = freshProject();
+const s388 = run(p34, "S388");
+check("S388 adds an AOV output", (p34.render?.aovs ?? []).includes("depth"), s388.summary);
+const s400 = run(p34, "S400");
+check("S400 stores a focus distance", p34.render?.dof.focus === 60, s400.summary);
+const s419 = run(p34, "S419");
+check("S419 reports render telemetry", /Render telemetry/.test(s419.summary), s419.summary);
+const s429 = run(p34, "S429", "30");
+check("S429 locks the frame rate", p34.meta.fps === 30 && p34.render?.fps === 30, s429.summary);
+const s439 = run(p34, "S439", "0,0,640,360");
+check("S439 stores a render region", p34.render?.region?.w === 640, s439.summary);
+const s452 = run(p34, "S452");
+check("S452 stores cache frames", p34.sim?.cache.frames === 240, s452.summary);
+const s500 = run(p34, "S500");
+check("S500 audits the workspace", /Workspace audit/.test(s500.summary), s500.summary);
+const s381 = runStage2("S381", p34, {});
+check("S381 has no ray-tracer handler", s381 === null, "planned row has no handler");
+const plannedRefused = await (async () => {
+  const { runAnyFeature } = await import("../src/lib/vz-all/index");
+  return runAnyFeature("S381", p34, {});
+})();
+check("planned render row refused honestly", !plannedRefused.ok && /planned/i.test(plannedRefused.message), plannedRefused.message);
+const plannedSim = await (async () => {
+  const { runAnyFeature } = await import("../src/lib/vz-all/index");
+  return runAnyFeature("S446", p34, {});
+})();
+check("planned sim row refused honestly", !plannedSim.ok && /planned/i.test(plannedSim.message), plannedSim.message);
+
+saveAnimProject(p34 as never);
+const reopened34 = getAnimProject(p34.meta.id)!;
+check("render settings survive reopening", reopened34.render?.region?.w === 640 && reopened34.render?.aovs.includes("depth"));
+check("simulation settings survive reopening", reopened34.sim?.cache.frames === 240);
+
 /* ── persistence ───────────────────────────────────────────────────── */
 
 saveAnimProject(p12 as never);
@@ -494,8 +584,8 @@ const dispatchDone = await runAnyFeature("S255", p2, { text: "" });
 check("dispatcher runs a stage-2 tool", dispatchDone.ok && dispatchDone.source === "project", dispatchDone.message);
 const dispatchPlanned = await runAnyFeature("S264", p12, {});
 check("dispatcher refuses a planned tool", !dispatchPlanned.ok && /planned/i.test(dispatchPlanned.message), dispatchPlanned.message);
-const dispatchNaming = await runAnyFeature("S301", p12, {});
-check("S301 is still naming-only", !dispatchNaming.ok && /naming/i.test(dispatchNaming.message), dispatchNaming.message);
+const dispatchNaming = await runAnyFeature("S501", p12, {});
+check("S501 is still naming-only", !dispatchNaming.ok && /naming/i.test(dispatchNaming.message), dispatchNaming.message);
 const dispatchBlueprint = await runAnyFeature("S290", freshProject(), {});
 check("dispatcher runs a stage-2 blueprint", dispatchBlueprint.ok && /Quadruped blueprint/i.test(dispatchBlueprint.message), dispatchBlueprint.message);
 const dispatchPlannedB = await runAnyFeature("S281", p12, {});
@@ -508,7 +598,7 @@ check("no characters refused honestly", /no characters/i.test(refused.summary), 
 const wrongCharacter = runStage2("S252", p12, { character: "Nobody" })!;
 check("unknown character refused honestly", /No character named/i.test(wrongCharacter.summary), wrongCharacter.summary);
 
-console.log(`\nbatch 2 stages 1–2: ${STAGE2_FEATURES.length} features · ${counts.done} ready · ${counts.partial} partial · ${counts.planned} planned`);
+console.log(`\nbatch 2 stages 1–10: ${STAGE2_FEATURES.length} features · ${counts.done} ready · ${counts.partial} partial · ${counts.planned} planned`);
 console.log(`fixture rig: ${rigOf(p1).bones.length} bones · ${rigOf(p2).chains.length} chains · ${Object.keys(rigOf(p1).weights ?? {}).length} weight rows`);
 console.log(`passed ${passed}, failed ${failures.length}`);
 if (failures.length) {
@@ -516,5 +606,5 @@ if (failures.length) {
   for (const failure of failures) console.log(` - ${failure}`);
   process.exitCode = 1;
 } else {
-  console.log("all batch-2 stage 1–2 checks passed");
+  console.log("all batch-2 checks passed (S251–S500)");
 }
