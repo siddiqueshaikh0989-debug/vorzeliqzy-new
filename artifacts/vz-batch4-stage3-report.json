@@ -1,0 +1,192 @@
+{
+  "stage": "batch4-stage3",
+  "range": "S801–S825",
+  "generatedAt": "2026-11-15T17:02:49.454Z",
+  "features": [
+    {
+      "id": "S801",
+      "name": "Real-Time Viewport Ray-Tracer",
+      "easy": "Live Ray Tracing",
+      "status": "partial",
+      "summary": "Viewport trace: 938 hit(s) of 5184 primary rays over 188 triangles, mean luma 0.413."
+    },
+    {
+      "id": "S802",
+      "name": "Cel-Shading Color Palette Tool",
+      "easy": "Toon Palette",
+      "status": "partial",
+      "summary": "Cel palette reduced 64×48 pixels to 2 band(s) from 4 palette colour(s)."
+    },
+    {
+      "id": "S803",
+      "name": "Ink Line Anti-Aliasing Filter",
+      "easy": "Line Anti-Aliasing",
+      "status": "partial",
+      "summary": "Ink AA: 2×2 supersampling softens 186 hard step(s) to 248 after the box filter (64×48)."
+    },
+    {
+      "id": "S804",
+      "name": "HDR Environment Exposure Tool",
+      "easy": "Env Exposure",
+      "status": "partial",
+      "summary": "HDR exposure 0 EV at 60 intensity: 2524 clipped black, 0 clipped white pixel(s)."
+    },
+    {
+      "id": "S805",
+      "name": "Volumetric Cloud Density Shader",
+      "easy": "Cloud Density",
+      "status": "partial",
+      "summary": "Volumetric clouds at 20% density cover 0.0% of the 48×32 tile, peak density 0.28."
+    },
+    {
+      "id": "S806",
+      "name": "Shader Graph Parameter Node",
+      "easy": "Shader Parameters",
+      "status": "partial",
+      "summary": "Shader parameter node binds 3 node name(s) into rough 0.5, metal 0, EV 0 at 16 spp."
+    },
+    {
+      "id": "S807",
+      "name": "Sub-Surface Dermal Color Tint",
+      "easy": "Skin Tint",
+      "status": "partial",
+      "summary": "Dermal tint #ffd9c8 at 40: mean luma 0.183 → 0.461."
+    },
+    {
+      "id": "S808",
+      "name": "Render Layer Blend Mode Tool",
+      "easy": "Layer Blend Mode",
+      "status": "partial",
+      "summary": "Layer blend “screen”: composited 2 object layer(s) at 80% opacity, mean luma 0.172."
+    },
+    {
+      "id": "S809",
+      "name": "Viewport Shading Render Region",
+      "easy": "Render Region",
+      "status": "partial",
+      "summary": "Render region 32×24 at 16,12 covers 25.0% of the 64×48 viewport."
+    },
+    {
+      "id": "S810",
+      "name": "Optical Lens Flare Simulator",
+      "easy": "Lens Flare",
+      "status": "partial",
+      "summary": "Lens flare at 0 intensity adds 0.00 energy across 64×48 pixels."
+    },
+    {
+      "id": "S811",
+      "name": "Ray-Traced Global Illumination Engine",
+      "easy": "Global Illumination",
+      "status": "partial",
+      "summary": "Global illumination gather (4 rays/hit) lifts mean luma 0.416 → 0.416 over 2304 primary rays."
+    },
+    {
+      "id": "S812",
+      "name": "Anime Cel-Shading Outline Generator",
+      "easy": "Outline Generator",
+      "status": "partial",
+      "summary": "Cel outline: 127 silhouette pixel(s) inked at 100% with depth tolerance 0.07."
+    },
+    {
+      "id": "S813",
+      "name": "Ink Line Density Modulation Tool",
+      "easy": "Line Density",
+      "status": "partial",
+      "summary": "Line density 50% inks 127 edge pixel(s); AA 50×."
+    },
+    {
+      "id": "S814",
+      "name": "HDR Sky Lighting Color Tint",
+      "easy": "Sky Color Tint",
+      "status": "partial",
+      "summary": "Sky tint #ffffff at rotation 0° shifts mean luma 0.183 → 0.257."
+    },
+    {
+      "id": "S815",
+      "name": "Volumetric Fire & Spark Shader",
+      "easy": "Fire Shader",
+      "status": "partial",
+      "summary": "Fire shader at heat 60: 513 hot pixel(s), mean luma 0.368."
+    },
+    {
+      "id": "S816",
+      "name": "Node Shader Material Library",
+      "easy": "Material Library",
+      "status": "partial",
+      "summary": "Material library holds 2 entry(ies): Cube:#c8c8d0/r0.5, Sphere:#e07070/r0.3."
+    },
+    {
+      "id": "S817",
+      "name": "Sub-Surface Scattering Normal Tool",
+      "easy": "Scatter Normals",
+      "status": "partial",
+      "summary": "Scatter normals tilt 188 normal(s) by 3.00 rad: mean luma 0.183 → 0.257."
+    },
+    {
+      "id": "S818",
+      "name": "Multi-Pass AOV Channel Exporter",
+      "easy": "Export AOV Channels",
+      "status": "partial",
+      "summary": "AOV export writes 3 channel(s) (depth, normal, albedo): depth 3.94–4.37, normal mean 0.58."
+    },
+    {
+      "id": "S819",
+      "name": "Viewport Shading Performance Profile",
+      "easy": "Shading Profiler",
+      "status": "partial",
+      "summary": "Shading profile: raster 0.23 ms for 3072 px, ray 16.95 ms for 2304 ray(s)."
+    },
+    {
+      "id": "S820",
+      "name": "Camera Optical Vignette Tool",
+      "easy": "Vignette Effect",
+      "status": "partial",
+      "summary": "Optical vignette 25%: corner luma 0.000 vs centre 1.000."
+    },
+    {
+      "id": "S821",
+      "name": "Photonic Lightfield Renderer Core",
+      "easy": "Light Field Render",
+      "status": "partial",
+      "summary": "Light field: 4 sub-aperture view(s) at 50 bokeh blades, mean parallax 0.0278."
+    },
+    {
+      "id": "S822",
+      "name": "Cel-Shading Ink Line Color Tool",
+      "easy": "Toon Line Color",
+      "status": "partial",
+      "summary": "Ink colour #101018 (rgb 16,16,24) drawn over 90 contour pixel(s)."
+    },
+    {
+      "id": "S823",
+      "name": "Ink Line Thickness Contour Tool",
+      "easy": "Contour Lines",
+      "status": "partial",
+      "summary": "Contour thickness 2 px grows 90 silhouette pixel(s) to 349."
+    },
+    {
+      "id": "S824",
+      "name": "HDR Environment Map Loader",
+      "easy": "Load HDR Map",
+      "status": "partial",
+      "summary": "HDR loader needs an .hdr/.exr asset in the project: none is loaded."
+    },
+    {
+      "id": "S825",
+      "name": "Volumetric Atmospheric Light Shader",
+      "easy": "Atmosphere Light",
+      "status": "partial",
+      "summary": "Atmospheric scattering: mean haze mix 100.0% with sun energy 46.85."
+    }
+  ],
+  "checks": {
+    "passed": 23,
+    "failed": 0,
+    "failures": []
+  },
+  "notes": [
+    "CPU triangle rasteriser and Möller–Trumbore ray tracer; tiles are 32–128 px, not production resolution.",
+    "No GPU path, no external renderer and no fake HDR decode: an .hdr asset record must exist for the loader.",
+    "Tools are marked partial because they drive the shared render core without dedicated panel controls."
+  ]
+}

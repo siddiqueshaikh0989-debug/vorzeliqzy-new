@@ -27,6 +27,7 @@ import { buildCtx5 } from "../vz-batch5/context";
 import { runVz5 } from "../vz-batch5/run";
 import { CATALOGUE_A } from "./catalog-a";
 import { runVzAnim, vzAnimStatus } from "../vz-anim/run";
+import { runVzShade, vzShadeStatus } from "../vz-shade/run";
 import { STAGE1_FEATURES } from "../vz-stage1/catalog";
 import { runStage1 } from "../vz-stage1/run";
 import { STAGE2_ALL_FEATURES } from "../vz-stage2/catalog";
@@ -69,7 +70,7 @@ export const ALL_CATEGORIES: AllCategory[] = [
   { id: "render2", label: "Photonic Rendering & Ray-Traced Cinematics", range: "S381–S445", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
   { id: "sim2", label: "Real-Time Simulation & Multi-Agent Swarms", range: "S446–S500", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
   { id: "b3", label: "Catalogue B · Batch 3", range: "S501–S750", blurb: "Batch 3 complete: rigging (S501–S625) and the timeline/keyframe toolkit (S626–S750).", verified: true },
-  { id: "b4", label: "Catalogue B · Batch 4", range: "S751–S1000", blurb: "Batch 4 stages 1–2 live: the 2D drawing tools (S751–S775) and the 3D modeling scene (S776–S800).", verified: true },
+  { id: "b4", label: "Catalogue B · Batch 4", range: "S751–S1000", blurb: "Batch 4 stages 1–3 live: 2D drawing (S751–S775), the 3D modeling scene (S776–S800) and the CPU shading/render core (S801–S825).", verified: true },
   { id: "2d", label: "2D Drawing & Painting", range: "S1001–S1050", blurb: "Raster, vector, colour and brush engines with a real Run per tool.", verified: true },
   { id: "3d", label: "3D Modelling & Sculpting", range: "S1051–S1100", blurb: "Mesh, brush and UV engines; sculpt-only tools are marked planned.", verified: true },
   { id: "uv", label: "UV Mapping & Retopology", range: "S1101–S1150", blurb: "Unwrapping, packing, baking and texel-density maths.", verified: true },
@@ -116,14 +117,14 @@ function build(): AllFeature[] {
       });
       continue;
     }
-    const animStatus = vzAnimStatus(row.id);
+    const animStatus = vzAnimStatus(row.id) ?? vzShadeStatus(row.id);
     list.push({
       ...row,
       number,
       category: CATEGORY_BY_NUMBER(number),
       status: animStatus ?? "naming",
       note: animStatus
-        ? "Runs real timeline, camera or simulation maths on the open project; no dedicated panel yet."
+        ? "Runs real timeline, camera, simulation or shading maths on the open project; no dedicated panel yet."
         : "Naming row only: this build has no engine, dispatcher or workspace for this id yet.",
     });
   }
@@ -234,7 +235,13 @@ export async function runAnyFeature(id: string, project: AnimProject | null, opt
       if (!out) return missing(id);
       return { ok: out.ok, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project" };
     }
-    if (n <= 1000) return { ok: false, message: `S801–S1000 are naming rows only: ${feature.easy} has no implementation in this build.`, note: feature.note, source: "none" };
+    if (n >= 801 && n <= 825) {
+      if (!project) return needProject(id);
+      const out = runVzShade(id, project);
+      if (!out) return missing(id);
+      return { ok: out.ok, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "engine" };
+    }
+    if (n <= 1000) return { ok: false, message: `S826–S1000 are naming rows only: ${feature.easy} has no implementation in this build.`, note: feature.note, source: "none" };
     if (n <= 1150) {
       const out = runFeature(id);
       return { ok: out.ok, message: out.message, source: "engine" };

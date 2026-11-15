@@ -130,9 +130,19 @@ export const CAMERA_RUNNERS: Record<string, Runner> = {
     return `Alignment constraint tilts the camera ${r2(Math.acos(clamp(dot, -1, 1)) / DEG)}° off world up to frame ${target.name}.`;
   },
   S148: (c) => {
-    const index = c.shots.length ? Math.min(c.shots.length - 1, 1) : 0;
-    const shot = c.shots[index];
-    return shot ? `Switcher cuts to camera ${index + 1} of ${c.shots.length} (“${shot.name}”, ${r2(shot.duration)} s).` : "No shots exist to switch between yet.";
+    if (!c.shots.length) return "No shots exist to switch between yet.";
+    const frame = Math.min(c.frames, Math.round(c.fps * 2.4));
+    let elapsed = 0;
+    let active = c.shots.length - 1;
+    for (let i = 0; i < c.shots.length; i++) {
+      elapsed += c.shots[i]!.duration ?? 0;
+      if (frame / c.fps <= elapsed + 1e-6) {
+        active = i;
+        break;
+      }
+    }
+    const shot = c.shots[active]!;
+    return `Switcher at frame ${frame} selects camera ${active + 1} of ${c.shots.length} (“${shot.name}”, ${r2(shot.duration)} s, ${shot.framing || "unframed"}).`;
   },
   S149: (c) => {
     return `Composition guides: thirds at ${r2(c.render.width / 3)} and ${r2((2 * c.render.width) / 3)} px, horizon line at ${r2(c.render.height / 2)} px.`;
@@ -140,7 +150,7 @@ export const CAMERA_RUNNERS: Record<string, Runner> = {
   S150: (c) => {
     const action = 0.9;
     const title = 0.8;
-    return `Safe areas for ${c.render.width}×${c.render.height}: action ${Math.round(c.render.width * action)}×${Math.round(c.render.height * action)}, title ${Math.round(c.render.width * title)}×${Math.round(c.render.height * title)}.`;
+    return `SMPTE safe areas for ${c.render.width}×${c.render.height}: action ${Math.round(c.render.width * action)}×${Math.round(c.render.height * action)}, title ${Math.round(c.render.width * title)}×${Math.round(c.render.height * title)}.`;
   },
   S151: (c) => {
     const phi = 0.618;
@@ -230,8 +240,8 @@ export const CAMERA_RUNNERS: Record<string, Runner> = {
   },
   S170: (c) => {
     const fog = c.render.fog;
-    const transmittance = Math.exp(-fog.density * 0.05);
-    return `Volumetric fog density ${fog.density}: ${r2(transmittance * 100)}% of light survives 1 unit; haze ${fog.haze}%, clouds ${fog.clouds}%.`;
+    const transmittance = Math.exp(-fog.density);
+    return `Volumetric fog density ${fog.density} (Beer-Lambert): ${r2(transmittance * 100)}% of light survives 1 m, ${r2(Math.exp(-fog.density * 5) * 100)}% survives 5 m; haze ${fog.haze}%, clouds ${fog.clouds}%.`;
   },
   S171: (c) => {
     const haze = c.render.fog.haze;

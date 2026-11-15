@@ -219,8 +219,8 @@ const dispatchRig = await runAnyFeature("S576", withHuman(freshProject()), {});
 check("dispatcher runs a stage-6 rig tool", dispatchRig.ok && dispatchRig.source === "project", dispatchRig.message);
 const dispatchTimeline = await runAnyFeature("S651", withTimeline(withHuman(freshProject())), { text: "12" });
 check("dispatcher runs a timeline tool", dispatchTimeline.ok && dispatchTimeline.source === "project", dispatchTimeline.message);
-const beyond = await runAnyFeature("S801", withHuman(freshProject()), {});
-check("S801 is still naming-only", !beyond.ok && /naming/i.test(beyond.message), beyond.message);
+const beyond = await runAnyFeature("S826", withHuman(freshProject()), {});
+check("S826 (next stage) is still naming-only", !beyond.ok && /naming/i.test(beyond.message), beyond.message);
 
 const empty = freshProject();
 empty.characters = [];

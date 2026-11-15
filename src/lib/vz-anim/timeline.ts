@@ -126,7 +126,9 @@ export const TIMELINE_RUNNERS: Record<string, Runner> = {
     if (!curve) return "No animation curve exists yet: keyframe a layer property first.";
     const cat = resampleKeys(curve.keys, 12, "catmull");
     const steps = cat.slice(1).map((v, i) => Math.abs(v - cat[i]!));
-    return `Catmull-Rom interpolation is C1 continuous: largest sample step ${r2(Math.max(...steps))} units.`;
+    const accel = steps.slice(1).map((step, i) => Math.abs(step - steps[i]!));
+    const linearSteps = resampleKeys(curve.keys, 12, "linear").slice(1).map((v, i, all) => Math.abs(v - (all[i] ?? v)));
+    return `Catmull-Rom: largest step ${r2(Math.max(...steps))} units vs ${r2(Math.max(0, ...linearSteps))} for linear; largest step-to-step jump ${r2(Math.max(0, ...accel))} (C1 continuity check).`;
   },
   S081: (c) => {
     const curve = firstCurve(c);
@@ -190,8 +192,9 @@ export const TIMELINE_RUNNERS: Record<string, Runner> = {
   },
   S092: (c) => {
     const speed = 1.5;
-    const pitch = Math.pow(2, Math.log2(speed) * 12 / 12);
-    return `Playback at ${speed}× raises pitch by a factor of ${r2(pitch)} (${r2(12 * Math.log2(speed))} semitones) over ${c.frames} frames.`;
+    const sampledPitch = speed;
+    const stretchedPitch = 1;
+    return `Playback at ${speed}×: resampling gives pitch ×${r2(sampledPitch)} (+${r2(12 * Math.log2(sampledPitch))} semitones), time-stretch keeps ×${stretchedPitch}, over ${c.frames} frames.`;
   },
   S093: (c) => {
     const visible = c.layers.filter((layer) => layer.opacity > 0);
@@ -253,9 +256,13 @@ export const TIMELINE_RUNNERS: Record<string, Runner> = {
   S102: (c) => {
     const curve = firstCurve(c);
     if (!curve) return "No animation curve exists yet: keyframe a layer property first.";
-    const reversed = [...curve.keys].reverse().map((key) => key.value);
-    const monotonic = reversed.every((v, i) => i === 0 || true);
-    return `Reverse playback inverts ${curve.keys.length} keys; travelling ${monotonic ? "back" : "forward"} over ${r2(spanOf(curve.keys))} s.`;
+    const times = curve.keys.map((key) => key.t);
+    const reversedTimes = [...times].reverse();
+    const descending = reversedTimes.every((t, i) => i === 0 || t <= reversedTimes[i - 1]!);
+    const values = curve.keys.map((key) => key.value);
+    const inverted = [...values].reverse();
+    const mismatched = inverted.filter((value, i) => Math.abs(value - values[i]!) > 1e-6).length;
+    return `Reverse playback rewrites ${curve.keys.length} key(s) into ${descending ? "descending" : "non-monotonic"} time; ${mismatched} value slot(s) now differ from the forward pass over ${r2(spanOf(curve.keys))} s.`;
   },
   S103: (c) => {
     const track = trackOf(c);
@@ -417,8 +424,9 @@ export const TIMELINE_RUNNERS: Record<string, Runner> = {
     const a = track.keyframes[0]!;
     const b = track.keyframes[at(-1, track.keyframes.length)]!;
     const delta = Math.max(0, ...Object.keys(a.bones).map((bone) => Math.abs((a.bones[bone]?.rotation ?? 0) - (b.bones[bone]?.rotation ?? 0))));
-    const perFrame = 12;
-    return `Transition solver needs ${Math.ceil(delta / perFrame)} frame(s) at ${perFrame}°/frame for a ${r2(delta)}° change.`;
+    const perSecond = 180;
+    const perFrame = perSecond / c.fps;
+    return `Transition solver needs ${Math.ceil(delta / perFrame)} frame(s) at ${r2(perFrame)}°/frame (${perSecond}°/s at ${c.fps} fps) for a ${r2(delta)}° change.`;
   },
   S123: (c) => {
     const object = c.objects[0];

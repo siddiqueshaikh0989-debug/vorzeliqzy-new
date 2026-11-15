@@ -276,8 +276,8 @@ check("registry carries S751", !!row && row.original === "Advanced 2D Character 
 check("registry marks S751 ready", row?.status === "done");
 check("registry category is batch 4", row?.category === "b4");
 const counts = categoryCounts("b4");
-check("batch-4 category has 50 implemented rows", counts.done + counts.partial === 50, JSON.stringify(counts));
-check("remaining batch-4 ids are still naming", counts.naming === 200, String(counts.naming));
+check("batch-4 category has 75 implemented rows", counts.done + counts.partial === 75, JSON.stringify(counts));
+check("remaining batch-4 ids are still naming (S826–S1000)", counts.naming === 175, String(counts.naming));
 const partialCount = STAGE4A_FEATURES.filter((f) => f.status === "partial").length;
 check("partial rows are the documented ones", partialCount === 6, String(partialCount));
 

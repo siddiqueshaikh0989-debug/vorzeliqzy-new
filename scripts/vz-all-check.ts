@@ -79,11 +79,11 @@ check("category ranges end at 1700", bounds(ALL_CATEGORIES[ALL_CATEGORIES.length
 /* ── wiring ──────────────────────────────────────────────────────────── */
 
 const naming = ALL_FEATURES.filter((feature) => feature.status === "naming");
-check("only S801–S1000 remain naming-only", naming.length === 200, String(naming.length));
+check("only S826–S1000 remain naming-only", naming.length === 175, String(naming.length));
 check(
   "every naming row is outside the implemented ranges",
-  naming.every((feature) => feature.number >= 801 && feature.number <= 1000),
-  naming.find((feature) => feature.number < 801)?.id ?? "none",
+  naming.every((feature) => feature.number >= 826 && feature.number <= 1000),
+  naming.find((feature) => feature.number < 826)?.id ?? "none",
 );
 
 const implemented = ALL_FEATURES.filter((feature) => feature.status === "done");
@@ -156,6 +156,16 @@ check(
   "S026–S250 answer through the rig/timeline/camera/simulation dispatcher",
   animRows.length === 225 && animRows.every((row) => row.ok),
   `${animRows.filter((row) => row.ok).length}/${animRows.length}`,
+);
+
+const shadeRows = rows.filter((row) => {
+  const n = Number(row.id.slice(1));
+  return n >= 801 && n <= 825;
+});
+check(
+  "S801–S825 answer through the shading dispatcher",
+  shadeRows.length === 25 && shadeRows.every((row) => row.ok),
+  `${shadeRows.filter((row) => row.ok).length}/${shadeRows.length}`,
 );
 
 const doneRows = rows.filter((row) => row.status === "done");
