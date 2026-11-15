@@ -1,7 +1,7 @@
 {
   "stage": "batch4-stage3",
   "range": "S801–S825",
-  "generatedAt": "2026-11-15T17:02:49.454Z",
+  "generatedAt": "2026-11-15T17:09:52.120Z",
   "features": [
     {
       "id": "S801",
@@ -22,7 +22,7 @@
       "name": "Ink Line Anti-Aliasing Filter",
       "easy": "Line Anti-Aliasing",
       "status": "partial",
-      "summary": "Ink AA: 2×2 supersampling softens 186 hard step(s) to 248 after the box filter (64×48)."
+      "summary": "Ink AA: 4 samples/pixel at 128×96 box-filtered to 64×48 blends 58 of 3072 pixel(s) (mean |Δ| 0.008)."
     },
     {
       "id": "S804",
@@ -36,7 +36,7 @@
       "name": "Volumetric Cloud Density Shader",
       "easy": "Cloud Density",
       "status": "partial",
-      "summary": "Volumetric clouds at 20% density cover 0.0% of the 48×32 tile, peak density 0.28."
+      "summary": "Volumetric clouds at 20% density cover 11.0% of the 48×32 tile, peak density 1.00."
     },
     {
       "id": "S806",
@@ -71,14 +71,14 @@
       "name": "Optical Lens Flare Simulator",
       "easy": "Lens Flare",
       "status": "partial",
-      "summary": "Lens flare at 0 intensity adds 0.00 energy across 64×48 pixels."
+      "summary": "Lens flare is off (control at 0): 0 energy added; at 50% it would add 75.12 energy over 64×48."
     },
     {
       "id": "S811",
       "name": "Ray-Traced Global Illumination Engine",
       "easy": "Global Illumination",
       "status": "partial",
-      "summary": "Global illumination gather (4 rays/hit) lifts mean luma 0.416 → 0.416 over 2304 primary rays."
+      "summary": "Global illumination gather (4 rays/hit) shifts mean luma 0.4157 → 0.4028 over 2304 primary rays (occluded samples darken creases)."
     },
     {
       "id": "S812",
@@ -92,7 +92,7 @@
       "name": "Ink Line Density Modulation Tool",
       "easy": "Line Density",
       "status": "partial",
-      "summary": "Line density 50% inks 127 edge pixel(s); AA 50×."
+      "summary": "Line density 50% inks 127 edge pixel(s); anti-aliasing at 50% strength."
     },
     {
       "id": "S814",
@@ -134,7 +134,7 @@
       "name": "Viewport Shading Performance Profile",
       "easy": "Shading Profiler",
       "status": "partial",
-      "summary": "Shading profile: raster 0.23 ms for 3072 px, ray 16.95 ms for 2304 ray(s)."
+      "summary": "Shading profile: raster 0.68 ms for 3072 px, ray 18.99 ms for 2304 ray(s)."
     },
     {
       "id": "S820",
@@ -176,7 +176,7 @@
       "name": "Volumetric Atmospheric Light Shader",
       "easy": "Atmosphere Light",
       "status": "partial",
-      "summary": "Atmospheric scattering: mean haze mix 100.0% with sun energy 46.85."
+      "summary": "Atmospheric scattering: mean haze mix 47.3% with sun energy 46.85."
     }
   ],
   "checks": {

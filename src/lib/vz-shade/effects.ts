@@ -202,7 +202,8 @@ export function cloudDensity(w: number, h: number, density: number, seed: number
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const value = fbm((x / w) * 6, (y / h) * 4, seed);
-      const shaped = clamp01((value - (1 - density)) / Math.max(0.05, density));
+      const threshold = 0.62 - clamp01(density) * 0.4;
+      const shaped = clamp01((value - threshold) / 0.3);
       field[y * w + x] = shaped;
       if (shaped > 0.4) covered += 1;
       max = Math.max(max, shaped);
@@ -327,7 +328,7 @@ export function atmosphereTint(img: Img, density: number, haze: number): { out: 
   const out = blurImage(img, 1);
   let attenuation = 0;
   for (let i = 0; i < out.data.length; i += 4) {
-    const mix = clamp01(density * 0.05 + haze / 400);
+    const mix = 1 - Math.exp(-(density * 0.03 + haze * 0.004));
     attenuation += mix;
     out.data[i] = (out.data[i] ?? 0) * (1 - mix) + hazeColor[0] * mix;
     out.data[i + 1] = (out.data[i + 1] ?? 0) * (1 - mix) + hazeColor[1] * mix;

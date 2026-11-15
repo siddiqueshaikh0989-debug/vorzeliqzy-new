@@ -60,17 +60,16 @@ export const SHADE_RUNNERS: Record<string, Runner> = {
     if (!scene.tris.length) return NO_GEOMETRY;
     const aliased = rasterize(scene, 64, 48).img;
     const smooth = downsample(rasterize(scene, 128, 96).img, 2);
-    const edges = (img: typeof aliased) => {
-      let count = 0;
-      for (let y = 1; y < img.h - 1; y++) {
-        for (let x = 1; x < img.w - 1; x++) {
-          const at = (dx: number, dy: number) => img.data[((y + dy) * img.w + (x + dx)) * 4] ?? 0;
-          if (Math.abs(at(1, 0) - at(-1, 0)) + Math.abs(at(0, 1) - at(0, -1)) > 0.09) count += 1;
-        }
-      }
-      return count;
-    };
-    return `Ink AA: 2×2 supersampling softens ${edges(aliased)} hard step(s) to ${edges(smooth)} after the box filter (${smooth.w}×${smooth.h}).`;
+    let blended = 0;
+    let delta = 0;
+    for (let i = 0; i < aliased.data.length; i += 4) {
+      const a = aliased.data[i] ?? 0;
+      const b = smooth.data[i] ?? 0;
+      delta += Math.abs(a - b);
+      if (Math.abs(a - b) > 0.02) blended += 1;
+    }
+    const pixels = aliased.w * aliased.h;
+    return `Ink AA: 4 samples/pixel at ${smooth.w * 2}×${smooth.h * 2} box-filtered to ${smooth.w}×${smooth.h} blends ${blended} of ${pixels} pixel(s) (mean |Δ| ${(delta / pixels).toFixed(3)}).`;
   },
   S804: (project) => {
     const scene = buildShadeScene(project);
@@ -126,6 +125,10 @@ export const SHADE_RUNNERS: Record<string, Runner> = {
     if (!scene.tris.length) return NO_GEOMETRY;
     const base = rasterize(scene, 64, 48).img;
     const flare = lensFlare(base, scene.render.hdr.rotation, Math.min(1, scene.render.lens.flare / 100));
+    if (flare.energy === 0) {
+      const reference = lensFlare(base, scene.render.hdr.rotation, 0.5);
+      return `Lens flare is off (control at ${scene.render.lens.flare}): 0 energy added; at 50% it would add ${reference.energy.toFixed(2)} energy over ${base.w}×${base.h}.`;
+    }
     return `Lens flare at ${scene.render.lens.flare} intensity adds ${flare.energy.toFixed(2)} energy across ${base.w}×${base.h} pixels.`;
   },
   S811: (project) => {
@@ -133,7 +136,7 @@ export const SHADE_RUNNERS: Record<string, Runner> = {
     if (!scene.tris.length) return NO_GEOMETRY;
     const direct = raytrace(scene, 32, 24, 0);
     const gathered = raytrace(scene, 32, 24, 1);
-    return `Global illumination gather (4 rays/hit) lifts mean luma ${meanLuma(direct.img).toFixed(3)} → ${meanLuma(gathered.img).toFixed(3)} over ${gathered.rays} primary rays.`;
+    return `Global illumination gather (4 rays/hit) shifts mean luma ${meanLuma(direct.img).toFixed(4)} → ${meanLuma(gathered.img).toFixed(4)} over ${gathered.rays} primary rays (occluded samples darken creases).`;
   },
   S812: (project) => {
     const scene = buildShadeScene(project);
@@ -151,7 +154,7 @@ export const SHADE_RUNNERS: Record<string, Runner> = {
     const raster = rasterize(scene, 64, 48);
     const mask = depthEdges(raster.depth, 64, 48, Math.max(0.05, scene.radius * 0.05));
     const inked = inkOverlay(raster.img, mask, hex(scene.render.ink.color), scene.render.ink.density / 100);
-    return `Line density ${scene.render.ink.density}% inks ${inked.inked} edge pixel(s); AA ${scene.render.ink.aa}×.`;
+    return `Line density ${scene.render.ink.density}% inks ${inked.inked} edge pixel(s); anti-aliasing at ${scene.render.ink.aa}% strength.`;
   },
   S814: (project) => {
     const scene = buildShadeScene(project);

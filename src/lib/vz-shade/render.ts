@@ -279,10 +279,13 @@ export function raytrace(scene: ShadeScene, width = 48, height = 36, bounces = 0
                 nearestTri = tri;
               }
             }
-            gathered += nearestTri ? 0.12 : 0.55;
+            gathered += nearestTri ? 0 : 1;
             gatheredWeight += nearestTri ? 1 : 0;
           }
-          light += (gathered / sampleRays) * (0.35 + scene.render.samples / 200);
+          // Unoccluded rays gather sky light; blocked rays are ambient occlusion.
+          const gather = gathered / sampleRays;
+          const occlusion = gatheredWeight / sampleRays;
+          light = light * (1 - occlusion * 0.55) + gather * (0.15 + scene.render.samples / 400);
         }
         r += bestTri.color[0] * light;
         g += bestTri.color[1] * light;
