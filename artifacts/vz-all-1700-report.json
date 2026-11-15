@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-15T16:59:05.865Z",
+  "generatedAt": "2026-11-15T23:05:03.555Z",
   "totals": {
-    "done": 799,
-    "partial": 498,
+    "done": 822,
+    "partial": 500,
     "config": 102,
     "blocked": 6,
     "planned": 120,
-    "naming": 175
+    "naming": 150
   },
-  "ranSuccessfully": 1324,
+  "ranSuccessfully": 1349,
   "categories": [
     {
       "id": "rig",
@@ -160,15 +160,15 @@
       "range": "S751–S1000",
       "verified": true,
       "counts": {
-        "done": 39,
-        "partial": 36,
+        "done": 62,
+        "partial": 38,
         "config": 0,
         "blocked": 0,
         "planned": 0,
-        "naming": 175
+        "naming": 150
       },
       "rows": 250,
-      "ranOk": 75
+      "ranOk": 100
     },
     {
       "id": "2d",
@@ -396,7 +396,7 @@
     }
   ],
   "failures": [],
-  "notImplemented": 175,
+  "notImplemented": 150,
   "sampleResults": [
     {
       "id": "S001",

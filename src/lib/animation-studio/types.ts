@@ -2881,7 +2881,14 @@ export interface AnimRenderState {
   region: { x: number; y: number; w: number; h: number } | null;
   dof: { focus: number; fstop: number; bokeh: number };
   lens: { focal: number; aberration: number; flare: number };
-  ink: { color: string; thickness: number; opacity: number; aa: number; density: number; outline: boolean };
+  ink: {
+    color: string;
+    thickness: number;
+    opacity: number;
+    aa: number;
+    density: number;
+    outline: boolean;
+  };
   cel: { palette: string[]; highlight: number; shadow: number };
   hdr: { intensity: number; rotation: number; exposure: number; tint: string };
   fog: { density: number; haze: number; clouds: number };
@@ -2894,8 +2901,15 @@ export interface AnimRenderState {
 
 export function defaultRenderState(): AnimRenderState {
   return {
-    width: 1920, height: 1080, fps: 24, samples: 16, quality: 80,
-    aovs: ["beauty"], passes: ["color"], layers: ["main"], region: null,
+    width: 1920,
+    height: 1080,
+    fps: 24,
+    samples: 16,
+    quality: 80,
+    aovs: ["beauty"],
+    passes: ["color"],
+    layers: ["main"],
+    region: null,
     dof: { focus: 50, fstop: 2.8, bokeh: 50 },
     lens: { focal: 35, aberration: 0, flare: 0 },
     ink: { color: "#101014", thickness: 2, opacity: 100, aa: 50, density: 50, outline: true },
@@ -2913,7 +2927,13 @@ export function defaultRenderState(): AnimRenderState {
 /** Batch 2 stage 4+ (S446–S500): stored simulation settings. */
 export interface AnimSimState {
   wind: { speed: number; turbulence: number; direction: number };
-  cloth: { stiffness: number; friction: number; thickness: number; pinning: number; tearing: number };
+  cloth: {
+    stiffness: number;
+    friction: number;
+    thickness: number;
+    pinning: number;
+    tearing: number;
+  };
   hair: { strands: number; stiffness: number; damping: number };
   fluid: { viscosity: number; surfaceTension: number; drag: number; boundary: boolean };
   smoke: { density: number; dissipation: number };
@@ -2988,6 +3008,8 @@ export interface AnimProject {
   qaRuns?: QaRun[];
   /** Batch 4 stage 2: the project's 3D modelling scene. Optional → legacy = none. */
   models3d?: Model3DScene;
+  /** Batch 4 stage 4 (S826–S850): viewport shading, shader graph and composite settings. */
+  shade?: Partial<import("../vz-shade/settings").ShadeSettings> | undefined;
 }
 
 /** Batch 4 editorial marker (a labelled time on the project timeline). */
@@ -3572,7 +3594,15 @@ export function offsetMouthCues(cues: MouthCue[], frameOffset: number): MouthCue
 export type CollabRole = "owner" | "editor" | "reviewer" | "viewer";
 
 /** Actions a member may perform; enforced by the batch-5 handlers. */
-export const COLLAB_ACTIONS = ["edit", "comment", "approve", "assign", "version", "publish", "manage"] as const;
+export const COLLAB_ACTIONS = [
+  "edit",
+  "comment",
+  "approve",
+  "assign",
+  "version",
+  "publish",
+  "manage",
+] as const;
 export type CollabAction = (typeof COLLAB_ACTIONS)[number];
 
 export interface CollabMember {
@@ -3728,7 +3758,13 @@ export interface CollabState {
   offline: CollabOfflineChange[];
   published: CollabPublishRecord[];
   /** Shared review cursor, written by the shared-timeline tools. */
-  cursor: { sceneId: string | null; shotId: string | null; time: number; at: number; by: string } | null;
+  cursor: {
+    sceneId: string | null;
+    shotId: string | null;
+    time: number;
+    at: number;
+    by: string;
+  } | null;
   /** Asset ownership: asset id to member id. */
   owners: Record<string, string>;
   /** Small collaboration settings (policy, checksums, import notes). */

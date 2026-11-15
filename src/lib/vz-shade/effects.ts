@@ -8,21 +8,43 @@
  */
 import type { Img } from "../vz-batch3/imaging";
 import { blurImage, blend as blendImages, glow, tonemap } from "../vz-batch3/imaging";
-import { cameraFrame, meanLuma, rasterize, raytrace, type ShadeScene, sunDirection } from "./render";
+import {
+  cameraFrame,
+  meanLuma,
+  rasterize,
+  raytrace,
+  type ShadeScene,
+  sunDirection,
+} from "./render";
 
 const clamp01 = (n: number) => (n < 0 ? 0 : n > 1 ? 1 : n);
 
-export function celQuantize(img: Img, palette: string[], bands: number): { out: Img; used: number } {
+export function celQuantize(
+  img: Img,
+  palette: string[],
+  bands: number,
+): { out: Img; used: number } {
   const colors = palette.length
     ? palette.map((hex) => {
         const clean = hex.replace(/^#/, "");
-        return [0, 2, 4].map((i) => parseInt(clean.slice(i, i + 2) || "80", 16) / 255) as [number, number, number];
+        return [0, 2, 4].map((i) => parseInt(clean.slice(i, i + 2) || "80", 16) / 255) as [
+          number,
+          number,
+          number,
+        ];
       })
-    : ([[0.1, 0.1, 0.14], [0.45, 0.45, 0.55], [0.8, 0.8, 0.9]] as Array<[number, number, number]>);
+    : ([
+        [0.1, 0.1, 0.14],
+        [0.45, 0.45, 0.55],
+        [0.8, 0.8, 0.9],
+      ] as Array<[number, number, number]>);
   const out: Img = { w: img.w, h: img.h, data: new Float32Array(img.data) };
   const used = new Set<number>();
   for (let i = 0; i < out.data.length; i += 4) {
-    const luma = 0.2126 * (out.data[i] ?? 0) + 0.7152 * (out.data[i + 1] ?? 0) + 0.0722 * (out.data[i + 2] ?? 0);
+    const luma =
+      0.2126 * (out.data[i] ?? 0) +
+      0.7152 * (out.data[i + 1] ?? 0) +
+      0.0722 * (out.data[i + 2] ?? 0);
     const band = Math.min(colors.length - 1, Math.floor(luma * bands) % colors.length);
     used.add(band);
     const color = colors[band]!;
@@ -53,15 +75,28 @@ export function downsample(img: Img, factor: number): Img {
   return out;
 }
 
-export function depthEdges(depth: Float32Array, w: number, h: number, tolerance: number): Uint8Array {
+export function depthEdges(
+  depth: Float32Array,
+  w: number,
+  h: number,
+  tolerance: number,
+): Uint8Array {
   const mask = new Uint8Array(w * h);
   for (let y = 1; y < h - 1; y++) {
     for (let x = 1; x < w - 1; x++) {
       const index = y * w + x;
       const centre = depth[index] ?? Infinity;
       if (!Number.isFinite(centre)) continue;
-      const neighbours = [depth[index - 1]!, depth[index + 1]!, depth[index - w]!, depth[index + w]!];
-      if (neighbours.some((value) => !Number.isFinite(value) || Math.abs(value - centre) > tolerance)) mask[index] = 1;
+      const neighbours = [
+        depth[index - 1]!,
+        depth[index + 1]!,
+        depth[index - w]!,
+        depth[index + w]!,
+      ];
+      if (
+        neighbours.some((value) => !Number.isFinite(value) || Math.abs(value - centre) > tolerance)
+      )
+        mask[index] = 1;
     }
   }
   return mask;
@@ -75,7 +110,8 @@ export function thickenMask(mask: Uint8Array, w: number, h: number, thickness: n
       for (let x = 1; x < w - 1; x++) {
         const index = y * w + x;
         if (current[index]) continue;
-        if (current[index - 1] || current[index + 1] || current[index - w] || current[index + w]) next[index] = 1;
+        if (current[index - 1] || current[index + 1] || current[index - w] || current[index + w])
+          next[index] = 1;
       }
     }
     current = next;
@@ -83,7 +119,12 @@ export function thickenMask(mask: Uint8Array, w: number, h: number, thickness: n
   return current;
 }
 
-export function inkOverlay(img: Img, mask: Uint8Array, color: [number, number, number], density: number): { out: Img; inked: number } {
+export function inkOverlay(
+  img: Img,
+  mask: Uint8Array,
+  color: [number, number, number],
+  density: number,
+): { out: Img; inked: number } {
   const out: Img = { w: img.w, h: img.h, data: new Float32Array(img.data) };
   let inked = 0;
   for (let i = 0; i < mask.length; i++) {
@@ -103,7 +144,10 @@ export function exposure(img: Img, stops: number): { out: Img; black: number; wh
   let black = 0;
   let white = 0;
   for (let i = 0; i < out.data.length; i += 4) {
-    const luma = 0.2126 * (out.data[i] ?? 0) + 0.7152 * (out.data[i + 1] ?? 0) + 0.0722 * (out.data[i + 2] ?? 0);
+    const luma =
+      0.2126 * (out.data[i] ?? 0) +
+      0.7152 * (out.data[i + 1] ?? 0) +
+      0.0722 * (out.data[i + 2] ?? 0);
     if (luma < 0.02) black += 1;
     if (luma > 0.98) white += 1;
   }
@@ -127,13 +171,21 @@ export function vignette(img: Img, strength: number): { out: Img; corner: number
   }
   const lumaAt = (x: number, y: number) => {
     const i = (y * out.w + x) * 4;
-    return 0.2126 * (out.data[i] ?? 0) + 0.7152 * (out.data[i + 1] ?? 0) + 0.0722 * (out.data[i + 2] ?? 0);
+    return (
+      0.2126 * (out.data[i] ?? 0) +
+      0.7152 * (out.data[i + 1] ?? 0) +
+      0.0722 * (out.data[i + 2] ?? 0)
+    );
   };
   return { out, corner: lumaAt(0, 0), centre: lumaAt(Math.floor(cx), Math.floor(cy)) };
 }
 
 /** Deterministic flare: rings and streaks placed along the sun-to-centre axis. */
-export function lensFlare(img: Img, rotationDeg: number, intensity: number): { out: Img; energy: number } {
+export function lensFlare(
+  img: Img,
+  rotationDeg: number,
+  intensity: number,
+): { out: Img; energy: number } {
   const out: Img = { w: img.w, h: img.h, data: new Float32Array(img.data) };
   const angle = rotationDeg * (Math.PI / 180);
   const sx = Math.round(img.w * (0.5 + Math.cos(angle) * 0.34));
@@ -195,7 +247,12 @@ export const fbm = (x: number, y: number, seed: number, octaves = 4) => {
   return sum / total;
 };
 
-export function cloudDensity(w: number, h: number, density: number, seed: number): { field: Float32Array; coverage: number; max: number } {
+export function cloudDensity(
+  w: number,
+  h: number,
+  density: number,
+  seed: number,
+): { field: Float32Array; coverage: number; max: number } {
   const field = new Float32Array(w * h);
   let covered = 0;
   let max = 0;
@@ -212,7 +269,13 @@ export function cloudDensity(w: number, h: number, density: number, seed: number
   return { field, coverage: covered / (w * h), max };
 }
 
-export function fireField(w: number, h: number, heat: number, sparks: number, seed: number): { field: Float32Array; hot: number } {
+export function fireField(
+  w: number,
+  h: number,
+  heat: number,
+  sparks: number,
+  seed: number,
+): { field: Float32Array; hot: number } {
   const field = new Float32Array(w * h);
   let hot = 0;
   for (let y = 0; y < h; y++) {
@@ -232,7 +295,11 @@ export function fireField(w: number, h: number, heat: number, sparks: number, se
   return { field, hot };
 }
 
-export function applyField(img: Img, field: Float32Array, palette: Array<[number, number, number]>): Img {
+export function applyField(
+  img: Img,
+  field: Float32Array,
+  palette: Array<[number, number, number]>,
+): Img {
   const out: Img = { w: img.w, h: img.h, data: new Float32Array(img.data) };
   for (let i = 0; i < field.length; i++) {
     const value = clamp01(field[i] ?? 0);
@@ -248,14 +315,30 @@ export function applyField(img: Img, field: Float32Array, palette: Array<[number
 }
 
 /** Renders the two object groups separately and composites them. */
-export function layeredBlend(scene: ShadeScene, mode: string, opacity: number): { out: Img; layers: number } {
+export function layeredBlend(
+  scene: ShadeScene,
+  mode: string,
+  opacity: number,
+): { out: Img; layers: number } {
   const names = [...new Set(scene.tris.map((tri) => tri.object))];
   if (names.length < 2) return { out: rasterize(scene).img, layers: names.length };
   const first: ShadeScene = { ...scene, tris: scene.tris.filter((tri) => tri.object === names[0]) };
-  const second: ShadeScene = { ...scene, tris: scene.tris.filter((tri) => tri.object !== names[0]) };
+  const second: ShadeScene = {
+    ...scene,
+    tris: scene.tris.filter((tri) => tri.object !== names[0]),
+  };
   const a = rasterize(first).img;
   const b = rasterize(second).img;
-  const supported = ["normal", "add", "multiply", "screen", "overlay", "difference", "lighten", "darken"];
+  const supported = [
+    "normal",
+    "add",
+    "multiply",
+    "screen",
+    "overlay",
+    "difference",
+    "lighten",
+    "darken",
+  ];
   const chosen = (supported.includes(mode) ? mode : "normal") as Parameters<typeof blendImages>[2];
   return { out: blendImages(a, b, chosen, opacity), layers: names.length };
 }
@@ -290,7 +373,10 @@ export function aovChannels(scene: ShadeScene) {
   };
 }
 
-export function lightField(scene: ShadeScene, aperture: number): { views: Img[]; parallax: number } {
+export function lightField(
+  scene: ShadeScene,
+  aperture: number,
+): { views: Img[]; parallax: number } {
   const views: Img[] = [];
   const grid = [-1, 1];
   for (const ax of grid) {
@@ -305,14 +391,21 @@ export function lightField(scene: ShadeScene, aperture: number): { views: Img[];
     const b = views[v]!;
     let sum = 0;
     for (let i = 0; i < a.data.length; i += 4) {
-      sum += Math.abs((a.data[i] ?? 0) - (b.data[i] ?? 0)) + Math.abs((a.data[i + 1] ?? 0) - (b.data[i + 1] ?? 0));
+      sum +=
+        Math.abs((a.data[i] ?? 0) - (b.data[i] ?? 0)) +
+        Math.abs((a.data[i + 1] ?? 0) - (b.data[i + 1] ?? 0));
     }
     parallax += sum / (a.w * a.h);
   }
   return { views, parallax: parallax / Math.max(1, views.length - 1) };
 }
 
-export function profileShading(scene: ShadeScene): { rasterMs: number; traceMs: number; pixels: number; rays: number } {
+export function profileShading(scene: ShadeScene): {
+  rasterMs: number;
+  traceMs: number;
+  pixels: number;
+  rays: number;
+} {
   const t0 = performance.now();
   const raster = rasterize(scene, 64, 48);
   const rasterMs = performance.now() - t0;
@@ -323,7 +416,11 @@ export function profileShading(scene: ShadeScene): { rasterMs: number; traceMs: 
   return { rasterMs, traceMs, pixels: 64 * 48, rays: trace.rays };
 }
 
-export function atmosphereTint(img: Img, density: number, haze: number): { out: Img; attenuation: number } {
+export function atmosphereTint(
+  img: Img,
+  density: number,
+  haze: number,
+): { out: Img; attenuation: number } {
   const hazeColor = [0.62, 0.72, 0.86] as [number, number, number];
   const out = blurImage(img, 1);
   let attenuation = 0;

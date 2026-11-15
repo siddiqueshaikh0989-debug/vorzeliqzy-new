@@ -1,0 +1,337 @@
+/**
+ * S826–S850 — the shading viewport: one render path that applies the stage's
+ * controls (FOV, resolution lock, HDR rotation/balance, fog, smoke, cel bands,
+ * ink smoothing/texture, lens distortion, shutter) to real pixels.
+ */
+import type { AnimProject } from "../animation-studio/types";
+import type { Img } from "../vz-batch3/imaging";
+import { makeImage } from "../vz-batch3/imaging";
+import {
+  buildShadeScene,
+  cameraFrame,
+  meanLuma,
+  rasterize,
+  raytrace,
+  sunDirection,
+  type ShadeScene,
+} from "./render";
+import { cloudDensity, depthEdges, downsample, fbm, thickenMask } from "./effects";
+import { shadeOf, type ShadeSettings } from "./settings";
+
+export interface ViewportResult {
+  img: Img;
+  depth: Float32Array;
+  ink: Img;
+  width: number;
+  height: number;
+  ms: number;
+  hits: number;
+  tris: number;
+  rays: number;
+}
+
+const hexRgb = (value: string): [number, number, number] => {
+  const clean = value.replace(/^#/, "");
+  if (/^[0-9a-f]{6}$/i.test(clean))
+    return [0, 2, 4].map((i) => parseInt(clean.slice(i, i + 2), 16) / 255) as [
+      number,
+      number,
+      number,
+    ];
+  if (/^[0-9a-f]{3}$/i.test(clean))
+    return [0, 1, 2].map((i) => parseInt(clean[i]! + clean[i]!, 16) / 255) as [
+      number,
+      number,
+      number,
+    ];
+  return [0.8, 0.8, 0.8];
+};
+
+const fovToFocal = (fovDeg: number) =>
+  12 / Math.tan((Math.max(5, Math.min(120, fovDeg)) * Math.PI) / 360);
+
+const rotateObjects = (scene: ShadeScene, degrees: number): ShadeScene => {
+  const rad = (degrees * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const rotatePoint = (p: { x: number; y: number; z: number }) => ({
+    x: p.x * cos - p.z * sin,
+    y: p.y,
+    z: p.x * sin + p.z * cos,
+  });
+  return {
+    ...scene,
+    tris: scene.tris.map((tri) => {
+      const a = rotatePoint(tri.a);
+      const b = rotatePoint(tri.b);
+      const c = rotatePoint(tri.c);
+      const normal = rotatePoint(tri.normal);
+      return { ...tri, a, b, c, normal };
+    }),
+  };
+};
+
+const average = (images: Img[]): Img => {
+  const first = images[0]!;
+  const out: Img = { w: first.w, h: first.h, data: new Float32Array(first.data.length) };
+  for (const image of images) {
+    for (let i = 0; i < out.data.length; i++)
+      out.data[i] = (out.data[i] ?? 0) + (image.data[i] ?? 0) / images.length;
+  }
+  return out;
+};
+
+const smoothMask = (mask: Uint8Array, w: number, h: number, radius: number): Uint8Array => {
+  if (radius <= 0) return mask;
+  let current = new Uint8Array(mask);
+  for (let pass = 0; pass < radius; pass++) {
+    const next = new Uint8Array(current);
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        const index = y * w + x;
+        const neighbours =
+          current[index - 1]! + current[index + 1]! + current[index - w]! + current[index + w]!;
+        next[index] = current[index] ? 1 : neighbours >= 2 ? 1 : 0;
+      }
+    }
+    current = next;
+  }
+  return current;
+};
+
+/** Filters the ray-traced or raster colour through the cel ramp. */
+const applyCel = (img: Img, bands: number, highlight: [number, number, number]): Img => {
+  const out: Img = { w: img.w, h: img.h, data: new Float32Array(img.data) };
+  const steps = Math.max(2, Math.min(8, Math.round(bands)));
+  for (let i = 0; i < out.data.length; i += 4) {
+    const luma =
+      0.2126 * (out.data[i] ?? 0) +
+      0.7152 * (out.data[i + 1] ?? 0) +
+      0.0722 * (out.data[i + 2] ?? 0);
+    const band = Math.floor(luma * steps) / steps;
+    const boost = band >= (steps - 1) / steps;
+    for (let c = 0; c < 3; c++) {
+      const base = (out.data[i + c] ?? 0) * (band / Math.max(1e-3, luma));
+      out.data[i + c] = boost ? base * 0.4 + highlight[c]! * 0.6 : base;
+    }
+  }
+  return out;
+};
+
+const applyDistortion = (img: Img, k: number, dispersion: number): Img => {
+  if (Math.abs(k) < 1e-6 && Math.abs(dispersion) < 1e-6) return img;
+  const out: Img = { w: img.w, h: img.h, data: new Float32Array(img.data.length) };
+  const cx = img.w / 2;
+  const cy = img.h / 2;
+  const sample = (x: number, y: number, channel: number) => {
+    const sx = Math.max(0, Math.min(img.w - 1, Math.round(x)));
+    const sy = Math.max(0, Math.min(img.h - 1, Math.round(y)));
+    return img.data[(sy * img.w + sx) * 4 + channel] ?? 0;
+  };
+  for (let y = 0; y < img.h; y++) {
+    for (let x = 0; x < img.w; x++) {
+      const nx = (x - cx) / cx;
+      const ny = (y - cy) / cy;
+      const r2 = nx * nx + ny * ny;
+      const scale = 1 + k * r2;
+      const spread = dispersion / Math.max(1, cx);
+      const o = (y * img.w + x) * 4;
+      out.data[o] = sample(
+        cx + nx * scale * cx * (1 + spread),
+        cy + ny * scale * cy * (1 + spread),
+        0,
+      );
+      out.data[o + 1] = sample(cx + nx * scale * cx, cy + ny * scale * cy, 1);
+      out.data[o + 2] = sample(
+        cx + nx * scale * cx * (1 - spread),
+        cy + ny * scale * cy * (1 - spread),
+        2,
+      );
+      out.data[o + 3] = 1;
+    }
+  }
+  return out;
+};
+
+const applyVolumetrics = (
+  img: Img,
+  depth: Float32Array,
+  fogDensity: number,
+  smokeDensity: number,
+): Img => {
+  if (fogDensity <= 0 && smokeDensity <= 0) return img;
+  const out: Img = { w: img.w, h: img.h, data: new Float32Array(img.data) };
+  const fogColor = [0.66, 0.74, 0.86] as [number, number, number];
+  const smokeColor = [0.22, 0.2, 0.22] as [number, number, number];
+  const finite = [...depth].filter((value) => Number.isFinite(value));
+  const maxDepth = finite.length ? Math.max(...finite) : 1;
+  for (let y = 0; y < img.h; y++) {
+    for (let x = 0; x < img.w; x++) {
+      const index = y * img.w + x;
+      const raw = depth[index];
+      const d = Number.isFinite(raw ?? Infinity) ? (raw as number) : maxDepth;
+      const o = index * 4;
+      if (fogDensity > 0) {
+        const t = 1 - Math.exp(-fogDensity * 0.02 * (Number.isFinite(d) ? d : maxDepth));
+        for (let c = 0; c < 3; c++)
+          out.data[o + c] = (out.data[o + c] ?? 0) * (1 - t) + fogColor[c]! * t;
+      }
+      if (smokeDensity > 0) {
+        const density = fbm(x * 0.11, y * 0.09 + d * 0.4, 7) * (smokeDensity / 100);
+        for (let c = 0; c < 3; c++)
+          out.data[o + c] = (out.data[o + c] ?? 0) * (1 - density) + smokeColor[c]! * density;
+      }
+    }
+  }
+  return out;
+};
+
+const applyInk = (
+  img: Img,
+  depth: Float32Array,
+  settings: ShadeSettings,
+  scene: ShadeScene,
+): { img: Img; ink: Img; mask: Uint8Array } => {
+  const w = img.w;
+  const h = img.h;
+  const base = depthEdges(depth, w, h, Math.max(0.04, scene.radius * 0.05));
+  const smoothed = smoothMask(base, w, h, settings.inkSmooth);
+  const thicker = thickenMask(smoothed, w, h, Math.max(0, scene.render.ink.thickness - 1));
+  const inkRgb = hexRgb(scene.render.ink.color);
+  const inkImg = makeImage(w, h, () => [0, 0, 0, 1]);
+  const out: Img = { w, h, data: new Float32Array(img.data) };
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const index = y * w + x;
+      const value = thicker[index] ? 1 : 0;
+      const texture = settings.inkTexture > 0 ? fbm(x * 0.45, y * 0.14, 3) : 0;
+      const coverage =
+        settings.inkTexture > 0 ? (texture < settings.inkTexture / 100 ? 0.55 : 1) : 1;
+      inkImg.data[index * 4] = inkRgb[0] * value * coverage;
+      inkImg.data[index * 4 + 1] = inkRgb[1] * value * coverage;
+      inkImg.data[index * 4 + 2] = inkRgb[2] * value * coverage;
+      inkImg.data[index * 4 + 3] = 1;
+      if (!value) continue;
+      const o = index * 4;
+      const mix = Math.min(1, scene.render.ink.opacity / 100) * coverage;
+      for (let c = 0; c < 3; c++)
+        out.data[o + c] = (out.data[o + c] ?? 0) * (1 - mix) + inkRgb[c]! * mix;
+    }
+  }
+  return { img: out, ink: inkImg, mask: thicker };
+};
+
+export function renderViewport(
+  project: AnimProject,
+  settingsOverride?: ShadeSettings,
+): ViewportResult {
+  const settings =
+    settingsOverride ??
+    shadeOf(project as unknown as { shade?: Partial<ShadeSettings> | undefined });
+  const started = performance.now();
+  const scene = buildShadeScene(project);
+  scene.render.lens.focal = fovToFocal(settings.fov);
+  const aspect = 9 / 16;
+  const width = Math.max(48, Math.min(320, Math.round(settings.resolution)));
+  const height = Math.max(32, Math.round(width * aspect));
+  const frame = 1 / Math.max(1, project.meta?.fps ?? 24);
+  const shutterFraction = Math.max(0, Math.min(1, settings.shutter / 360));
+  const samples =
+    shutterFraction > 0 && settings.spin !== 0
+      ? Math.max(1, Math.min(6, Math.round(settings.shutter / 60)))
+      : 1;
+  const images: Img[] = [];
+  let depth: Float32Array = new Float32Array(width * height).fill(Infinity);
+  let hits = 0;
+  let rays = 0;
+  for (let s = 0; s < samples; s++) {
+    const t = samples === 1 ? 0 : (s / (samples - 1)) * shutterFraction * frame;
+    const animated = settings.spin !== 0 ? rotateObjects(scene, settings.spin * t) : scene;
+    if (settings.bounces > 0) {
+      const trace = raytrace(animated, width, height, settings.bounces);
+      images.push(trace.img);
+      hits += trace.hits;
+      rays += trace.rays;
+    } else {
+      const raster = rasterize(animated, width, height, cameraFrame(animated, width, height));
+      images.push(raster.img);
+      if (s === 0) depth = raster.depth;
+      hits += raster.hit;
+    }
+  }
+  let img = images.length > 1 ? average(images) : images[0]!;
+  if (settings.hdrBalance > 0) {
+    const sun = sunDirection(settings.hdrRotation);
+    const balance = settings.hdrBalance / 100;
+    const tint: [number, number, number] = [0.85 + sun.y * 0.15, 0.9, 1.05 - sun.y * 0.1];
+    const lit = { w: img.w, h: img.h, data: new Float32Array(img.data) };
+    for (let i = 0; i < lit.data.length; i += 4) {
+      for (let c = 0; c < 3; c++)
+        lit.data[i + c] = (lit.data[i + c] ?? 0) * (1 - balance * 0.25 + balance * 0.5 * tint[c]!);
+    }
+    img = lit;
+  }
+  if (settings.skinStrength > 0 && scene.objects.length) {
+    const tint = hexRgb(settings.skinColor);
+    const strength =
+      Math.min(1, settings.skinStrength / 100) * Math.min(1, settings.scatterRadius / 60);
+    const skin = { w: img.w, h: img.h, data: new Float32Array(img.data) };
+    for (let i = 0; i < skin.data.length; i += 4) {
+      const luma =
+        0.2126 * (skin.data[i] ?? 0) +
+        0.7152 * (skin.data[i + 1] ?? 0) +
+        0.0722 * (skin.data[i + 2] ?? 0);
+      if (luma <= 0.02) continue;
+      for (let c = 0; c < 3; c++)
+        skin.data[i + c] =
+          (skin.data[i + c] ?? 0) * (1 - strength * 0.5) + tint[c]! * luma * strength * 0.5;
+    }
+    img = skin;
+  }
+  img = applyVolumetrics(img, depth, settings.fogDensity, settings.smokeDensity);
+  const ink = applyInk(img, depth, settings, scene);
+  img = applyCel(ink.img, settings.celBands, hexRgb(settings.celHighlight));
+  img = applyDistortion(img, settings.distortion / 100, settings.dispersion);
+  return {
+    img,
+    depth,
+    ink: ink.ink,
+    width: img.w,
+    height: img.h,
+    ms: performance.now() - started,
+    hits,
+    tris: scene.tris.length,
+    rays,
+  };
+}
+
+/** Sub-aperture offsets used by the wavefront renderer and light-field tools. */
+export function wavefrontRender(project: AnimProject): {
+  primary: Img;
+  shaded: Img;
+  passes: Array<{ name: string; ms: number }>;
+} {
+  const scene = buildShadeScene(project);
+  const width = 64;
+  const height = 48;
+  const settings = shadeOf(project as unknown as { shade?: Partial<ShadeSettings> | undefined });
+  const t0 = performance.now();
+  const primary = rasterize(scene, width, height, cameraFrame(scene, width, height)).img;
+  const t1 = performance.now();
+  const light = settings.hdrBalance / 100;
+  const shaded: Img = { w: width, h: height, data: new Float32Array(primary.data) };
+  for (let i = 0; i < shaded.data.length; i += 4) {
+    for (let c = 0; c < 3; c++) shaded.data[i + c] = (shaded.data[i + c] ?? 0) * (0.6 + light);
+  }
+  const t2 = performance.now();
+  return {
+    primary,
+    shaded,
+    passes: [
+      { name: "geometry", ms: t1 - t0 },
+      { name: "shading", ms: t2 - t1 },
+    ],
+  };
+}
+
+export { downsample, cloudDensity, meanLuma };

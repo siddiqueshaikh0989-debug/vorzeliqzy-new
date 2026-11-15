@@ -22,12 +22,18 @@ import { runVz3 } from "../vz-batch3/run";
 import { BLOCK_REASON, VZ4_FEATURES, vz4Status } from "../vz-batch4/catalog";
 import { buildContext as buildCtx4 } from "../vz-batch4/context";
 import { runVz4 } from "../vz-batch4/run";
-import { BLOCK_REASON as BLOCK_REASON5, FEATURE_NOTE, VZ5_FEATURES, vz5Status } from "../vz-batch5/catalog";
+import {
+  BLOCK_REASON as BLOCK_REASON5,
+  FEATURE_NOTE,
+  VZ5_FEATURES,
+  vz5Status,
+} from "../vz-batch5/catalog";
 import { buildCtx5 } from "../vz-batch5/context";
 import { runVz5 } from "../vz-batch5/run";
 import { CATALOGUE_A } from "./catalog-a";
 import { runVzAnim, vzAnimStatus } from "../vz-anim/run";
 import { runVzShade, vzShadeStatus } from "../vz-shade/run";
+import { runShade2, SHADE2_IDS, SHADE2_STATUS } from "../vz-shade/stage2";
 import { STAGE1_FEATURES } from "../vz-stage1/catalog";
 import { runStage1 } from "../vz-stage1/run";
 import { STAGE2_ALL_FEATURES } from "../vz-stage2/catalog";
@@ -61,49 +67,240 @@ export interface AllFeature {
 }
 
 export const ALL_CATEGORIES: AllCategory[] = [
-  { id: "rig", label: "Character Rigging & Inverse Kinematics", range: "S001–S065", blurb: "Stage 1: bones, hierarchy, FK/IK chains, skin weights and rig validation on the open character.", verified: true },
-  { id: "anim", label: "Keyframes, Retargeting & Deformation", range: "S066–S130", blurb: "Keyframe, clip, retarget and deformation maths on the open project's layers and rigs.", verified: true },
-  { id: "camera", label: "Cameras, Lighting & Rendering", range: "S131–S195", blurb: "Camera optics, lighting, shading and render-state maths over the stored settings.", verified: true },
-  { id: "proc", label: "Procedural Animation & Simulation", range: "S196–S250", blurb: "Deterministic CPU solvers for cloth, hair, fluid, particles, crowds and terrain.", verified: true },
-  { id: "rig2", label: "Neural Hands-On Rigging & Kinematics", range: "S251–S315", blurb: "Batch 2 stages 1–2: auto-rig, mirroring, constraints, blueprints, pose vault and rig health on the open character.", verified: true },
-  { id: "graph", label: "Advanced Graph Editing & Timeline Mastery", range: "S316–S380", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
-  { id: "render2", label: "Photonic Rendering & Ray-Traced Cinematics", range: "S381–S445", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
-  { id: "sim2", label: "Real-Time Simulation & Multi-Agent Swarms", range: "S446–S500", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
-  { id: "b3", label: "Catalogue B · Batch 3", range: "S501–S750", blurb: "Batch 3 complete: rigging (S501–S625) and the timeline/keyframe toolkit (S626–S750).", verified: true },
-  { id: "b4", label: "Catalogue B · Batch 4", range: "S751–S1000", blurb: "Batch 4 stages 1–3 live: 2D drawing (S751–S775), the 3D modeling scene (S776–S800) and the CPU shading/render core (S801–S825).", verified: true },
-  { id: "2d", label: "2D Drawing & Painting", range: "S1001–S1050", blurb: "Raster, vector, colour and brush engines with a real Run per tool.", verified: true },
-  { id: "3d", label: "3D Modelling & Sculpting", range: "S1051–S1100", blurb: "Mesh, brush and UV engines; sculpt-only tools are marked planned.", verified: true },
-  { id: "uv", label: "UV Mapping & Retopology", range: "S1101–S1150", blurb: "Unwrapping, packing, baking and texel-density maths.", verified: true },
-  { id: "director", label: "AI Anime Production Director", range: "S1151–S1200", blurb: "Script breakdown, continuity and planning over project data.", verified: true },
-  { id: "mocap", label: "Motion Capture & Performance", range: "S1201–S1250", blurb: "Keyframe, retargeting and cleanup maths on real clips.", verified: true },
-  { id: "face", label: "Facial Animation & Expression", range: "S1251–S1300", blurb: "Blendshape, viseme and gaze curves on project data.", verified: true },
-  { id: "comp", label: "Node Compositing", range: "S1301–S1350", blurb: "Pixel operators on frames decoded from the project.", verified: true },
-  { id: "track", label: "Rotoscoping & Camera Tracking", range: "S1351–S1400", blurb: "NCC tracking, mask propagation and homography.", verified: true },
-  { id: "sound", label: "Sound & Music Production", range: "S1401–S1450", blurb: "Biquad EQ, dynamics, reverb and loudness analysis.", verified: true },
-  { id: "edit", label: "Film Editing & Assembly", range: "S1451–S1500", blurb: "Scene, shot, timeline, cue and marker operations.", verified: true },
-  { id: "farm", label: "Render Farm & Distributed Rendering", range: "S1501–S1550", blurb: "Local render queue that really encodes; remote nodes need infrastructure.", verified: true },
-  { id: "pipe", label: "Industry Pipeline & Interoperability", range: "S1551–S1600", blurb: "File detection, conversion, packaging and validation.", verified: true },
-  { id: "collab", label: "Studio Collaboration", range: "S1601–S1650", blurb: "Local collaboration state in the project; servers are declared blocked.", verified: true },
-  { id: "qa", label: "Automated Animation QA", range: "S1651–S1700", blurb: "Real scanners over project data, stored runs and honest scores.", verified: true },
+  {
+    id: "rig",
+    label: "Character Rigging & Inverse Kinematics",
+    range: "S001–S065",
+    blurb:
+      "Stage 1: bones, hierarchy, FK/IK chains, skin weights and rig validation on the open character.",
+    verified: true,
+  },
+  {
+    id: "anim",
+    label: "Keyframes, Retargeting & Deformation",
+    range: "S066–S130",
+    blurb: "Keyframe, clip, retarget and deformation maths on the open project's layers and rigs.",
+    verified: true,
+  },
+  {
+    id: "camera",
+    label: "Cameras, Lighting & Rendering",
+    range: "S131–S195",
+    blurb: "Camera optics, lighting, shading and render-state maths over the stored settings.",
+    verified: true,
+  },
+  {
+    id: "proc",
+    label: "Procedural Animation & Simulation",
+    range: "S196–S250",
+    blurb: "Deterministic CPU solvers for cloth, hair, fluid, particles, crowds and terrain.",
+    verified: true,
+  },
+  {
+    id: "rig2",
+    label: "Neural Hands-On Rigging & Kinematics",
+    range: "S251–S315",
+    blurb:
+      "Batch 2 stages 1–2: auto-rig, mirroring, constraints, blueprints, pose vault and rig health on the open character.",
+    verified: true,
+  },
+  {
+    id: "graph",
+    label: "Advanced Graph Editing & Timeline Mastery",
+    range: "S316–S380",
+    blurb: "Naming catalogue only so far — later stages of batch 2 implement it.",
+    verified: false,
+  },
+  {
+    id: "render2",
+    label: "Photonic Rendering & Ray-Traced Cinematics",
+    range: "S381–S445",
+    blurb: "Naming catalogue only so far — later stages of batch 2 implement it.",
+    verified: false,
+  },
+  {
+    id: "sim2",
+    label: "Real-Time Simulation & Multi-Agent Swarms",
+    range: "S446–S500",
+    blurb: "Naming catalogue only so far — later stages of batch 2 implement it.",
+    verified: false,
+  },
+  {
+    id: "b3",
+    label: "Catalogue B · Batch 3",
+    range: "S501–S750",
+    blurb: "Batch 3 complete: rigging (S501–S625) and the timeline/keyframe toolkit (S626–S750).",
+    verified: true,
+  },
+  {
+    id: "b4",
+    label: "Catalogue B · Batch 4",
+    range: "S751–S1000",
+    blurb:
+      "Batch 4 stages 1–4: 2D drawing (S751–S775), the 3D modeling scene (S776–S800), the CPU shading core (S801–S825) and the shading workspace (S826–S850).",
+    verified: true,
+  },
+  {
+    id: "2d",
+    label: "2D Drawing & Painting",
+    range: "S1001–S1050",
+    blurb: "Raster, vector, colour and brush engines with a real Run per tool.",
+    verified: true,
+  },
+  {
+    id: "3d",
+    label: "3D Modelling & Sculpting",
+    range: "S1051–S1100",
+    blurb: "Mesh, brush and UV engines; sculpt-only tools are marked planned.",
+    verified: true,
+  },
+  {
+    id: "uv",
+    label: "UV Mapping & Retopology",
+    range: "S1101–S1150",
+    blurb: "Unwrapping, packing, baking and texel-density maths.",
+    verified: true,
+  },
+  {
+    id: "director",
+    label: "AI Anime Production Director",
+    range: "S1151–S1200",
+    blurb: "Script breakdown, continuity and planning over project data.",
+    verified: true,
+  },
+  {
+    id: "mocap",
+    label: "Motion Capture & Performance",
+    range: "S1201–S1250",
+    blurb: "Keyframe, retargeting and cleanup maths on real clips.",
+    verified: true,
+  },
+  {
+    id: "face",
+    label: "Facial Animation & Expression",
+    range: "S1251–S1300",
+    blurb: "Blendshape, viseme and gaze curves on project data.",
+    verified: true,
+  },
+  {
+    id: "comp",
+    label: "Node Compositing",
+    range: "S1301–S1350",
+    blurb: "Pixel operators on frames decoded from the project.",
+    verified: true,
+  },
+  {
+    id: "track",
+    label: "Rotoscoping & Camera Tracking",
+    range: "S1351–S1400",
+    blurb: "NCC tracking, mask propagation and homography.",
+    verified: true,
+  },
+  {
+    id: "sound",
+    label: "Sound & Music Production",
+    range: "S1401–S1450",
+    blurb: "Biquad EQ, dynamics, reverb and loudness analysis.",
+    verified: true,
+  },
+  {
+    id: "edit",
+    label: "Film Editing & Assembly",
+    range: "S1451–S1500",
+    blurb: "Scene, shot, timeline, cue and marker operations.",
+    verified: true,
+  },
+  {
+    id: "farm",
+    label: "Render Farm & Distributed Rendering",
+    range: "S1501–S1550",
+    blurb: "Local render queue that really encodes; remote nodes need infrastructure.",
+    verified: true,
+  },
+  {
+    id: "pipe",
+    label: "Industry Pipeline & Interoperability",
+    range: "S1551–S1600",
+    blurb: "File detection, conversion, packaging and validation.",
+    verified: true,
+  },
+  {
+    id: "collab",
+    label: "Studio Collaboration",
+    range: "S1601–S1650",
+    blurb: "Local collaboration state in the project; servers are declared blocked.",
+    verified: true,
+  },
+  {
+    id: "qa",
+    label: "Automated Animation QA",
+    range: "S1651–S1700",
+    blurb: "Real scanners over project data, stored runs and honest scores.",
+    verified: true,
+  },
 ];
 
 const CATEGORY_BY_NUMBER = (n: number): string =>
-  n <= 65 ? "rig" : n <= 130 ? "anim" : n <= 195 ? "camera" : n <= 250 ? "proc"
-    : n <= 315 ? "rig2" : n <= 380 ? "graph" : n <= 445 ? "render2" : n <= 500 ? "sim2"
-    : n <= 750 ? "b3" : n <= 1000 ? "b4" : n <= 1050 ? "2d" : n <= 1100 ? "3d" : n <= 1150 ? "uv"
-    : n <= 1200 ? "director" : n <= 1250 ? "mocap" : n <= 1300 ? "face" : n <= 1350 ? "comp"
-    : n <= 1400 ? "track" : n <= 1450 ? "sound" : n <= 1500 ? "edit" : n <= 1550 ? "farm"
-    : n <= 1600 ? "pipe" : n <= 1650 ? "collab" : "qa";
+  n <= 65
+    ? "rig"
+    : n <= 130
+      ? "anim"
+      : n <= 195
+        ? "camera"
+        : n <= 250
+          ? "proc"
+          : n <= 315
+            ? "rig2"
+            : n <= 380
+              ? "graph"
+              : n <= 445
+                ? "render2"
+                : n <= 500
+                  ? "sim2"
+                  : n <= 750
+                    ? "b3"
+                    : n <= 1000
+                      ? "b4"
+                      : n <= 1050
+                        ? "2d"
+                        : n <= 1100
+                          ? "3d"
+                          : n <= 1150
+                            ? "uv"
+                            : n <= 1200
+                              ? "director"
+                              : n <= 1250
+                                ? "mocap"
+                                : n <= 1300
+                                  ? "face"
+                                  : n <= 1350
+                                    ? "comp"
+                                    : n <= 1400
+                                      ? "track"
+                                      : n <= 1450
+                                        ? "sound"
+                                        : n <= 1500
+                                          ? "edit"
+                                          : n <= 1550
+                                            ? "farm"
+                                            : n <= 1600
+                                              ? "pipe"
+                                              : n <= 1650
+                                                ? "collab"
+                                                : "qa";
 
 function build(): AllFeature[] {
   const list: AllFeature[] = [];
   const stage1 = new Map(STAGE1_FEATURES.map((feature) => [feature.id, feature]));
   const stage2 = new Map(STAGE2_ALL_FEATURES.map((feature) => [feature.id, feature]));
   const stage3 = new Map(STAGE3_ALL_FEATURES.map((feature) => [feature.id, feature]));
-  const stage4 = new Map([...STAGE4A_FEATURES, ...STAGE4B_FEATURES].map((feature) => [feature.id, feature]));
+  const stage4 = new Map(
+    [...STAGE4A_FEATURES, ...STAGE4B_FEATURES].map((feature) => [feature.id, feature]),
+  );
   for (const row of CATALOGUE_A) {
     const number = Number(row.id.slice(1));
-    const implemented = stage1.get(row.id) ?? stage2.get(row.id) ?? stage3.get(row.id) ?? stage4.get(row.id);
+    const implemented =
+      stage1.get(row.id) ?? stage2.get(row.id) ?? stage3.get(row.id) ?? stage4.get(row.id);
     if (implemented) {
       list.push({
         id: row.id,
@@ -117,15 +314,21 @@ function build(): AllFeature[] {
       });
       continue;
     }
-    const animStatus = vzAnimStatus(row.id) ?? vzShadeStatus(row.id);
+    const animStatus =
+      vzAnimStatus(row.id) ??
+      vzShadeStatus(row.id) ??
+      (SHADE2_IDS.includes(row.id) ? SHADE2_STATUS[row.id] : undefined);
     list.push({
       ...row,
       number,
       category: CATEGORY_BY_NUMBER(number),
       status: animStatus ?? "naming",
-      note: animStatus
-        ? "Runs real timeline, camera, simulation or shading maths on the open project; no dedicated panel yet."
-        : "Naming row only: this build has no engine, dispatcher or workspace for this id yet.",
+      note:
+        animStatus === "done"
+          ? "Runs in the shading workspace: real render, shader graph or composite output over the open project."
+          : animStatus
+            ? "Real CPU shading maths on the open project; the ray-tracing and wavefront paths have no GPU backend yet."
+            : "Naming row only: this build has no engine, dispatcher or workspace for this id yet.",
     });
   }
   for (const feature of VZ_FEATURES) {
@@ -142,20 +345,54 @@ function build(): AllFeature[] {
     });
   }
   for (const feature of VZ2_FEATURES) {
-    list.push({ id: feature.id, number: Number(feature.id.slice(1)), original: feature.original, professional: feature.professional, easy: feature.easy, category: CATEGORY_BY_NUMBER(Number(feature.id.slice(1))), status: vz2Status(feature.id) });
+    list.push({
+      id: feature.id,
+      number: Number(feature.id.slice(1)),
+      original: feature.original,
+      professional: feature.professional,
+      easy: feature.easy,
+      category: CATEGORY_BY_NUMBER(Number(feature.id.slice(1))),
+      status: vz2Status(feature.id),
+    });
   }
   for (const feature of VZ3_FEATURES) {
-    list.push({ id: feature.id, number: Number(feature.id.slice(1)), original: feature.original, professional: feature.professional, easy: feature.easy, category: CATEGORY_BY_NUMBER(Number(feature.id.slice(1))), status: vz3Status(feature.id) });
+    list.push({
+      id: feature.id,
+      number: Number(feature.id.slice(1)),
+      original: feature.original,
+      professional: feature.professional,
+      easy: feature.easy,
+      category: CATEGORY_BY_NUMBER(Number(feature.id.slice(1))),
+      status: vz3Status(feature.id),
+    });
   }
   for (const feature of VZ4_FEATURES) {
     const status = vz4Status(feature.id);
     const reason = BLOCK_REASON[feature.id];
-    list.push({ id: feature.id, number: Number(feature.id.slice(1)), original: feature.original, professional: feature.professional, easy: feature.easy, category: CATEGORY_BY_NUMBER(Number(feature.id.slice(1))), status, ...(reason ? { note: reason } : {}) });
+    list.push({
+      id: feature.id,
+      number: Number(feature.id.slice(1)),
+      original: feature.original,
+      professional: feature.professional,
+      easy: feature.easy,
+      category: CATEGORY_BY_NUMBER(Number(feature.id.slice(1))),
+      status,
+      ...(reason ? { note: reason } : {}),
+    });
   }
   for (const feature of VZ5_FEATURES) {
     const status = vz5Status(feature.id);
     const note = BLOCK_REASON5[feature.id] ?? FEATURE_NOTE[feature.id];
-    list.push({ id: feature.id, number: Number(feature.id.slice(1)), original: feature.advanced, professional: feature.professional, easy: feature.easy, category: CATEGORY_BY_NUMBER(Number(feature.id.slice(1))), status, ...(note ? { note } : {}) });
+    list.push({
+      id: feature.id,
+      number: Number(feature.id.slice(1)),
+      original: feature.advanced,
+      professional: feature.professional,
+      easy: feature.easy,
+      category: CATEGORY_BY_NUMBER(Number(feature.id.slice(1))),
+      status,
+      ...(note ? { note } : {}),
+    });
   }
   return list.sort((a, b) => a.number - b.number);
 }
@@ -173,7 +410,14 @@ export const STATUS_LABEL: Record<AllStatus, string> = {
 };
 
 export function allStatusCounts(features: AllFeature[] = ALL_FEATURES): Record<AllStatus, number> {
-  const counts: Record<AllStatus, number> = { done: 0, partial: 0, config: 0, blocked: 0, planned: 0, naming: 0 };
+  const counts: Record<AllStatus, number> = {
+    done: 0,
+    partial: 0,
+    config: 0,
+    blocked: 0,
+    planned: 0,
+    naming: 0,
+  };
   for (const feature of features) counts[feature.status] += 1;
   return counts;
 }
@@ -189,7 +433,11 @@ export function categoryCounts(categoryId: string): Record<AllStatus, number> {
 export function searchAll(features: AllFeature[], query: string): AllFeature[] {
   const q = query.trim().toLowerCase();
   if (!q) return features;
-  return features.filter((feature) => [feature.id, feature.easy, feature.professional, feature.original].some((value) => value.toLowerCase().includes(q)));
+  return features.filter((feature) =>
+    [feature.id, feature.easy, feature.professional, feature.original].some((value) =>
+      value.toLowerCase().includes(q),
+    ),
+  );
 }
 
 export interface AnyRun {
@@ -201,11 +449,23 @@ export interface AnyRun {
   apply?: ((project: AnimProject) => void) | undefined;
 }
 
-const missing = (id: string): AnyRun => ({ ok: false, message: `No handler answers ${id} in this build.`, source: "none" });
-const needProject = (id: string): AnyRun => ({ ok: false, message: `${id} needs an open project: it reads the scenes, shots, cues or files you have.`, source: "none" });
+const missing = (id: string): AnyRun => ({
+  ok: false,
+  message: `No handler answers ${id} in this build.`,
+  source: "none",
+});
+const needProject = (id: string): AnyRun => ({
+  ok: false,
+  message: `${id} needs an open project: it reads the scenes, shots, cues or files you have.`,
+  source: "none",
+});
 
 /** Runs one tool through its real dispatcher; never fabricates a result. */
-export async function runAnyFeature(id: string, project: AnimProject | null, opts: { text?: string; character?: string } = {}): Promise<AnyRun> {
+export async function runAnyFeature(
+  id: string,
+  project: AnimProject | null,
+  opts: { text?: string; character?: string } = {},
+): Promise<AnyRun> {
   const feature = ALL_BY_ID.get(id);
   if (!feature) return { ok: false, message: `Unknown feature id ${id}.`, source: "none" };
   const n = feature.number;
@@ -214,62 +474,165 @@ export async function runAnyFeature(id: string, project: AnimProject | null, opt
       if (!project) return needProject(id);
       const out = runStage1(id, project, opts);
       if (!out) return missing(id);
-      return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project", ...(out.apply ? { apply: out.apply } : {}) };
+      return {
+        ok: true,
+        message: out.summary,
+        ...(out.note ? { note: out.note } : {}),
+        source: "project",
+        ...(out.apply ? { apply: out.apply } : {}),
+      };
     }
     if (n >= 251 && n <= 750) {
       if (!project) return needProject(id);
-      if (feature.status === "planned") return { ok: false, message: `${feature.easy} is planned: ${feature.note ?? "no implementation yet."}`, source: "none" };
+      if (feature.status === "planned")
+        return {
+          ok: false,
+          message: `${feature.easy} is planned: ${feature.note ?? "no implementation yet."}`,
+          source: "none",
+        };
       const out = n >= 501 ? runStage3(id, project, opts) : runStage2(id, project, opts);
       if (!out) return missing(id);
-      return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project", ...(out.apply ? { apply: out.apply } : {}) };
+      return {
+        ok: true,
+        message: out.summary,
+        ...(out.note ? { note: out.note } : {}),
+        source: "project",
+        ...(out.apply ? { apply: out.apply } : {}),
+      };
     }
     if (n >= 751 && n <= 800) {
       if (!project) return needProject(id);
       const out = runStage4(id, project, opts);
       if (!out) return missing(id);
-      return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project", ...(out.apply ? { apply: out.apply } : {}) };
+      return {
+        ok: true,
+        message: out.summary,
+        ...(out.note ? { note: out.note } : {}),
+        source: "project",
+        ...(out.apply ? { apply: out.apply } : {}),
+      };
     }
     if (n >= 26 && n <= 250) {
       if (!project) return needProject(id);
       const out = runVzAnim(id, project);
       if (!out) return missing(id);
-      return { ok: out.ok, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project" };
+      return {
+        ok: out.ok,
+        message: out.summary,
+        ...(out.note ? { note: out.note } : {}),
+        source: "project",
+      };
     }
     if (n >= 801 && n <= 825) {
       if (!project) return needProject(id);
       const out = runVzShade(id, project);
       if (!out) return missing(id);
-      return { ok: out.ok, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "engine" };
+      return {
+        ok: out.ok,
+        message: out.summary,
+        ...(out.note ? { note: out.note } : {}),
+        source: "engine",
+      };
     }
-    if (n <= 1000) return { ok: false, message: `S826–S1000 are naming rows only: ${feature.easy} has no implementation in this build.`, note: feature.note, source: "none" };
+    if (n >= 826 && n <= 850) {
+      if (!project) return needProject(id);
+      const out = runShade2(id, project);
+      if (!out) return missing(id);
+      const apply = out.apply;
+      return {
+        ok: true,
+        message: out.summary,
+        ...(out.details.length ? { note: out.details.join(" · ") } : {}),
+        source: "engine",
+        ...(apply ? { apply: (fresh: AnimProject) => apply(fresh) } : {}),
+      };
+    }
+    if (n <= 1000)
+      return {
+        ok: false,
+        message: `S851–S1000 are naming rows only: ${feature.easy} has no implementation in this build.`,
+        note: feature.note,
+        source: "none",
+      };
     if (n <= 1150) {
       const out = runFeature(id);
       return { ok: out.ok, message: out.message, source: "engine" };
     }
     if (n <= 1300) {
-      if (feature.status === "planned") return { ok: false, message: `${feature.easy} is planned: no implementation yet.`, source: "none" };
-      const out = runVz2(id, project ? ctxVz2(project as unknown as Parameters<typeof ctxVz2>[0]) : sampleContext("No project open"));
+      if (feature.status === "planned")
+        return {
+          ok: false,
+          message: `${feature.easy} is planned: no implementation yet.`,
+          source: "none",
+        };
+      const out = runVz2(
+        id,
+        project
+          ? ctxVz2(project as unknown as Parameters<typeof ctxVz2>[0])
+          : sampleContext("No project open"),
+      );
       if (!out) return missing(id);
-      return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: out.source };
+      return {
+        ok: true,
+        message: out.summary,
+        ...(out.note ? { note: out.note } : {}),
+        source: out.source,
+      };
     }
     if (n <= 1450) {
-      if (feature.status === "planned") return { ok: false, message: `${feature.easy} is planned: no implementation yet.`, source: "none" };
+      if (feature.status === "planned")
+        return {
+          ok: false,
+          message: `${feature.easy} is planned: no implementation yet.`,
+          source: "none",
+        };
       const out = runVz3(id, project ? ctxVz3(project) : emptyContext("No project open"));
       if (!out) return missing(id);
-      return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: out.source };
+      return {
+        ok: true,
+        message: out.summary,
+        ...(out.note ? { note: out.note } : {}),
+        source: out.source,
+      };
     }
     if (n <= 1600) {
       if (!project) return needProject(id);
-      if (feature.status === "blocked") return { ok: false, message: `${feature.easy} is blocked in this build.`, note: feature.note, source: "none" };
+      if (feature.status === "blocked")
+        return {
+          ok: false,
+          message: `${feature.easy} is blocked in this build.`,
+          note: feature.note,
+          source: "none",
+        };
       const out = await runVz4(id, buildCtx4(project), project, {});
       if (!out) return missing(id);
-      return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project" };
+      return {
+        ok: true,
+        message: out.summary,
+        ...(out.note ? { note: out.note } : {}),
+        source: "project",
+      };
     }
     if (!project) return needProject(id);
-    if (feature.status === "blocked") return { ok: false, message: `${feature.easy} is blocked in this build.`, note: feature.note, source: "none" };
+    if (feature.status === "blocked")
+      return {
+        ok: false,
+        message: `${feature.easy} is blocked in this build.`,
+        note: feature.note,
+        source: "none",
+      };
     const out = await runVz5(id, buildCtx5(project), project, {});
-    return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project" };
+    return {
+      ok: true,
+      message: out.summary,
+      ...(out.note ? { note: out.note } : {}),
+      source: "project",
+    };
   } catch (error) {
-    return { ok: false, message: `${id} threw: ${error instanceof Error ? error.message : String(error)}`, source: "none" };
+    return {
+      ok: false,
+      message: `${id} threw: ${error instanceof Error ? error.message : String(error)}`,
+      source: "none",
+    };
   }
 }

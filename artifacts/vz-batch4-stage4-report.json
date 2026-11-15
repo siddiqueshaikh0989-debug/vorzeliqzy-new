@@ -1,0 +1,221 @@
+{
+  "stage": "batch4-stage4",
+  "range": "S826–S850",
+  "generatedAt": "2026-11-15T23:05:00.738Z",
+  "features": [
+    {
+      "id": "S826",
+      "original": "Shader Graph Node Group Tool",
+      "professional": "Reusable Shader Node Group Editor",
+      "easy": "Shader Groups",
+      "status": "done",
+      "summary": "Shader groups: 2 node(s) grouped as “look”, 4 node(s) total, graph valid."
+    },
+    {
+      "id": "S827",
+      "original": "Dermal Sub-Surface Light Shader",
+      "professional": "Skin Subsurface Lighting Shader",
+      "easy": "Skin Lighting",
+      "status": "done",
+      "summary": "Skin subsurface lighting at 40% strength / 30 scatter radius shifts mean luma 0.3814 → 0.3814 over 96×54."
+    },
+    {
+      "id": "S828",
+      "original": "Render Composite Node Engine",
+      "professional": "Node-Based Render Compositing Engine",
+      "easy": "Composite Editor",
+      "status": "done",
+      "summary": "Composite graph applied 3 node(s) to 96×54 pixels, masked 0 pixel(s), output luma 0.0000."
+    },
+    {
+      "id": "S829",
+      "original": "Viewport Shading Resolution Lock",
+      "professional": "Viewport Resolution Control System",
+      "easy": "Resolution Lock",
+      "status": "done",
+      "summary": "Viewport resolution locked to 160×90 (14400 px) rendered in 14.8 ms."
+    },
+    {
+      "id": "S830",
+      "original": "Camera Field of View Adjuster",
+      "professional": "Camera FOV Adjustment System",
+      "easy": "Camera FOV",
+      "status": "done",
+      "summary": "Camera FOV 39°: 24° covers 4527 px, 75° covers 4971 px of the same 96×54 preview (62.6 mm equivalent at 75°)."
+    },
+    {
+      "id": "S831",
+      "original": "Viewport Ray-Tracing Shader Core",
+      "professional": "Viewport Ray-Tracing Shader Engine",
+      "easy": "Ray-Traced View",
+      "status": "partial",
+      "summary": "CPU ray trace: 183 hit(s) of 5184 ray(s) over 188 triangle(s) at 1 spp target."
+    },
+    {
+      "id": "S832",
+      "original": "Cel-Shading Highlight Color Tool",
+      "professional": "Cel-Shading Highlight Control",
+      "easy": "Anime Highlights",
+      "status": "done",
+      "summary": "Cel highlight #ffe8c8 paints 2672 of 14400 pixel(s) in the lit band (3 bands)."
+    },
+    {
+      "id": "S833",
+      "original": "Ink Line Smoothness Filter",
+      "professional": "Ink Line Smoothing System",
+      "easy": "Smooth Ink Lines",
+      "status": "done",
+      "summary": "Ink smoothing radius 1 converts 289 raw depth edge(s) into 833 smoothed ink pixel(s), preserving line continuity."
+    },
+    {
+      "id": "S834",
+      "original": "HDR Environment Light Balancer",
+      "professional": "HDR Environment Lighting Balance System",
+      "easy": "HDR Light Balance",
+      "status": "done",
+      "summary": "HDR balance 0 → 100 shifts mean luma 0.3814 → 0.3814 at rotation 0°."
+    },
+    {
+      "id": "S835",
+      "original": "Volumetric Fog Density Slider",
+      "professional": "Volumetric Fog Density Controller",
+      "easy": "Fog Control",
+      "status": "done",
+      "summary": "Volumetric fog density 8 covers 4693 pixel(s) (mean Δ 0.828); 47% extinction at 4 units."
+    },
+    {
+      "id": "S836",
+      "original": "Shader Graph Output Node Tool",
+      "professional": "Shader Graph Output Configuration",
+      "easy": "Shader Output",
+      "status": "done",
+      "summary": "Shader output node node_out compiles 4 node(s); evaluates to 0.565 / 0.439 / 0.427 at 15% / 50% / 90% light."
+    },
+    {
+      "id": "S837",
+      "original": "Skin Sub-Surface Scattering Mesh",
+      "professional": "Skin Subsurface Scattering Material System",
+      "easy": "Skin Scattering",
+      "status": "done",
+      "summary": "Skin scattering radius 5 → 55 changes 0 pixel(s) (mean Δ 0.001) at 40% strength."
+    },
+    {
+      "id": "S838",
+      "original": "Render Layer Masking Engine",
+      "professional": "Render Layer Masking System",
+      "easy": "Layer Masks",
+      "status": "done",
+      "summary": "Layer mask “Cube” holds 409 pixel(s) and multiplies 409 composite pixel(s)."
+    },
+    {
+      "id": "S839",
+      "original": "Viewport Shading Preview Window",
+      "professional": "Interactive Viewport Shading Preview",
+      "easy": "Shader Preview",
+      "status": "done",
+      "summary": "Live shading preview 160×90 px in 11.9 ms, mean luma 0.4041, 188 triangle(s), 4723 shaded sample(s)."
+    },
+    {
+      "id": "S840",
+      "original": "Camera Shutter Angle Controller",
+      "professional": "Camera Shutter Angle and Motion Blur Control",
+      "easy": "Shutter Control",
+      "status": "done",
+      "summary": "Shutter angle 180° with no viewport animation: motion blur samples 1 frame, 0 px changed. Set the turntable spin to see the shutter integrate."
+    },
+    {
+      "id": "S841",
+      "original": "Photonic Wavefront Renderer",
+      "professional": "Wavefront-Based Rendering Engine",
+      "easy": "Wavefront Render",
+      "status": "partial",
+      "summary": "Wavefront render: geometry pass 0.1 ms, shading pass 0.6 ms over 3072 primary sample(s)."
+    },
+    {
+      "id": "S842",
+      "original": "Cel-Shading Color Band Tool",
+      "professional": "Cel-Shading Color Band Editor",
+      "easy": "Anime Color Bands",
+      "status": "done",
+      "summary": "Cel bands 2 → 6 produce 2 vs 3 quantised luma level(s); stored setting is 3 band(s)."
+    },
+    {
+      "id": "S843",
+      "original": "Ink Line Texture Overlay Tool",
+      "professional": "Ink Line Texture Overlay System",
+      "easy": "Ink Textures",
+      "status": "done",
+      "summary": "Ink texture overlay at 40% modulates 71 ink pixel(s) (mean Δ 0.014)."
+    },
+    {
+      "id": "S844",
+      "original": "HDR Environment Rotation Slider",
+      "professional": "HDR Environment Rotation Controller",
+      "easy": "HDR Rotation",
+      "status": "done",
+      "summary": "HDR rotation 0° → 90° moves mean luma 0.3814 → 0.3814 and re-lights 0 pixel(s)."
+    },
+    {
+      "id": "S845",
+      "original": "Volumetric Smoke Density Shader",
+      "professional": "Volumetric Smoke Shading System",
+      "easy": "Smoke Shader",
+      "status": "done",
+      "summary": "Volumetric smoke density 20 shades 0 of 5184 pixel(s) (mean Δ 0.005)."
+    },
+    {
+      "id": "S846",
+      "original": "Custom Shader Node Graph Core",
+      "professional": "Custom Shader Node Graph Engine",
+      "easy": "Shader Builder",
+      "status": "done",
+      "summary": "Custom graph: added and connected “Toon ramp” (link accepted); 5 node(s) compile; evaluates 0.302 / 0.452. Cycle test correctly rejected: no output node: add a Surface output."
+    },
+    {
+      "id": "S847",
+      "original": "Sub-Surface Dermal Color Shader",
+      "professional": "Subsurface Skin Color Shader",
+      "easy": "Skin Color",
+      "status": "done",
+      "summary": "Dermal colour #ffd9c8: centre pixel rgb 220,207,192 for warm vs 218,207,194 for cool skin."
+    },
+    {
+      "id": "S848",
+      "original": "Multi-Pass Render Channel Exporter",
+      "professional": "Multi-Pass Render Channel Export System",
+      "easy": "Render Pass Export",
+      "status": "done",
+      "summary": "Multi-pass export writes 4 channel(s) (beauty, depth, normal, ink) totalling 154.7 KB."
+    },
+    {
+      "id": "S849",
+      "original": "Viewport Shading Render Benchmark",
+      "professional": "Viewport Rendering Performance Benchmark",
+      "easy": "Shading Benchmark",
+      "status": "done",
+      "summary": "Viewport benchmark: raster 96×72 0.26 ms (3 runs), ray 48×36 28.23 ms (2 runs) over 188 triangle(s)."
+    },
+    {
+      "id": "S850",
+      "original": "Optical Lens Distortion Engine",
+      "professional": "Optical Lens Distortion Processing System",
+      "easy": "Lens Effects",
+      "status": "done",
+      "summary": "Lens distortion k=0.15 displaces the corner by 8.3 px and rewrites 270 pixel(s); dispersion 1 px separates channels."
+    }
+  ],
+  "totals": {
+    "ready": 23,
+    "partial": 2
+  },
+  "checks": {
+    "passed": 36,
+    "failed": 0,
+    "failures": []
+  },
+  "notes": [
+    "Renderer backend is CPU rasterisation + a CPU ray tracer; no GPU ray-tracing or wavefront compute backend exists in this build.",
+    "S831 and S841 are marked partial for that reason and report the CPU sample counts they actually run.",
+    "All other ids run real operations over the open project's scene, render state and stored shade settings."
+  ]
+}

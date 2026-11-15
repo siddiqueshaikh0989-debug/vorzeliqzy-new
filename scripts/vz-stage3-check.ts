@@ -239,8 +239,8 @@ check("constraints survive reopening", (reopened525.characters[0]!.rig.constrain
 const { runAnyFeature } = await import("../src/lib/vz-all/index");
 const dispatch501 = await runAnyFeature("S501", p501, {});
 check("dispatcher runs a stage-3 tool", dispatch501.ok && dispatch501.source === "project", dispatch501.message);
-const dispatchNaming = await runAnyFeature("S826", p501, {});
-check("S826 (later stage) is still naming-only", !dispatchNaming.ok && /naming/i.test(dispatchNaming.message), dispatchNaming.message);
+const dispatchNaming = await runAnyFeature("S851", p501, {});
+check("S851 (later stage) is still naming-only", !dispatchNaming.ok && /naming/i.test(dispatchNaming.message), dispatchNaming.message);
 
 const empty = freshProject();
 empty.characters = [];

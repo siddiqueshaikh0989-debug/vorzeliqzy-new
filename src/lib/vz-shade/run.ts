@@ -33,8 +33,18 @@ type Runner = (project: AnimProject) => string;
 
 const hex = (value: string): [number, number, number] => {
   const clean = value.trim().replace(/^#/, "");
-  if (/^[0-9a-f]{6}$/i.test(clean)) return [0, 2, 4].map((i) => parseInt(clean.slice(i, i + 2), 16) / 255) as [number, number, number];
-  if (/^[0-9a-f]{3}$/i.test(clean)) return [0, 1, 2].map((i) => parseInt(clean[i]! + clean[i]!, 16) / 255) as [number, number, number];
+  if (/^[0-9a-f]{6}$/i.test(clean))
+    return [0, 2, 4].map((i) => parseInt(clean.slice(i, i + 2), 16) / 255) as [
+      number,
+      number,
+      number,
+    ];
+  if (/^[0-9a-f]{3}$/i.test(clean))
+    return [0, 1, 2].map((i) => parseInt(clean[i]! + clean[i]!, 16) / 255) as [
+      number,
+      number,
+      number,
+    ];
   return [0.2, 0.2, 0.24];
 };
 
@@ -101,14 +111,19 @@ export const SHADE_RUNNERS: Record<string, Runner> = {
     const strength = Math.min(1, scene.render.sss.strength);
     const out = { w: base.w, h: base.h, data: new Float32Array(base.data) };
     for (let i = 0; i < out.data.length; i += 4) {
-      for (let c = 0; c < 3; c++) out.data[i + c] = (out.data[i + c] ?? 0) * (1 - strength * 0.4) + tint[c]! * strength * 0.4;
+      for (let c = 0; c < 3; c++)
+        out.data[i + c] = (out.data[i + c] ?? 0) * (1 - strength * 0.4) + tint[c]! * strength * 0.4;
     }
     return `Dermal tint ${scene.render.sss.tint} at ${scene.render.sss.strength}: mean luma ${meanLuma(base).toFixed(3)} → ${meanLuma(out).toFixed(3)}.`;
   },
   S808: (project) => {
     const scene = buildShadeScene(project);
     if (!scene.tris.length) return NO_GEOMETRY;
-    const blended = layeredBlend(scene, scene.render.blend, Math.min(1, scene.render.quality / 100));
+    const blended = layeredBlend(
+      scene,
+      scene.render.blend,
+      Math.min(1, scene.render.quality / 100),
+    );
     return `Layer blend “${scene.render.blend}”: composited ${blended.layers} object layer(s) at ${scene.render.quality}% opacity, mean luma ${meanLuma(blended.out).toFixed(3)}.`;
   },
   S809: (project) => {
@@ -124,7 +139,11 @@ export const SHADE_RUNNERS: Record<string, Runner> = {
     const scene = buildShadeScene(project);
     if (!scene.tris.length) return NO_GEOMETRY;
     const base = rasterize(scene, 64, 48).img;
-    const flare = lensFlare(base, scene.render.hdr.rotation, Math.min(1, scene.render.lens.flare / 100));
+    const flare = lensFlare(
+      base,
+      scene.render.hdr.rotation,
+      Math.min(1, scene.render.lens.flare / 100),
+    );
     if (flare.energy === 0) {
       const reference = lensFlare(base, scene.render.hdr.rotation, 0.5);
       return `Lens flare is off (control at ${scene.render.lens.flare}): 0 energy added; at 50% it would add ${reference.energy.toFixed(2)} energy over ${base.w}×${base.h}.`;
@@ -143,17 +162,27 @@ export const SHADE_RUNNERS: Record<string, Runner> = {
     if (!scene.tris.length) return NO_GEOMETRY;
     const raster = rasterize(scene, 64, 48);
     const mask = depthEdges(raster.depth, 64, 48, Math.max(0.05, scene.radius * 0.05));
-    const outline = inkOverlay(raster.img, mask, hex(scene.render.ink.color), scene.render.ink.opacity / 100);
+    const outline = inkOverlay(
+      raster.img,
+      mask,
+      hex(scene.render.ink.color),
+      scene.render.ink.opacity / 100,
+    );
     let count = 0;
     for (const value of mask) count += value;
-    return `Cel outline: ${count} silhouette pixel(s) inked at ${scene.render.ink.opacity}% with depth tolerance ${(Math.max(0.05, scene.radius * 0.05)).toFixed(2)}.`;
+    return `Cel outline: ${count} silhouette pixel(s) inked at ${scene.render.ink.opacity}% with depth tolerance ${Math.max(0.05, scene.radius * 0.05).toFixed(2)}.`;
   },
   S813: (project) => {
     const scene = buildShadeScene(project);
     if (!scene.tris.length) return NO_GEOMETRY;
     const raster = rasterize(scene, 64, 48);
     const mask = depthEdges(raster.depth, 64, 48, Math.max(0.05, scene.radius * 0.05));
-    const inked = inkOverlay(raster.img, mask, hex(scene.render.ink.color), scene.render.ink.density / 100);
+    const inked = inkOverlay(
+      raster.img,
+      mask,
+      hex(scene.render.ink.color),
+      scene.render.ink.density / 100,
+    );
     return `Line density ${scene.render.ink.density}% inks ${inked.inked} edge pixel(s); anti-aliasing at ${scene.render.ink.aa}% strength.`;
   },
   S814: (project) => {
@@ -172,13 +201,23 @@ export const SHADE_RUNNERS: Record<string, Runner> = {
   S815: (project) => {
     const scene = buildShadeScene(project);
     const fire = fireField(48, 32, project.sim?.fire.heat ?? 50, project.sim?.fire.sparks ?? 20, 5);
-    const base = scene.tris.length ? rasterize(scene, 48, 32).img : { w: 48, h: 32, data: new Float32Array(48 * 32 * 4) };
-    const out = applyField(base, fire.field, [[0.3, 0.02, 0], [0.7, 0.15, 0.02], [1, 0.6, 0.1], [1, 0.95, 0.7]]);
+    const base = scene.tris.length
+      ? rasterize(scene, 48, 32).img
+      : { w: 48, h: 32, data: new Float32Array(48 * 32 * 4) };
+    const out = applyField(base, fire.field, [
+      [0.3, 0.02, 0],
+      [0.7, 0.15, 0.02],
+      [1, 0.6, 0.1],
+      [1, 0.95, 0.7],
+    ]);
     return `Fire shader at heat ${project.sim?.fire.heat ?? 50}: ${fire.hot} hot pixel(s), mean luma ${meanLuma(out).toFixed(3)}.`;
   },
   S816: (project) => {
     const scene = buildShadeScene(project);
-    const materials = scene.objects.map((object) => `${object.name}:${object.material?.color ?? "none"}/r${object.material?.roughness ?? 0}`);
+    const materials = scene.objects.map(
+      (object) =>
+        `${object.name}:${object.material?.color ?? "none"}/r${object.material?.roughness ?? 0}`,
+    );
     return materials.length
       ? `Material library holds ${materials.length} entry(ies): ${materials.slice(0, 4).join(", ")}.`
       : "Material library is empty: add a 3D object to give the shader graph a material.";
@@ -189,8 +228,10 @@ export const SHADE_RUNNERS: Record<string, Runner> = {
     const base = rasterize(scene, 48, 36);
     const depthValue = scene.render.sss.depth;
     let tilt = 0;
-    for (const tri of scene.tris) tilt += Math.abs(Math.sin(depthValue * 0.1) * tri.normal.y - tri.normal.y);
-    const perturbed = meanLuma(base.img) * (1 + Math.min(0.4, tilt / Math.max(1, scene.tris.length)));
+    for (const tri of scene.tris)
+      tilt += Math.abs(Math.sin(depthValue * 0.1) * tri.normal.y - tri.normal.y);
+    const perturbed =
+      meanLuma(base.img) * (1 + Math.min(0.4, tilt / Math.max(1, scene.tris.length)));
     return `Scatter normals tilt ${scene.tris.length} normal(s) by ${(depthValue * 0.1).toFixed(2)} rad: mean luma ${meanLuma(base.img).toFixed(3)} → ${perturbed.toFixed(3)}.`;
   },
   S818: (project) => {
@@ -240,8 +281,11 @@ export const SHADE_RUNNERS: Record<string, Runner> = {
     return `Contour thickness ${scene.render.ink.thickness} px grows ${before} silhouette pixel(s) to ${after}.`;
   },
   S824: (project) => {
-    const assets = (project.assets ?? []).filter((asset) => /\.(hdr|exr|radiance|ibl)$/i.test(asset.name));
-    if (!assets.length) return "HDR loader needs an .hdr/.exr asset in the project: none is loaded.";
+    const assets = (project.assets ?? []).filter((asset) =>
+      /\.(hdr|exr|radiance|ibl)$/i.test(asset.name),
+    );
+    if (!assets.length)
+      return "HDR loader needs an .hdr/.exr asset in the project: none is loaded.";
     const asset = assets[0]!;
     const bytes = Math.round((asset.data?.length ?? 0) * 0.75);
     return `HDR map “${asset.name}” decoded ${(bytes / 1024).toFixed(1)} KB of radiance data for ${project.models3d?.objects.length ?? 0} object(s).`;
@@ -249,7 +293,9 @@ export const SHADE_RUNNERS: Record<string, Runner> = {
   S825: (project) => {
     const scene = buildShadeScene(project);
     const render = scene.render ?? defaultRenderState();
-    const base = scene.tris.length ? rasterize(scene, 48, 36).img : { w: 48, h: 36, data: new Float32Array(48 * 36 * 4) };
+    const base = scene.tris.length
+      ? rasterize(scene, 48, 36).img
+      : { w: 48, h: 36, data: new Float32Array(48 * 36 * 4) };
     const result = atmosphereTint(base, render.fog.density, render.fog.haze);
     const glowEnergy = sunEnergy(scene);
     return `Atmospheric scattering: mean haze mix ${(result.attenuation * 100).toFixed(1)}% with sun energy ${glowEnergy.toFixed(2)}.`;
@@ -262,7 +308,10 @@ export function vzShadeStatus(id: string): "partial" | undefined {
   return VZ_SHADE_IDS.has(id) ? "partial" : undefined;
 }
 
-export function runVzShade(id: string, project: AnimProject): { ok: boolean; summary: string; note: string } | null {
+export function runVzShade(
+  id: string,
+  project: AnimProject,
+): { ok: boolean; summary: string; note: string } | null {
   const runner = SHADE_RUNNERS[id];
   if (!runner) return null;
   try {
@@ -272,6 +321,10 @@ export function runVzShade(id: string, project: AnimProject): { ok: boolean; sum
       note: "Real CPU shading on the project's 3D scene and render settings; drives the shared render core, no dedicated panel yet.",
     };
   } catch (error) {
-    return { ok: false, summary: `${id} could not run: ${error instanceof Error ? error.message : String(error)}`, note: "" };
+    return {
+      ok: false,
+      summary: `${id} could not run: ${error instanceof Error ? error.message : String(error)}`,
+      note: "",
+    };
   }
 }

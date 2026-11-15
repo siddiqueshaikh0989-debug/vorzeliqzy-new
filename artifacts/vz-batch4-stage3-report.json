@@ -1,7 +1,7 @@
 {
   "stage": "batch4-stage3",
   "range": "S801–S825",
-  "generatedAt": "2026-11-15T17:09:52.120Z",
+  "generatedAt": "2026-11-15T22:54:25.694Z",
   "features": [
     {
       "id": "S801",
@@ -134,7 +134,7 @@
       "name": "Viewport Shading Performance Profile",
       "easy": "Shading Profiler",
       "status": "partial",
-      "summary": "Shading profile: raster 0.68 ms for 3072 px, ray 18.99 ms for 2304 ray(s)."
+      "summary": "Shading profile: raster 0.32 ms for 3072 px, ray 15.29 ms for 2304 ray(s)."
     },
     {
       "id": "S820",
