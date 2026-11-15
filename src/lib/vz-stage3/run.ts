@@ -12,7 +12,7 @@ export interface Stage3Options {
   character?: string | undefined;
 }
 
-export const STAGE3_RANGE: [number, number] = [501, 550];
+export const STAGE3_RANGE: [number, number] = [501, 575];
 
 export function hasStage3(id: string): boolean {
   const number = Number(id.slice(1));

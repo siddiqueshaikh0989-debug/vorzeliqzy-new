@@ -11,7 +11,7 @@ import { Check, Loader2, Play, RotateCcw } from "lucide-react";
 import { STAGE1_FEATURES } from "@/lib/vz-stage1/catalog";
 import { runStage1, type Stage1Result } from "@/lib/vz-stage1/run";
 import { STAGE2_ALL_FEATURES } from "@/lib/vz-stage2/catalog";
-import { STAGE3B_FEATURES, STAGE3_FEATURES } from "@/lib/vz-stage3/catalog";
+import { STAGE3B_FEATURES, STAGE3C_FEATURES, STAGE3_FEATURES } from "@/lib/vz-stage3/catalog";
 import { runStage3 } from "@/lib/vz-stage3/run";
 import { runStage2 } from "@/lib/vz-stage2/run";
 import { PROJECT_UPDATED_EVENT, readProject, writeProject } from "@/lib/vz-batch4/context";
@@ -27,11 +27,12 @@ interface ToolFeature {
   note?: string | undefined;
 }
 
-const STAGES: Array<{ id: 1 | 2 | 3 | 4; label: string; range: string; features: ToolFeature[] }> = [
+const STAGES: Array<{ id: 1 | 2 | 3 | 4 | 5; label: string; range: string; features: ToolFeature[] }> = [
   { id: 1, label: "Stage 1", range: "S001–S025", features: STAGE1_FEATURES },
   { id: 2, label: "Stage 2", range: "S251–S500", features: STAGE2_ALL_FEATURES },
   { id: 3, label: "Stage 3", range: "S501–S525", features: STAGE3_FEATURES },
   { id: 4, label: "Stage 4", range: "S526–S550", features: STAGE3B_FEATURES },
+  { id: 5, label: "Stage 5", range: "S551–S575", features: STAGE3C_FEATURES },
 ];
 
 const STATUS_STYLE = {
@@ -47,7 +48,7 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
   const [activeId, setActiveId] = useState(projectId ?? "");
   const [project, setProject] = useState<AnimProject | null>(null);
   const [characterId, setCharacterId] = useState("");
-  const [stage, setStage] = useState<1 | 2 | 3 | 4>(1);
+  const [stage, setStage] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [selected, setSelected] = useState<ToolFeature>(STAGE1_FEATURES[0]!);
   const [text, setText] = useState("");
   const [preview, setPreview] = useState<Stage1Result | null>(null);
