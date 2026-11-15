@@ -30,6 +30,7 @@ import { STAGE1_FEATURES } from "../vz-stage1/catalog";
 import { runStage1 } from "../vz-stage1/run";
 import { STAGE2_ALL_FEATURES } from "../vz-stage2/catalog";
 import { STAGE3_ALL_FEATURES } from "../vz-stage3/catalog";
+import { runStage3 } from "../vz-stage3/run";
 import { runStage2 } from "../vz-stage2/run";
 
 export type AllStatus = "done" | "partial" | "config" | "blocked" | "planned" | "naming";
@@ -63,7 +64,7 @@ export const ALL_CATEGORIES: AllCategory[] = [
   { id: "graph", label: "Advanced Graph Editing & Timeline Mastery", range: "S316–S380", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
   { id: "render2", label: "Photonic Rendering & Ray-Traced Cinematics", range: "S381–S445", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
   { id: "sim2", label: "Real-Time Simulation & Multi-Agent Swarms", range: "S446–S500", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
-  { id: "b3", label: "Catalogue B · Batch 3", range: "S501–S750", blurb: "Batch 3 stages 1–3: deep rigging, constraints, libraries and retargeting (S501–S575).", verified: true },
+  { id: "b3", label: "Catalogue B · Batch 3", range: "S501–S750", blurb: "Batch 3 complete: rigging (S501–S625) and the timeline/keyframe toolkit (S626–S750).", verified: true },
   { id: "b4", label: "Catalogue B · Batch 4", range: "S751–S1000", blurb: "Naming catalogue only — no tool runs these ids yet.", verified: false },
   { id: "2d", label: "2D Drawing & Painting", range: "S1001–S1050", blurb: "Raster, vector, colour and brush engines with a real Run per tool.", verified: true },
   { id: "3d", label: "3D Modelling & Sculpting", range: "S1051–S1100", blurb: "Mesh, brush and UV engines; sculpt-only tools are marked planned.", verified: true },
@@ -206,10 +207,10 @@ export async function runAnyFeature(id: string, project: AnimProject | null, opt
       if (!out) return missing(id);
       return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project", ...(out.apply ? { apply: out.apply } : {}) };
     }
-    if (n >= 251 && n <= 575) {
+    if (n >= 251 && n <= 750) {
       if (!project) return needProject(id);
       if (feature.status === "planned") return { ok: false, message: `${feature.easy} is planned: ${feature.note ?? "no implementation yet."}`, source: "none" };
-      const out = runStage2(id, project, opts);
+      const out = n >= 501 ? runStage3(id, project, opts) : runStage2(id, project, opts);
       if (!out) return missing(id);
       return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project", ...(out.apply ? { apply: out.apply } : {}) };
     }

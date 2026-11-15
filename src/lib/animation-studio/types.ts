@@ -925,6 +925,8 @@ export interface StageLayer extends StageLayerDepthFields {
   name: string;
   /** Character or asset reference id */
   refId: string | null;
+  /** Layer group name used by the dope-sheet grouping tools (optional). */
+  group?: string | undefined;
   /** Static base transform */
   x: number; // 0-100 stage %
   y: number;
@@ -2697,6 +2699,8 @@ export interface AnimShot {
   status?: ProductionStatus;
   /** Batch 3 (#35): generated environment preset rendered behind layers. */
   envPreset?: EnvPreset;
+  /** Batch 3 timeline markers (optional → legacy shots have none). */
+  markers?: Array<{ id: string; t: number; label: string }> | undefined;
 }
 
 export interface AnimScene {

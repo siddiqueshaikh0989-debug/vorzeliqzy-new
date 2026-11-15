@@ -5,6 +5,7 @@
  */
 import type { AnimProject } from "../animation-studio/types";
 import { runStage2 } from "../vz-stage2/run";
+import { hasTimelineFeature, runTimelineFeature } from "./timeline";
 import type { Stage2Result } from "../vz-stage2/run";
 
 export interface Stage3Options {
@@ -12,14 +13,17 @@ export interface Stage3Options {
   character?: string | undefined;
 }
 
-export const STAGE3_RANGE: [number, number] = [501, 575];
+export const STAGE3_RANGE: [number, number] = [501, 625];
+export const TIMELINE_RANGE: [number, number] = [626, 750];
 
 export function hasStage3(id: string): boolean {
   const number = Number(id.slice(1));
-  return number >= STAGE3_RANGE[0] && number <= STAGE3_RANGE[1];
+  return (number >= STAGE3_RANGE[0] && number <= STAGE3_RANGE[1]) || hasTimelineFeature(id);
 }
 
 export function runStage3(id: string, project: AnimProject, opts: Stage3Options = {}): Stage2Result | null {
   if (!hasStage3(id)) return null;
+  const number = Number(id.slice(1));
+  if (number >= TIMELINE_RANGE[0]) return runTimelineFeature(id, project, opts);
   return runStage2(id, project, opts);
 }

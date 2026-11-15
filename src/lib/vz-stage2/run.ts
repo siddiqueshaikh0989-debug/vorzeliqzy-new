@@ -575,9 +575,11 @@ const STAGE3A_HANDLERS: Record<string, Handler> = {
       return {
         summary: `Save ${rig.bones.length} bone transform(s) as “${name}”.`,
         details: [{ label: "Poses", value: String(saved.length + 1) }],
-        apply: () => {
-          project.poses.push({
-            id: `pose_${Date.now().toString(36)}`, characterId: character.id, name, view: "front", imageUrl: null,
+        apply: (fresh) => {
+          const target = pickCharacter(fresh, character.id);
+          if (!target) return;
+          fresh.poses.push({
+            id: `pose_${Date.now().toString(36)}`, characterId: target.id, name, view: "front", imageUrl: null,
             category: "rig-stage3", tags: ["rig"], favorite: false, createdAt: Date.now(), rigPose: snapshot,
           } as AnimPose);
         },
@@ -590,15 +592,18 @@ const STAGE3A_HANDLERS: Record<string, Handler> = {
       return {
         summary: `Apply pose “${entry.name}”: ${Object.keys(data.bones).length} bone transform(s).`,
         details: [{ label: "Pose", value: entry.name }],
-        apply: () => {
-          for (const bone of rig.bones) {
+        apply: (fresh) => {
+          const target = pickCharacter(fresh, character.id);
+          if (!target) return;
+          const live = rigOf(target);
+          for (const bone of live.bones) {
             const savedBone = data.bones[bone.id];
             if (!savedBone) continue;
             bone.x = savedBone.x;
             bone.y = savedBone.y;
             bone.rotation = savedBone.rotation;
           }
-          rig.face = { ...data.face };
+          live.face = { ...data.face };
         },
       };
     }
@@ -2131,9 +2136,12 @@ const STAGE2A_HANDLERS: Record<string, Handler> = {
     return {
       summary: bindings.length ? `${bindings.length} loose bone(s) bind to the nearest joint within ${round(radius, 1)}u.` : `No loose bones within ${round(radius, 1)}u of another joint.`,
       details: bindings.slice(0, 10).map(({ bone, parent, distance }) => ({ label: `${bone.name} → ${parent.name}`, value: `${round(distance, 1)}u` })),
-      apply: () => {
+      apply: (fresh) => {
+        const character = pickCharacter(fresh, opts.character);
+        if (!character) return;
+        const live = rigOf(character);
         for (const { bone, parent } of bindings) {
-          const target = rig.bones.find((entry) => entry.id === bone.id);
+          const target = live.bones.find((entry) => entry.id === bone.id);
           if (target) target.parentId = parent.id;
         }
       },
@@ -4153,7 +4161,60 @@ const STAGE3C_HANDLERS: Record<string, Handler> = {
   },
 };
 
-export const STAGE2_ALL_HANDLERS: Record<string, Handler> = { ...STAGE2A_HANDLERS, ...STAGE2B_HANDLERS, ...STAGE2C_HANDLERS, ...STAGE3A_HANDLERS, ...STAGE3B_HANDLERS, ...STAGE3C_HANDLERS };
+const STAGE3E_HANDLERS: Record<string, Handler> = {
+  S576: (project, opts) => STAGE3B_HANDLERS["S544"]!(project, opts),
+  S577: (project, opts) => STAGE3B_HANDLERS["S545"]!(project, opts),
+  S578: (project, opts) => STAGE3B_HANDLERS["S546"]!(project, opts),
+  S579: (project, opts) => STAGE3B_HANDLERS["S547"]!(project, opts),
+  S580: (project, opts) => STAGE3A_HANDLERS["S514"]!(project, opts),
+  S581: (project, opts) => STAGE3B_HANDLERS["S549"]!(project, opts),
+  S582: (project, opts) => STAGE3B_HANDLERS["S550"]!(project, opts),
+  S583: (project, opts) => STAGE3C_HANDLERS["S551"]!(project, opts),
+  S584: (project, opts) => STAGE3C_HANDLERS["S552"]!(project, opts),
+  S585: (project, opts) => STAGE3C_HANDLERS["S553"]!(project, opts),
+  S586: (project, opts) => STAGE3C_HANDLERS["S554"]!(project, opts),
+  S587: (project, opts) => STAGE3C_HANDLERS["S555"]!(project, opts),
+  S588: (project, opts) => STAGE3A_HANDLERS["S518"]!(project, opts),
+  S589: (project, opts) => STAGE3A_HANDLERS["S517"]!(project, opts),
+  S590: (project, opts) => STAGE3A_HANDLERS["S503"]!(project, opts),
+  S591: (project, opts) => STAGE3A_HANDLERS["S504"]!(project, opts),
+  S592: (project, opts) => STAGE3A_HANDLERS["S505"]!(project, opts),
+  S593: (project, opts) => STAGE3A_HANDLERS["S506"]!(project, opts),
+  S594: (project, opts) => STAGE3A_HANDLERS["S507"]!(project, opts),
+  S595: (project, opts) => STAGE3A_HANDLERS["S508"]!(project, opts),
+  S596: (project, opts) => STAGE3A_HANDLERS["S509"]!(project, opts),
+  S597: (project, opts) => STAGE3A_HANDLERS["S510"]!(project, opts),
+  S598: (project, opts) => STAGE3A_HANDLERS["S511"]!(project, opts),
+  S599: (project, opts) => STAGE3A_HANDLERS["S512"]!(project, opts),
+  S600: (project, opts) => STAGE3A_HANDLERS["S513"]!(project, opts),
+  S601: (project, opts) => STAGE3A_HANDLERS["S514"]!(project, opts),
+  S602: (project, opts) => STAGE3A_HANDLERS["S515"]!(project, opts),
+  S603: (project, opts) => STAGE3A_HANDLERS["S516"]!(project, opts),
+  S604: (project, opts) => STAGE3A_HANDLERS["S517"]!(project, opts),
+  S605: (project, opts) => STAGE3A_HANDLERS["S518"]!(project, opts),
+  S606: (project, opts) => STAGE3A_HANDLERS["S519"]!(project, opts),
+  S607: (project, opts) => STAGE3A_HANDLERS["S520"]!(project, opts),
+  S608: (project, opts) => STAGE3A_HANDLERS["S521"]!(project, opts),
+  S609: (project, opts) => STAGE3A_HANDLERS["S522"]!(project, opts),
+  S610: (project, opts) => STAGE3A_HANDLERS["S523"]!(project, opts),
+  S611: (project, opts) => STAGE3A_HANDLERS["S524"]!(project, opts),
+  S612: (project, opts) => STAGE3A_HANDLERS["S525"]!(project, opts),
+  S613: (project, opts) => STAGE3B_HANDLERS["S526"]!(project, opts),
+  S614: (project, opts) => STAGE3B_HANDLERS["S527"]!(project, opts),
+  S615: (project, opts) => STAGE3B_HANDLERS["S528"]!(project, opts),
+  S616: (project, opts) => STAGE3B_HANDLERS["S529"]!(project, opts),
+  S617: (project, opts) => STAGE3B_HANDLERS["S530"]!(project, opts),
+  S618: (project, opts) => STAGE3B_HANDLERS["S531"]!(project, opts),
+  S619: (project, opts) => STAGE3B_HANDLERS["S532"]!(project, opts),
+  S620: (project, opts) => STAGE3B_HANDLERS["S533"]!(project, opts),
+  S621: (project, opts) => STAGE3B_HANDLERS["S534"]!(project, opts),
+  S622: (project, opts) => STAGE3B_HANDLERS["S535"]!(project, opts),
+  S623: (project, opts) => STAGE3B_HANDLERS["S536"]!(project, opts),
+  S624: (project, opts) => STAGE3B_HANDLERS["S537"]!(project, opts),
+  S625: (project, opts) => STAGE3B_HANDLERS["S538"]!(project, opts),
+};
+
+export const STAGE2_ALL_HANDLERS: Record<string, Handler> = { ...STAGE2A_HANDLERS, ...STAGE2B_HANDLERS, ...STAGE2C_HANDLERS, ...STAGE3A_HANDLERS, ...STAGE3B_HANDLERS, ...STAGE3C_HANDLERS, ...STAGE3E_HANDLERS };
 export const STAGE2_HANDLERS = STAGE2_ALL_HANDLERS;
 
 export function hasStage2(id: string): boolean {

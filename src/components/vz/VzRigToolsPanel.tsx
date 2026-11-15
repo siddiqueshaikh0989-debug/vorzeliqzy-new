@@ -1,17 +1,17 @@
 /**
  * VZ Animation rig tools inside the studio: batch 1 stage 1 (S001–S025) and
- * batch 2 stages 1–10 (S251–S500) and batch 3 stage 1 (S501–S550).
+ * batch 2 stages 1–10 (S251–S500) and all batch-3 stages (S501–S750).
  *
  * Runs a tool against the open project's selected character rig and shows the
  * measured result before anything is saved. "Apply & save" writes the real
  * mutation to the project, so reopening the project keeps it.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Loader2, Play, RotateCcw } from "lucide-react";
 import { STAGE1_FEATURES } from "@/lib/vz-stage1/catalog";
 import { runStage1, type Stage1Result } from "@/lib/vz-stage1/run";
 import { STAGE2_ALL_FEATURES } from "@/lib/vz-stage2/catalog";
-import { STAGE3B_FEATURES, STAGE3C_FEATURES, STAGE3_FEATURES } from "@/lib/vz-stage3/catalog";
+import { STAGE3B_FEATURES, STAGE3C_FEATURES, STAGE3D_FEATURES, STAGE3E_FEATURES, STAGE3_FEATURES } from "@/lib/vz-stage3/catalog";
 import { runStage3 } from "@/lib/vz-stage3/run";
 import { runStage2 } from "@/lib/vz-stage2/run";
 import { PROJECT_UPDATED_EVENT, readProject, writeProject } from "@/lib/vz-batch4/context";
@@ -27,12 +27,21 @@ interface ToolFeature {
   note?: string | undefined;
 }
 
-const STAGES: Array<{ id: 1 | 2 | 3 | 4 | 5; label: string; range: string; features: ToolFeature[] }> = [
+const sliceRange = (features: ToolFeature[], from: number, to: number) => features.filter((feature) => { const n = Number(feature.id.slice(1)); return n >= from && n <= to; });
+
+const STAGES: Array<{ id: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12; label: string; range: string; features: ToolFeature[] }> = [
   { id: 1, label: "Stage 1", range: "S001–S025", features: STAGE1_FEATURES },
   { id: 2, label: "Stage 2", range: "S251–S500", features: STAGE2_ALL_FEATURES },
   { id: 3, label: "Stage 3", range: "S501–S525", features: STAGE3_FEATURES },
   { id: 4, label: "Stage 4", range: "S526–S550", features: STAGE3B_FEATURES },
   { id: 5, label: "Stage 5", range: "S551–S575", features: STAGE3C_FEATURES },
+  { id: 6, label: "Stage 6", range: "S576–S600", features: sliceRange(STAGE3D_FEATURES, 576, 600) },
+  { id: 7, label: "Stage 7", range: "S601–S625", features: sliceRange(STAGE3D_FEATURES, 601, 625) },
+  { id: 8, label: "Stage 8", range: "S626–S650", features: sliceRange(STAGE3E_FEATURES, 626, 650) },
+  { id: 9, label: "Stage 9", range: "S651–S675", features: sliceRange(STAGE3E_FEATURES, 651, 675) },
+  { id: 10, label: "Stage 10", range: "S676–S700", features: sliceRange(STAGE3E_FEATURES, 676, 700) },
+  { id: 11, label: "Stage 11", range: "S701–S725", features: sliceRange(STAGE3E_FEATURES, 701, 725) },
+  { id: 12, label: "Stage 12", range: "S726–S750", features: sliceRange(STAGE3E_FEATURES, 726, 750) },
 ];
 
 const STATUS_STYLE = {
@@ -48,7 +57,9 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
   const [activeId, setActiveId] = useState(projectId ?? "");
   const [project, setProject] = useState<AnimProject | null>(null);
   const [characterId, setCharacterId] = useState("");
-  const [stage, setStage] = useState<1 | 2 | 3 | 4 | 5>(1);
+  const [stage, setStage] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12>(1);
+  const activeStageRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => { activeStageRef.current?.scrollIntoView({ inline: "nearest", block: "nearest" }); }, [stage]);
   const [selected, setSelected] = useState<ToolFeature>(STAGE1_FEATURES[0]!);
   const [text, setText] = useState("");
   const [preview, setPreview] = useState<Stage1Result | null>(null);
@@ -139,15 +150,16 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
       <header className="shrink-0 border-b border-white/10 px-4 py-3">
         <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-fuchsia-300/70">VZ Animation · {activeStage.label} · {activeStage.range}</p>
         <h1 className="text-lg font-semibold">Character rig tools</h1>
-        <div className="mt-2 flex gap-1.5">
+        <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1">
           {STAGES.map((entry) => (
             <button
               key={entry.id}
+              ref={stage === entry.id ? activeStageRef : undefined}
               type="button"
               onClick={() => { setStage(entry.id); setSelected(entry.features[0]!); setPreview(null); setSaved(null); setText(""); }}
-              className={`rounded-lg border px-2 py-1 text-[11px] ${stage === entry.id ? "border-fuchsia-400/60 bg-fuchsia-500/20 text-white" : "border-white/10 text-white/50 hover:text-white/80"}`}
+              className={`shrink-0 whitespace-nowrap rounded-lg border px-1.5 py-1 text-[10px] ${stage === entry.id ? "border-fuchsia-400/60 bg-fuchsia-500/20 text-white" : "border-white/10 text-white/50 hover:text-white/80"}`}
             >
-              {entry.label} · {entry.range}
+              {entry.id} · {entry.range}
             </button>
           ))}
         </div>

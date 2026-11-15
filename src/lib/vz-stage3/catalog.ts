@@ -47,11 +47,15 @@ export const STAGE3_BY_ID = new Map(STAGE3_FEATURES.map((feature) => [feature.id
 
 export { STAGE3B_FEATURES, STAGE3B_BY_ID } from "./catalog-2";
 export { STAGE3C_FEATURES, STAGE3C_BY_ID } from "./catalog-3";
+export { STAGE3D_FEATURES, STAGE3D_BY_ID } from "./catalog-4";
+export { STAGE3E_FEATURES, STAGE3E_BY_ID } from "./catalog-5";
 
 import { STAGE3B_FEATURES as STAGE3B } from "./catalog-2";
 import { STAGE3C_FEATURES as STAGE3C } from "./catalog-3";
+import { STAGE3D_FEATURES as STAGE3D } from "./catalog-4";
+import { STAGE3E_FEATURES as STAGE3E } from "./catalog-5";
 
-/** Batch-3 stages implemented so far (S501–S575). */
-export const STAGE3_ALL_FEATURES: Stage3Feature[] = [...STAGE3_FEATURES, ...STAGE3B, ...STAGE3C];
+/** All batch-3 stages implemented (S501–S750). */
+export const STAGE3_ALL_FEATURES: Stage3Feature[] = [...STAGE3_FEATURES, ...STAGE3B, ...STAGE3C, ...STAGE3D, ...STAGE3E];
 
 export const STAGE3_ALL_BY_ID = new Map(STAGE3_ALL_FEATURES.map((feature) => [feature.id, feature]));
