@@ -136,6 +136,13 @@ check("naming rows refuse honestly", namingRows.every((row) => !row.ok && row.me
 const blockedRows = rows.filter((row) => row.status === "blocked");
 check("blocked rows refuse honestly", blockedRows.every((row) => !row.ok && row.message.includes("blocked")), blockedRows.find((row) => row.ok)?.id ?? "ok");
 
+const partialRows = rows.filter((row) => row.status === "partial");
+check(
+  "every partial id answers through a dispatcher",
+  partialRows.every((row) => !/No engine wired|No handler answers/i.test(row.message)),
+  partialRows.filter((row) => /No engine wired|No handler answers/i.test(row.message)).slice(0, 8).map((row) => row.id).join(","),
+);
+
 const doneRows = rows.filter((row) => row.status === "done");
 check("every done id returns ok", doneRows.every((row) => row.ok), doneRows.filter((row) => !row.ok).slice(0, 8).map((row) => `${row.id}: ${row.message}`).join(" | "));
 

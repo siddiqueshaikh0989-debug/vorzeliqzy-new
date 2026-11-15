@@ -1,0 +1,143 @@
+/**
+ * Full-catalogue health audit for S001–S1700.
+ *
+ *   npx --yes esbuild@0.28.2 scripts/vz-audit.ts --bundle \
+ *     --platform=node --format=esm --outfile=/tmp/vzaudit.mjs && node /tmp/vzaudit.mjs
+ *
+ * Runs every id through its real dispatcher twice: once against a rich project
+ * (character, rig, scene, shot, cues, assets, audio) and once against an empty
+ * project. It records ok/refusal/crash per id and writes
+ * artifacts/vz-audit-1700.json. It never changes a status: "done" only claims
+ * the dispatcher answered on real data.
+ */
+const memory = new Map<string, string>();
+const win = {
+  localStorage: {
+    getItem: (k: string) => memory.get(k) ?? null,
+    setItem: (k: string, v: string) => void memory.set(k, v),
+    removeItem: (k: string) => void memory.delete(k),
+    key: (i: number) => [...memory.keys()][i] ?? null,
+    get length() {
+      return memory.size;
+    },
+  },
+  addEventListener: () => {},
+  removeEventListener: () => {},
+  dispatchEvent: () => true,
+};
+(globalThis as unknown as { window: unknown }).window = win;
+(globalThis as unknown as { localStorage: unknown }).localStorage = win.localStorage;
+
+const { ALL_FEATURES, ALL_CATEGORIES, allStatusCounts, runAnyFeature } = await import("../src/lib/vz-all");
+const { defaultScene, defaultShot, defaultRigState } = await import("../src/lib/animation-studio/types");
+const { saveAnimProject } = await import("../src/lib/animation-studio/store");
+
+const scene = defaultScene("Audit");
+scene.shots = [defaultShot("Shot 1", 2), defaultShot("Shot 2", 3)];
+scene.shots[0]!.characterIds = ["char_1"];
+scene.shots[0]!.environment = "asset_sky";
+const rich = {
+  meta: { id: "proj_audit_rich", name: "Audit Rich", createdAt: 1, updatedAt: 2, fps: 24, aspect: "16:9", favorite: false, archived: false, thumbnail: null },
+  scenes: [scene],
+  characters: [{ id: "char_1", name: "Ren", views: { front: "data:image/png;base64,AAA" }, heightUnits: 170, measurements: [], palette: ["#ff0000", "#00ff00"], tags: [], notes: "", thumbnail: null, rig: defaultRigState() }],
+  poses: [], templates: [],
+  assets: [
+    { id: "asset_sky", kind: "background", name: "sky.png", data: "data:image/png;base64,iVBORw0KGgo=", tags: [], createdAt: 1 },
+    { id: "asset_wav", kind: "audio", name: "tone.wav", data: "data:audio/wav;base64,AAAA", tags: [], createdAt: 2 },
+  ],
+  audioCues: [{ id: "cue_1", kind: "dialogue", name: "Line", start: 0, duration: 2, assetId: "asset_wav", characterId: "char_1", transcript: "Hello", mouthTrack: [], volume: 1 }],
+  script: "Ren looks up at the roof.",
+  jobs: { storyboards: [], turnarounds: [], palettes: [], vectorizer: [], lipsync: [] },
+  aiConfigured: false,
+  productionNotes: [],
+  renderQueue: [],
+} as unknown as Parameters<typeof runAnyFeature>[1];
+
+const empty = {
+  meta: { id: "proj_audit_empty", name: "Audit Empty", createdAt: 1, updatedAt: 2, fps: 24, aspect: "16:9", favorite: false, archived: false, thumbnail: null },
+  scenes: [],
+  characters: [],
+  poses: [], templates: [], assets: [], audioCues: [], script: "",
+  jobs: { storyboards: [], turnarounds: [], palettes: [], vectorizer: [], lipsync: [] },
+  aiConfigured: false,
+  productionNotes: [],
+  renderQueue: [],
+} as unknown as Parameters<typeof runAnyFeature>[1];
+
+saveAnimProject(rich as never);
+
+type Row = {
+  id: string;
+  status: string;
+  category: string;
+  okRich: boolean;
+  okEmpty: boolean;
+  rich: string;
+  empty: string;
+  crash: boolean;
+  kind: "works" | "refuses" | "crashes" | "naming";
+};
+
+const rows: Row[] = [];
+for (const feature of ALL_FEATURES) {
+  const a = await runAnyFeature(feature.id, rich);
+  const b = await runAnyFeature(feature.id, empty);
+  // A refusal that names a missing prerequisite is not a defect: the tool
+  // validates and tells the user what to create first.
+  const prerequisite = /could not run/i.test(a.message) && /run “|has no |Need |first\.|yet\./i.test(a.message);
+  const crashed = a.message.includes(" threw: ") || (/could not run/i.test(a.message) && !prerequisite);
+  const naming = feature.status === "naming";
+  rows.push({
+    id: feature.id,
+    status: feature.status,
+    category: feature.category,
+    okRich: a.ok,
+    okEmpty: b.ok,
+    rich: a.message,
+    empty: b.message,
+    crash: crashed,
+    kind: naming ? "naming" : a.ok ? "works" : "refuses",
+  });
+}
+
+const totals = allStatusCounts(ALL_FEATURES);
+const works = rows.filter((row) => row.kind === "works").length;
+const naming = rows.filter((row) => row.kind === "naming").length;
+const refuses = rows.filter((row) => row.kind === "refuses").length;
+const brokenDone = rows.filter((row) => row.status === "done" && (!row.okRich && !/run “|has no |Need |first\.|yet\./i.test(row.rich) || / threw: /.test(row.rich)));
+const needsSetup = rows.filter((row) => row.status === "done" && !row.okRich && /run “|has no |Need |first\.|yet\./i.test(row.rich));
+const emptyProjectFailures = rows.filter((row) => row.status === "done" && !row.okEmpty && !/needs an open project/i.test(row.empty));
+
+console.log(`features: ${rows.length}`);
+console.log(`works through a real dispatcher: ${works}`);
+console.log(`naming-only: ${naming}`);
+console.log(`refuses / needs setup: ${refuses}`);
+console.log(`status totals: ${Object.entries(totals).map(([key, value]) => `${key} ${value}`).join(" · ")}`);
+console.log(`done features that ask for a prerequisite: ${needsSetup.length}`);
+console.log(`done features failing on the rich fixture: ${brokenDone.length}`);
+for (const row of brokenDone.slice(0, 20)) console.log(`  ✗ ${row.id} ${row.status}: ${row.rich.slice(0, 160)}`);
+console.log(`done features failing on the empty project: ${emptyProjectFailures.length}`);
+for (const row of emptyProjectFailures.slice(0, 12)) console.log(`  ~ ${row.id}: ${row.empty.slice(0, 140)}`);
+
+const byCategory = ALL_CATEGORIES.map((entry) => {
+  const categoryRows = rows.filter((row) => row.category === entry.id);
+  return {
+    id: entry.id,
+    label: entry.label,
+    range: entry.range,
+    rows: categoryRows.length,
+    works: categoryRows.filter((row) => row.kind === "works").length,
+    naming: categoryRows.filter((row) => row.kind === "naming").length,
+    refuses: categoryRows.filter((row) => row.kind === "refuses").length,
+    emptyOk: categoryRows.filter((row) => row.okEmpty).length,
+  };
+});
+
+const { mkdirSync, writeFileSync } = await import("node:fs");
+mkdirSync("artifacts", { recursive: true });
+writeFileSync(
+  "artifacts/vz-audit-1700.json",
+  JSON.stringify({ generatedAt: new Date().toISOString(), totals, works, naming, refuses, brokenDone: brokenDone.map((row) => row.id), categories: byCategory, rows }, null, 2),
+);
+console.log("\nreport: artifacts/vz-audit-1700.json");
+if (brokenDone.length) process.exitCode = 1;

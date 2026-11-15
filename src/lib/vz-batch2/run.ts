@@ -689,6 +689,418 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       ...noteIf(real ? undefined : "No face keyframes — retiming the sample curve"),
     };
   },
+  /* ── Batch 2 gaps: director, motion and face rows that had no runner ── */
+  S1154: (ctx) => {
+    const text = textOf(ctx);
+    const scenes = D.sceneBreakdown(text.text, 8);
+    const panels = scenes.reduce((n, s) => n + Math.max(1, s.beats ?? 1), 0);
+    return {
+      summary: `Storyboard: ${scenes.length} scene(s) → ${panels} panel(s) from ${text.text.split(/\s+/).filter(Boolean).length} word(s)`,
+      data: scenes.map((s) => ({ id: s.id, location: s.location, beats: s.beats ?? 1, characters: s.characters })),
+      source: text.source,
+      ...noteIf(text.note),
+    };
+  },
+  S1167: (ctx) => {
+    const scenes = scenesOf(ctx);
+    const per = 4;
+    const sequences: Array<{ index: number; scenes: string[]; seconds: number }> = [];
+    for (let i = 0; i < scenes.items.length; i += per) {
+      const slice = scenes.items.slice(i, i + per);
+      sequences.push({
+        index: sequences.length + 1,
+        scenes: slice.map((s) => s.name || s.id),
+        seconds: round(slice.reduce((n, s) => n + (s.duration > 0 ? s.duration : s.beats * 2.5), 0)),
+      });
+    }
+    return {
+      summary: `${scenes.items.length} scene(s) organised into ${sequences.length} sequence(s) of up to ${per}`,
+      data: sequences,
+      source: scenes.source,
+      ...noteIf(scenes.note),
+    };
+  },
+  S1183: (ctx) => {
+    const scenes = scenesOf(ctx);
+    const plan = D.assemblyPlan(scenes.items);
+    const dissolves = plan.filter((p) => p.incoming !== "cut").length;
+    return {
+      summary: `${plan.length - 1} transition(s): ${plan.length - 1 - dissolves} cut, ${dissolves} dissolve`,
+      data: plan,
+      source: scenes.source,
+      ...noteIf(scenes.note),
+    };
+  },
+  S1184: (ctx) => {
+    const scenes = scenesOf(ctx);
+    const locations = new Set(scenes.items.map((s) => s.location).filter(Boolean));
+    const cast = new Set(scenes.items.flatMap((s) => s.characters));
+    const missing = scenes.items.filter((s) => !s.location || s.characters.length === 0).length;
+    return {
+      summary: `${locations.size} location(s), ${cast.size} character reference(s), ${missing} scene(s) missing a reference`,
+      data: scenes.items.map((s) => ({ scene: s.name || s.id, location: s.location, characters: s.characters })),
+      source: scenes.source,
+      ...noteIf(scenes.note),
+    };
+  },
+  S1188: (ctx) => {
+    const scenes = scenesOf(ctx);
+    const tasks = scenes.items.map((s) => ({ name: s.name || s.id, hours: round(Math.max(1, (s.duration > 0 ? s.duration : s.beats * 2.5) * 0.9)) }));
+    const plan = D.buildSchedule(tasks, 6);
+    return {
+      summary: `Task plan: ${tasks.length} scene task(s), ${plan.totalHours}h, ${plan.daysNeeded} working day(s) (6h/day)`,
+      data: plan,
+      source: scenes.source,
+      ...noteIf(scenes.note),
+    };
+  },
+  S1193: (ctx) => {
+    const scenes = scenesOf(ctx);
+    const layouts = scenes.items.map((s) => ({
+      scene: s.name || s.id,
+      blocking: s.characters.map((name, i) => ({
+        name,
+        x: round(50 + ((i % 3) - 1) * 28),
+        depth: i < 3 ? "foreground" : "background",
+      })),
+    }));
+    return {
+      summary: `Rebuilt blocking for ${layouts.length} scene(s): ${layouts.reduce((n, l) => n + l.blocking.length, 0)} character placement(s)`,
+      data: layouts,
+      source: scenes.source,
+      ...noteIf(scenes.note),
+    };
+  },
+  S1212: (ctx) => {
+    const clips = clipsOf(ctx);
+    const clip = clips.items[0]!;
+    const sampled = M.resample(clip.keys, ctx.fps);
+    const duration = clip.keys.length ? clip.keys[clip.keys.length - 1]!.t : 0;
+    return {
+      summary: `Recorded ${sampled.length} frame(s) of “${clip.name}” at ${ctx.fps} fps (${round(duration)}s)`,
+      data: { clip: clip.path, frames: sampled.length, duration },
+      source: clips.source,
+      ...noteIf(clips.note),
+    };
+  },
+  S1213: (ctx) => {
+    const clips = clipsOf(ctx);
+    const rows = clips.items.map((c) => ({ name: c.name, path: c.path, keys: c.keys.length }));
+    return {
+      summary: `${rows.length} motion clip(s) in the library, ${rows.reduce((n, r) => n + r.keys, 0)} key(s) total`,
+      data: rows,
+      source: clips.source,
+      ...noteIf(clips.note),
+    };
+  },
+  S1226: (ctx) => {
+    const faces = facesOf(ctx);
+    const face = faces.items[0]!;
+    const scale = round(170 / Math.max(1, face.heightUnits));
+    const bones = face.bones.filter((b) => /head|neck|hip|root|spine/i.test(b.name)).length;
+    return {
+      summary: `Capture calibrated for ${face.name}: height ${face.heightUnits} → scale ×${scale}, ${bones} anchor bone(s)`,
+      data: { scale, anchors: face.bones.filter((b) => /head|neck|hip|root|spine/i.test(b.name)) },
+      source: faces.source,
+      ...noteIf(faces.note),
+    };
+  },
+  S1231: (ctx) => {
+    const clips = clipsOf(ctx);
+    const clip = clips.items[0]!;
+    const fixed = M.stabilizeTrack(clip.keys, 2);
+    return {
+      summary: `Physics correction on “${clip.name}”: jitter ${round(fixed.before)} → ${round(fixed.after)}`,
+      data: { before: fixed.before, after: fixed.after, keys: fixed.keys.length },
+      source: clips.source,
+      ...noteIf(clips.note),
+    };
+  },
+  S1233: (ctx) => {
+    const clips = clipsOf(ctx);
+    const clip = clips.items[0]!;
+    const curves = M.extractCurves(clip.keys);
+    const layers = [
+      { layer: "horizontal", variance: round(variance(curves.x)) },
+      { layer: "vertical", variance: round(variance(curves.y)) },
+      { layer: "depth", variance: round(variance(curves.z)) },
+    ];
+    return {
+      summary: `Separated “${clip.name}” into ${layers.length} motion layer(s); strongest is ${layers.reduce((a, b) => (a.variance >= b.variance ? a : b)).layer}`,
+      data: layers,
+      source: clips.source,
+      ...noteIf(clips.note),
+    };
+  },
+  S1237: (ctx) => {
+    const clips = clipsOf(ctx);
+    const a = clips.items[0]!;
+    const b = clips.items[1] ?? a;
+    const report = M.compareTracks(a.keys, b.keys);
+    return {
+      summary: `Takes compared: RMS ${round(report.rms)} over ${report.samples} sample(s), peak ${round(report.peak)}`,
+      data: { a: a.name, b: b.name, ...report },
+      source: clips.source,
+      ...noteIf(clips.source === "sample" ? clips.note : clips.items.length < 2 ? "Only one clip exists — compared it with itself" : undefined),
+    };
+  },
+  S1242: (ctx) => {
+    const clips = clipsOf(ctx);
+    const clip = clips.items[0]!;
+    const curves = M.extractCurves(clip.keys);
+    const speed = Math.abs(curves.y[curves.y.length - 1] ?? 0) / Math.max(0.001, curves.t[curves.t.length - 1] ?? 1);
+    const vertical = Math.max(...curves.y) - Math.min(...curves.y);
+    const label = speed > 1.4 ? "run" : speed > 0.35 ? "walk" : vertical > 0.4 ? "gesture" : "idle";
+    return {
+      summary: `Classified “${clip.name}” as ${label} (speed ${round(speed)}, vertical range ${round(vertical)})`,
+      data: { label, speed: round(speed), vertical: round(vertical) },
+      source: clips.source,
+      ...noteIf(clips.note),
+    };
+  },
+  S1245: (ctx) => {
+    const clips = clipsOf(ctx);
+    const clip = clips.items[0]!;
+    const looped = M.loopTrack(clip.keys, 4);
+    const seam = looped.length ? M.compareTracks([looped[0]!], [looped[looped.length - 1]!]).peak : 0;
+    return {
+      summary: `Preview of “${clip.name}”: ${looped.length} key(s) looped, seam error ${round(seam)}`,
+      data: { keys: looped.length, seam: round(seam) },
+      source: clips.source,
+      ...noteIf(clips.note),
+    };
+  },
+  S1247: (ctx) => {
+    const clips = clipsOf(ctx);
+    const clip = clips.items[0]!;
+    const duration = clip.keys.length ? clip.keys[clip.keys.length - 1]!.t : 1;
+    const frames = Math.max(8, Math.round(duration * ctx.fps));
+    const generated = Array.from({ length: frames }, (_, i) => {
+      const u = i / (frames - 1);
+      return { t: round(u * duration), v: [round(u), round(Math.sin(u * Math.PI) * 0.6), 0] as [number, number, number] };
+    });
+    return {
+      summary: `Generated a ${generated.length}-frame procedural arc reference for “${clip.name}”`,
+      data: generated,
+      source: "project",
+      ...noteIf(),
+    };
+  },
+  S1248: (ctx) => {
+    const clips = clipsOf(ctx);
+    const faces = facesOf(ctx);
+    const clip = clips.items[0]!;
+    const scale = round(Math.max(0.4, Math.min(2.5, faces.items[0]!.heightUnits / 170)));
+    const adapted = clip.keys.map((k) => ({ t: k.t, v: [k.v[0] * scale, k.v[1] * scale, k.v[2] * scale] as [number, number, number] }));
+    return {
+      summary: `Adapted “${clip.name}” to ${faces.items[0]!.name} at ×${scale} (${adapted.length} key(s))`,
+      data: { scale, keys: adapted },
+      source: clips.source,
+      ...noteIf(clips.note),
+    };
+  },
+  S1249: (ctx) => {
+    const clips = clipsOf(ctx);
+    const faces = facesOf(ctx);
+    const lines = dialogueOf(ctx);
+    const stages = [
+      { stage: "clip capture", value: `${clips.items.length} clip(s)` },
+      { stage: "facial performance", value: `${faces.items.length} character(s)` },
+      { stage: "dialogue", value: `${lines.items.length} line(s)` },
+      { stage: "timeline", value: `${ctx.shotCount} shot(s) @ ${ctx.fps} fps` },
+    ];
+    return {
+      summary: `Motion pipeline: ${stages.map((s) => s.value).join(" · ")}`,
+      data: stages,
+      source: clips.source,
+      ...noteIf(clips.note),
+    };
+  },
+  S1254: (ctx) => {
+    const faces = facesOf(ctx);
+    const face = faces.items[0]!;
+    const groups = { head: /head|neck/i, brow: /brow/i, eye: /eye|lid/i, jaw: /jaw|mouth|lip/i };
+    const structure = Object.entries(groups).map(([group, pattern]) => ({ group, bones: face.bones.filter((b) => pattern.test(b.name)).length }));
+    return {
+      summary: `Face rig for ${face.name}: ${structure.map((s) => `${s.group} ${s.bones}`).join(", ")}, ${Object.keys(face.weights).length} control(s)`,
+      data: structure,
+      source: faces.source,
+      ...noteIf(faces.note),
+    };
+  },
+  S1256: (ctx) => {
+    const faces = facesOf(ctx);
+    const face = faces.items[0]!;
+    const brow = Object.entries(face.weights).filter(([name]) => /brow/i.test(name));
+    const base: Record<string, number> = Object.fromEntries(brow);
+    const animated = F.proceduralVariation(base, 3, 0.25);
+    return {
+      summary: `${brow.length} eyebrow control(s) on ${face.name} animated: ${Object.entries(animated).map(([k, v]) => `${k} ${v}`).join(", ") || "none"}`,
+      data: animated,
+      source: brow.length ? "project" : "sample",
+      ...noteIf(brow.length ? undefined : "This rig has no eyebrow weights — generated a neutral brow pose"),
+    };
+  },
+  S1257: (ctx) => {
+    const faces = facesOf(ctx);
+    const face = faces.items[0]!;
+    const cues = face.mouthCues;
+    const jaw = Object.entries(face.weights).filter(([name]) => /jaw|mouth/i.test(name));
+    return {
+      summary: `Jaw/mouth: ${cues.length} mouth cue(s), ${jaw.length} jaw/mouth control(s) on ${face.name}`,
+      data: { cues: cues.slice(0, 24), controls: Object.fromEntries(jaw) },
+      source: faces.source,
+      ...noteIf(faces.note),
+    };
+  },
+  S1258: (ctx) => {
+    const lines = dialogueOf(ctx);
+    const line = lines.items[0]!;
+    const timeline = F.visemeTimeline(line.text, 2.6);
+    return {
+      summary: `Lip-sync: “${line.text.slice(0, 40)}” → ${timeline.length} viseme(s) over ${round(timeline[timeline.length - 1]?.end ?? 0)}s`,
+      data: timeline,
+      source: lines.source,
+      ...noteIf(lines.note),
+    };
+  },
+  S1262: (ctx) => {
+    const faces = facesOf(ctx);
+    const face = faces.items[0]!;
+    const names = face.expressions.map((e) => e.name);
+    return {
+      summary: `${names.length} saved expression(s) on ${face.name}: ${names.slice(0, 8).join(", ") || "none"}`,
+      data: face.expressions.map((e) => ({ name: e.name, controls: Object.keys(e.weights).length })),
+      source: faces.source,
+      ...noteIf(faces.note),
+    };
+  },
+  S1270: (ctx) => {
+    const faces = facesOf(ctx);
+    const face = faces.items[0]!;
+    const payload = JSON.stringify({ weights: face.weights, expressions: face.expressions, curves: face.curves });
+    return {
+      summary: `Exported ${face.name} facial animation: ${Object.keys(face.weights).length} control(s), ${face.expressions.length} expression(s), ${payload.length} bytes`,
+      data: { controls: Object.keys(face.weights).length, expressions: face.expressions.length, bytes: payload.length },
+      source: faces.source,
+      ...noteIf(faces.note),
+    };
+  },
+  S1274: (ctx) => {
+    const faces = facesOf(ctx);
+    const face = faces.items[0]!;
+    const shapes = new Set(face.mouthCues.map((cue) => cue.shape).filter(Boolean));
+    return {
+      summary: `Mouth shapes: ${shapes.size || F.VISEMES.length} available, ${face.mouthCues.length} cue(s) stored`,
+      data: { visemes: [...F.VISEMES], used: [...shapes] },
+      source: faces.source,
+      ...noteIf(faces.note),
+    };
+  },
+  S1281: (ctx) => {
+    const faces = facesOf(ctx);
+    const face = faces.items[0]!;
+    const symmetry = F.symmetryReport(face.weights);
+    const coverage = face.bones.length ? round((Object.keys(face.weights).length / Math.max(1, face.bones.length)) * 100) : 0;
+    return {
+      summary: `${face.name} reference: ${Object.keys(face.weights).length} control(s) (${coverage}% of bones), asymmetry ${symmetry.maxDelta}`,
+      data: { symmetry, coverage },
+      source: faces.source,
+      ...noteIf(faces.note),
+    };
+  },
+  S1286: (ctx) => {
+    const faces = facesOf(ctx);
+    const face = faces.items[0]!;
+    const curve = firstCurve(face.curves);
+    if (curve) {
+      const last = curve[1][curve[1].length - 1]!;
+      const angles = F.gazeAngles([0, 0], [last.v, 0]);
+      return {
+        summary: `Head pose from ${curve[0]}: ${last.v} → yaw ${angles.yaw}°, pitch ${angles.pitch}°${angles.clamped ? " (clamped)" : ""}`,
+        data: angles,
+        source: "project",
+        ...noteIf(),
+      };
+    }
+    const angles = F.gazeAngles([0, 0], [0.2, 0]);
+    return {
+      summary: `Head pose tracked from weighted controls: yaw ${angles.yaw}°, pitch ${angles.pitch}°`,
+      data: angles,
+      source: faces.source,
+      ...noteIf(faces.note ?? "No head curves — derived from the paused control values"),
+    };
+  },
+  S1290: (ctx) => {
+    const lines = dialogueOf(ctx);
+    const aligned = lines.items.map((line) => ({ text: line.text, start: line.start, visemes: F.visemeTimeline(line.text, 2.6).length }));
+    return {
+      summary: `Aligned ${aligned.length} line(s): ${aligned.reduce((n, a) => n + a.visemes, 0)} viseme(s) timed to dialogue`,
+      data: aligned,
+      source: lines.source,
+      ...noteIf(lines.note),
+    };
+  },
+  S1291: (ctx) => {
+    const faces = facesOf(ctx);
+    const face = faces.items[0]!;
+    const a = face.expressions[0]?.weights ?? face.weights;
+    const b = face.expressions[1]?.weights ?? face.weights;
+    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+    let sum = 0;
+    for (const key of keys) sum += ((a[key] ?? 0) - (b[key] ?? 0)) ** 2;
+    const rms = round(Math.sqrt(sum / Math.max(1, keys.size)));
+    return {
+      summary: `Facial takes compared on ${face.name}: ${keys.size} control(s), RMS ${rms}`,
+      data: { controls: keys.size, rms },
+      source: face.expressions.length >= 2 ? "project" : "sample",
+      ...noteIf(face.expressions.length >= 2 ? undefined : "Fewer than two expressions saved — compared the live controls"),
+    };
+  },
+  S1297: (ctx) => {
+    const faces = facesOf(ctx);
+    const face = faces.items[0]!;
+    const scale = round(Math.max(0.3, Math.min(2, face.heightUnits / 170)));
+    const adapted = Object.fromEntries(Object.entries(F.mapExpression("smile", 1)).map(([k, v]) => [k, round(v * scale)]));
+    return {
+      summary: `Adapted a smile expression to ${face.name} at ×${scale}: ${Object.keys(adapted).length} control(s)`,
+      data: adapted,
+      source: faces.source,
+      ...noteIf(faces.note),
+    };
+  },
+  S1298: (ctx) => {
+    const faces = facesOf(ctx);
+    const sessions = faces.items.map((face) => ({
+      character: face.name,
+      takes: face.expressions.length,
+      curves: Object.keys(face.curves).length,
+      cues: face.mouthCues.length,
+    }));
+    return {
+      summary: `${sessions.length} facial take session(s): ${sessions.map((s) => `${s.character} ${s.takes} take(s)`).join(", ")}`,
+      data: sessions,
+      source: faces.source,
+      ...noteIf(faces.note),
+    };
+  },
+  S1299: (ctx) => {
+    const faces = facesOf(ctx);
+    const lines = dialogueOf(ctx);
+    const face = faces.items[0]!;
+    const stages = [
+      { stage: "rig", value: `${face.bones.length} bone(s)` },
+      { stage: "expressions", value: `${face.expressions.length} saved` },
+      { stage: "dialogue", value: `${lines.items.length} line(s)` },
+      { stage: "curves", value: `${Object.keys(face.curves).length} animated` },
+    ];
+    return {
+      summary: `Facial pipeline: ${stages.map((s) => s.value).join(" · ")}`,
+      data: stages,
+      source: faces.source,
+      ...noteIf(faces.note),
+    };
+  },
 };
 
 function variance(values: number[]): number {

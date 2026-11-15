@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-15T12:12:48.360Z",
+  "generatedAt": "2026-11-15T14:54:34.149Z",
   "totals": {
     "done": 799,
     "partial": 248,
@@ -8,7 +8,7 @@
     "planned": 120,
     "naming": 425
   },
-  "ranSuccessfully": 1035,
+  "ranSuccessfully": 1074,
   "categories": [
     {
       "id": "rig",
@@ -184,7 +184,7 @@
         "naming": 0
       },
       "rows": 50,
-      "ranOk": 36
+      "ranOk": 40
     },
     {
       "id": "3d",
@@ -200,7 +200,7 @@
         "naming": 0
       },
       "rows": 50,
-      "ranOk": 13
+      "ranOk": 17
     },
     {
       "id": "uv",
@@ -232,7 +232,7 @@
         "naming": 0
       },
       "rows": 50,
-      "ranOk": 16
+      "ranOk": 22
     },
     {
       "id": "mocap",
@@ -248,7 +248,7 @@
         "naming": 0
       },
       "rows": 50,
-      "ranOk": 17
+      "ranOk": 28
     },
     {
       "id": "face",
@@ -264,7 +264,7 @@
         "naming": 0
       },
       "rows": 50,
-      "ranOk": 17
+      "ranOk": 31
     },
     {
       "id": "comp",
