@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-15T22:55:00.355Z",
+  "generatedAt": "2026-11-15T23:29:53.753Z",
   "totals": {
     "done": 822,
     "partial": 500,
@@ -3517,7 +3517,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone FK: 0.004ms/eval · weights: 0.023ms/pass · 2 chain(s) resolved in 0.012ms.",
+      "rich": "5-bone FK: 0.002ms/eval · weights: 0.013ms/pass · 2 chain(s) resolved in 0.008ms.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3704,7 +3704,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rig suite: FK 0.006ms/eval · weights 0.015ms/pass · 5 bone(s), 2 chain(s).",
+      "rich": "Rig suite: FK 0.005ms/eval · weights 0.016ms/pass · 5 bone(s), 2 chain(s).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -5882,7 +5882,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig: 0.57ms for 200 solves (0.003ms/eval).",
+      "rich": "5-bone rig: 0.51ms for 200 solves (0.003ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6300,7 +6300,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6 bones · FK 0.009ms/eval · IK 0.004ms/eval · 0 constraints.",
+      "rich": "6 bones · FK 0.005ms/eval · IK 0.003ms/eval · 0 constraints.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6839,7 +6839,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6-bone rig: 0.28ms for 200 solves (0.001ms/eval).",
+      "rich": "6-bone rig: 0.47ms for 200 solves (0.002ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -9369,8 +9369,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 10.0 ms.",
-      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.9 ms.",
+      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 10.5 ms.",
+      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 10.7 ms.",
       "crash": false,
       "kind": "works"
     },
@@ -9424,8 +9424,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "HDR balance 0 → 100 shifts mean luma 0.0000 → 0.0000 at rotation 0°.",
-      "empty": "HDR balance 0 → 100 shifts mean luma 0.0000 → 0.0000 at rotation 0°.",
+      "rich": "HDR balance 0 → 100 shifts mean luma 0.1361 → 0.1361 at rotation 0°.",
+      "empty": "HDR balance 0 → 100 shifts mean luma 0.1361 → 0.1361 at rotation 0°.",
       "crash": false,
       "kind": "works"
     },
@@ -9479,8 +9479,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Live shading preview 160×90 px in 7.8 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
-      "empty": "Live shading preview 160×90 px in 8.1 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "rich": "Live shading preview 160×90 px in 7.2 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "empty": "Live shading preview 160×90 px in 7.4 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
       "crash": false,
       "kind": "works"
     },
@@ -9534,8 +9534,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "HDR rotation 0° → 90° moves mean luma 0.0000 → 0.0000 and re-lights 0 pixel(s).",
-      "empty": "HDR rotation 0° → 90° moves mean luma 0.0000 → 0.0000 and re-lights 0 pixel(s).",
+      "rich": "HDR rotation 0° → 90° re-lights 0 of 5184 pixel(s) (mean Δ 0.000).",
+      "empty": "HDR rotation 0° → 90° re-lights 0 of 5184 pixel(s) (mean Δ 0.000).",
       "crash": false,
       "kind": "works"
     },
@@ -9545,8 +9545,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Volumetric smoke density 20 shades 0 of 5184 pixel(s) (mean Δ 0.000).",
-      "empty": "Volumetric smoke density 20 shades 0 of 5184 pixel(s) (mean Δ 0.000).",
+      "rich": "Volumetric smoke density 60 shades 5184 of 5184 pixel(s) (mean Δ 0.221).",
+      "empty": "Volumetric smoke density 60 shades 5184 of 5184 pixel(s) (mean Δ 0.221).",
       "crash": false,
       "kind": "works"
     },
@@ -9556,8 +9556,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Custom graph: added and connected “Toon ramp” (link accepted); 5 node(s) compile; evaluates 0.302 / 0.452. Cycle test correctly rejected: no output node: add a Surface output.",
-      "empty": "Custom graph: added and connected “Toon ramp” (link accepted); 5 node(s) compile; evaluates 0.302 / 0.452. Cycle test correctly rejected: no output node: add a Surface output.",
+      "rich": "Custom graph: added and connected “Toon ramp” (link accepted); 5 node(s) compile; evaluates 0.302 / 0.452. Cycle test correctly rejected: graph has a cycle through Mix A → Output.",
+      "empty": "Custom graph: added and connected “Toon ramp” (link accepted); 5 node(s) compile; evaluates 0.302 / 0.452. Cycle test correctly rejected: graph has a cycle through Mix A → Output.",
       "crash": false,
       "kind": "works"
     },
@@ -13307,7 +13307,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "scene_1794783298536_ewqt7j:28 low",
+      "rich": "scene_1794785391919_ck29r5:28 low",
       "empty": "SC001:52 medium · SC002:47 medium · SC003:35 low",
       "crash": false,
       "kind": "works"
@@ -13340,7 +13340,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Quality scene_1794783298536_ewqt7j 60/100",
+      "rich": "Quality scene_1794785391919_ck29r5 60/100",
       "empty": "Quality SC001 100/100, SC002 100/100, SC003 100/100",
       "crash": false,
       "kind": "works"
@@ -14935,7 +14935,7 @@
       "category": "comp",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Preview 16×9 in 0 ms (64×36 source)",
+      "rich": "Preview 16×9 in 1 ms (64×36 source)",
       "empty": "Preview 16×9 in 1 ms (64×36 source)",
       "crash": false,
       "kind": "works"
@@ -15057,7 +15057,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Cache key 64x36:9216: first pass 0 ms, cached-identity pass 0 ms",
-      "empty": "Cache key 64x36:9216: first pass 1 ms, cached-identity pass 0 ms",
+      "empty": "Cache key 64x36:9216: first pass 2 ms, cached-identity pass 0 ms",
       "crash": false,
       "kind": "works"
     },
@@ -17729,7 +17729,7 @@
       "category": "pipe",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Local project checksum 1172e23b7f5e0a2c5361f795…",
+      "rich": "Local project checksum eabb8b85018244140330efb2…",
       "empty": "Local project checksum 1048c090ad4887337a8dd3d2…",
       "crash": false,
       "kind": "works"

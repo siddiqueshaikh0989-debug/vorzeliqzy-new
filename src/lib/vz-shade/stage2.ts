@@ -265,13 +265,20 @@ const RUNNERS: Record<string, (project: AnimProject) => Shade2Result> = {
     if (!view.tris) return noGeometry();
     const raw = depthEdges(view.depth, view.width, view.height, 0.08);
     const rawCount = raw.reduce((sum, value) => sum + value, 0);
-    const smoothCount = view.ink.data.reduce(
-      (sum, value, i) => (i % 4 === 0 && value > 0 ? sum + 1 : sum),
-      0,
-    );
+    const inkAt = (x: number, y: number) => 1 - (view.ink.data[(y * view.width + x) * 4] ?? 1);
+    let inkCount = 0;
+    let lone = 0;
+    for (let y = 1; y < view.height - 1; y++) {
+      for (let x = 1; x < view.width - 1; x++) {
+        if (inkAt(x, y) <= 0.1) continue;
+        inkCount += 1;
+        const around = inkAt(x + 1, y) + inkAt(x - 1, y) + inkAt(x, y + 1) + inkAt(x, y - 1);
+        if (around === 0) lone += 1;
+      }
+    }
     return {
-      summary: `Ink smoothing radius ${settingsOf(project).inkSmooth} converts ${rawCount} raw depth edge(s) into ${smoothCount} smoothed ink pixel(s), preserving line continuity.`,
-      details: [`raw edges ${rawCount}`, `smoothed ink ${smoothCount}`],
+      summary: `Ink smoothing radius ${settingsOf(project).inkSmooth} turns ${rawCount} raw depth edge(s) into ${inkCount} continuous ink pixel(s); ${lone} isolated speckle(s) remain.`,
+      details: [`raw edges ${rawCount}`, `smoothed ink ${inkCount}`, `speckles ${lone}`],
       apply: (target) => {
         const own = settingsOf(target);
         own.inkSmooth = Math.max(1, Math.round(own.inkSmooth));
@@ -280,8 +287,8 @@ const RUNNERS: Record<string, (project: AnimProject) => Shade2Result> = {
   },
   S834: (project) => {
     const settings = settingsOf(project);
-    const low = renderViewport(project, quick(project, { hdrBalance: 0 }));
-    const high = renderViewport(project, quick(project, { hdrBalance: 100 }));
+    const low = renderViewport(project, quick(project, { hdrBalance: 0, celBands: 0 }));
+    const high = renderViewport(project, quick(project, { hdrBalance: 100, celBands: 0 }));
     return {
       summary: `HDR balance 0 → 100 shifts mean luma ${meanLuma(low.img).toFixed(4)} → ${meanLuma(high.img).toFixed(4)} at rotation ${settings.hdrRotation}°.`,
       details: [`balance ${settings.hdrBalance}%`, `${low.hits} shaded sample(s)`],
@@ -467,27 +474,31 @@ const RUNNERS: Record<string, (project: AnimProject) => Shade2Result> = {
   },
   S844: (project) => {
     const settings = settingsOf(project);
-    const a = renderViewport(project, quick(project, { hdrRotation: 0 }));
-    const b = renderViewport(project, quick(project, { hdrRotation: 90 }));
+    const a = renderViewport(project, quick(project, { hdrRotation: 0, celBands: 0 }));
+    const b = renderViewport(project, quick(project, { hdrRotation: 90, celBands: 0 }));
+    const diff = lumaDiff(a.img, b.img);
     return {
-      summary: `HDR rotation 0° → 90° moves mean luma ${meanLuma(a.img).toFixed(4)} → ${meanLuma(b.img).toFixed(4)} and re-lights ${lumaDiff(a.img, b.img).changed} pixel(s).`,
-      details: [`stored rotation ${settings.hdrRotation}°`],
+      summary: `HDR rotation 0° → 90° re-lights ${diff.changed} of ${a.width * a.height} pixel(s) (mean Δ ${diff.mean.toFixed(3)}).`,
+      details: [
+        `shadow side ${((a.img.data[0] ?? 0) * 255).toFixed(0)} → ${((b.img.data[0] ?? 0) * 255).toFixed(0)}`,
+      ],
       apply: (target) => {
         const own = settingsOf(target);
-        own.hdrRotation = ((own.hdrRotation % 360) + 360) % 360;
+        own.hdrRotation = (own.hdrRotation + 90) % 360;
+        return `HDR environment rotated to ${own.hdrRotation}°`;
       },
     };
   },
   S845: (project) => {
     const settings = settingsOf(project);
-    const clear = renderViewport(project, quick(project, { smokeDensity: 0 }));
+    const clear = renderViewport(project, quick(project, { smokeDensity: 0, celBands: 0 }));
     const smoky = renderViewport(
       project,
-      quick(project, { smokeDensity: Math.max(20, settings.smokeDensity) }),
+      quick(project, { smokeDensity: Math.max(60, settings.smokeDensity), celBands: 0 }),
     );
     const diff = lumaDiff(clear.img, smoky.img);
     return {
-      summary: `Volumetric smoke density ${Math.max(20, settings.smokeDensity)} shades ${diff.changed} of ${clear.width * clear.height} pixel(s) (mean Δ ${diff.mean.toFixed(3)}).`,
+      summary: `Volumetric smoke density ${Math.max(60, settings.smokeDensity)} shades ${diff.changed} of ${clear.width * clear.height} pixel(s) (mean Δ ${diff.mean.toFixed(3)}).`,
       details: ["3D value-noise density advected along the view ray"],
       apply: (target) => {
         const own = settingsOf(target);
@@ -512,12 +523,14 @@ const RUNNERS: Record<string, (project: AnimProject) => Shade2Result> = {
     );
     const invalid = validateGraph({
       nodes: [
-        { id: "a", kind: "mix", name: "Mix", value: 0.5 },
-        { id: "b", kind: "mix", name: "Mix", value: 0.5 },
+        { id: "a", kind: "mix", name: "Mix A", value: 0.5 },
+        { id: "feed", kind: "constant", name: "Facing", value: 0.5 },
+        { id: "out", kind: "output", name: "Output", value: 1 },
       ],
       links: [
-        { from: "a", to: "b" },
-        { from: "b", to: "a" },
+        { from: "feed", to: "a" },
+        { from: "a", to: "a" },
+        { from: "a", to: "out" },
       ],
     });
     return {

@@ -1,7 +1,7 @@
 {
   "stage": "batch4-stage4",
   "range": "S826–S850",
-  "generatedAt": "2026-11-15T23:05:00.738Z",
+  "generatedAt": "2026-11-15T23:29:50.991Z",
   "features": [
     {
       "id": "S826",
@@ -17,7 +17,7 @@
       "professional": "Skin Subsurface Lighting Shader",
       "easy": "Skin Lighting",
       "status": "done",
-      "summary": "Skin subsurface lighting at 40% strength / 30 scatter radius shifts mean luma 0.3814 → 0.3814 over 96×54."
+      "summary": "Skin subsurface lighting at 40% strength / 30 scatter radius shifts mean luma 0.1900 → 0.2088 over 96×54."
     },
     {
       "id": "S828",
@@ -25,7 +25,7 @@
       "professional": "Node-Based Render Compositing Engine",
       "easy": "Composite Editor",
       "status": "done",
-      "summary": "Composite graph applied 3 node(s) to 96×54 pixels, masked 0 pixel(s), output luma 0.0000."
+      "summary": "Composite graph applied 3 node(s) to 96×54 pixels, masked 0 pixel(s), output luma 0.1133."
     },
     {
       "id": "S829",
@@ -33,7 +33,7 @@
       "professional": "Viewport Resolution Control System",
       "easy": "Resolution Lock",
       "status": "done",
-      "summary": "Viewport resolution locked to 160×90 (14400 px) rendered in 14.8 ms."
+      "summary": "Viewport resolution locked to 160×90 (14400 px) rendered in 21.5 ms."
     },
     {
       "id": "S830",
@@ -41,7 +41,7 @@
       "professional": "Camera FOV Adjustment System",
       "easy": "Camera FOV",
       "status": "done",
-      "summary": "Camera FOV 39°: 24° covers 4527 px, 75° covers 4971 px of the same 96×54 preview (62.6 mm equivalent at 75°)."
+      "summary": "Camera FOV 39°: 24° covers 3778 px, 75° covers 1621 px of the same 96×54 preview (62.6 mm equivalent at 75°)."
     },
     {
       "id": "S831",
@@ -49,7 +49,7 @@
       "professional": "Viewport Ray-Tracing Shader Engine",
       "easy": "Ray-Traced View",
       "status": "partial",
-      "summary": "CPU ray trace: 183 hit(s) of 5184 ray(s) over 188 triangle(s) at 1 spp target."
+      "summary": "CPU ray trace: 930 hit(s) of 5184 ray(s) over 188 triangle(s) at 1 spp target."
     },
     {
       "id": "S832",
@@ -57,7 +57,7 @@
       "professional": "Cel-Shading Highlight Control",
       "easy": "Anime Highlights",
       "status": "done",
-      "summary": "Cel highlight #ffe8c8 paints 2672 of 14400 pixel(s) in the lit band (3 bands)."
+      "summary": "Cel highlight #ffe8c8 paints 2541 of 14400 pixel(s) in the lit band (3 bands)."
     },
     {
       "id": "S833",
@@ -65,7 +65,7 @@
       "professional": "Ink Line Smoothing System",
       "easy": "Smooth Ink Lines",
       "status": "done",
-      "summary": "Ink smoothing radius 1 converts 289 raw depth edge(s) into 833 smoothed ink pixel(s), preserving line continuity."
+      "summary": "Ink smoothing radius 1 turns 289 raw depth edge(s) into 833 continuous ink pixel(s); 0 isolated speckle(s) remain."
     },
     {
       "id": "S834",
@@ -73,7 +73,7 @@
       "professional": "HDR Environment Lighting Balance System",
       "easy": "HDR Light Balance",
       "status": "done",
-      "summary": "HDR balance 0 → 100 shifts mean luma 0.3814 → 0.3814 at rotation 0°."
+      "summary": "HDR balance 0 → 100 shifts mean luma 0.3665 → 0.3718 at rotation 0°."
     },
     {
       "id": "S835",
@@ -81,7 +81,7 @@
       "professional": "Volumetric Fog Density Controller",
       "easy": "Fog Control",
       "status": "done",
-      "summary": "Volumetric fog density 8 covers 4693 pixel(s) (mean Δ 0.828); 47% extinction at 4 units."
+      "summary": "Volumetric fog density 8 covers 4659 pixel(s) (mean Δ 0.799); 47% extinction at 4 units."
     },
     {
       "id": "S836",
@@ -97,7 +97,7 @@
       "professional": "Skin Subsurface Scattering Material System",
       "easy": "Skin Scattering",
       "status": "done",
-      "summary": "Skin scattering radius 5 → 55 changes 0 pixel(s) (mean Δ 0.001) at 40% strength."
+      "summary": "Skin scattering radius 5 → 55 changes 189 pixel(s) (mean Δ 0.054) at 40% strength."
     },
     {
       "id": "S838",
@@ -105,7 +105,7 @@
       "professional": "Render Layer Masking System",
       "easy": "Layer Masks",
       "status": "done",
-      "summary": "Layer mask “Cube” holds 409 pixel(s) and multiplies 409 composite pixel(s)."
+      "summary": "Layer mask “Cube” holds 441 pixel(s) and multiplies 441 composite pixel(s)."
     },
     {
       "id": "S839",
@@ -113,7 +113,7 @@
       "professional": "Interactive Viewport Shading Preview",
       "easy": "Shader Preview",
       "status": "done",
-      "summary": "Live shading preview 160×90 px in 11.9 ms, mean luma 0.4041, 188 triangle(s), 4723 shaded sample(s)."
+      "summary": "Live shading preview 160×90 px in 10.3 ms, mean luma 0.2802, 188 triangle(s), 4723 shaded sample(s)."
     },
     {
       "id": "S840",
@@ -129,7 +129,7 @@
       "professional": "Wavefront-Based Rendering Engine",
       "easy": "Wavefront Render",
       "status": "partial",
-      "summary": "Wavefront render: geometry pass 0.1 ms, shading pass 0.6 ms over 3072 primary sample(s)."
+      "summary": "Wavefront render: geometry pass 0.2 ms, shading pass 0.6 ms over 3072 primary sample(s)."
     },
     {
       "id": "S842",
@@ -137,7 +137,7 @@
       "professional": "Cel-Shading Color Band Editor",
       "easy": "Anime Color Bands",
       "status": "done",
-      "summary": "Cel bands 2 → 6 produce 2 vs 3 quantised luma level(s); stored setting is 3 band(s)."
+      "summary": "Cel bands 2 → 6 produce 3 vs 6 quantised luma level(s); stored setting is 3 band(s)."
     },
     {
       "id": "S843",
@@ -145,7 +145,7 @@
       "professional": "Ink Line Texture Overlay System",
       "easy": "Ink Textures",
       "status": "done",
-      "summary": "Ink texture overlay at 40% modulates 71 ink pixel(s) (mean Δ 0.014)."
+      "summary": "Ink texture overlay at 40% modulates 103 ink pixel(s) (mean Δ 0.014)."
     },
     {
       "id": "S844",
@@ -153,7 +153,7 @@
       "professional": "HDR Environment Rotation Controller",
       "easy": "HDR Rotation",
       "status": "done",
-      "summary": "HDR rotation 0° → 90° moves mean luma 0.3814 → 0.3814 and re-lights 0 pixel(s)."
+      "summary": "HDR rotation 0° → 90° re-lights 837 of 5184 pixel(s) (mean Δ 0.010)."
     },
     {
       "id": "S845",
@@ -161,7 +161,7 @@
       "professional": "Volumetric Smoke Shading System",
       "easy": "Smoke Shader",
       "status": "done",
-      "summary": "Volumetric smoke density 20 shades 0 of 5184 pixel(s) (mean Δ 0.005)."
+      "summary": "Volumetric smoke density 60 shades 4693 of 5184 pixel(s) (mean Δ 0.534)."
     },
     {
       "id": "S846",
@@ -169,7 +169,7 @@
       "professional": "Custom Shader Node Graph Engine",
       "easy": "Shader Builder",
       "status": "done",
-      "summary": "Custom graph: added and connected “Toon ramp” (link accepted); 5 node(s) compile; evaluates 0.302 / 0.452. Cycle test correctly rejected: no output node: add a Surface output."
+      "summary": "Custom graph: added and connected “Toon ramp” (link accepted); 5 node(s) compile; evaluates 0.302 / 0.452. Cycle test correctly rejected: graph has a cycle through Mix A → Output."
     },
     {
       "id": "S847",
@@ -177,7 +177,7 @@
       "professional": "Subsurface Skin Color Shader",
       "easy": "Skin Color",
       "status": "done",
-      "summary": "Dermal colour #ffd9c8: centre pixel rgb 220,207,192 for warm vs 218,207,194 for cool skin."
+      "summary": "Dermal colour #ffd9c8: centre pixel rgb 221,207,191 for warm vs 217,208,197 for cool skin."
     },
     {
       "id": "S848",
@@ -193,7 +193,7 @@
       "professional": "Viewport Rendering Performance Benchmark",
       "easy": "Shading Benchmark",
       "status": "done",
-      "summary": "Viewport benchmark: raster 96×72 0.26 ms (3 runs), ray 48×36 28.23 ms (2 runs) over 188 triangle(s)."
+      "summary": "Viewport benchmark: raster 96×72 0.50 ms (3 runs), ray 48×36 29.19 ms (2 runs) over 188 triangle(s)."
     },
     {
       "id": "S850",
@@ -201,7 +201,7 @@
       "professional": "Optical Lens Distortion Processing System",
       "easy": "Lens Effects",
       "status": "done",
-      "summary": "Lens distortion k=0.15 displaces the corner by 8.3 px and rewrites 270 pixel(s); dispersion 1 px separates channels."
+      "summary": "Lens distortion k=0.15 displaces the corner by 8.3 px and rewrites 1144 pixel(s); dispersion 1 px separates channels."
     }
   ],
   "totals": {

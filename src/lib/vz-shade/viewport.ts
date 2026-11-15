@@ -118,6 +118,51 @@ const applyCel = (img: Img, bands: number, highlight: [number, number, number]):
   return out;
 };
 
+/** Environment lighting: gradients the HDR sky over surface normals rebuilt from
+ *  the depth buffer, so rotating the environment visibly re-lights the scene. */
+const applyEnvironment = (
+  img: Img,
+  depth: Float32Array,
+  rotation: number,
+  balance: number,
+): Img => {
+  if (balance <= 0) return img;
+  const out: Img = { w: img.w, h: img.h, data: new Float32Array(img.data) };
+  const k = balance / 100;
+  const rot = (rotation * Math.PI) / 180;
+  const sky: [number, number, number] = [0.52, 0.66, 0.9];
+  const sunCol: [number, number, number] = [1.0, 0.86, 0.62];
+  const d = (x: number, y: number) => {
+    const value = depth[y * img.w + x];
+    return value !== undefined && Number.isFinite(value) ? value : NaN;
+  };
+  for (let y = 0; y < img.h; y++) {
+    for (let x = 0; x < img.w; x++) {
+      const here = d(x, y);
+      if (!Number.isFinite(here)) continue;
+      const left = d(Math.max(0, x - 1), y);
+      const right = d(Math.min(img.w - 1, x + 1), y);
+      const up = d(x, Math.max(0, y - 1));
+      const down = d(x, Math.min(img.h - 1, y + 1));
+      const gx = Number.isFinite(left) && Number.isFinite(right) ? left - right : 0;
+      const gy = Number.isFinite(up) && Number.isFinite(down) ? up - down : 0;
+      const len = Math.hypot(gx, 0.06, gy) || 1;
+      const nx = gx / len;
+      const ny = Math.abs(0.06 / len);
+      const nz = gy / len;
+      const azimuth = Math.atan2(nx, nz) + rot;
+      const glow = Math.pow(Math.max(0, Math.cos(azimuth)), 6);
+      const skyUp = (0.5 + 0.5 * ny) * (0.65 + 0.35 * Math.cos(azimuth));
+      const i = (y * img.w + x) * 4;
+      for (let c = 0; c < 3; c++) {
+        const light = 1 + k * 0.55 * (sunCol[c]! * glow + sky[c]! * skyUp * 0.6);
+        out.data[i + c] = (img.data[i + c] ?? 0) * light;
+      }
+    }
+  }
+  return out;
+};
+
 const applyDistortion = (img: Img, k: number, dispersion: number): Img => {
   if (Math.abs(k) < 1e-6 && Math.abs(dispersion) < 1e-6) return img;
   const out: Img = { w: img.w, h: img.h, data: new Float32Array(img.data.length) };
@@ -177,7 +222,10 @@ const applyVolumetrics = (
           out.data[o + c] = (out.data[o + c] ?? 0) * (1 - t) + fogColor[c]! * t;
       }
       if (smokeDensity > 0) {
-        const density = fbm(x * 0.11, y * 0.09 + d * 0.4, 7) * (smokeDensity / 100);
+        const density = Math.min(
+          0.85,
+          fbm(x * 0.11, y * 0.09 + d * 0.4, 7) * (0.35 + smokeDensity / 60),
+        );
         for (let c = 0; c < 3; c++)
           out.data[o + c] = (out.data[o + c] ?? 0) * (1 - density) + smokeColor[c]! * density;
       }
@@ -198,7 +246,7 @@ const applyInk = (
   const smoothed = smoothMask(base, w, h, settings.inkSmooth);
   const thicker = thickenMask(smoothed, w, h, Math.max(0, scene.render.ink.thickness - 1));
   const inkRgb = hexRgb(scene.render.ink.color);
-  const inkImg = makeImage(w, h, () => [0, 0, 0, 1]);
+  const inkImg = makeImage(w, h, () => [1, 1, 1, 1]);
   const out: Img = { w, h, data: new Float32Array(img.data) };
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -207,9 +255,10 @@ const applyInk = (
       const texture = settings.inkTexture > 0 ? fbm(x * 0.45, y * 0.14, 3) : 0;
       const coverage =
         settings.inkTexture > 0 ? (texture < settings.inkTexture / 100 ? 0.55 : 1) : 1;
-      inkImg.data[index * 4] = inkRgb[0] * value * coverage;
-      inkImg.data[index * 4 + 1] = inkRgb[1] * value * coverage;
-      inkImg.data[index * 4 + 2] = inkRgb[2] * value * coverage;
+      const inkLevel = 1 - value * coverage;
+      inkImg.data[index * 4] = inkLevel;
+      inkImg.data[index * 4 + 1] = inkLevel * (0.4 + inkRgb[1] * 0.6);
+      inkImg.data[index * 4 + 2] = inkLevel * (0.4 + inkRgb[2] * 0.6);
       inkImg.data[index * 4 + 3] = 1;
       if (!value) continue;
       const o = index * 4;
@@ -229,8 +278,18 @@ export function renderViewport(
     settingsOverride ??
     shadeOf(project as unknown as { shade?: Partial<ShadeSettings> | undefined });
   const started = performance.now();
-  const scene = buildShadeScene(project);
+  const renderCopy = project.render
+    ? {
+        ...project.render,
+        hdr: { ...project.render.hdr },
+        lens: { ...project.render.lens },
+        ink: { ...project.render.ink },
+        cel: { ...project.render.cel },
+      }
+    : project.render;
+  const scene = buildShadeScene({ ...project, render: renderCopy } as AnimProject);
   scene.render.lens.focal = fovToFocal(settings.fov);
+  scene.render.hdr.rotation = settings.hdrRotation;
   const aspect = 9 / 16;
   const width = Math.max(48, Math.min(320, Math.round(settings.resolution)));
   const height = Math.max(32, Math.round(width * aspect));
@@ -260,21 +319,18 @@ export function renderViewport(
     }
   }
   let img = images.length > 1 ? average(images) : images[0]!;
-  if (settings.hdrBalance > 0) {
-    const sun = sunDirection(settings.hdrRotation);
-    const balance = settings.hdrBalance / 100;
-    const tint: [number, number, number] = [0.85 + sun.y * 0.15, 0.9, 1.05 - sun.y * 0.1];
-    const lit = { w: img.w, h: img.h, data: new Float32Array(img.data) };
-    for (let i = 0; i < lit.data.length; i += 4) {
-      for (let c = 0; c < 3; c++)
-        lit.data[i + c] = (lit.data[i + c] ?? 0) * (1 - balance * 0.25 + balance * 0.5 * tint[c]!);
-    }
-    img = lit;
-  }
+  img = applyEnvironment(img, depth, settings.hdrRotation, settings.hdrBalance);
   if (settings.skinStrength > 0 && scene.objects.length) {
     const tint = hexRgb(settings.skinColor);
+    const tintLuma = Math.max(0.15, 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2]);
+    const tintN: [number, number, number] = [
+      tint[0] / tintLuma,
+      tint[1] / tintLuma,
+      tint[2] / tintLuma,
+    ];
     const strength =
       Math.min(1, settings.skinStrength / 100) * Math.min(1, settings.scatterRadius / 60);
+    const gain = 1 + 0.55 * strength;
     const skin = { w: img.w, h: img.h, data: new Float32Array(img.data) };
     for (let i = 0; i < skin.data.length; i += 4) {
       const luma =
@@ -282,16 +338,17 @@ export function renderViewport(
         0.7152 * (skin.data[i + 1] ?? 0) +
         0.0722 * (skin.data[i + 2] ?? 0);
       if (luma <= 0.02) continue;
-      for (let c = 0; c < 3; c++)
-        skin.data[i + c] =
-          (skin.data[i + c] ?? 0) * (1 - strength * 0.5) + tint[c]! * luma * strength * 0.5;
+      for (let c = 0; c < 3; c++) {
+        const base = skin.data[i + c] ?? 0;
+        skin.data[i + c] = (base * (1 - strength) + base * tintN[c]! * strength) * gain;
+      }
     }
     img = skin;
   }
   img = applyVolumetrics(img, depth, settings.fogDensity, settings.smokeDensity);
+  if (settings.celBands >= 2) img = applyCel(img, settings.celBands, hexRgb(settings.celHighlight));
   const ink = applyInk(img, depth, settings, scene);
-  img = applyCel(ink.img, settings.celBands, hexRgb(settings.celHighlight));
-  img = applyDistortion(img, settings.distortion / 100, settings.dispersion);
+  img = applyDistortion(ink.img, settings.distortion / 100, settings.dispersion);
   return {
     img,
     depth,
@@ -311,7 +368,16 @@ export function wavefrontRender(project: AnimProject): {
   shaded: Img;
   passes: Array<{ name: string; ms: number }>;
 } {
-  const scene = buildShadeScene(project);
+  const renderCopy = project.render
+    ? {
+        ...project.render,
+        hdr: { ...project.render.hdr },
+        lens: { ...project.render.lens },
+        ink: { ...project.render.ink },
+        cel: { ...project.render.cel },
+      }
+    : project.render;
+  const scene = buildShadeScene({ ...project, render: renderCopy } as AnimProject);
   const width = 64;
   const height = 48;
   const settings = shadeOf(project as unknown as { shade?: Partial<ShadeSettings> | undefined });
