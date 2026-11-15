@@ -26,6 +26,7 @@ import { BLOCK_REASON as BLOCK_REASON5, FEATURE_NOTE, VZ5_FEATURES, vz5Status } 
 import { buildCtx5 } from "../vz-batch5/context";
 import { runVz5 } from "../vz-batch5/run";
 import { CATALOGUE_A } from "./catalog-a";
+import { runVzAnim, vzAnimStatus } from "../vz-anim/run";
 import { STAGE1_FEATURES } from "../vz-stage1/catalog";
 import { runStage1 } from "../vz-stage1/run";
 import { STAGE2_ALL_FEATURES } from "../vz-stage2/catalog";
@@ -60,9 +61,9 @@ export interface AllFeature {
 
 export const ALL_CATEGORIES: AllCategory[] = [
   { id: "rig", label: "Character Rigging & Inverse Kinematics", range: "S001–S065", blurb: "Stage 1: bones, hierarchy, FK/IK chains, skin weights and rig validation on the open character.", verified: true },
-  { id: "anim", label: "Keyframes, Retargeting & Deformation", range: "S066–S130", blurb: "Naming catalogue only so far — stage 4 of this batch implements it.", verified: false },
-  { id: "camera", label: "Cameras, Lighting & Rendering", range: "S131–S195", blurb: "Naming catalogue only so far — stage 6/7 of this batch implement it.", verified: false },
-  { id: "proc", label: "Procedural Animation & Simulation", range: "S196–S250", blurb: "Naming catalogue only so far — stages 8–10 of this batch implement it.", verified: false },
+  { id: "anim", label: "Keyframes, Retargeting & Deformation", range: "S066–S130", blurb: "Keyframe, clip, retarget and deformation maths on the open project's layers and rigs.", verified: true },
+  { id: "camera", label: "Cameras, Lighting & Rendering", range: "S131–S195", blurb: "Camera optics, lighting, shading and render-state maths over the stored settings.", verified: true },
+  { id: "proc", label: "Procedural Animation & Simulation", range: "S196–S250", blurb: "Deterministic CPU solvers for cloth, hair, fluid, particles, crowds and terrain.", verified: true },
   { id: "rig2", label: "Neural Hands-On Rigging & Kinematics", range: "S251–S315", blurb: "Batch 2 stages 1–2: auto-rig, mirroring, constraints, blueprints, pose vault and rig health on the open character.", verified: true },
   { id: "graph", label: "Advanced Graph Editing & Timeline Mastery", range: "S316–S380", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
   { id: "render2", label: "Photonic Rendering & Ray-Traced Cinematics", range: "S381–S445", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
@@ -115,12 +116,15 @@ function build(): AllFeature[] {
       });
       continue;
     }
+    const animStatus = vzAnimStatus(row.id);
     list.push({
       ...row,
       number,
       category: CATEGORY_BY_NUMBER(number),
-      status: "naming",
-      note: "Naming row only: this build has no engine, dispatcher or workspace for this id yet.",
+      status: animStatus ?? "naming",
+      note: animStatus
+        ? "Runs real timeline, camera or simulation maths on the open project; no dedicated panel yet."
+        : "Naming row only: this build has no engine, dispatcher or workspace for this id yet.",
     });
   }
   for (const feature of VZ_FEATURES) {
@@ -224,7 +228,13 @@ export async function runAnyFeature(id: string, project: AnimProject | null, opt
       if (!out) return missing(id);
       return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project", ...(out.apply ? { apply: out.apply } : {}) };
     }
-    if (n <= 1000) return { ok: false, message: `S001–S1000 are naming rows only: ${feature.easy} has no implementation in this build.`, note: feature.note, source: "none" };
+    if (n >= 26 && n <= 250) {
+      if (!project) return needProject(id);
+      const out = runVzAnim(id, project);
+      if (!out) return missing(id);
+      return { ok: out.ok, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project" };
+    }
+    if (n <= 1000) return { ok: false, message: `S801–S1000 are naming rows only: ${feature.easy} has no implementation in this build.`, note: feature.note, source: "none" };
     if (n <= 1150) {
       const out = runFeature(id);
       return { ok: out.ok, message: out.message, source: "engine" };

@@ -79,7 +79,12 @@ check("category ranges end at 1700", bounds(ALL_CATEGORIES[ALL_CATEGORIES.length
 /* ── wiring ──────────────────────────────────────────────────────────── */
 
 const naming = ALL_FEATURES.filter((feature) => feature.status === "naming");
-check("unimplemented S001–S1000 rows are naming-only", naming.length === 425, String(naming.length));
+check("only S801–S1000 remain naming-only", naming.length === 200, String(naming.length));
+check(
+  "every naming row is outside the implemented ranges",
+  naming.every((feature) => feature.number >= 801 && feature.number <= 1000),
+  naming.find((feature) => feature.number < 801)?.id ?? "none",
+);
 
 const implemented = ALL_FEATURES.filter((feature) => feature.status === "done");
 const noDispatcher = implemented.filter((feature) => {
@@ -141,6 +146,16 @@ check(
   "every partial id answers through a dispatcher",
   partialRows.every((row) => !/No engine wired|No handler answers/i.test(row.message)),
   partialRows.filter((row) => /No engine wired|No handler answers/i.test(row.message)).slice(0, 8).map((row) => row.id).join(","),
+);
+
+const animRows = rows.filter((row) => {
+  const n = Number(row.id.slice(1));
+  return n >= 26 && n <= 250;
+});
+check(
+  "S026–S250 answer through the rig/timeline/camera/simulation dispatcher",
+  animRows.length === 225 && animRows.every((row) => row.ok),
+  `${animRows.filter((row) => row.ok).length}/${animRows.length}`,
 );
 
 const doneRows = rows.filter((row) => row.status === "done");

@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-15T14:54:34.149Z",
+  "generatedAt": "2026-11-15T16:14:25.927Z",
   "totals": {
     "done": 799,
-    "partial": 248,
+    "partial": 473,
     "config": 102,
     "blocked": 6,
     "planned": 120,
-    "naming": 425
+    "naming": 200
   },
-  "ranSuccessfully": 1074,
+  "ranSuccessfully": 1299,
   "categories": [
     {
       "id": "rig",
@@ -17,62 +17,62 @@
       "verified": true,
       "counts": {
         "done": 19,
-        "partial": 6,
+        "partial": 46,
         "config": 0,
         "blocked": 0,
         "planned": 0,
-        "naming": 40
+        "naming": 0
       },
       "rows": 65,
-      "ranOk": 25
+      "ranOk": 65
     },
     {
       "id": "anim",
       "label": "Keyframes, Retargeting & Deformation",
       "range": "S066–S130",
-      "verified": false,
+      "verified": true,
       "counts": {
         "done": 0,
-        "partial": 0,
+        "partial": 65,
         "config": 0,
         "blocked": 0,
         "planned": 0,
-        "naming": 65
+        "naming": 0
       },
       "rows": 65,
-      "ranOk": 0
+      "ranOk": 65
     },
     {
       "id": "camera",
       "label": "Cameras, Lighting & Rendering",
       "range": "S131–S195",
-      "verified": false,
+      "verified": true,
       "counts": {
         "done": 0,
-        "partial": 0,
+        "partial": 65,
         "config": 0,
         "blocked": 0,
         "planned": 0,
-        "naming": 65
+        "naming": 0
       },
       "rows": 65,
-      "ranOk": 0
+      "ranOk": 65
     },
     {
       "id": "proc",
       "label": "Procedural Animation & Simulation",
       "range": "S196–S250",
-      "verified": false,
+      "verified": true,
       "counts": {
         "done": 0,
-        "partial": 0,
+        "partial": 55,
         "config": 0,
         "blocked": 0,
         "planned": 0,
-        "naming": 55
+        "naming": 0
       },
       "rows": 55,
-      "ranOk": 0
+      "ranOk": 55
     },
     {
       "id": "rig2",
@@ -396,7 +396,7 @@
     }
   ],
   "failures": [],
-  "notImplemented": 425,
+  "notImplemented": 200,
   "sampleResults": [
     {
       "id": "S001",
