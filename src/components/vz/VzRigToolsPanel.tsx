@@ -17,6 +17,7 @@ import { runStage2 } from "@/lib/vz-stage2/run";
 import { STAGE4A_FEATURES } from "@/lib/vz-stage4/catalog-1";
 import { STAGE4B_FEATURES } from "@/lib/vz-stage4/catalog-2";
 import { runStage4 } from "@/lib/vz-stage4/run";
+import { VzModel3DView } from "./VzModel3DView";
 import { PROJECT_UPDATED_EVENT, readProject, writeProject } from "@/lib/vz-batch4/context";
 import { getAllAnimProjects } from "@/lib/animation-studio/store";
 import type { AnimCharacter, AnimProject } from "@/lib/animation-studio/types";
@@ -187,7 +188,13 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-hidden p-3 lg:grid-cols-[minmax(280px,360px)_1fr]">
+      {stage === 14 && (
+        <div className="shrink-0 px-3 pt-3">
+          <VzModel3DView objects={project?.models3d?.objects ?? []} />
+        </div>
+      )}
+
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-3 lg:overflow-hidden lg:grid-cols-[minmax(280px,360px)_1fr]">
         <div className="min-h-0 overflow-y-auto rounded-xl border border-white/10 bg-white/[0.02]">
           <ul className="divide-y divide-white/5">
             {activeStage.features.map((feature) => (
