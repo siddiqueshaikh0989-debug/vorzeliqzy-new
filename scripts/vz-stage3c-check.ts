@@ -256,8 +256,8 @@ check("locks survive reopening", Object.values(reopened553.characters[0]!.rig.lo
 const { runAnyFeature } = await import("../src/lib/vz-all/index");
 const dispatch = await runAnyFeature("S563", p563, {});
 check("dispatcher runs a stage-3 batch-3 tool", dispatch.ok && dispatch.source === "project", dispatch.message);
-const next = await runAnyFeature("S776", p575, {});
-check("S776 is still naming-only", !next.ok && /naming/i.test(next.message), next.message);
+const next = await runAnyFeature("S801", p575, {});
+check("S801 is still naming-only", !next.ok && /naming/i.test(next.message), next.message);
 
 const empty = freshProject();
 empty.characters = [];

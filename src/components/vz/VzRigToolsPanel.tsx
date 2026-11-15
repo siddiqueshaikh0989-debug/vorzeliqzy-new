@@ -15,6 +15,7 @@ import { STAGE3B_FEATURES, STAGE3C_FEATURES, STAGE3D_FEATURES, STAGE3E_FEATURES,
 import { runStage3 } from "@/lib/vz-stage3/run";
 import { runStage2 } from "@/lib/vz-stage2/run";
 import { STAGE4A_FEATURES } from "@/lib/vz-stage4/catalog-1";
+import { STAGE4B_FEATURES } from "@/lib/vz-stage4/catalog-2";
 import { runStage4 } from "@/lib/vz-stage4/run";
 import { PROJECT_UPDATED_EVENT, readProject, writeProject } from "@/lib/vz-batch4/context";
 import { getAllAnimProjects } from "@/lib/animation-studio/store";
@@ -31,7 +32,7 @@ interface ToolFeature {
 
 const sliceRange = (features: ToolFeature[], from: number, to: number) => features.filter((feature) => { const n = Number(feature.id.slice(1)); return n >= from && n <= to; });
 
-const STAGES: Array<{ id: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13; label: string; range: string; features: ToolFeature[] }> = [
+const STAGES: Array<{ id: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14; label: string; range: string; features: ToolFeature[] }> = [
   { id: 1, label: "Stage 1", range: "S001–S025", features: STAGE1_FEATURES },
   { id: 2, label: "Stage 2", range: "S251–S500", features: STAGE2_ALL_FEATURES },
   { id: 3, label: "Stage 3", range: "S501–S525", features: STAGE3_FEATURES },
@@ -45,6 +46,7 @@ const STAGES: Array<{ id: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13;
   { id: 11, label: "Stage 11", range: "S701–S725", features: sliceRange(STAGE3E_FEATURES, 701, 725) },
   { id: 12, label: "Stage 12", range: "S726–S750", features: sliceRange(STAGE3E_FEATURES, 726, 750) },
   { id: 13, label: "Stage 13", range: "S751–S775", features: STAGE4A_FEATURES },
+  { id: 14, label: "Stage 14", range: "S776–S800", features: STAGE4B_FEATURES },
 ];
 
 const STATUS_STYLE = {
@@ -60,7 +62,7 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
   const [activeId, setActiveId] = useState(projectId ?? "");
   const [project, setProject] = useState<AnimProject | null>(null);
   const [characterId, setCharacterId] = useState("");
-  const [stage, setStage] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13>(1);
+  const [stage, setStage] = useState<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14>(1);
   const activeStageRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => { activeStageRef.current?.scrollIntoView({ inline: "nearest", block: "nearest" }); }, [stage]);
   const [selected, setSelected] = useState<ToolFeature>(STAGE1_FEATURES[0]!);
@@ -106,7 +108,7 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
         ? runStage1(selected.id, working, { text, character: character?.name })
         : stage === 2
           ? runStage2(selected.id, working, { text, character: character?.name })
-          : stage === 13
+          : stage === 13 || stage === 14
             ? runStage4(selected.id, working, { text, character: character?.name })
             : runStage3(selected.id, working, { text, character: character?.name });
       setPreview(result);
@@ -126,7 +128,7 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
       ? runStage1(selected.id, fresh, { text, character: character?.name })
       : stage === 2
         ? runStage2(selected.id, fresh, { text, character: character?.name })
-        : stage === 13
+        : stage === 13 || stage === 14
           ? runStage4(selected.id, fresh, { text, character: character?.name })
           : runStage3(selected.id, fresh, { text, character: character?.name });
     if (!target?.apply) {

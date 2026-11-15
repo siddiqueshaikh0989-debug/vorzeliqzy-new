@@ -253,7 +253,7 @@ check("S763 without a palette reports an error", /could not run/i.test(run(noPal
 check("S767 without an exposure sheet reports an error", /could not run/i.test(run(freshProject(), "S767").summary));
 check("S766 without multiplane layers reports an error", /could not run/i.test(run(freshProject(), "S766").summary));
 check("S769 with one shape reports an error", /could not run/i.test(run(freshProject(), "S769").summary));
-const unknown = runStage4("S799", freshProject(), {});
+const unknown = runStage4("S801", freshProject(), {});
 check("unknown ids return null", unknown === null);
 
 /* ── save + reopen ─────────────────────────────────────────────────── */
@@ -276,8 +276,8 @@ check("registry carries S751", !!row && row.original === "Advanced 2D Character 
 check("registry marks S751 ready", row?.status === "done");
 check("registry category is batch 4", row?.category === "b4");
 const counts = categoryCounts("b4");
-check("batch-4 category has 25 implemented rows", counts.done + counts.partial === 25, JSON.stringify(counts));
-check("remaining batch-4 ids are still naming", counts.naming === 225, String(counts.naming));
+check("batch-4 category has 50 implemented rows", counts.done + counts.partial === 50, JSON.stringify(counts));
+check("remaining batch-4 ids are still naming", counts.naming === 200, String(counts.naming));
 const partialCount = STAGE4A_FEATURES.filter((f) => f.status === "partial").length;
 check("partial rows are the documented ones", partialCount === 6, String(partialCount));
 

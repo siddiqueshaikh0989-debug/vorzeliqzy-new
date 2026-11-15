@@ -32,6 +32,7 @@ import { STAGE2_ALL_FEATURES } from "../vz-stage2/catalog";
 import { STAGE3_ALL_FEATURES } from "../vz-stage3/catalog";
 import { runStage3 } from "../vz-stage3/run";
 import { STAGE4A_FEATURES } from "../vz-stage4/catalog-1";
+import { STAGE4B_FEATURES } from "../vz-stage4/catalog-2";
 import { runStage4 } from "../vz-stage4/run";
 import { runStage2 } from "../vz-stage2/run";
 
@@ -67,7 +68,7 @@ export const ALL_CATEGORIES: AllCategory[] = [
   { id: "render2", label: "Photonic Rendering & Ray-Traced Cinematics", range: "S381–S445", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
   { id: "sim2", label: "Real-Time Simulation & Multi-Agent Swarms", range: "S446–S500", blurb: "Naming catalogue only so far — later stages of batch 2 implement it.", verified: false },
   { id: "b3", label: "Catalogue B · Batch 3", range: "S501–S750", blurb: "Batch 3 complete: rigging (S501–S625) and the timeline/keyframe toolkit (S626–S750).", verified: true },
-  { id: "b4", label: "Catalogue B · Batch 4", range: "S751–S1000", blurb: "Batch 4 stage 1 live: the 2D drawing and animation production tools (S751–S775).", verified: true },
+  { id: "b4", label: "Catalogue B · Batch 4", range: "S751–S1000", blurb: "Batch 4 stages 1–2 live: the 2D drawing tools (S751–S775) and the 3D modeling scene (S776–S800).", verified: true },
   { id: "2d", label: "2D Drawing & Painting", range: "S1001–S1050", blurb: "Raster, vector, colour and brush engines with a real Run per tool.", verified: true },
   { id: "3d", label: "3D Modelling & Sculpting", range: "S1051–S1100", blurb: "Mesh, brush and UV engines; sculpt-only tools are marked planned.", verified: true },
   { id: "uv", label: "UV Mapping & Retopology", range: "S1101–S1150", blurb: "Unwrapping, packing, baking and texel-density maths.", verified: true },
@@ -97,7 +98,7 @@ function build(): AllFeature[] {
   const stage1 = new Map(STAGE1_FEATURES.map((feature) => [feature.id, feature]));
   const stage2 = new Map(STAGE2_ALL_FEATURES.map((feature) => [feature.id, feature]));
   const stage3 = new Map(STAGE3_ALL_FEATURES.map((feature) => [feature.id, feature]));
-  const stage4 = new Map(STAGE4A_FEATURES.map((feature) => [feature.id, feature]));
+  const stage4 = new Map([...STAGE4A_FEATURES, ...STAGE4B_FEATURES].map((feature) => [feature.id, feature]));
   for (const row of CATALOGUE_A) {
     const number = Number(row.id.slice(1));
     const implemented = stage1.get(row.id) ?? stage2.get(row.id) ?? stage3.get(row.id) ?? stage4.get(row.id);
@@ -217,7 +218,7 @@ export async function runAnyFeature(id: string, project: AnimProject | null, opt
       if (!out) return missing(id);
       return { ok: true, message: out.summary, ...(out.note ? { note: out.note } : {}), source: "project", ...(out.apply ? { apply: out.apply } : {}) };
     }
-    if (n >= 751 && n <= 775) {
+    if (n >= 751 && n <= 800) {
       if (!project) return needProject(id);
       const out = runStage4(id, project, opts);
       if (!out) return missing(id);

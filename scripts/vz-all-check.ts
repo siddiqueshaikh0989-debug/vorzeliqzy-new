@@ -79,7 +79,7 @@ check("category ranges end at 1700", bounds(ALL_CATEGORIES[ALL_CATEGORIES.length
 /* ── wiring ──────────────────────────────────────────────────────────── */
 
 const naming = ALL_FEATURES.filter((feature) => feature.status === "naming");
-check("unimplemented S001–S1000 rows are naming-only", naming.length === 450, String(naming.length));
+check("unimplemented S001–S1000 rows are naming-only", naming.length === 425, String(naming.length));
 
 const implemented = ALL_FEATURES.filter((feature) => feature.status === "done");
 const noDispatcher = implemented.filter((feature) => {

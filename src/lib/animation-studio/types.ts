@@ -6,6 +6,7 @@
  * Reuses existing Vorzeliqzy conventions (Tier from entitlements).
  */
 
+import type { Model3DScene } from "./model3d";
 import type { Tier } from "@/lib/entitlements";
 
 /* ═══════════════════════════════════════════════════
@@ -2985,6 +2986,8 @@ export interface AnimProject {
   collab?: CollabState;
   /** Batch 5: stored quality-assurance runs. Optional → legacy = none. */
   qaRuns?: QaRun[];
+  /** Batch 4 stage 2: the project's 3D modelling scene. Optional → legacy = none. */
+  models3d?: Model3DScene;
 }
 
 /** Batch 4 editorial marker (a labelled time on the project timeline). */
