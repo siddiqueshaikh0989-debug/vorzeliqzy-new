@@ -29,6 +29,9 @@ import { STAGE5_FEATURES } from "@/lib/vz-shade/catalog2";
 import { STAGE6_FEATURES } from "@/lib/vz-light/catalog3";
 import { runShade3 } from "@/lib/vz-light/stage3";
 import { VzLightStudio } from "./VzLightStudio";
+import { STAGE7_FEATURES } from "@/lib/vz-vfx/catalog4";
+import { runVfx4 } from "@/lib/vz-vfx/stage4";
+import { VzVfxStudio } from "./VzVfxStudio";
 import { runShade2 } from "@/lib/vz-shade/stage2";
 import { PROJECT_UPDATED_EVENT, readProject, writeProject } from "@/lib/vz-batch4/context";
 import { getAllAnimProjects } from "@/lib/animation-studio/store";
@@ -50,7 +53,7 @@ const sliceRange = (features: ToolFeature[], from: number, to: number) =>
   });
 
 const STAGES: Array<{
-  id: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
+  id: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17;
   label: string;
   range: string;
   features: ToolFeature[];
@@ -86,6 +89,7 @@ const STAGES: Array<{
   { id: 14, label: "Stage 14", range: "S776–S800", features: STAGE4B_FEATURES },
   { id: 15, label: "Stage 15", range: "S826–S850", features: STAGE5_FEATURES },
   { id: 16, label: "Stage 16", range: "S851–S875", features: STAGE6_FEATURES },
+  { id: 17, label: "Stage 17", range: "S876–S900", features: STAGE7_FEATURES },
 ];
 
 const STATUS_STYLE = {
@@ -106,7 +110,7 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
   const [project, setProject] = useState<AnimProject | null>(null);
   const [characterId, setCharacterId] = useState("");
   const [stage, setStage] = useState<
-    1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16
+    1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17
   >(1);
   const activeStageRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -155,6 +159,21 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
     setBusy(true);
     try {
       const working = JSON.parse(JSON.stringify(project)) as AnimProject;
+      if (stage === 17) {
+        const vfx = runVfx4(selected.id, working);
+        if (!vfx) {
+          setPreview({ summary: `${selected.id} has no VFX handler.`, details: [] });
+        } else {
+          setPreview({
+            summary: vfx.summary,
+            details: vfx.details.map((detail) => ({ label: selected.id, value: detail })),
+            apply: vfx.apply,
+          });
+        }
+        setSaved(null);
+        setBusy(false);
+        return;
+      }
       if (stage === 16) {
         const light = runShade3(selected.id, working);
         if (!light) {
@@ -209,6 +228,22 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
     if (!project || !preview) return;
     const fresh = readProject(project.meta.id);
     if (!fresh) return;
+    if (stage === 17) {
+      const vfx = runVfx4(selected.id, fresh);
+      if (!vfx?.apply) {
+        setSaved("This VFX tool only reports on the scene; adjust the workspace controls to save.");
+        return;
+      }
+      setUndo({
+        project: JSON.parse(JSON.stringify(project)) as AnimProject,
+        label: selected.easy,
+      });
+      vfx.apply(fresh);
+      writeProject(fresh);
+      setSaved(`Saved to ${fresh.meta.name} · ${selected.id} ${selected.easy}`);
+      setProject(readProject(fresh.meta.id));
+      return;
+    }
     if (stage === 16) {
       const light = runShade3(selected.id, fresh);
       if (!light?.apply) {
@@ -287,7 +322,9 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
             ? "Viewport shading & shaders"
             : stage === 16
               ? "Advanced rendering & lighting"
-              : "Character rig tools"}
+              : stage === 17
+                ? "VFX, simulation & post-processing"
+                : "Character rig tools"}
         </h1>
         <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1">
           {STAGES.map((entry) => (
@@ -357,6 +394,12 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
       {stage === 16 && (
         <div className="shrink-0 px-3 pt-3">
           <VzLightStudio project={project} onStatus={(text) => setSaved(text)} />
+        </div>
+      )}
+
+      {stage === 17 && (
+        <div className="shrink-0 px-3 pt-3">
+          <VzVfxStudio project={project} onStatus={(text) => setSaved(text)} />
         </div>
       )}
 

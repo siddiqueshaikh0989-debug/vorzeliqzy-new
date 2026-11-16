@@ -32,9 +32,12 @@ const win = {
 (globalThis as unknown as { localStorage: unknown }).localStorage = win.localStorage;
 
 const { VZ_SHADE_FEATURES, runVzShade, vzShadeStatus } = await import("../src/lib/vz-shade/run");
-const { buildShadeScene, raytrace, meanLuma, distinctColors } = await import("../src/lib/vz-shade/render");
-const { boxMesh, uvSphereMesh, newObject, emptyModel3DScene } = await import("../src/lib/animation-studio/model3d");
-const { defaultScene, defaultShot, defaultRenderState, defaultSimState } = await import("../src/lib/animation-studio/types");
+const { buildShadeScene, raytrace, meanLuma, distinctColors } =
+  await import("../src/lib/vz-shade/render");
+const { boxMesh, uvSphereMesh, newObject, emptyModel3DScene } =
+  await import("../src/lib/animation-studio/model3d");
+const { defaultScene, defaultShot, defaultRenderState, defaultSimState } =
+  await import("../src/lib/animation-studio/types");
 const { ALL_FEATURES, ALL_BY_ID } = await import("../src/lib/vz-all");
 
 let passed = 0;
@@ -66,7 +69,17 @@ const makeProject = () => {
   const scene = defaultScene("Shade");
   scene.shots = [defaultShot("Shot 1", 2)];
   return {
-    meta: { id: "proj_shade", name: "Shade Fixture", createdAt: 1, updatedAt: 2, fps: 24, aspect: "16:9", favorite: false, archived: false, thumbnail: null },
+    meta: {
+      id: "proj_shade",
+      name: "Shade Fixture",
+      createdAt: 1,
+      updatedAt: 2,
+      fps: 24,
+      aspect: "16:9",
+      favorite: false,
+      archived: false,
+      thumbnail: null,
+    },
     scenes: [scene],
     characters: [],
     poses: [],
@@ -87,12 +100,22 @@ const project = makeProject();
 const { saveAnimProject } = await import("../src/lib/animation-studio/store");
 saveAnimProject(project as never);
 
-check("shading dispatcher registers 25 ids", VZ_SHADE_FEATURES.length === 25, String(VZ_SHADE_FEATURES.length));
-check("covers S801–S825 exactly", VZ_SHADE_FEATURES.every((id) => {
-  const n = Number(id.slice(1));
-  return n >= 801 && n <= 825;
-}));
-check("every id reports partial status", VZ_SHADE_FEATURES.every((id) => vzShadeStatus(id) === "partial"));
+check(
+  "shading dispatcher registers 25 ids",
+  VZ_SHADE_FEATURES.length === 25,
+  String(VZ_SHADE_FEATURES.length),
+);
+check(
+  "covers S801–S825 exactly",
+  VZ_SHADE_FEATURES.every((id) => {
+    const n = Number(id.slice(1));
+    return n >= 801 && n <= 825;
+  }),
+);
+check(
+  "every id reports partial status",
+  VZ_SHADE_FEATURES.every((id) => vzShadeStatus(id) === "partial"),
+);
 
 const answers = new Map<string, string>();
 for (const id of VZ_SHADE_FEATURES) {
@@ -100,19 +123,41 @@ for (const id of VZ_SHADE_FEATURES) {
   if (out) answers.set(id, out.summary);
 }
 check("every id answers", answers.size === 25, `${answers.size}/25`);
-check("no placeholder text", [...answers.values()].every((message) => !/No handler|No engine wired|TODO/i.test(message)));
-check("answers are distinct", new Set(answers.values()).size === answers.size, `${answers.size - new Set(answers.values()).size} duplicate(s)`);
-check("answers carry measurements", [...answers.values()].filter((message) => /\d/.test(message)).length >= 23);
+check(
+  "no placeholder text",
+  [...answers.values()].every((message) => !/No handler|No engine wired|TODO/i.test(message)),
+);
+check(
+  "answers are distinct",
+  new Set(answers.values()).size === answers.size,
+  `${answers.size - new Set(answers.values()).size} duplicate(s)`,
+);
+check(
+  "answers carry measurements",
+  [...answers.values()].filter((message) => /\d/.test(message)).length >= 23,
+);
 
 /* the renderer must actually render geometry */
 const scene = buildShadeScene(project as never);
-check("scene triangulates both objects", scene.tris.length >= 20 && new Set(scene.tris.map((tri) => tri.object)).size === 2, `${scene.tris.length} tri(s)`);
+check(
+  "scene triangulates both objects",
+  scene.tris.length >= 20 && new Set(scene.tris.map((tri) => tri.object)).size === 2,
+  `${scene.tris.length} tri(s)`,
+);
 const trace = raytrace(scene, 32, 24, 0);
 check("ray tracer hits the geometry", trace.hits > 30, `${trace.hits} hit(s)`);
 const rasterStats = (await import("../src/lib/vz-shade/render")).rasterize(scene, 32, 24);
 check("raster image covers pixels", rasterStats.hit > 50, `${rasterStats.hit} shaded pixel(s)`);
-check("raster separates the two materials", distinctColors(rasterStats.img) >= 2, `${distinctColors(rasterStats.img)} colour(s)`);
-check("image has sane luma", meanLuma(trace.img) > 0.02 && meanLuma(trace.img) < 0.99, meanLuma(trace.img).toFixed(3));
+check(
+  "raster separates the two materials",
+  distinctColors(rasterStats.img) >= 2,
+  `${distinctColors(rasterStats.img)} colour(s)`,
+);
+check(
+  "image has sane luma",
+  meanLuma(trace.img) > 0.02 && meanLuma(trace.img) < 0.99,
+  meanLuma(trace.img).toFixed(3),
+);
 
 /* answers must follow the stored settings */
 const brighter = makeProject();
@@ -153,15 +198,43 @@ check("S801 refuses without geometry", noGeometry.includes("No 3D geometry"), no
 const noHdr = runVzShade("S824", project as never)?.summary ?? "";
 check("S824 refuses without an HDR asset", noHdr.includes("needs an .hdr"), noHdr);
 const withHdr = makeProject();
-withHdr.assets.push({ id: "hdr_1", kind: "background", name: "studio.hdr", data: "data:application/octet-stream;base64," + "A".repeat(2048), tags: [], createdAt: 1 } as never);
+withHdr.assets.push({
+  id: "hdr_1",
+  kind: "background",
+  name: "studio.hdr",
+  data: "data:application/octet-stream;base64," + "A".repeat(2048),
+  tags: [],
+  createdAt: 1,
+} as never);
 const hdrLoaded = runVzShade("S824", withHdr as never)?.summary ?? "";
-check("S824 loads a real HDR asset record", hdrLoaded.includes("studio.hdr") && hdrLoaded.includes("KB"), hdrLoaded);
+check(
+  "S824 loads a real HDR asset record",
+  hdrLoaded.includes("studio.hdr") && hdrLoaded.includes("KB"),
+  hdrLoaded,
+);
 
 /* catalogue wiring */
 const catalogueRows = [...answers.keys()].map((id) => ALL_BY_ID.get(id));
-check("S801–S825 are catalogued as partial", catalogueRows.every((row) => row?.status === "partial"), catalogueRows.filter((row) => row?.status !== "partial").map((row) => row?.id).join(","));
-check("catalogue still has three names for each id", catalogueRows.every((row) => !!row && row.original.length > 3 && row.professional.length > 3 && row.easy.length > 1));
-check("naming rows are only S876–S1000", ALL_FEATURES.filter((feature) => feature.status === "naming").every((feature) => feature.number >= 876));
+check(
+  "S801–S825 are catalogued as partial",
+  catalogueRows.every((row) => row?.status === "partial"),
+  catalogueRows
+    .filter((row) => row?.status !== "partial")
+    .map((row) => row?.id)
+    .join(","),
+);
+check(
+  "catalogue still has three names for each id",
+  catalogueRows.every(
+    (row) => !!row && row.original.length > 3 && row.professional.length > 3 && row.easy.length > 1,
+  ),
+);
+check(
+  "naming rows are only S901–S1000",
+  ALL_FEATURES.filter((feature) => feature.status === "naming").every(
+    (feature) => feature.number >= 901,
+  ),
+);
 
 const report = {
   stage: "batch4-stage3",

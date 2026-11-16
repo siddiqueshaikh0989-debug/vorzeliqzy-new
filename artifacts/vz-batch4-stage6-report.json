@@ -1,0 +1,250 @@
+{
+  "stage": "S876–S900",
+  "generatedAt": "2026-11-16T15:14:14.633Z",
+  "checks": {
+    "passed": 96,
+    "failed": 0,
+    "failures": []
+  },
+  "features": [
+    {
+      "id": "S876",
+      "status": "done",
+      "summary": "Particle system: 120 spawned, 120 live, peak height 0.90 over 24 frames from 1 emitter(s).",
+      "details": [
+        "gravity from emitter, drag 8%",
+        "collisions resolved: 402",
+        "CPU Euler integration with drag, wind and sphere/ground collisions"
+      ]
+    },
+    {
+      "id": "S877",
+      "status": "done",
+      "summary": "Fire plume: 96 particles rise 0.78 units, peak 1536 K, covering 398 preview pixel(s).",
+      "details": [
+        "turbulence 45%, height 2.2",
+        "Particle plume with buoyancy and a cooling blackbody ramp, not a volume fire solver"
+      ]
+    },
+    {
+      "id": "S878",
+      "status": "done",
+      "summary": "Smoke: 36×36 density field, 431 active cells, mass 143.3, peak density 0.35 after 20 steps.",
+      "details": [
+        "buoyancy 40%, wind 20%, dissipation 12%",
+        "Semi-Lagrangian 2D advection: no 3D vorticity confinement"
+      ]
+    },
+    {
+      "id": "S879",
+      "status": "done",
+      "summary": "Fluid: 32² velocity field over 14 steps; pressure solve (12 Jacobi iterations) cuts divergence 23.76 → 21.41 (10%).",
+      "details": [
+        "viscosity 15%, gravity 40",
+        "2D incompressible grid solver: not a 3D SPH/FLIP simulation"
+      ]
+    },
+    {
+      "id": "S880",
+      "status": "done",
+      "summary": "Cloth: 8×8 mass-spring grid, 112 constraints, max stretch 0.1509, still moving over 20 frames.",
+      "details": [
+        "stiffness 70%, damping 12%, wind 25%",
+        "top row 0.80, bottom vertex 0.06",
+        "Verlet integration with constraint relaxation: no bending or self-collision"
+      ]
+    },
+    {
+      "id": "S881",
+      "status": "partial",
+      "summary": "Hair: 24 strands × 6 segments, tip travel 1.02 units under gravity 30% and stiffness 60%.",
+      "details": [
+        "Verlet strand chains with pinned roots and length constraints",
+        "No guide hairs, clumping or collision with the body"
+      ]
+    },
+    {
+      "id": "S882",
+      "status": "partial",
+      "summary": "Fracture: “Cube” split into 8 fragments (48 triangles clustered around 8 seeds).",
+      "details": [
+        "largest fragment 9 triangles",
+        "Voronoi-style triangle clustering: pieces are rigid clusters, not stress-propagated cracks"
+      ]
+    },
+    {
+      "id": "S883",
+      "status": "done",
+      "summary": "Rigid bodies: 6 spheres, 11 collisions over 24 frames, 1 at rest on the floor.",
+      "details": [
+        "gravity 9.8 m/s², restitution 45%",
+        "Sphere bodies only: no boxes, friction or rotational inertia"
+      ]
+    },
+    {
+      "id": "S884",
+      "status": "done",
+      "summary": "Soft body: 5³ lattice, 300 springs, max stretch 0.1196 after 18 frames; 121 vertices deformed.",
+      "details": [
+        "stiffness 45%, pressure 30%",
+        "Position-based lattice: no volume mesh or FEM solve"
+      ]
+    },
+    {
+      "id": "S885",
+      "status": "done",
+      "summary": "Wind at 35% from 45° moves the cloth 3.32 units more than calm air; force vector 0.34, 0.03, 0.34.",
+      "details": [
+        "turbulence 25%, gusts 20%",
+        "Wind feeds the cloth, hair and particle solvers as a force field"
+      ]
+    },
+    {
+      "id": "S886",
+      "status": "done",
+      "summary": "Particle collisions: 1135 contacts at 0% restitution vs 195 at 95%; particle cloud height 0.75 → 3.03.",
+      "details": [
+        "collision radius 0.25, ground 0",
+        "Contacts test ground plane and object bounding spheres"
+      ]
+    },
+    {
+      "id": "S887",
+      "status": "done",
+      "summary": "Debris: 8 pieces launched from the fracture at 40% force, 8 resting after 16 frames (spread 45%).",
+      "details": [
+        "Debris uses the fractured fragment centroids as rigid bodies",
+        "No fragment-fragment collision or tumbling geometry"
+      ]
+    },
+    {
+      "id": "S888",
+      "status": "done",
+      "summary": "Water: 40² height field, RMS 0.010, peak 0.04, range 0.06 after 20 steps.",
+      "details": [
+        "damping 8%, ripple speed 55%",
+        "Explicit 2D wave equation: no pressure-based 3D liquid"
+      ]
+    },
+    {
+      "id": "S889",
+      "status": "done",
+      "summary": "Ocean: 3 Gerstner waves over a 32² grid, amplitude 35%, height range 0.372 at wavelength 6.",
+      "details": [
+        "speed 40%, choppiness 25%, direction 0°",
+        "Gerstner sum sampled per grid vertex: no FFT spectrum or foam"
+      ]
+    },
+    {
+      "id": "S890",
+      "status": "done",
+      "summary": "Cache: stored 24 frame(s) (60 capacity, dropped 0), verified ok, tamper detected yes, rebuilt 24 frame(s).",
+      "details": [
+        "checksum 3423144431",
+        "Frames are real particle positions with FNV checksums stored in AnimProject.vfx.cache"
+      ]
+    },
+    {
+      "id": "S891",
+      "status": "done",
+      "summary": "Colour grade: exposure 0, contrast 10, saturation 0 move mean luma 0.267 → 0.243.",
+      "details": [
+        "temperature 0, lift 0, gamma 0, gain 0",
+        "Lift/gamma/gain applied per channel on the rendered frame"
+      ]
+    },
+    {
+      "id": "S892",
+      "status": "done",
+      "summary": "Bloom: threshold 62%, intensity 35% picks up 117.66 energy and changes 1680 pixel(s).",
+      "details": [
+        "blur radius 4, glare 20%",
+        "Threshold + box blur + additive composite, not a mip-chain bloom"
+      ]
+    },
+    {
+      "id": "S893",
+      "status": "done",
+      "summary": "Motion blur: 4 sub-frame samples over a 180° shutter change 1149 pixel(s) (mean Δ 0.039).",
+      "details": [
+        "Sub-frames are real re-renders with the scene rotated across the shutter",
+        "Object rotation is the motion source; no velocity-buffer motion blur"
+      ]
+    },
+    {
+      "id": "S894",
+      "status": "done",
+      "summary": "Depth of field: focus plane 4.27 world units, aperture 25, 1215 pixel(s) outside the focal range, 614 changed.",
+      "details": [
+        "8 blur samples",
+        "Depth-driven blur from the renderer's own z-buffer"
+      ]
+    },
+    {
+      "id": "S895",
+      "status": "done",
+      "summary": "Chromatic aberration: amount 30% / radial 60% shifts channels up to 1.53 px and changes 47 pixel(s).",
+      "details": [
+        "R/B sampled at different radii around the frame centre"
+      ]
+    },
+    {
+      "id": "S896",
+      "status": "done",
+      "summary": "Vignette: amount 35% / softness 45% darkens corners to 79% and changes 1866 pixel(s).",
+      "details": [
+        "Radial falloff with smoothstep weighting"
+      ]
+    },
+    {
+      "id": "S897",
+      "status": "done",
+      "summary": "Film grain: amount 18% at cell 2 changes 4116 pixel(s) (amplitude 0.063), deterministic for the same seed.",
+      "details": [
+        "coloured grain off",
+        "seed 7"
+      ]
+    },
+    {
+      "id": "S898",
+      "status": "done",
+      "summary": "Layer compositor: 3 of 3 enabled layer(s) blended (all sources present), output mean luma 0.423.",
+      "details": [
+        "layers: Beauty(normal), Effects(screen), Bloom(add)",
+        "Sources are real passes from this frame (beauty, depth, bloom, particles)"
+      ]
+    },
+    {
+      "id": "S899",
+      "status": "done",
+      "summary": "VFX graph: 2 node(s) evaluated (grade 0.27→0.27; bloom energy 1352.99); invalid graph correctly rejected yes: graph has a cycle through Grade → Bloom → Output.",
+      "details": [
+        "graph state: valid",
+        "Node evaluation applies real image operations to connected data"
+      ]
+    },
+    {
+      "id": "S900",
+      "status": "done",
+      "summary": "VFX check: no issues in the current setup; the broken fixture reports 7 (no enabled particle emitter).",
+      "details": [
+        "checked: emitters, cache, post-processing, graph, render"
+      ]
+    }
+  ],
+  "totals": {
+    "ready": 23,
+    "partial": 2
+  },
+  "sim": {
+    "particles": 120,
+    "collisions": 402,
+    "fluidDivergence": [
+      21.91149488580413,
+      19.928721784614027
+    ],
+    "fragments": 8,
+    "waterPeak": 0.05393357872962952,
+    "cacheFrames": 24
+  }
+}

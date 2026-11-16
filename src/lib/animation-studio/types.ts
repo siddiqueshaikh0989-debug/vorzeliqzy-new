@@ -3012,6 +3012,8 @@ export interface AnimProject {
   shade?: Partial<import("../vz-shade/settings").ShadeSettings> | undefined;
   /** Batch 4 stage 5 (S851–S875): advanced lighting, materials and render quality. */
   light?: Partial<import("../vz-light/settings").LightSettings> | undefined;
+  /** Batch 4 stage 6 (S876–S900): VFX simulation, cache and post-processing. */
+  vfx?: Partial<import("../vz-vfx/settings").VfxSettings> | undefined;
 }
 
 /** Batch 4 editorial marker (a labelled time on the project timeline). */
