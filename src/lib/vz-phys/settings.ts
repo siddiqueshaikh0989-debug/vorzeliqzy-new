@@ -63,6 +63,24 @@ export interface PhysSettings {
   weight: { hipBone: string; torsoMass: number; armMass: number };
   interaction: { strength: number; radius: number; pairs: number };
   blend: { physicsWeight: number; stiffness: number };
+  cloth: {
+    stiffness: number;
+    friction: number;
+    tear: number;
+    thickness: number;
+    pins: number;
+  };
+  crowd: {
+    agents: number;
+    speed: number;
+    avoidRadius: number;
+    seek: number;
+    stateMix: number;
+    gridSize: number;
+    obstacleCount: number;
+  };
+  weather: { kind: "rain" | "snow"; count: number; fallSpeed: number; drift: number; wind: number };
+  audio: { assetId: string; band: "low" | "mid" | "high"; gain: number; smoothing: number };
   rope: { segments: number; length: number; stiffness: number; gravity: number; anchor: number };
   spring: { stiffness: number; damping: number; mass: number; travel: number; load: number };
   damage: { threshold: number; mass: number; velocity: number };
@@ -126,6 +144,18 @@ export function defaultPhysSettings(): PhysSettings {
     weight: { hipBone: "", torsoMass: 40, armMass: 8 },
     interaction: { strength: 60, radius: 0.5, pairs: 3 },
     blend: { physicsWeight: 50, stiffness: 60 },
+    cloth: { stiffness: 70, friction: 35, tear: 60, thickness: 0.02, pins: 1 },
+    crowd: {
+      agents: 28,
+      speed: 55,
+      avoidRadius: 0.45,
+      seek: 60,
+      stateMix: 50,
+      gridSize: 20,
+      obstacleCount: 3,
+    },
+    weather: { kind: "rain", count: 240, fallSpeed: 55, drift: 25, wind: 40 },
+    audio: { assetId: "", band: "low", gain: 60, smoothing: 35 },
     rope: { segments: 12, length: 1.6, stiffness: 85, gravity: 9.8, anchor: 1 },
     spring: { stiffness: 120, damping: 8, mass: 6, travel: 0.4, load: 1 },
     damage: { threshold: 55, mass: 4, velocity: 6 },
@@ -172,6 +202,10 @@ export function physOf(project: { physics?: Partial<PhysSettings> | undefined })
     weight: { ...base.weight, ...(stored.weight ?? {}) },
     interaction: { ...base.interaction, ...(stored.interaction ?? {}) },
     blend: { ...base.blend, ...(stored.blend ?? {}) },
+    cloth: { ...base.cloth, ...(stored.cloth ?? {}) },
+    crowd: { ...base.crowd, ...(stored.crowd ?? {}) },
+    weather: { ...base.weather, ...(stored.weather ?? {}) },
+    audio: { ...base.audio, ...(stored.audio ?? {}) },
     rope: { ...base.rope, ...(stored.rope ?? {}) },
     spring: { ...base.spring, ...(stored.spring ?? {}) },
     damage: { ...base.damage, ...(stored.damage ?? {}) },

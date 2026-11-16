@@ -39,6 +39,8 @@ import {
   solveJoint,
 } from "./sim5";
 import { newConstraint, newShape, physOf, type PhysSettings } from "./settings";
+import { CORRECTED_ROWS, CORRECTED_STATUS } from "../vz-sim/catalogue9";
+import { runSimId } from "../vz-sim/stage9";
 
 export interface PhysResult {
   summary: string;
@@ -46,36 +48,14 @@ export interface PhysResult {
   apply?: ((project: AnimProject) => void) | undefined;
 }
 
-export const PHYS5_IDS = Array.from({ length: 25 }, (_, index) => `S${901 + index}`);
+/** Corrected master catalogue: S901–S925 (see vz-sim/catalogue9). */
+export const PHYS5_IDS = CORRECTED_ROWS.filter((row) => row.id >= "S901" && row.id <= "S925").map(
+  (row) => row.id,
+);
 
-/** Documented gaps live here so the catalogue and UI agree on honesty. */
-export const PHYS5_STATUS: Record<string, "done" | "partial"> = {
-  S901: "done",
-  S902: "done",
-  S903: "done",
-  S904: "partial", // 1-DOF hinge only, no 6-DOF/gear/friction joints
-  S905: "partial", // point-mass torque estimate, not articulated-body ID
-  S906: "partial", // nearest-bone skinning, no volumetric muscle
-  S907: "done",
-  S908: "done",
-  S909: "partial", // 2D inverted pendulum, not a full-body stepping solver
-  S910: "done",
-  S911: "partial", // kinematic gait, no contact-driven propulsion
-  S912: "done",
-  S913: "done",
-  S914: "partial", // capsule proxies, no per-limb interaction
-  S915: "done",
-  S916: "done",
-  S917: "done",
-  S918: "done",
-  S919: "partial", // one-way coupling to a 2D speed field
-  S920: "partial", // 2D Laplace/curvature, not a 3D two-phase solve
-  S921: "done",
-  S922: "done",
-  S923: "done",
-  S924: "done",
-  S925: "done",
-};
+export const PHYS5_STATUS: Record<string, "done" | "partial"> = Object.fromEntries(
+  PHYS5_IDS.map((id) => [id, CORRECTED_STATUS[id] === "done" ? "done" : "partial"]),
+);
 
 const settingsOf = (project: AnimProject) =>
   physOf(project as unknown as { physics?: Partial<PhysSettings> | undefined });
@@ -554,7 +534,8 @@ const RUNNERS: Record<string, (project: AnimProject) => PhysResult> = {
 };
 
 export function runPhys5(id: string, project: AnimProject): PhysResult | null {
-  return RUNNERS[id]?.(project) ?? null;
+  // The corrected catalogue owns the 901–925 mapping.
+  return runSimId(id, project) ?? RUNNERS[id]?.(project) ?? null;
 }
 
 /** Re-exported so the panel can add constraints without duplicating helpers. */

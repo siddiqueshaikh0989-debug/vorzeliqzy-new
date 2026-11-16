@@ -48,6 +48,8 @@ import {
   type Fragment,
 } from "./sim";
 import { newEmitter, seededRandom, vfxOf, type Emitter, type VfxSettings } from "./settings";
+import { CORRECTED_ROWS, CORRECTED_STATUS } from "../vz-sim/catalogue9";
+import { runSimId } from "../vz-sim/stage9";
 
 export interface Vfx4Result {
   summary: string;
@@ -774,14 +776,20 @@ const RUNNERS: Record<string, (project: AnimProject) => Vfx4Result> = {
 export const createEmitter = (name: string): Emitter => newEmitter(name);
 export const randomSeed = (seed: number) => seededRandom(seed);
 
-export const VFX4_IDS = Object.keys(RUNNERS).sort();
+/** Corrected master catalogue: S876–S900 (see vz-sim/catalogue9). */
+export const VFX4_IDS = CORRECTED_ROWS.filter((row) => row.id >= "S876" && row.id <= "S900").map(
+  (row) => row.id,
+);
 
-/** S890's cache is real, but S900's inspector gap is documented, not hidden. */
 export const VFX4_STATUS: Record<string, "done" | "partial"> = Object.fromEntries(
-  VFX4_IDS.map((id) => [id, id === "S882" || id === "S881" ? "partial" : "done"]),
+  VFX4_IDS.map((id) => [id, CORRECTED_STATUS[id] === "done" ? "done" : "partial"]),
 );
 
 export function runVfx4(id: string, project: AnimProject): Vfx4Result | null {
+  // The corrected catalogue owns the 876–900 mapping; the old per-id runners
+  // stay available as engine-level fallbacks only.
+  const mapped = runSimId(id, project);
+  if (mapped) return mapped;
   const runner = RUNNERS[id];
   if (!runner) return null;
   try {

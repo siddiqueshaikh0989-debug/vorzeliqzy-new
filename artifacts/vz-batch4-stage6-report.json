@@ -1,240 +1,211 @@
 {
   "stage": "S876–S900",
-  "generatedAt": "2026-11-16T15:14:14.633Z",
+  "generatedAt": "2026-11-16T20:27:27.509Z",
   "checks": {
-    "passed": 96,
+    "passed": 95,
     "failed": 0,
     "failures": []
   },
   "features": [
     {
       "id": "S876",
-      "status": "done",
-      "summary": "Particle system: 120 spawned, 120 live, peak height 0.90 over 24 frames from 1 emitter(s).",
+      "status": "partial",
+      "summary": "Cloth & fur: 8×8 grid (112 constraints) plus 14 fur strands × 6 segments; sag 1.252, max stretch 0.1457, strand tip travel 1.019.",
       "details": [
-        "gravity from emitter, drag 8%",
-        "collisions resolved: 402",
-        "CPU Euler integration with drag, wind and sphere/ground collisions"
+        "CPU Verlet solver — no GPU execution and no fur shading."
       ]
     },
     {
       "id": "S877",
-      "status": "done",
-      "summary": "Fire plume: 96 particles rise 0.78 units, peak 1536 K, covering 398 preview pixel(s).",
+      "status": "partial",
+      "summary": "Fluid & ocean: 2D Eulerian 24² field, divergence 9.78 → 7.44; 3 Gerstner waves over a 32² grid, height range 0.338.",
       "details": [
-        "turbulence 45%, height 2.2",
-        "Particle plume with buoyancy and a cooling blackbody ramp, not a volume fire solver"
+        "The Eulerian grid is 2D; no volumetric third axis."
       ]
     },
     {
       "id": "S878",
-      "status": "done",
-      "summary": "Smoke: 36×36 density field, 431 active cells, mass 143.3, peak density 0.35 after 20 steps.",
+      "status": "partial",
+      "summary": "Smoke & fire: 58.5 smoke mass, peak density 0.17; fire plume peak 1499 K with 0.54 spread.",
       "details": [
-        "buoyancy 40%, wind 20%, dissipation 12%",
-        "Semi-Lagrangian 2D advection: no 3D vorticity confinement"
+        "2D density field + particles; no combustion mesh."
       ]
     },
     {
       "id": "S879",
       "status": "done",
-      "summary": "Fluid: 32² velocity field over 14 steps; pressure solve (12 Jacobi iterations) cuts divergence 23.76 → 21.41 (10%).",
+      "summary": "Crowd navigation: 28 agents over a 400-cell grid (18 blocked), 22/24 A* paths found, density 1.12 agents/u².",
       "details": [
-        "viscosity 15%, gravity 40",
-        "2D incompressible grid solver: not a 3D SPH/FLIP simulation"
+        "States: avoid 17, arrived 1, seek 10",
+        "Obstacle avoidance events: 57"
       ]
     },
     {
       "id": "S880",
       "status": "done",
-      "summary": "Cloth: 8×8 mass-spring grid, 112 constraints, max stretch 0.1509, still moving over 20 frames.",
+      "summary": "Debris & fracture: 7 fragments (48 triangles) launched at 30% force, 7 landed after 16 frames.",
       "details": [
-        "stiffness 70%, damping 12%, wind 25%",
-        "top row 0.80, bottom vertex 0.06",
-        "Verlet integration with constraint relaxation: no bending or self-collision"
+        "Fragments are rigid triangle clusters."
       ]
     },
     {
       "id": "S881",
       "status": "partial",
-      "summary": "Hair: 24 strands × 6 segments, tip travel 1.02 units under gravity 30% and stiffness 60%.",
+      "summary": "No WAV audio asset in this project: add an audio clip in Animation Studio → Assets to drive this node.",
       "details": [
-        "Verlet strand chains with pinned roots and length constraints",
-        "No guide hairs, clumping or collision with the body"
+        "Compressed audio (mp3/m4a) and live microphone input are not supported."
       ]
     },
     {
       "id": "S882",
-      "status": "partial",
-      "summary": "Fracture: “Cube” split into 8 fragments (48 triangles clustered around 8 seeds).",
+      "status": "done",
+      "summary": "Cache bake: 20 frames written from 100 particles, checksum 3423144431, 0 dropped by the capacity limit.",
       "details": [
-        "largest fragment 9 triangles",
-        "Voronoi-style triangle clustering: pieces are rigid clusters, not stress-propagated cracks"
+        "Cache capacity 60 frames"
       ]
     },
     {
       "id": "S883",
       "status": "done",
-      "summary": "Rigid bodies: 6 spheres, 11 collisions over 24 frames, 1 at rest on the floor.",
-      "details": [
-        "gravity 9.8 m/s², restitution 45%",
-        "Sphere bodies only: no boxes, friction or rotational inertia"
-      ]
+      "summary": "No character with a rig in this project: add a character and bones in Rig Tools first.",
+      "details": []
     },
     {
       "id": "S884",
       "status": "done",
-      "summary": "Soft body: 5³ lattice, 300 springs, max stretch 0.1196 after 18 frames; 121 vertices deformed.",
+      "summary": "Weather: 240 rain particles, coverage 82.9%, fall 3.30 u/s, wind drift 0.47.",
       "details": [
-        "stiffness 45%, pressure 30%",
-        "Position-based lattice: no volume mesh or FEM solve"
+        "Wind 40% · drift 25%"
       ]
     },
     {
       "id": "S885",
-      "status": "done",
-      "summary": "Wind at 35% from 45° moves the cloth 3.32 units more than calm air; force vector 0.34, 0.03, 0.34.",
+      "status": "partial",
+      "summary": "Cloth collision mesh: 65 cloth vertices inside expanded object bounds (thickness 0.020), 65 collision pairs across 112 edges.",
       "details": [
-        "turbulence 25%, gusts 20%",
-        "Wind feeds the cloth, hair and particle solvers as a force field"
+        "CPU collision tests against object footprints — no GPU solver."
       ]
     },
     {
       "id": "S886",
       "status": "done",
-      "summary": "Particle collisions: 1135 contacts at 0% restitution vs 195 at 95%; particle cloud height 0.75 → 3.03.",
+      "summary": "Velocity field: 576 cells, mean speed 0.215, peak 0.451; divergence 9.78 → 7.44 after 8 pressure iterations.",
       "details": [
-        "collision radius 0.25, ground 0",
-        "Contacts test ground plane and object bounding spheres"
+        "Real vx/vy arrays returned by the pressure solver."
       ]
     },
     {
       "id": "S887",
       "status": "done",
-      "summary": "Debris: 8 pieces launched from the fracture at 40% force, 8 resting after 16 frames (spread 45%).",
+      "summary": "Combustion emitter: 96 live particles, peak 1499 K, rise 0.54 units over 16 frames.",
       "details": [
-        "Debris uses the fractured fragment centroids as rigid bodies",
-        "No fragment-fragment collision or tumbling geometry"
+        "Heat/cooling particle emitter with buoyancy and turbulence."
       ]
     },
     {
       "id": "S888",
       "status": "done",
-      "summary": "Water: 40² height field, RMS 0.010, peak 0.04, range 0.06 after 20 steps.",
+      "summary": "Pathfinding: A* over 400 cells (18 blocked by 2 obstacles); 22/24 agents reached a path, mean 17.0 cells.",
       "details": [
-        "damping 8%, ripple speed 55%",
-        "Explicit 2D wave equation: no pressure-based 3D liquid"
+        "Navigation grid is derived from object footprints in the scene."
       ]
     },
     {
       "id": "S889",
-      "status": "done",
-      "summary": "Ocean: 3 Gerstner waves over a 32² grid, amplitude 35%, height range 0.372 at wavelength 6.",
+      "status": "partial",
+      "summary": "Seed-cluster fracture: 7 fragments around Voronoi-style seeds (48 triangles), 7 settled.",
       "details": [
-        "speed 40%, choppiness 25%, direction 0°",
-        "Gerstner sum sampled per grid vertex: no FFT spectrum or foam"
+        "Cluster approximation — no exact Voronoi cell clipping."
       ]
     },
     {
       "id": "S890",
-      "status": "done",
-      "summary": "Cache: stored 24 frame(s) (60 capacity, dropped 0), verified ok, tamper detected yes, rebuilt 24 frame(s).",
+      "status": "partial",
+      "summary": "No WAV audio asset in this project: add an audio clip in Animation Studio → Assets to drive this node.",
       "details": [
-        "checksum 3423144431",
-        "Frames are real particle positions with FNV checksums stored in AnimProject.vfx.cache"
+        "Compressed audio (mp3/m4a) and live microphone input are not supported."
       ]
     },
     {
       "id": "S891",
       "status": "done",
-      "summary": "Colour grade: exposure 0, contrast 10, saturation 0 move mean luma 0.267 → 0.243.",
+      "summary": "Cache allocator: capacity 60, 20 frames allocated, 0 dropped, 20 currently resident.",
       "details": [
-        "temperature 0, lift 0, gamma 0, gain 0",
-        "Lift/gamma/gain applied per channel on the rendered frame"
+        "Frames beyond capacity are discarded, oldest first."
       ]
     },
     {
       "id": "S892",
       "status": "done",
-      "summary": "Bloom: threshold 62%, intensity 35% picks up 117.66 energy and changes 1680 pixel(s).",
-      "details": [
-        "blur radius 4, glare 20%",
-        "Threshold + box blur + additive composite, not a mip-chain bloom"
-      ]
+      "summary": "No character with a rig in this project: add a character and bones in Rig Tools first.",
+      "details": []
     },
     {
       "id": "S893",
       "status": "done",
-      "summary": "Motion blur: 4 sub-frame samples over a 180° shutter change 1149 pixel(s) (mean Δ 0.039).",
+      "summary": "Wind field: speed 35%, direction 45°, gusts 20%; sampled force 0.360–0.489 over 1.5 s.",
       "details": [
-        "Sub-frames are real re-renders with the scene rotated across the shutter",
-        "Object rotation is the motion source; no velocity-buffer motion blur"
+        "Directional wind + gust noise applied to cloth and particles."
       ]
     },
     {
       "id": "S894",
       "status": "done",
-      "summary": "Depth of field: focus plane 4.27 world units, aperture 25, 1215 pixel(s) outside the focal range, 614 changed.",
+      "summary": "Cloth pins & tears: 8 pinned vertices, tear threshold 60%, 8 edges beyond the threshold, max stretch 0.1510.",
       "details": [
-        "8 blur samples",
-        "Depth-driven blur from the renderer's own z-buffer"
+        "Pins are the top row; tearing is measured, not remeshed."
       ]
     },
     {
       "id": "S895",
       "status": "done",
-      "summary": "Chromatic aberration: amount 30% / radial 60% shifts channels up to 1.53 px and changes 47 pixel(s).",
+      "summary": "Water mesh: 40² height field, RMS 0.0109, peak 0.0394 after 20 steps.",
       "details": [
-        "R/B sampled at different radii around the frame centre"
+        "Explicit 2D wave equation on a height field."
       ]
     },
     {
       "id": "S896",
-      "status": "done",
-      "summary": "Vignette: amount 35% / softness 45% darkens corners to 79% and changes 1866 pixel(s).",
+      "status": "partial",
+      "summary": "Smoke density: mass 60.2, peak 0.171, 20 simulated frames at 36² resolution.",
       "details": [
-        "Radial falloff with smoothstep weighting"
+        "Density grid is 2D — not volumetric."
       ]
     },
     {
       "id": "S897",
       "status": "done",
-      "summary": "Film grain: amount 18% at cell 2 changes 4116 pixel(s) (amplitude 0.063), deterministic for the same seed.",
+      "summary": "Crowd state machine: seek 16 · avoid 12 across 28 agents.",
       "details": [
-        "coloured grain off",
-        "seed 7"
+        "States derive from steering forces each frame."
       ]
     },
     {
       "id": "S898",
       "status": "done",
-      "summary": "Layer compositor: 3 of 3 enabled layer(s) blended (all sources present), output mean luma 0.423.",
+      "summary": "Destruction core: impact 72.0 J vs 55 J threshold → structure fails; 7 fragments prepared.",
       "details": [
-        "layers: Beauty(normal), Effects(screen), Bloom(add)",
-        "Sources are real passes from this frame (beauty, depth, bloom, particles)"
+        "Fracture pieces are only emitted when the impact exceeds the threshold."
       ]
     },
     {
       "id": "S899",
-      "status": "done",
-      "summary": "VFX graph: 2 node(s) evaluated (grade 0.27→0.27; bloom energy 1352.99); invalid graph correctly rejected yes: graph has a cycle through Grade → Bloom → Output.",
+      "status": "partial",
+      "summary": "No WAV audio asset in this project: add an audio clip in Animation Studio → Assets to drive this node.",
       "details": [
-        "graph state: valid",
-        "Node evaluation applies real image operations to connected data"
+        "Compressed audio (mp3/m4a) and live microphone input are not supported."
       ]
     },
     {
       "id": "S900",
       "status": "done",
-      "summary": "VFX check: no issues in the current setup; the broken fixture reports 7 (no enabled particle emitter).",
-      "details": [
-        "checked: emitters, cache, post-processing, graph, render"
-      ]
+      "summary": "No simulation cache yet: bake a cache (S882/S891/S923) before playback.",
+      "details": []
     }
   ],
   "totals": {
-    "ready": 23,
-    "partial": 2
+    "ready": 16,
+    "partial": 9
   },
   "sim": {
     "particles": 120,

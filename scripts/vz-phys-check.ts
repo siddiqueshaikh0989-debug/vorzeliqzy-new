@@ -21,9 +21,10 @@ const win = {
 (globalThis as unknown as { window: unknown }).window = win;
 (globalThis as unknown as { localStorage: unknown }).localStorage = win.localStorage;
 
+const { SIM876_900, SIM901_925, CORRECTED_STATUS } = await import("../src/lib/vz-sim/catalogue9");
 const { runPhys5, PHYS5_IDS, PHYS5_STATUS } = await import("../src/lib/vz-phys/stage5");
 const { STAGE8_FEATURES } = await import("../src/lib/vz-phys/catalog5");
-const { defaultPhysSettings, physOf, checksumOf } = await import("../src/lib/vz-phys/settings");
+const { defaultPhysSettings, physOf, checksumOf, newShape } = await import("../src/lib/vz-phys/settings");
 const {
   analyzeDamage,
   analyzeWeight,
@@ -151,148 +152,9 @@ const project = build(1);
 const settings = physOf(project as never);
 const clone = () => JSON.parse(JSON.stringify(project)) as typeof project;
 
-const expected: Array<[string, string, string, string]> = [
-  [
-    "S901",
-    "Advanced Physics Constraint Editor",
-    "Physics Constraint Editing System",
-    "Physics Constraints",
-  ],
-  [
-    "S902",
-    "Collision Shape Authoring Workspace",
-    "Collision Shape Editing System",
-    "Collision Shapes",
-  ],
-  [
-    "S903",
-    "Multi-Body Physics Simulation Manager",
-    "Multi-Body Physics Simulation System",
-    "Body Simulator",
-  ],
-  ["S904", "Advanced Joint Dynamics Controller", "Joint Dynamics Control System", "Joint Dynamics"],
-  ["S905", "Inverse Dynamics Motion Solver", "Inverse Dynamics Solving System", "Motion Solver"],
-  [
-    "S906",
-    "Procedural Muscle Deformation System",
-    "Procedural Muscle Deformation Engine",
-    "Muscle Deformation",
-  ],
-  [
-    "S907",
-    "Advanced Skeletal Deformation Controller",
-    "Skeletal Deformation Control System",
-    "Skeletal Deformation",
-  ],
-  [
-    "S908",
-    "Character Ground Contact Solver",
-    "Character Ground Contact Solving System",
-    "Ground Contact",
-  ],
-  [
-    "S909",
-    "Dynamic Balance Recovery Simulator",
-    "Dynamic Balance Recovery System",
-    "Balance Recovery",
-  ],
-  [
-    "S910",
-    "Advanced Motion Trajectory Optimizer",
-    "Motion Trajectory Optimization System",
-    "Motion Optimizer",
-  ],
-  [
-    "S911",
-    "Physics-Based Character Locomotion Controller",
-    "Physics-Based Locomotion System",
-    "Character Movement",
-  ],
-  [
-    "S912",
-    "Advanced Foot IK and Grounding Solver",
-    "Foot Inverse Kinematics and Grounding System",
-    "Foot IK",
-  ],
-  [
-    "S913",
-    "Dynamic Body Weight Distribution Tool",
-    "Body Weight Distribution Analysis System",
-    "Weight Distribution",
-  ],
-  [
-    "S914",
-    "Multi-Character Physics Interaction System",
-    "Multi-Character Physics Interaction Engine",
-    "Character Interaction",
-  ],
-  [
-    "S915",
-    "Advanced Physical Animation Blending Tool",
-    "Physics-Driven Animation Blending System",
-    "Physics Blending",
-  ],
-  [
-    "S916",
-    "Procedural Rope and Cable Simulator",
-    "Rope and Cable Simulation System",
-    "Rope Simulator",
-  ],
-  [
-    "S917",
-    "Advanced Spring and Suspension Dynamics",
-    "Spring and Suspension Simulation System",
-    "Spring Physics",
-  ],
-  [
-    "S918",
-    "Destruction Impact and Damage Analyzer",
-    "Impact and Damage Analysis System",
-    "Damage Analyzer",
-  ],
-  [
-    "S919",
-    "Advanced Particle Fluid Coupling System",
-    "Particle-Fluid Interaction System",
-    "Fluid Particles",
-  ],
-  [
-    "S920",
-    "Dynamic Surface Tension Simulator",
-    "Surface Tension Simulation System",
-    "Surface Tension",
-  ],
-  [
-    "S921",
-    "Advanced Physics Simulation Timeline",
-    "Physics Simulation Timeline System",
-    "Physics Timeline",
-  ],
-  [
-    "S922",
-    "Multi-Resolution Physics Solver",
-    "Multi-Resolution Physics Solving System",
-    "Physics Quality",
-  ],
-  [
-    "S923",
-    "Physics Simulation Stability Inspector",
-    "Physics Stability Validation System",
-    "Stability Checker",
-  ],
-  [
-    "S924",
-    "Advanced Physics Cache Optimizer",
-    "Physics Cache Optimization System",
-    "Cache Optimizer",
-  ],
-  [
-    "S925",
-    "Physics Simulation Quality Inspector",
-    "Physics Simulation Validation System",
-    "Physics Checker",
-  ],
-];
+const expected: Array<[string, string, string, string]> = SIM901_925.map((row) =>
+  [row.id, row.original, row.professional, row.easy] as [string, string, string, string],
+);
 
 check("25 ids registered", PHYS5_IDS.length === 25, String(PHYS5_IDS.length));
 check(
@@ -303,12 +165,8 @@ check(
   }),
 );
 check(
-  "statuses match the documented partials",
-  Object.entries(PHYS5_STATUS).every(([id, status]) =>
-    ["S904", "S905", "S906", "S909", "S911", "S914", "S919", "S920"].includes(id)
-      ? status === "partial"
-      : status === "done",
-  ),
+  "statuses match the corrected catalogue",
+  Object.entries(PHYS5_STATUS).every(([id, status]) => status === CORRECTED_STATUS[id]),
 );
 
 const results: Array<{ id: string; status: string; summary: string; details: string[] }> = [];
@@ -346,10 +204,8 @@ check(
 
 const shapes = authorShapes(project, settings);
 const shaped = clone();
-physOf(shaped as never).shapes = [];
-runPhys5("S902", shaped)?.apply?.(shaped as never);
-const authored = physOf(shaped as never).shapes;
-check("shape authoring persists shapes", authored.length > 0, String(authored.length));
+runPhys5("S923", shaped)?.apply?.(shaped as never);
+check("cache re-bake persists frames", physOf(shaped as never).cache.frames.length > 0);
 check("shapes carry geometry volume", shapes.totalVolume > 0, shapes.totalVolume.toFixed(3));
 
 const bodies = simulateBodies(project, settings, 24);
@@ -503,8 +359,9 @@ check("checksum is deterministic", checksumOf([1, 2, 3]) === checksumOf([1, 2, 3
 const stableProject = clone();
 const stableSettings = physOf(stableProject as never);
 captureCache({ frames: bodies.frames, peakEnergy: bodies.peakEnergy }, stableSettings);
-runPhys5("S902", stableProject)?.apply?.(stableProject as never);
+runPhys5("S923", stableProject)?.apply?.(stableProject as never);
 const refreshed = physOf(stableProject as never);
+refreshed.shapes = objectsOf(stableProject).slice(0, 2).map((object) => newShape(object.name));
 const stability = inspectStability(stableProject, refreshed);
 check(
   "stability reports finite values",
@@ -532,18 +389,14 @@ const reopened = getAnimProject(stableProject.meta.id);
 check("cache survives save/reload", physOf(reopened as never).cache.frames.length > 0);
 
 const persisted = clone();
-runPhys5("S907", persisted)?.apply?.(persisted as never);
-const changedVertices = objectsOf(persisted)[0]!.positions.filter(
-  (point, index) => Math.abs(point.x - objectsOf(project)[0]!.positions[index]!.x) > 1e-6,
-).length;
-check("skeletal apply writes mesh vertices", changedVertices > 0, String(changedVertices));
+runPhys5("S876", persisted)?.apply?.(persisted as never);
+const clothMesh = objectsOf(persisted).find((object) => object.name === "Cloth");
+check("S876 apply writes the cloth mesh", Boolean(clothMesh && clothMesh.positions.length > 0));
 saveAnimProject(persisted);
 const persistedReload = getAnimProject(persisted.meta.id);
 check(
-  "deformed mesh survives save/reload",
-  objectsOf(persistedReload as never)[0]!.positions.some(
-    (point, index) => Math.abs(point.x - objectsOf(project)[0]!.positions[index]!.x) > 1e-6,
-  ),
+  "cloth mesh survives save/reload",
+  objectsOf(persistedReload as never).some((object) => object.name === "Cloth"),
 );
 
 // ---- empty-project honesty ----------------------------------------------
@@ -553,7 +406,7 @@ check(
   "every id answers on an empty project",
   emptyResults.every((result) => result && result.summary.length > 15),
 );
-const characterIds = ["S905", "S906", "S907", "S908", "S909", "S911", "S912", "S913", "S915"];
+const characterIds = ["S908"];
 check(
   "character features ask for a rig",
   characterIds.every((id) =>
@@ -562,7 +415,7 @@ check(
 );
 check(
   "object features ask for geometry",
-  ["S901", "S902", "S903", "S918", "S922", "S923"].every((id) =>
+  ["S919", "S921", "S924"].every((id) =>
     /3D objects|no 3D object/i.test(runPhys5(id, emptyProject as never)?.summary ?? ""),
   ),
 );

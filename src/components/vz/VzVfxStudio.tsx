@@ -28,6 +28,8 @@ import {
   simulateParticles,
 } from "@/lib/vz-vfx/sim";
 import { newEmitter, vfxOf, type VfxSettings } from "@/lib/vz-vfx/settings";
+import { physOf, type PhysSettings } from "@/lib/vz-phys/settings";
+import { runSimId } from "@/lib/vz-sim/stage9";
 import { runVfx4 } from "@/lib/vz-vfx/stage4";
 import type { Img } from "@/lib/vz-batch3/imaging";
 
@@ -137,6 +139,24 @@ export function VzVfxStudio({
     return () => window.removeEventListener(PROJECT_UPDATED_EVENT, onUpdate);
   }, [load, projectId]);
 
+  const phys = useMemo<PhysSettings | null>(
+    () =>
+      projectState ? physOf(projectState as unknown as { physics?: Partial<PhysSettings> }) : null,
+    [projectState],
+  );
+
+  const commitPhys = useCallback(
+    (mutate: (target: PhysSettings) => void) => {
+      if (!projectState) return;
+      const fresh = readProject(projectState.meta.id) ?? projectState;
+      const copy = JSON.parse(JSON.stringify(fresh)) as AnimProject;
+      mutate(physOf(copy as unknown as { physics?: Partial<PhysSettings> }));
+      writeProject(copy);
+      setProjectState(readProject(copy.meta.id) ?? copy);
+    },
+    [projectState],
+  );
+
   const settings = useMemo<VfxSettings | null>(
     () => (projectState ? vfxOf(projectState as unknown as { vfx?: Partial<VfxSettings> }) : null),
     [projectState],
@@ -220,7 +240,7 @@ export function VzVfxStudio({
     return () => clearTimeout(timer);
   }, [draw]);
 
-  if (!projectState || !settings) {
+  if (!projectState || !settings || !phys) {
     return (
       <div className="rounded-xl border border-white/10 bg-black/40 p-4 text-sm text-white/60">
         Open a project with a 3D scene to simulate effects on it.
@@ -235,9 +255,9 @@ export function VzVfxStudio({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-400/5 p-2 text-[11px] text-white/70">
         <span className="font-mono text-rose-200">S876–S900</span>
-        <span>VFX, simulation &amp; post-processing</span>
+        <span>Simulation, crowd, weather &amp; audio tools</span>
         <span className="ml-auto rounded bg-black/40 px-2 py-0.5 font-mono text-white/50">
-          CPU solvers · no GPU sim
+          CPU solvers · no GPU
         </span>
       </div>
 
@@ -341,6 +361,117 @@ export function VzVfxStudio({
         </div>
 
         <div className="grid gap-2 sm:grid-cols-2">
+          <Section title="Crowd, weather & audio">
+            <Slider
+              label="Crowd agents"
+              value={phys.crowd.agents}
+              min={4}
+              max={120}
+              onChange={(value) => commitPhys((own) => void (own.crowd.agents = value))}
+            />
+            <Slider
+              label="Crowd speed"
+              value={phys.crowd.speed}
+              min={0}
+              max={100}
+              suffix="%"
+              onChange={(value) => commitPhys((own) => void (own.crowd.speed = value))}
+            />
+            <Slider
+              label="Seek weight"
+              value={phys.crowd.seek}
+              min={0}
+              max={100}
+              suffix="%"
+              onChange={(value) => commitPhys((own) => void (own.crowd.seek = value))}
+            />
+            <Slider
+              label="Avoid radius"
+              value={phys.crowd.avoidRadius}
+              min={0.1}
+              max={2}
+              step={0.05}
+              onChange={(value) => commitPhys((own) => void (own.crowd.avoidRadius = value))}
+            />
+            <label className="flex items-center justify-between text-[11px] text-white/60">
+              Weather
+              <select
+                value={phys.weather.kind}
+                onChange={(event) =>
+                  commitPhys(
+                    (own) => void (own.weather.kind = event.target.value as "rain" | "snow"),
+                  )
+                }
+                className="rounded border border-white/10 bg-black/50 px-1 text-[10px]"
+              >
+                <option value="rain">rain</option>
+                <option value="snow">snow</option>
+              </select>
+            </label>
+            <Slider
+              label="Weather particles"
+              value={phys.weather.count}
+              min={10}
+              max={600}
+              onChange={(value) => commitPhys((own) => void (own.weather.count = value))}
+            />
+            <Slider
+              label="Fall speed"
+              value={phys.weather.fallSpeed}
+              min={0}
+              max={100}
+              suffix="%"
+              onChange={(value) => commitPhys((own) => void (own.weather.fallSpeed = value))}
+            />
+            <Slider
+              label="Wind drift"
+              value={phys.weather.drift}
+              min={0}
+              max={100}
+              suffix="%"
+              onChange={(value) => commitPhys((own) => void (own.weather.drift = value))}
+            />
+            <label className="flex items-center justify-between text-[11px] text-white/60">
+              Audio band
+              <select
+                value={phys.audio.band}
+                onChange={(event) =>
+                  commitPhys(
+                    (own) => void (own.audio.band = event.target.value as "low" | "mid" | "high"),
+                  )
+                }
+                className="rounded border border-white/10 bg-black/50 px-1 text-[10px]"
+              >
+                <option value="low">low</option>
+                <option value="mid">mid</option>
+                <option value="high">high</option>
+              </select>
+            </label>
+            <Slider
+              label="Audio gain"
+              value={phys.audio.gain}
+              min={0}
+              max={100}
+              suffix="%"
+              onChange={(value) => commitPhys((own) => void (own.audio.gain = value))}
+            />
+            <div className="flex flex-wrap gap-1">
+              {(["S879", "S884", "S890", "S903", "S919", "S924"] as const).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    const result = runSimId(id, projectState);
+                    setMessage(`${id} · ${result?.summary ?? "no result"}`);
+                  }}
+                  className="rounded bg-white/10 px-2 py-1 text-[10px] text-white/70 hover:bg-white/20"
+                >
+                  {id}
+                </button>
+              ))}
+            </div>
+          </Section>
+
           <Section title="Particle emitters">
             <div className="flex gap-1">
               <select

@@ -246,7 +246,7 @@ export function VzPhysStudio({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-2 text-[11px] text-white/70">
         <span className="font-mono text-cyan-200">S901–S925</span>
-        <span>Advanced physics &amp; simulation</span>
+        <span>Shared physics engines (constraints, joints, deformation)</span>
         <span className="ml-auto rounded bg-black/40 px-2 py-0.5 font-mono text-white/50">
           CPU solvers · PBD + Verlet
         </span>
@@ -389,7 +389,7 @@ export function VzPhysStudio({
         </div>
 
         <div className="grid gap-2 sm:grid-cols-2">
-          <Section title="Constraints (S901)">
+          <Section title="Constraints">
             {settings.constraints.map((constraint, index) => (
               <div key={constraint.id} className="space-y-1 rounded border border-white/10 p-1.5">
                 <div className="flex items-center gap-1">
@@ -474,7 +474,7 @@ export function VzPhysStudio({
             </button>
           </Section>
 
-          <Section title="Collision shapes (S902)">
+          <Section title="Collision shapes">
             <p className="text-[10px] text-white/40">
               {settings.shapes.length} shape(s) · defaults derive from scene bounds
             </p>
@@ -533,7 +533,7 @@ export function VzPhysStudio({
             </button>
           </Section>
 
-          <Section title="Bodies & joints (S903–S904)">
+          <Section title="Bodies & joints">
             <Slider
               label="Bodies"
               value={settings.bodies.count}
@@ -590,7 +590,7 @@ export function VzPhysStudio({
             </button>
           </Section>
 
-          <Section title="Inverse dynamics (S905)">
+          <Section title="Inverse dynamics">
             <Slider
               label="Body mass"
               value={settings.inverseDynamics.mass}
@@ -620,7 +620,7 @@ export function VzPhysStudio({
             </p>
           </Section>
 
-          <Section title="Muscle & skeleton (S906–S907)">
+          <Section title="Muscle & skeleton">
             <Slider
               label="Muscle bulge"
               value={settings.muscle.bulge}
@@ -663,7 +663,7 @@ export function VzPhysStudio({
             />
           </Section>
 
-          <Section title="Ground, balance, gait (S908–S912)">
+          <Section title="Ground, balance, gait">
             <Slider
               label="Ground height"
               value={settings.ground.height}
@@ -721,7 +721,7 @@ export function VzPhysStudio({
             />
           </Section>
 
-          <Section title="Weight & interaction (S913–S915)">
+          <Section title="Weight & interaction">
             <Slider
               label="Torso mass"
               value={settings.weight.torsoMass}
@@ -771,7 +771,7 @@ export function VzPhysStudio({
             />
           </Section>
 
-          <Section title="Rope, spring, impact (S916–S918)">
+          <Section title="Rope, spring, impact">
             <Slider
               label="Rope segments"
               value={settings.rope.segments}
@@ -849,7 +849,7 @@ export function VzPhysStudio({
             />
           </Section>
 
-          <Section title="Fluid & tension (S919–S920)">
+          <Section title="Fluid & tension">
             <Slider
               label="Coupled particles"
               value={settings.coupling.particles}
@@ -898,7 +898,7 @@ export function VzPhysStudio({
             />
           </Section>
 
-          <Section title="Quality & cache (S921–S925)">
+          <Section title="Quality & cache">
             <Slider
               label="Resolution level"
               value={settings.resolution.level}

@@ -1,0 +1,467 @@
+{
+  "stage": "S876–S925 catalogue repair",
+  "generatedAt": "2026-11-16T20:27:29.797Z",
+  "checks": {
+    "passed": 213,
+    "failed": 0,
+    "failures": []
+  },
+  "totals": {
+    "ready": 36,
+    "partial": 14,
+    "planned": 0,
+    "blocked": 0
+  },
+  "rows": [
+    {
+      "id": "S876",
+      "original": "GPU Real-Time Cloth & Fur Dynamics Simulator",
+      "professional": "CPU Cloth and Fur Strand Dynamics System",
+      "easy": "Cloth & Fur Sim",
+      "status": "partial",
+      "summary": "Cloth & fur: 8×8 grid (112 constraints) plus 14 fur strands × 6 segments; sag 1.252, max stretch 0.1457, strand tip travel 1.019.",
+      "note": "Verlet cloth + strand hair on CPU; no GPU execution and no fur shading."
+    },
+    {
+      "id": "S877",
+      "original": "Volumetric Eulerian Fluid & Ocean Wave Engine",
+      "professional": "2D Eulerian Fluid and Gerstner Ocean System",
+      "easy": "Fluid & Ocean",
+      "status": "partial",
+      "summary": "Fluid & ocean: 2D Eulerian 24² field, divergence 9.78 → 7.44; 3 Gerstner waves over a 32² grid, height range 0.338.",
+      "note": "Eulerian grid is 2D (no volumetric third axis); ocean is three summed Gerstner waves."
+    },
+    {
+      "id": "S878",
+      "original": "Dynamic Smoke, Fire & Combustion Physics Mesh",
+      "professional": "Smoke Field and Combustion Particle System",
+      "easy": "Smoke & Fire",
+      "status": "partial",
+      "summary": "Smoke & fire: 58.5 smoke mass, peak density 0.17; fire plume peak 1499 K with 0.54 spread.",
+      "note": "2D density field + particle fire/heat; no combustion mesh is generated."
+    },
+    {
+      "id": "S879",
+      "original": "Swarm-Based Crowd Navigation & Behavior Engine",
+      "professional": "Crowd Steering and Navigation System",
+      "easy": "Crowd Navigation",
+      "status": "done",
+      "summary": "Crowd navigation: 28 agents over a 400-cell grid (27 blocked), 22/24 A* paths found, density 1.12 agents/u².",
+      "note": "CPU steering with separation, obstacle avoidance and goals."
+    },
+    {
+      "id": "S880",
+      "original": "Procedural Destructive Debris & Fracture Simulator",
+      "professional": "Fracture and Debris Simulation System",
+      "easy": "Debris & Fracture",
+      "status": "done",
+      "summary": "Debris & fracture: 3 fragments (48 triangles) launched at 30% force, 3 landed after 16 frames.",
+      "note": "Triangle-cluster fracture with simulated debris pieces."
+    },
+    {
+      "id": "S881",
+      "original": "Real-Time Audio-Reactive Animation Engine",
+      "professional": "WAV Audio-Reactive Animation Driver",
+      "easy": "Audio Motion",
+      "status": "partial",
+      "summary": "Audio motion: test-tone.wav 0.04 s @ 44100 Hz; frame 1 low-band envelope 0.373 drives 5 bones.",
+      "note": "Offline WAV analysis per timeline frame; no live microphone/real-time audio input."
+    },
+    {
+      "id": "S882",
+      "original": "Simulation Cache Bake & Rebuild Core",
+      "professional": "Simulation Cache Bake and Rebuild System",
+      "easy": "Cache Bake",
+      "status": "done",
+      "summary": "Cache bake: 20 frames written from 100 particles, checksum 175676911, 0 dropped by the capacity limit.",
+      "note": "Bakes particle frames to the project cache and rebuilds them."
+    },
+    {
+      "id": "S883",
+      "original": "Physics-to-Kinematic Blend Matrix",
+      "professional": "Kinematic/Physics Bone Blend Matrix",
+      "easy": "Blend Matrix",
+      "status": "done",
+      "summary": "Blend matrix: 5 bones × [kinematic, physics, weight]; weight 0.50, 3 bones change, max delta 7.5°.",
+      "note": "Per-bone weight matrix of kinematic vs physics rotations."
+    },
+    {
+      "id": "S884",
+      "original": "Procedural Anime Rain, Snow & Wind Generator",
+      "professional": "Weather Particle and Wind Generator",
+      "easy": "Rain & Snow",
+      "status": "done",
+      "summary": "Weather: 240 rain particles, coverage 82.9%, fall 3.30 u/s, wind drift 0.47.",
+      "note": "Rain/snow particles with wind drift and coverage measurement."
+    },
+    {
+      "id": "S885",
+      "original": "GPU Cloth Dynamics Collision Mesh",
+      "professional": "CPU Cloth Collision Mesh System",
+      "easy": "Cloth Collision",
+      "status": "partial",
+      "summary": "Cloth collision mesh: 5 cloth vertices inside expanded object bounds (thickness 0.020), 5 collision pairs across 112 edges.",
+      "note": "CPU cloth-vs-sphere collision pairs; no GPU solver."
+    },
+    {
+      "id": "S886",
+      "original": "Eulerian Fluid Velocity Vector Engine",
+      "professional": "2D Eulerian Velocity Field Engine",
+      "easy": "Fluid Velocity",
+      "status": "done",
+      "summary": "Velocity field: 576 cells, mean speed 0.215, peak 0.451; divergence 9.78 → 7.44 after 8 pressure iterations.",
+      "note": "Returns the real vx/vy field the pressure solver integrated."
+    },
+    {
+      "id": "S887",
+      "original": "Combustion Physics Particle Emitter",
+      "professional": "Combustion Particle Emitter System",
+      "easy": "Combustion Emitter",
+      "status": "done",
+      "summary": "Combustion emitter: 96 live particles, peak 1499 K, rise 0.54 units over 16 frames.",
+      "note": "Heat/cooling particle plume with buoyancy and turbulence."
+    },
+    {
+      "id": "S888",
+      "original": "Swarm Crowd Pathfinding Navigation Mesh",
+      "professional": "Grid A* Crowd Pathfinding System",
+      "easy": "Crowd Pathfinding",
+      "status": "done",
+      "summary": "Pathfinding: A* over 400 cells (27 blocked by 3 obstacles); 22/24 agents reached a path, mean 17.1 cells.",
+      "note": "A* over a navigation grid built from object footprints."
+    },
+    {
+      "id": "S889",
+      "original": "Voronoi Fracture Debris Generator",
+      "professional": "Seed-Cluster Fracture Debris System",
+      "easy": "Voronoi Debris",
+      "status": "partial",
+      "summary": "Seed-cluster fracture: 3 fragments around Voronoi-style seeds (48 triangles), 3 settled.",
+      "note": "Fragments cluster around Voronoi-style seeds; exact Voronoi cell clipping is not implemented."
+    },
+    {
+      "id": "S890",
+      "original": "Audio-Reactive Frequency Driver Node",
+      "professional": "Audio Band Frequency Driver Node",
+      "easy": "Frequency Driver",
+      "status": "partial",
+      "summary": "Frequency driver: 1 analysed frames, low band value 0.621 at frame 1, gain 60%, smoothing 35%.",
+      "note": "One-pole band envelopes from local WAV data; not a multi-band FFT node."
+    },
+    {
+      "id": "S891",
+      "original": "Simulation Cache Memory Allocator",
+      "professional": "Bounded Simulation Cache Allocator",
+      "easy": "Cache Allocator",
+      "status": "done",
+      "summary": "Cache allocator: capacity 60, 20 frames allocated, 0 dropped, 20 currently resident.",
+      "note": "Capacity-bounded cache with dropped-frame accounting."
+    },
+    {
+      "id": "S892",
+      "original": "Physics Kinematic Blending Slider",
+      "professional": "Kinematic/Physics Blend Slider",
+      "easy": "Blend Slider",
+      "status": "done",
+      "summary": "Blend slider: weight 50% moves 5 of 5 bones, max delta 9.0°.",
+      "note": "Weight slider drives the blend matrix and writes the result."
+    },
+    {
+      "id": "S893",
+      "original": "Wind Dynamics Force Field Controller",
+      "professional": "Wind Force Field Controller",
+      "easy": "Wind Field",
+      "status": "done",
+      "summary": "Wind field: speed 35%, direction 45°, gusts 20%; sampled force 0.360–0.489 over 1.5 s.",
+      "note": "Directional wind with gusts, sampled as a real force field."
+    },
+    {
+      "id": "S894",
+      "original": "Cloth Pinning & Tearing Controls",
+      "professional": "Cloth Pinning and Tearing Controls",
+      "easy": "Cloth Pins & Tears",
+      "status": "done",
+      "summary": "Cloth pins & tears: 8 pinned vertices, tear threshold 60%, 8 edges beyond the threshold, max stretch 0.1510.",
+      "note": "Top-row pins and a tear threshold measured against stretched edges."
+    },
+    {
+      "id": "S895",
+      "original": "Water Surface Wave Simulation Mesh",
+      "professional": "Height-Field Water Surface Mesh",
+      "easy": "Water Surface",
+      "status": "done",
+      "summary": "Water mesh: 40² height field, RMS 0.0109, peak 0.0394 after 20 steps.",
+      "note": "Wave height field written as a mesh into the scene."
+    },
+    {
+      "id": "S896",
+      "original": "Volumetric Smoke Density Controller",
+      "professional": "2D Smoke Density Controller",
+      "easy": "Smoke Density",
+      "status": "partial",
+      "summary": "Smoke density: mass 60.2, peak 0.171, 20 simulated frames at 36² resolution.",
+      "note": "Density field is 2D; no volumetric grid."
+    },
+    {
+      "id": "S897",
+      "original": "Crowd Behavior State Machine Core",
+      "professional": "Crowd State Machine Core",
+      "easy": "Crowd States",
+      "status": "done",
+      "summary": "Crowd state machine: seek 16 · avoid 12 across 28 agents.",
+      "note": "idle/seek/avoid/arrived transitions from agent forces."
+    },
+    {
+      "id": "S898",
+      "original": "Structural Destruction Simulation Core",
+      "professional": "Fracture Destruction Core",
+      "easy": "Destruction Core",
+      "status": "done",
+      "summary": "Destruction core: impact 72.0 J vs 55 J threshold → structure fails; 3 fragments prepared.",
+      "note": "Fracture + impact energy decides which structure pieces break."
+    },
+    {
+      "id": "S899",
+      "original": "Audio-Reactive Motion Scale Driver",
+      "professional": "Audio Motion Scale Driver",
+      "easy": "Audio Motion Scale",
+      "status": "partial",
+      "summary": "Audio motion scale: envelope 0.373 at frame 1 scales 5 bone rotations by 37.3%.",
+      "note": "Offline WAV envelope scales bone motion; no live input."
+    },
+    {
+      "id": "S900",
+      "original": "Simulation Cache Compression Tool",
+      "professional": "Simulation Cache Compression Tool",
+      "easy": "Cache Compression",
+      "status": "done",
+      "summary": "Cache compression: 3 → 2 frames (1 dropped), reconstruction error 0.0000, checksums valid.",
+      "note": "Index decimation between keyframes with reconstruction error."
+    },
+    {
+      "id": "S901",
+      "original": "Cloth Collision Thickness Controller",
+      "professional": "Cloth Thickness Collision Controller",
+      "easy": "Cloth Thickness",
+      "status": "done",
+      "summary": "Cloth thickness: 0.020 units expands the collision test → 5 contacts over 112 edges (5 unique pairs).",
+      "note": "Thickness expands the cloth-vs-object collision test."
+    },
+    {
+      "id": "S902",
+      "original": "Fluid Surface Tension Simulator",
+      "professional": "2D Laplace Surface Tension Simulator",
+      "easy": "Surface Tension",
+      "status": "partial",
+      "summary": "Surface tension: 3 droplets, area 0.0576 → 0.0448 units², 0 merges, max curvature 19.0.",
+      "note": "2D droplet Laplace pressure; not a 3D two-phase solver."
+    },
+    {
+      "id": "S903",
+      "original": "Fire Spark & Ember Particle System",
+      "professional": "Spark and Ember Particle System",
+      "easy": "Sparks & Embers",
+      "status": "done",
+      "summary": "Sparks & embers: 120 sparks, peak 1514 K, cooling 0.053/frame, 0 glowing embers after 16 frames.",
+      "note": "Ballistic sparks with cooling, ground bounce and ember count."
+    },
+    {
+      "id": "S904",
+      "original": "Crowd Obstacle Avoidance Solver",
+      "professional": "Crowd Obstacle Avoidance Solver",
+      "easy": "Crowd Avoidance",
+      "status": "done",
+      "summary": "Crowd avoidance: 3 obstacles, 72 avoidance events, avoidance radius 0.45 across 28 agents.",
+      "note": "Repulsion from object footprints plus neighbour separation."
+    },
+    {
+      "id": "S905",
+      "original": "Fracture Debris Particle Emitter",
+      "professional": "Fracture Debris Emitter",
+      "easy": "Debris Emitter",
+      "status": "done",
+      "summary": "Debris emitter: 3 pieces emitted from the fracture, 16 simulated frames, 3 at rest.",
+      "note": "Debris launched from the fracture fragments with spread."
+    },
+    {
+      "id": "S906",
+      "original": "Audio-Reactive Rotation Driver Node",
+      "professional": "Audio Rotation Driver Node",
+      "easy": "Audio Rotation",
+      "status": "partial",
+      "summary": "Audio rotation: envelope 0.373 at frame 1 rotates the selected bone by 33.6° across 5 bones.",
+      "note": "Offline WAV envelope rotates bones; no live input."
+    },
+    {
+      "id": "S907",
+      "original": "Simulation Cache Playback Engine",
+      "professional": "Simulation Cache Playback Engine",
+      "easy": "Cache Playback",
+      "status": "done",
+      "summary": "Cache playback: frame 1 resolved (cached), 2 samples, energy 4.00.",
+      "note": "Evaluates cached frames at any timeline frame."
+    },
+    {
+      "id": "S908",
+      "original": "Physics Kinematic Weight Blender",
+      "professional": "Bone Weight Blender",
+      "easy": "Weight Blender",
+      "status": "done",
+      "summary": "Weight blender: 5/5 bones blended at weight 0.50, max delta 9.0°.",
+      "note": "Writes per-bone blended rotations from the matrix."
+    },
+    {
+      "id": "S909",
+      "original": "Weather Particle Velocity Adjuster",
+      "professional": "Weather Particle Velocity Adjuster",
+      "easy": "Weather Velocity",
+      "status": "done",
+      "summary": "Weather velocity: fall 3.30 u/s, wind drift 0.47, coverage 82.9%, evaporation 0.020.",
+      "note": "Fall speed / drift / wind change the particle velocities."
+    },
+    {
+      "id": "S910",
+      "original": "GPU Strand Hair Physics Solver",
+      "professional": "CPU Strand Hair Solver",
+      "easy": "Hair Strands",
+      "status": "partial",
+      "summary": "Hair strands: 14 strands × 6 segments, tip travel 1.019 units, stiffness 70%.",
+      "note": "CPU Verlet strand chains; no GPU execution, no fur shading."
+    },
+    {
+      "id": "S911",
+      "original": "Fluid Viscosity & Drag Simulator",
+      "professional": "Fluid Viscosity and Drag Simulator",
+      "easy": "Fluid Viscosity",
+      "status": "done",
+      "summary": "Fluid drag: viscosity 45% leaves mean speed 0.215 over 24² cells; divergence 7.44.",
+      "note": "Viscosity damps the real velocity field; drag is measured."
+    },
+    {
+      "id": "S912",
+      "original": "Combustion Smoke Dissipation Tool",
+      "professional": "Smoke Dissipation Tool",
+      "easy": "Smoke Dissipation",
+      "status": "done",
+      "summary": "Smoke dissipation: 10% per step leaves mass 60.2 and peak density 0.171 after 20 steps.",
+      "note": "Dissipation removes density mass from the field."
+    },
+    {
+      "id": "S913",
+      "original": "Crowd Target Seeking Navigation Mesh",
+      "professional": "Crowd Target Seeking System",
+      "easy": "Crowd Seeking",
+      "status": "done",
+      "summary": "Crowd seeking: 22/24 agents have a valid A* route to their goal over 400 cells; seek weight 60%.",
+      "note": "Agents seek goals over the navigation grid with A* paths."
+    },
+    {
+      "id": "S914",
+      "original": "Structural Fracture Strength Modifier",
+      "professional": "Fracture Strength Modifier",
+      "easy": "Fracture Strength",
+      "status": "done",
+      "summary": "Fracture strength: 55 J threshold yields 1 fragments at half strength vs 3 at full strength (48 triangles).",
+      "note": "Strength scales the fracture piece count and failure threshold."
+    },
+    {
+      "id": "S915",
+      "original": "Audio-Reactive Light Intensity Driver",
+      "professional": "Audio Light Intensity Driver",
+      "easy": "Audio Light",
+      "status": "partial",
+      "summary": "Audio light: envelope 0.373 at frame 1 → intensity 65.7% on “Key sun” (3 lights).",
+      "note": "Offline WAV envelope sets light intensity; no live input."
+    },
+    {
+      "id": "S916",
+      "original": "Simulation Cache Disk Exporter",
+      "professional": "Simulation Cache Exporter",
+      "easy": "Cache Export",
+      "status": "done",
+      "summary": "Cache export: 3 frames serialised to 281 bytes (capacity 60), checksum 1531427361.",
+      "note": "Serialises the cache for download; size and checksum measured."
+    },
+    {
+      "id": "S917",
+      "original": "Cloth Friction & Stiffness Tool",
+      "professional": "Cloth Friction and Stiffness Tool",
+      "easy": "Cloth Friction",
+      "status": "done",
+      "summary": "Cloth friction: stiffness 70% gives sag 1.252, stretch 0.1457; friction 35% loses 0.3570 to drag.",
+      "note": "Friction/stiffness change sag and stretch of the simulated cloth."
+    },
+    {
+      "id": "S918",
+      "original": "Ocean Wave Foam Generator Engine",
+      "professional": "Ocean Foam Generator",
+      "easy": "Ocean Foam",
+      "status": "done",
+      "summary": "Ocean foam: 224/1024 cells above the crest threshold (21.9% coverage), crest 0.032, mean depth 0.0086.",
+      "note": "Foam coverage over wave crests derived from the height field."
+    },
+    {
+      "id": "S919",
+      "original": "Dynamic Blast Shockwave Simulator",
+      "professional": "Radial Blast Shockwave Simulator",
+      "easy": "Blast Wave",
+      "status": "done",
+      "summary": "Blast wave: 72 J within 0.92 units affects 0/3 bodies; max impulse 0.000, displacement 0.370.",
+      "note": "Radial impulse to project bodies, then integrated motion."
+    },
+    {
+      "id": "S920",
+      "original": "Crowd Agent Spawner & Density Tool",
+      "professional": "Crowd Agent Spawner",
+      "easy": "Crowd Spawner",
+      "status": "done",
+      "summary": "Crowd spawner: 28 agents spawned, density 1.12 agents/u², avoid radius 0.45.",
+      "note": "Agent count drives density and separation pressure."
+    },
+    {
+      "id": "S921",
+      "original": "Debris Collision Detection Mesh",
+      "professional": "Debris Collision Detection System",
+      "easy": "Debris Collisions",
+      "status": "done",
+      "summary": "Debris collisions: 3 fragments (48 triangles), 3 ground contacts, 0 object contacts (max penetration 0.000), 3 at rest.",
+      "note": "Debris tested against ground and object footprints."
+    },
+    {
+      "id": "S922",
+      "original": "Audio-Reactive Color Shift Driver",
+      "professional": "Audio Color Shift Driver",
+      "easy": "Audio Color",
+      "status": "partial",
+      "summary": "Audio colour: envelope 0.373 shifts grade temperature to 22.4 and saturation to 14.9.",
+      "note": "Offline WAV envelope shifts grade temperature; no live input."
+    },
+    {
+      "id": "S923",
+      "original": "Simulation Cache Re-Bake Core",
+      "professional": "Simulation Cache Re-Bake Core",
+      "easy": "Cache Re-Bake",
+      "status": "done",
+      "summary": "Cache re-bake: 20 frames rebuilt from the solver, 0 dropped, last checksum 4044744791.",
+      "note": "Re-runs the solver and replaces the cache with fresh checksums."
+    },
+    {
+      "id": "S924",
+      "original": "Physics Motion Blur Generator",
+      "professional": "Trajectory Motion Blur Generator",
+      "easy": "Motion Blur",
+      "status": "done",
+      "summary": "Motion blur: 2 sub-frame samples over 8 frames produce a 160×90 buffer, 48 splats, max smear 0.230 units.",
+      "note": "Sub-frame trajectory splats produce a real blur buffer."
+    },
+    {
+      "id": "S925",
+      "original": "Wind Speed & Turbulence Controller",
+      "professional": "Wind Speed and Turbulence Controller",
+      "easy": "Wind Control",
+      "status": "done",
+      "summary": "Wind control: speed 35%, direction 45°, turbulence 25%, gusts 20%; force 0.380–0.534.",
+      "note": "Speed/direction/turbulence/gusts drive the wind field."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "stage": "S901–S925",
-  "generatedAt": "2026-11-16T16:16:56.417Z",
+  "generatedAt": "2026-11-16T20:27:28.631Z",
   "checks": {
     "passed": 100,
     "failed": 0,
@@ -10,228 +10,210 @@
     {
       "id": "S901",
       "status": "done",
-      "summary": "Constraints: 2 defined (0 invalid), 288 PBD corrections over 24 frames; residual 1.945 → 0.000 (100.0% lower) across 3 bodies.",
+      "summary": "Cloth thickness: 0.020 units expands the collision test → 2 contacts over 112 edges (2 unique pairs).",
       "details": [
-        "Bodies from project objects: 3",
-        "Constraint 0–1 (distance) error 0.000",
-        "Constraint 1–2 (distance) error 0.000"
+        "CPU collider thickness; no GPU broadphase."
       ]
     },
     {
       "id": "S902",
-      "status": "done",
-      "summary": "Collision shapes: 3 authored from scene geometry, total volume 3.054 units³, 0 potentially overlapping pair(s), 0 missing object reference(s).",
+      "status": "partial",
+      "summary": "Surface tension: 3 droplets, area 0.0576 → 0.0448 units², 0 merges, max curvature 19.0.",
       "details": [
-        "Cube shape: box on “Cube” volume 1.728",
-        "Sphere shape: box on “Sphere” volume 1.000",
-        "Ball shape: box on “Ball” volume 0.326"
+        "2D Laplace pressure (γ/r); not a 3D two-phase solver."
       ]
     },
     {
       "id": "S903",
       "status": "done",
-      "summary": "Multi-body: 3 project bodies, 60 collisions over 24 frames, peak energy 178.26, final 163.15, 0 at rest.",
+      "summary": "Sparks & embers: 120 sparks, peak 1514 K, cooling 0.053/frame, 0 glowing embers after 16 frames.",
       "details": [
-        "Gravity 9.8 m/s², restitution 40%",
-        "Frames stored: 24"
+        "Ballistic sparks with ground bounce and heat cooling."
       ]
     },
     {
       "id": "S904",
-      "status": "partial",
-      "summary": "Hinge joint: -32.9°…5.6° (limit ±60°), 0 limit hit(s), final 5.6°, drive 0.0°, still moving.",
+      "status": "done",
+      "summary": "Crowd avoidance: 3 obstacles, 67 avoidance events, avoidance radius 0.45 across 28 agents.",
       "details": [
-        "Stiffness 70%, damping 15%",
-        "1-DOF hinge only — 6-DOF/gear joints are not implemented."
+        "Obstacles come from object footprints; avoidance is steering, not path replanning."
       ]
     },
     {
       "id": "S905",
-      "status": "partial",
-      "summary": "Inverse dynamics: 3-joint chain, total torque 199.50 N·m, residual 0.391 units, target reached.",
+      "status": "done",
+      "summary": "Debris emitter: 3 pieces emitted from the fracture, 16 simulated frames, 3 at rest.",
       "details": [
-        "Hips: -47.41 N·m (end distance 3.943)",
-        "Spine: -31.08 N·m (end distance 3.691)",
-        "Arm.R: -121.01 N·m (end distance 0.391)"
+        "Piece size and count follow the fracture, not a particle budget."
       ]
     },
     {
       "id": "S906",
       "status": "partial",
-      "summary": "Muscle deformation: 11 bones, 186 mesh vertices displaced (max 0.0482 units) at 45% bulge over radius 6.",
+      "summary": "No WAV audio asset in this project: add an audio clip in Animation Studio → Assets to drive this node.",
       "details": [
-        "Nearest-bone skinning — no volumetric muscle simulation."
+        "Compressed audio (mp3/m4a) and live microphone input are not supported."
       ]
     },
     {
       "id": "S907",
       "status": "done",
-      "summary": "Skeletal deformation: rotated “Arm.R” by 28.0° across 11 bones, 186 vertices skinned (max 0.0050 units).",
-      "details": [
-        "Influence 70%, falloff 2"
-      ]
+      "summary": "No simulation cache yet: bake a cache (S882/S891/S923) before playback.",
+      "details": []
     },
     {
       "id": "S908",
       "status": "done",
-      "summary": "Ground contact: foot “Foot.L” at y=2.302 against ground 0.00; penetration 0.000 → 0.000 after lifting the root -2.252 units (0 foot contacts).",
+      "summary": "Weight blender: 11/11 bones blended at weight 0.50, max delta 9.0°.",
       "details": [
-        "Tolerance ±0.05 units"
+        "Writes the blended rotations into the rig on apply."
       ]
     },
     {
       "id": "S909",
-      "status": "partial",
-      "summary": "Balance: CoM at x=-0.000, support -0.106…2.087, sway 0.976; recovered in 31 frames (residual 0.015).",
+      "status": "done",
+      "summary": "Weather velocity: fall 3.30 u/s, wind drift 0.47, coverage 82.9%, evaporation 0.020.",
       "details": [
-        "Disturbance 35%, recovery strength 70%",
-        "2D inverted-pendulum model — no stepping or arm response."
+        "Changing fall speed/drift/wind immediately changes particle velocity."
       ]
     },
     {
       "id": "S910",
-      "status": "done",
-      "summary": "Trajectory: 5 keys on 4 bone channel(s); cost 125.20 → 41.87, endpoint error 59.00° → 0.28° over 24 iterations.",
+      "status": "partial",
+      "summary": "Hair strands: 14 strands × 6 segments, tip travel 1.019 units, stiffness 70%.",
       "details": [
-        "Smoothing 40%, tolerance 0.01"
+        "CPU Verlet strands — no GPU execution and no fur shading."
       ]
     },
     {
       "id": "S911",
-      "status": "partial",
-      "summary": "Locomotion: 24-frame gait at cadence 12.4, stride 3.00 units, 3 footfalls; hip peak 25.6°, knee peak 38.5°.",
+      "status": "done",
+      "summary": "Fluid drag: viscosity 45% leaves mean speed 0.215 over 24² cells; divergence 7.44.",
       "details": [
-        "Kinematic sinusoidal gait — not contact-driven propulsion."
+        "Viscosity damps the same field the pressure solver integrated."
       ]
     },
     {
       "id": "S912",
       "status": "done",
-      "summary": "Foot IK: 2 chain(s) solved toward ground + 0.00; error 5.386 → 2.831 units, target reached.",
+      "summary": "Smoke dissipation: 10% per step leaves mass 60.2 and peak density 0.171 after 20 steps.",
       "details": [
-        "Chain “foot_l”, tolerance 0.4"
+        "Dissipation removes density from the field each step."
       ]
     },
     {
       "id": "S913",
       "status": "done",
-      "summary": "Weight distribution: CoM x=-0.000, y=8.826; left 50.0% / right 50.0% (imbalance 0.0%), support width 2.193 — CoM inside the support polygon.",
+      "summary": "Crowd seeking: 22/24 agents have a valid A* route to their goal over 400 cells; seek weight 60%.",
       "details": [
-        "Torso mass 40, arm mass 8",
-        "Statics stable."
+        "Goals are re-targeted on arrival."
       ]
     },
     {
       "id": "S914",
-      "status": "partial",
-      "summary": "Character interaction: 2 characters, 1 pair(s), 1 contact(s), max penetration 0.650, resolved push 0.195 units at 60% strength.",
+      "status": "done",
+      "summary": "Fracture strength: 55 J threshold yields 1 fragments at half strength vs 3 at full strength (48 triangles).",
       "details": [
-        "pair 1: 0.350 units apart"
+        "Higher strength means fewer, larger fragments."
       ]
     },
     {
       "id": "S915",
-      "status": "done",
-      "summary": "Physics blending: 11 bones at 50% physics weight; total angular delta 31.6°, animation vs physics differ by up to 14.9°.",
+      "status": "partial",
+      "summary": "No WAV audio asset in this project: add an audio clip in Animation Studio → Assets to drive this node.",
       "details": [
-        "Stiffness 60%"
+        "Compressed audio (mp3/m4a) and live microphone input are not supported."
       ]
     },
     {
       "id": "S916",
       "status": "done",
-      "summary": "Rope: 12 segments, 1 anchor(s), sag 1.347 units, max stretch 0.0155, energy 6.601.",
-      "details": [
-        "Stiffness 85%, gravity 9.8"
-      ]
+      "summary": "No simulation cache yet: bake a cache (S882/S891/S923) before playback.",
+      "details": []
     },
     {
       "id": "S917",
       "status": "done",
-      "summary": "Suspension: stiffness 120 N/m, damping 8, mass 6 kg; settle 1.55 s, overshoot 0.0186 units, damping ratio 0.596, equilibrium error 0.0010.",
+      "summary": "Cloth friction: stiffness 70% gives sag 1.252, stretch 0.1457; friction 35% loses 0.3570 to drag.",
       "details": [
-        "Natural frequency 0.71 Hz",
-        "187 integration samples at 120 Hz (semi-implicit Euler)."
+        "Friction is applied as a per-vertex velocity loss."
       ]
     },
     {
       "id": "S918",
       "status": "done",
-      "summary": "Impact analysis: 3 object impact(s) at 6 m/s, max energy 324.00 J against a 55 J threshold; 2 destroyed, 1 surviving.",
+      "summary": "Ocean foam: 224/1024 cells above the crest threshold (21.9% coverage), crest 0.032, mean depth 0.0086.",
       "details": [
-        "Cube: survives"
+        "Foam is derived from the Gerstner height field."
       ]
     },
     {
       "id": "S919",
-      "status": "partial",
-      "summary": "Particle–fluid coupling: 160 particles over 576 field cells for 16 steps; mean speed 0.321, coupling force 23.10, divergence 15.58.",
+      "status": "done",
+      "summary": "Blast wave: 72 J within 0.92 units affects 0/3 bodies; max impulse 0.000, displacement 0.370.",
       "details": [
-        "One-way coupling: fluid drives particles, particles do not feed back into the field.",
-        "Drag 20%, stiffness 45%"
+        "Radial impulse then the standard body integrator runs."
       ]
     },
     {
       "id": "S920",
-      "status": "partial",
-      "summary": "Surface tension: 3 droplet(s) after 0 merge(s); area 0.0576 → 0.0448 units², max curvature 19.0 1/u at 40% tension.",
+      "status": "done",
+      "summary": "Crowd spawner: 28 agents spawned, density 1.12 agents/u², avoid radius 0.45.",
       "details": [
-        "2D Laplace-pressure model (Δp = γ/r) with curvature smoothing — not a 3D two-phase solver."
+        "Agent budget 28; separation scales with density."
       ]
     },
     {
       "id": "S921",
       "status": "done",
-      "summary": "Physics timeline: frame 1 (1–24) rebuilt by simulation; 3 bodies, energy 375.37.",
+      "summary": "Debris collisions: 3 fragments (48 triangles), 3 ground contacts, 0 object contacts (max penetration 0.000), 3 at rest.",
       "details": [
-        "Cache holds 0 frame(s)"
+        "Collision against ground plane and object footprints."
       ]
     },
     {
       "id": "S922",
-      "status": "done",
-      "summary": "Multi-resolution: 4 levels from 2 to 16 substeps; max position error 0.0028 units, finest/coarsest cost ratio 1.20×.",
+      "status": "partial",
+      "summary": "No WAV audio asset in this project: add an audio clip in Animation Studio → Assets to drive this node.",
       "details": [
-        "2 substeps · error 0.0015 · 0.3 ms · 12 frames",
-        "4 substeps · error 0.0022 · 0.3 ms · 12 frames",
-        "8 substeps · error 0.0026 · 0.4 ms · 12 frames",
-        "16 substeps · error 0.0028 · 0.4 ms · 12 frames"
+        "Compressed audio (mp3/m4a) and live microphone input are not supported."
       ]
     },
     {
       "id": "S923",
       "status": "done",
-      "summary": "Stability: 0 issue(s) across 6 checks — energy change 0.0%, constraint error 0.000, 0 non-finite values; score 100/100.",
+      "summary": "Cache re-bake: 20 frames rebuilt from the solver, 0 dropped, last checksum 3470961174.",
       "details": [
-        "No stability problems detected."
+        "Old frames are replaced only after a successful bake."
       ]
     },
     {
       "id": "S924",
       "status": "done",
-      "summary": "No simulation cache to optimise: cache a simulation (S890/S903/S916) first.",
-      "details": []
+      "summary": "Motion blur: 2 sub-frame samples over 8 frames produce a 160×90 buffer, 48 splats, max smear 0.232 units.",
+      "details": [
+        "Splats are accumulated from the real body trajectory."
+      ]
     },
     {
       "id": "S925",
       "status": "done",
-      "summary": "Physics check: 2 issue(s) over 7 checks, score 76/100 — fix the listed issues first.",
+      "summary": "Wind control: speed 35%, direction 45°, turbulence 25%, gusts 20%; force 0.380–0.534.",
       "details": [
-        "No collision shapes authored.",
-        "No simulation cache captured yet."
+        "Turbulence is a deterministic gust field, not fluid noise."
       ]
     }
   ],
   "totals": {
-    "ready": 17,
-    "partial": 8
+    "ready": 20,
+    "partial": 5
   },
   "measurements": {
     "constraintResidual": [
       1.9450514869684097,
       0
     ],
-    "collisions": 69,
+    "collisions": 60,
     "jointRange": [
       -32.923,
       5.5839171365806175
@@ -247,6 +229,6 @@
       0.05755414490845079,
       0.044767166243183346
     ],
-    "multiresError": 0.002764756944444564
+    "multiresError": 0.003449910443283417
   }
 }

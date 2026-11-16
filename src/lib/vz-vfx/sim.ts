@@ -289,6 +289,8 @@ export function simulateFluid(
   frames = 14,
 ): {
   speeds: Field[];
+  /** Real velocity vectors per frame (vx, vy) — same field the solver integrates. */
+  velocity: Array<{ w: number; h: number; vx: Float32Array; vy: Float32Array }>;
   divergenceBefore: number;
   divergenceAfter: number;
   iterations: number;
@@ -297,6 +299,7 @@ export function simulateFluid(
   const vx = new Float32Array(size * size);
   const vy = new Float32Array(size * size);
   const speeds: Field[] = [];
+  const velocity: Array<{ w: number; h: number; vx: Float32Array; vy: Float32Array }> = [];
   let before = 0;
   let after = 0;
   const iterations = Math.max(1, Math.min(40, Math.round(settings.fluid.iterations)));
@@ -368,8 +371,9 @@ export function simulateFluid(
       }
     }
     speeds.push({ w: size, h: size, data: speed });
+    velocity.push({ w: size, h: size, vx: vx.slice(), vy: vy.slice() });
   }
-  return { speeds, divergenceBefore: before, divergenceAfter: after, iterations };
+  return { speeds, velocity, divergenceBefore: before, divergenceAfter: after, iterations };
 }
 
 export interface ClothSim {

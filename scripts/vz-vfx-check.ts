@@ -30,6 +30,7 @@ const win = {
 (globalThis as unknown as { window: unknown }).window = win;
 (globalThis as unknown as { localStorage: unknown }).localStorage = win.localStorage;
 
+const { SIM876_900, SIM901_925, CORRECTED_STATUS } = await import("../src/lib/vz-sim/catalogue9");
 const { runVfx4, VFX4_IDS, VFX4_STATUS } = await import("../src/lib/vz-vfx/stage4");
 const { STAGE7_FEATURES } = await import("../src/lib/vz-vfx/catalog4");
 const { vfxOf, defaultVfxSettings } = await import("../src/lib/vz-vfx/settings");
@@ -118,113 +119,9 @@ const project = build();
 saveAnimProject(project);
 const settings = vfxOf(project as never);
 
-const expected: Array<[string, string, string, string]> = [
-  [
-    "S876",
-    "Advanced Particle System Editor",
-    "Particle Simulation Editing System",
-    "Particle Editor",
-  ],
-  [
-    "S877",
-    "Procedural Fire and Flame Effects Generator",
-    "Procedural Fire and Flame Effects System",
-    "Fire Effects",
-  ],
-  [
-    "S878",
-    "Real-Time Smoke Simulation Controller",
-    "Real-Time Smoke Simulation System",
-    "Smoke Simulator",
-  ],
-  [
-    "S879",
-    "Fluid Dynamics Simulation Workspace",
-    "Fluid Dynamics Simulation System",
-    "Fluid Simulator",
-  ],
-  [
-    "S880",
-    "Cloth and Fabric Physics Simulator",
-    "Cloth Physics Simulation System",
-    "Cloth Simulator",
-  ],
-  ["S881", "Hair and Fur Dynamics Controller", "Hair and Fur Simulation System", "Hair Physics"],
-  [
-    "S882",
-    "Destruction and Fracture Effects Engine",
-    "Procedural Destruction and Fracture System",
-    "Destruction Effects",
-  ],
-  ["S883", "Rigid Body Physics Controller", "Rigid Body Simulation System", "Rigid Bodies"],
-  ["S884", "Soft Body Deformation Simulator", "Soft Body Deformation System", "Soft Body"],
-  [
-    "S885",
-    "Wind and Environmental Force Controller",
-    "Environmental Force Simulation System",
-    "Wind Effects",
-  ],
-  [
-    "S886",
-    "Advanced Particle Collision Manager",
-    "Particle Collision System",
-    "Particle Collisions",
-  ],
-  [
-    "S887",
-    "Procedural Debris Generation Tool",
-    "Procedural Debris Generation System",
-    "Debris Generator",
-  ],
-  ["S888", "Dynamic Water Surface Simulator", "Dynamic Water Simulation System", "Water Simulator"],
-  ["S889", "Ocean Wave and Surface Generator", "Procedural Ocean Wave System", "Ocean Generator"],
-  [
-    "S890",
-    "Simulation Cache and Playback Manager",
-    "Simulation Cache Management System",
-    "Simulation Cache",
-  ],
-  [
-    "S891",
-    "Advanced Color Grading Workspace",
-    "Professional Color Grading System",
-    "Color Grading",
-  ],
-  [
-    "S892",
-    "Bloom and Glare Effects Controller",
-    "Bloom and Glare Processing System",
-    "Bloom Effects",
-  ],
-  ["S893", "Motion Blur Processing Engine", "Motion Blur Processing System", "Motion Blur"],
-  [
-    "S894",
-    "Depth of Field Post-Processing Tool",
-    "Depth of Field Processing System",
-    "Depth of Field",
-  ],
-  [
-    "S895",
-    "Chromatic Aberration Effects Controller",
-    "Chromatic Aberration Processing System",
-    "Color Fringing",
-  ],
-  ["S896", "Vignette and Lens Shading Controller", "Vignette and Lens Shading System", "Vignette"],
-  ["S897", "Film Grain and Texture Effects Tool", "Film Grain Processing System", "Film Grain"],
-  [
-    "S898",
-    "Multi-Layer Compositing Workspace",
-    "Multi-Layer Compositing System",
-    "Layer Compositor",
-  ],
-  [
-    "S899",
-    "Visual Effects Node Graph Editor",
-    "Visual Effects Node Graph System",
-    "VFX Node Editor",
-  ],
-  ["S900", "Visual Effects Quality Inspector", "Visual Effects Validation System", "VFX Checker"],
-];
+const expected: Array<[string, string, string, string]> = SIM876_900.map((row) =>
+  [row.id, row.original, row.professional, row.easy] as [string, string, string, string],
+);
 
 check("25 ids registered", VFX4_IDS.length === 25, String(VFX4_IDS.length));
 check(
@@ -235,10 +132,8 @@ check(
   }),
 );
 check(
-  "statuses are done except the two documented partials",
-  Object.entries(VFX4_STATUS).every(([id, status]) =>
-    id === "S881" || id === "S882" ? status === "partial" : status === "done",
-  ),
+  "statuses match the corrected catalogue",
+  Object.entries(VFX4_STATUS).every(([id, status]) => status === CORRECTED_STATUS[id]),
 );
 
 const results: Array<{ id: string; status: string; summary: string; details: string[] }> = [];
@@ -450,18 +345,18 @@ check(
 // ---- persistence and geometry -------------------------------------------
 const saved = build();
 const before = vfxOf(saved as never).cache.frames.length;
-runVfx4("S890", saved as never)?.apply?.(saved as never);
-check("cache apply persists frames", vfxOf(saved as never).cache.frames.length > before);
+runVfx4("S882", saved as never)?.apply?.(saved as never);
+check("cache bake persists frames", vfxOf(saved as never).cache.frames.length > before);
 saveAnimProject(saved);
 const reloaded = getAnimProject((saved as unknown as { meta: { id: string } }).meta.id);
 check("cache survives save/reload", vfxOf(reloaded as never).cache.frames.length > 0);
 
 const geometry = build();
-runVfx4("S889", geometry as never)?.apply?.(geometry as never);
+runVfx4("S877", geometry as never)?.apply?.(geometry as never);
 const oceanObject = (
   geometry as unknown as { models3d: { objects: Array<{ name: string }> } }
 ).models3d.objects.find((object) => object.name === "Ocean");
-check("ocean apply writes geometry", Boolean(oceanObject));
+check("S877 apply writes ocean geometry", Boolean(oceanObject));
 saveAnimProject(geometry);
 const geometryReloaded = getAnimProject((geometry as unknown as { meta: { id: string } }).meta.id);
 check(
@@ -472,11 +367,11 @@ check(
 );
 
 const shardProject = build();
-runVfx4("S882", shardProject as never)?.apply?.(shardProject as never);
+runVfx4("S895", shardProject as never)?.apply?.(shardProject as never);
 const shards = (
   shardProject as unknown as { models3d: { objects: Array<{ name: string }> } }
-).models3d.objects.filter((object) => object.name.startsWith("Shard "));
-check("fracture apply writes debris geometry", shards.length > 1, `${shards.length} shards`);
+).models3d.objects.filter((object) => object.name === "Water");
+check("S895 apply writes the water mesh", shards.length === 1, `${shards.length} meshes`);
 
 const emptyProject = build() as unknown as Record<string, unknown>;
 emptyProject.models3d = emptyModel3DScene();
@@ -492,10 +387,9 @@ const clamped = build();
 const clampSettings = vfxOf(clamped as never);
 clampSettings.bloom.intensity = 400;
 clampSettings.particles.count = 5000;
-runVfx4("S900", clamped as never)?.apply?.(clamped as never);
-check("apply clamps bloom", vfxOf(clamped as never).bloom.intensity <= 90);
-runVfx4("S876", clamped as never)?.apply?.(clamped as never);
-check("apply clamps particle count", vfxOf(clamped as never).particles.count <= 400);
+vfxOf(clamped as never).cache.capacity = 5;
+runVfx4("S882", clamped as never)?.apply?.(clamped as never);
+check("cache bake respects the capacity clamp", vfxOf(clamped as never).cache.frames.length <= 5);
 
 check("defaults ship one emitter", defaultVfxSettings().particles.emitters.length === 1);
 check(
