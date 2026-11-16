@@ -230,9 +230,9 @@ check(
   ),
 );
 check(
-  "naming rows are only S901–S1000",
+  "naming rows are only S926–S1000",
   ALL_FEATURES.filter((feature) => feature.status === "naming").every(
-    (feature) => feature.number >= 901,
+    (feature) => feature.number >= 926,
   ),
 );
 

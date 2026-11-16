@@ -1,0 +1,252 @@
+{
+  "stage": "S901–S925",
+  "generatedAt": "2026-11-16T16:16:56.417Z",
+  "checks": {
+    "passed": 100,
+    "failed": 0,
+    "failures": []
+  },
+  "features": [
+    {
+      "id": "S901",
+      "status": "done",
+      "summary": "Constraints: 2 defined (0 invalid), 288 PBD corrections over 24 frames; residual 1.945 → 0.000 (100.0% lower) across 3 bodies.",
+      "details": [
+        "Bodies from project objects: 3",
+        "Constraint 0–1 (distance) error 0.000",
+        "Constraint 1–2 (distance) error 0.000"
+      ]
+    },
+    {
+      "id": "S902",
+      "status": "done",
+      "summary": "Collision shapes: 3 authored from scene geometry, total volume 3.054 units³, 0 potentially overlapping pair(s), 0 missing object reference(s).",
+      "details": [
+        "Cube shape: box on “Cube” volume 1.728",
+        "Sphere shape: box on “Sphere” volume 1.000",
+        "Ball shape: box on “Ball” volume 0.326"
+      ]
+    },
+    {
+      "id": "S903",
+      "status": "done",
+      "summary": "Multi-body: 3 project bodies, 60 collisions over 24 frames, peak energy 178.26, final 163.15, 0 at rest.",
+      "details": [
+        "Gravity 9.8 m/s², restitution 40%",
+        "Frames stored: 24"
+      ]
+    },
+    {
+      "id": "S904",
+      "status": "partial",
+      "summary": "Hinge joint: -32.9°…5.6° (limit ±60°), 0 limit hit(s), final 5.6°, drive 0.0°, still moving.",
+      "details": [
+        "Stiffness 70%, damping 15%",
+        "1-DOF hinge only — 6-DOF/gear joints are not implemented."
+      ]
+    },
+    {
+      "id": "S905",
+      "status": "partial",
+      "summary": "Inverse dynamics: 3-joint chain, total torque 199.50 N·m, residual 0.391 units, target reached.",
+      "details": [
+        "Hips: -47.41 N·m (end distance 3.943)",
+        "Spine: -31.08 N·m (end distance 3.691)",
+        "Arm.R: -121.01 N·m (end distance 0.391)"
+      ]
+    },
+    {
+      "id": "S906",
+      "status": "partial",
+      "summary": "Muscle deformation: 11 bones, 186 mesh vertices displaced (max 0.0482 units) at 45% bulge over radius 6.",
+      "details": [
+        "Nearest-bone skinning — no volumetric muscle simulation."
+      ]
+    },
+    {
+      "id": "S907",
+      "status": "done",
+      "summary": "Skeletal deformation: rotated “Arm.R” by 28.0° across 11 bones, 186 vertices skinned (max 0.0050 units).",
+      "details": [
+        "Influence 70%, falloff 2"
+      ]
+    },
+    {
+      "id": "S908",
+      "status": "done",
+      "summary": "Ground contact: foot “Foot.L” at y=2.302 against ground 0.00; penetration 0.000 → 0.000 after lifting the root -2.252 units (0 foot contacts).",
+      "details": [
+        "Tolerance ±0.05 units"
+      ]
+    },
+    {
+      "id": "S909",
+      "status": "partial",
+      "summary": "Balance: CoM at x=-0.000, support -0.106…2.087, sway 0.976; recovered in 31 frames (residual 0.015).",
+      "details": [
+        "Disturbance 35%, recovery strength 70%",
+        "2D inverted-pendulum model — no stepping or arm response."
+      ]
+    },
+    {
+      "id": "S910",
+      "status": "done",
+      "summary": "Trajectory: 5 keys on 4 bone channel(s); cost 125.20 → 41.87, endpoint error 59.00° → 0.28° over 24 iterations.",
+      "details": [
+        "Smoothing 40%, tolerance 0.01"
+      ]
+    },
+    {
+      "id": "S911",
+      "status": "partial",
+      "summary": "Locomotion: 24-frame gait at cadence 12.4, stride 3.00 units, 3 footfalls; hip peak 25.6°, knee peak 38.5°.",
+      "details": [
+        "Kinematic sinusoidal gait — not contact-driven propulsion."
+      ]
+    },
+    {
+      "id": "S912",
+      "status": "done",
+      "summary": "Foot IK: 2 chain(s) solved toward ground + 0.00; error 5.386 → 2.831 units, target reached.",
+      "details": [
+        "Chain “foot_l”, tolerance 0.4"
+      ]
+    },
+    {
+      "id": "S913",
+      "status": "done",
+      "summary": "Weight distribution: CoM x=-0.000, y=8.826; left 50.0% / right 50.0% (imbalance 0.0%), support width 2.193 — CoM inside the support polygon.",
+      "details": [
+        "Torso mass 40, arm mass 8",
+        "Statics stable."
+      ]
+    },
+    {
+      "id": "S914",
+      "status": "partial",
+      "summary": "Character interaction: 2 characters, 1 pair(s), 1 contact(s), max penetration 0.650, resolved push 0.195 units at 60% strength.",
+      "details": [
+        "pair 1: 0.350 units apart"
+      ]
+    },
+    {
+      "id": "S915",
+      "status": "done",
+      "summary": "Physics blending: 11 bones at 50% physics weight; total angular delta 31.6°, animation vs physics differ by up to 14.9°.",
+      "details": [
+        "Stiffness 60%"
+      ]
+    },
+    {
+      "id": "S916",
+      "status": "done",
+      "summary": "Rope: 12 segments, 1 anchor(s), sag 1.347 units, max stretch 0.0155, energy 6.601.",
+      "details": [
+        "Stiffness 85%, gravity 9.8"
+      ]
+    },
+    {
+      "id": "S917",
+      "status": "done",
+      "summary": "Suspension: stiffness 120 N/m, damping 8, mass 6 kg; settle 1.55 s, overshoot 0.0186 units, damping ratio 0.596, equilibrium error 0.0010.",
+      "details": [
+        "Natural frequency 0.71 Hz",
+        "187 integration samples at 120 Hz (semi-implicit Euler)."
+      ]
+    },
+    {
+      "id": "S918",
+      "status": "done",
+      "summary": "Impact analysis: 3 object impact(s) at 6 m/s, max energy 324.00 J against a 55 J threshold; 2 destroyed, 1 surviving.",
+      "details": [
+        "Cube: survives"
+      ]
+    },
+    {
+      "id": "S919",
+      "status": "partial",
+      "summary": "Particle–fluid coupling: 160 particles over 576 field cells for 16 steps; mean speed 0.321, coupling force 23.10, divergence 15.58.",
+      "details": [
+        "One-way coupling: fluid drives particles, particles do not feed back into the field.",
+        "Drag 20%, stiffness 45%"
+      ]
+    },
+    {
+      "id": "S920",
+      "status": "partial",
+      "summary": "Surface tension: 3 droplet(s) after 0 merge(s); area 0.0576 → 0.0448 units², max curvature 19.0 1/u at 40% tension.",
+      "details": [
+        "2D Laplace-pressure model (Δp = γ/r) with curvature smoothing — not a 3D two-phase solver."
+      ]
+    },
+    {
+      "id": "S921",
+      "status": "done",
+      "summary": "Physics timeline: frame 1 (1–24) rebuilt by simulation; 3 bodies, energy 375.37.",
+      "details": [
+        "Cache holds 0 frame(s)"
+      ]
+    },
+    {
+      "id": "S922",
+      "status": "done",
+      "summary": "Multi-resolution: 4 levels from 2 to 16 substeps; max position error 0.0028 units, finest/coarsest cost ratio 1.20×.",
+      "details": [
+        "2 substeps · error 0.0015 · 0.3 ms · 12 frames",
+        "4 substeps · error 0.0022 · 0.3 ms · 12 frames",
+        "8 substeps · error 0.0026 · 0.4 ms · 12 frames",
+        "16 substeps · error 0.0028 · 0.4 ms · 12 frames"
+      ]
+    },
+    {
+      "id": "S923",
+      "status": "done",
+      "summary": "Stability: 0 issue(s) across 6 checks — energy change 0.0%, constraint error 0.000, 0 non-finite values; score 100/100.",
+      "details": [
+        "No stability problems detected."
+      ]
+    },
+    {
+      "id": "S924",
+      "status": "done",
+      "summary": "No simulation cache to optimise: cache a simulation (S890/S903/S916) first.",
+      "details": []
+    },
+    {
+      "id": "S925",
+      "status": "done",
+      "summary": "Physics check: 2 issue(s) over 7 checks, score 76/100 — fix the listed issues first.",
+      "details": [
+        "No collision shapes authored.",
+        "No simulation cache captured yet."
+      ]
+    }
+  ],
+  "totals": {
+    "ready": 17,
+    "partial": 8
+  },
+  "measurements": {
+    "constraintResidual": [
+      1.9450514869684097,
+      0
+    ],
+    "collisions": 69,
+    "jointRange": [
+      -32.923,
+      5.5839171365806175
+    ],
+    "inverseTorque": 199.49583861713705,
+    "weightLoad": [
+      50,
+      50
+    ],
+    "ropeSag": 1.3471860997397385,
+    "springSettle": 1.55,
+    "tensionArea": [
+      0.05755414490845079,
+      0.044767166243183346
+    ],
+    "multiresError": 0.002764756944444564
+  }
+}

@@ -397,13 +397,13 @@ check("registry marks S751 ready", row?.status === "done");
 check("registry category is batch 4", row?.category === "b4");
 const counts = categoryCounts("b4");
 check(
-  "batch-4 category has 150 implemented rows",
-  counts.done + counts.partial === 150,
+  "batch-4 category has 175 implemented rows",
+  counts.done + counts.partial === 175,
   JSON.stringify(counts),
 );
 check(
-  "remaining batch-4 ids are still naming (S901–S1000)",
-  counts.naming === 100,
+  "remaining batch-4 ids are still naming (S926–S1000)",
+  counts.naming === 75,
   String(counts.naming),
 );
 const partialCount = STAGE4A_FEATURES.filter((f) => f.status === "partial").length;

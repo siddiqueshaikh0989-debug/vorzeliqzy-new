@@ -36,6 +36,7 @@ import { runVzShade, vzShadeStatus } from "../vz-shade/run";
 import { runShade2, SHADE2_IDS, SHADE2_STATUS } from "../vz-shade/stage2";
 import { runShade3, SHADE3_IDS, SHADE3_STATUS } from "../vz-light/stage3";
 import { runVfx4, VFX4_IDS, VFX4_STATUS } from "../vz-vfx/stage4";
+import { runPhys5, PHYS5_IDS, PHYS5_STATUS } from "../vz-phys/stage5";
 import { STAGE1_FEATURES } from "../vz-stage1/catalog";
 import { runStage1 } from "../vz-stage1/run";
 import { STAGE2_ALL_FEATURES } from "../vz-stage2/catalog";
@@ -321,7 +322,8 @@ function build(): AllFeature[] {
       vzShadeStatus(row.id) ??
       (SHADE2_IDS.includes(row.id) ? SHADE2_STATUS[row.id] : undefined) ??
       (SHADE3_IDS.includes(row.id) ? SHADE3_STATUS[row.id] : undefined) ??
-      (VFX4_IDS.includes(row.id) ? VFX4_STATUS[row.id] : undefined);
+      (VFX4_IDS.includes(row.id) ? VFX4_STATUS[row.id] : undefined) ??
+      (PHYS5_IDS.includes(row.id) ? PHYS5_STATUS[row.id] : undefined);
     list.push({
       ...row,
       number,
@@ -577,10 +579,23 @@ export async function runAnyFeature(
         ...(apply ? { apply: (fresh: AnimProject) => apply(fresh) } : {}),
       };
     }
+    if (n >= 901 && n <= 925) {
+      if (!project) return needProject(id);
+      const out = runPhys5(id, project);
+      if (!out) return missing(id);
+      const apply = out.apply;
+      return {
+        ok: true,
+        message: out.summary,
+        ...(out.details.length ? { note: out.details.join(" · ") } : {}),
+        source: "engine",
+        ...(apply ? { apply: (fresh: AnimProject) => apply(fresh) } : {}),
+      };
+    }
     if (n <= 1000)
       return {
         ok: false,
-        message: `S901–S1000 are naming rows only: ${feature.easy} has no implementation in this build.`,
+        message: `S926–S1000 are naming rows only: ${feature.easy} has no implementation in this build.`,
         note: feature.note,
         source: "none",
       };

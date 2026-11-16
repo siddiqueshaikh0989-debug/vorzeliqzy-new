@@ -444,7 +444,7 @@ check(
   dispatch501.ok && dispatch501.source === "project",
   dispatch501.message,
 );
-const dispatchNaming = await runAnyFeature("S901", p501, {});
+const dispatchNaming = await runAnyFeature("S926", p501, {});
 check(
   "S901 (later stage) is still naming-only",
   !dispatchNaming.ok && /naming/i.test(dispatchNaming.message),

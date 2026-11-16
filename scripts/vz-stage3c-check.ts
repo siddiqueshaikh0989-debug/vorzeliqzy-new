@@ -446,7 +446,7 @@ check(
   dispatch.ok && dispatch.source === "project",
   dispatch.message,
 );
-const next = await runAnyFeature("S901", p575, {});
+const next = await runAnyFeature("S926", p575, {});
 check(
   "S901 (later stage) is still naming-only",
   !next.ok && /naming/i.test(next.message),
