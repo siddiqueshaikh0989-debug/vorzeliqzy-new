@@ -34,6 +34,7 @@ import { CATALOGUE_A } from "./catalog-a";
 import { runVzAnim, vzAnimStatus } from "../vz-anim/run";
 import { runVzShade, vzShadeStatus } from "../vz-shade/run";
 import { runShade2, SHADE2_IDS, SHADE2_STATUS } from "../vz-shade/stage2";
+import { runShade3, SHADE3_IDS, SHADE3_STATUS } from "../vz-light/stage3";
 import { STAGE1_FEATURES } from "../vz-stage1/catalog";
 import { runStage1 } from "../vz-stage1/run";
 import { STAGE2_ALL_FEATURES } from "../vz-stage2/catalog";
@@ -317,7 +318,8 @@ function build(): AllFeature[] {
     const animStatus =
       vzAnimStatus(row.id) ??
       vzShadeStatus(row.id) ??
-      (SHADE2_IDS.includes(row.id) ? SHADE2_STATUS[row.id] : undefined);
+      (SHADE2_IDS.includes(row.id) ? SHADE2_STATUS[row.id] : undefined) ??
+      (SHADE3_IDS.includes(row.id) ? SHADE3_STATUS[row.id] : undefined);
     list.push({
       ...row,
       number,
@@ -547,10 +549,23 @@ export async function runAnyFeature(
         ...(apply ? { apply: (fresh: AnimProject) => apply(fresh) } : {}),
       };
     }
+    if (n >= 851 && n <= 875) {
+      if (!project) return needProject(id);
+      const out = runShade3(id, project);
+      if (!out) return missing(id);
+      const apply = out.apply;
+      return {
+        ok: true,
+        message: out.summary,
+        ...(out.details.length ? { note: out.details.join(" · ") } : {}),
+        source: "engine",
+        ...(apply ? { apply: (fresh: AnimProject) => apply(fresh) } : {}),
+      };
+    }
     if (n <= 1000)
       return {
         ok: false,
-        message: `S851–S1000 are naming rows only: ${feature.easy} has no implementation in this build.`,
+        message: `S876–S1000 are naming rows only: ${feature.easy} has no implementation in this build.`,
         note: feature.note,
         source: "none",
       };

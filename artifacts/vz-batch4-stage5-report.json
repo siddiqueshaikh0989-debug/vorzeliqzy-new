@@ -1,0 +1,254 @@
+{
+  "stage": "S851–S875",
+  "generatedAt": "2026-11-16T09:44:54.602Z",
+  "checks": {
+    "passed": 77,
+    "failed": 0,
+    "failures": []
+  },
+  "features": [
+    {
+      "id": "S851",
+      "status": "done",
+      "summary": "Global illumination with 1 bounce(s) gathers 931 diffuse rays and changes 366 of 9216 pixel(s) (mean Δ 0.027).",
+      "details": [
+        "GI grid 32×18 upsampled to 128×72",
+        "indirect strength 35%",
+        "CPU one-to-two bounce gather; no path tracing or GPU GI"
+      ]
+    },
+    {
+      "id": "S852",
+      "status": "done",
+      "summary": "Adaptive shadow resolution: workload 6 light/object pairs picks 1024 px, giving a 4 vs 43 ray-traced shadow grid; 1714 pixel(s) differ between the 128 and 2048 settings.",
+      "details": [
+        "shadow rays 48 → 5547",
+        "penumbra 40%, bias 2",
+        "Shadow maps are not used: the resolution drives the ray-traced shadow grid"
+      ]
+    },
+    {
+      "id": "S853",
+      "status": "done",
+      "summary": "PBR material “Cube”: parameters valid; rough 0.15 / metal 0.85 changes 1799 pixel(s) (mean Δ 0.159).",
+      "details": [
+        "stored colour #9a7fb0, roughness 0.45, metallic 0.05",
+        "render 128×72 in 17.7 ms"
+      ]
+    },
+    {
+      "id": "S854",
+      "status": "done",
+      "summary": "Reflection probe captured 6 directions at 12² in 12.0 ms and changes 1267 reflected pixel(s); face means 0.52 / 0.21 / 0.51 / 0.21 / 0.33 / 0.21.",
+      "details": [
+        "probe rays 864 against 188 triangles",
+        "CPU cube capture: 6 low-resolution directions, not a GPU env map"
+      ]
+    },
+    {
+      "id": "S855",
+      "status": "done",
+      "summary": "Ambient occlusion at 6 samples / radius 1.5 darkens 319 pixel(s) (mean Δ 0.008).",
+      "details": [
+        "occlusion strength 55%",
+        "Screen-space AO from the depth buffer: no per-vertex AO bake"
+      ]
+    },
+    {
+      "id": "S856",
+      "status": "done",
+      "summary": "HDR exposure +1 EV moves mean luma 0.245 → 0.360 (1.47×) through the filmic view transform.",
+      "details": [
+        "exposure 0 EV at ISO 100",
+        "iso gain 1.00×"
+      ]
+    },
+    {
+      "id": "S857",
+      "status": "done",
+      "summary": "Light temperature: 2700 K → R/B 0.95, 9000 K → R/B 0.87; Kelvin 2700 rgb 1.00,0.65,0.34 vs 9000 rgb 0.82,0.87,1.00.",
+      "details": [
+        "key light “Key sun” at 5600 K",
+        "Planckian-locus approximation, not a spectral render"
+      ]
+    },
+    {
+      "id": "S858",
+      "status": "done",
+      "summary": "Area light “Rim area” 3×2 → 4×3 world units changes 1273 pixel(s) (mean Δ 0.007); the rectangle is sampled at 4 points and widens the ray-traced penumbra.",
+      "details": [
+        "area 6.00 → 12.00 square units",
+        "Area shape is sampled through the penumbra term; no true rectangle-light integrator"
+      ]
+    },
+    {
+      "id": "S859",
+      "status": "done",
+      "summary": "Shadow softness 0% → 100% (penumbra 40%) rewrites 1635 shadow pixel(s) (mean Δ 0.034) at a 11 shadow grid.",
+      "details": [
+        "Penumbra jitters the shadow ray; softness scales the term",
+        "ray-traced, no shadow map PCF"
+      ]
+    },
+    {
+      "id": "S860",
+      "status": "done",
+      "summary": "Screen-space reflections: 4 → 40 steps traces 6097 → 13946 samples, finds 1171 → 1853 screen hits and changes 321 pixel(s) on the metallic material.",
+      "details": [
+        "thickness 6 px, quality 60%",
+        "Screen-space only: geometry off-screen cannot reflect"
+      ]
+    },
+    {
+      "id": "S861",
+      "status": "done",
+      "summary": "Roughness 0.05 → 0.95 on “Cube” changes 1690 pixel(s); mean luma 0.245 → 0.248 as the specular lobe widens (1919 vs 1920 bright px).",
+      "details": [
+        "stored roughness 0.45",
+        "Blinn-Phong exponent derived from roughness"
+      ]
+    },
+    {
+      "id": "S862",
+      "status": "done",
+      "summary": "Metallic 0 → 1 on “Cube” moves mean luma 0.247 → 0.170 and changes 1799 pixel(s) as diffuse drops and probe/screen reflections take over.",
+      "details": [
+        "stored metallic 0.05",
+        "metallic blends F0 and kills the diffuse lobe"
+      ]
+    },
+    {
+      "id": "S863",
+      "status": "done",
+      "summary": "Transmission 0 → 90% (IOR 1.5) on “Cube” blends 1799 pixel(s) toward the refracted environment (mean Δ 0.029).",
+      "details": [
+        "IOR default 1.5",
+        "Refraction samples captured probe/environment colour, not scene geometry behind the surface"
+      ]
+    },
+    {
+      "id": "S864",
+      "status": "done",
+      "summary": "Normal strength 0 → 200 changes 1962 pixel(s); luminance spread 0.2223 → 0.0986 from the procedural normal detail.",
+      "details": [
+        "stored normal strength 100%",
+        "Procedural value-noise normal detail; no texture map is sampled"
+      ]
+    },
+    {
+      "id": "S865",
+      "status": "done",
+      "summary": "Displacement moves 116 vertices along their normals and changes 2232 pixel(s) of the silhouette (mean Δ 0.064).",
+      "details": [
+        "stored displacement 0",
+        "Real vertex displacement on a copy; the saved mesh is only rewritten by the displacement tool"
+      ]
+    },
+    {
+      "id": "S866",
+      "status": "done",
+      "summary": "Light linking: “Key sun” limited to “Cube” changes 704 pixel(s); “Sphere” loses its key light.",
+      "details": [
+        "linked Cube, 0 unknown name(s) rejected",
+        "Linking is per light per object name"
+      ]
+    },
+    {
+      "id": "S867",
+      "status": "done",
+      "summary": "Volumetric beams add visible scattering in 2209 pixel(s) (mean Δ 0.056) from 3 light(s) at density 30%.",
+      "details": [
+        "beam size 25",
+        "Screen-space noise march toward each light; not a participating-media volume"
+      ]
+    },
+    {
+      "id": "S868",
+      "status": "done",
+      "summary": "Colour management view transform filmic: standard 0.255 · filmic 0.245 · aces 0.245 · log 0.406; gamma 2.2 in range, contrast 50, saturation 50.",
+      "details": [
+        "Filmic/ACES use the same tone curve here, differing only by exposure handling",
+        "Brightness, contrast and saturation are applied after the transform"
+      ]
+    },
+    {
+      "id": "S869",
+      "status": "done",
+      "summary": "Sampling 1 → 4 spp averages real jittered passes (1 → 4 spp), changing 2190 pixel(s) with 20/40 adaptive tiles at threshold 25.",
+      "details": [
+        "render time 16.5 → 26.5 ms",
+        "adaptive sampling on"
+      ]
+    },
+    {
+      "id": "S870",
+      "status": "partial",
+      "summary": "Temporal AA accumulated 2 jittered frame(s) with 40% history weight and re-blended 473 pixel(s) on the second frame; 1 frame(s) without TAA.",
+      "details": [
+        "History is session-scoped: reopening the project starts a fresh TAA history",
+        "Jittered CPU re-render + history blend, not motion-vector reprojection"
+      ]
+    },
+    {
+      "id": "S871",
+      "status": "done",
+      "summary": "Material library holds 3 preset(s); saving “Library 4” from “Cube” gives 4, and loading it back changes 1867 rendered pixel(s).",
+      "details": [
+        "presets: Soft skin, Brushed metal, Clear glass, Library 4",
+        "save / load / delete operate on AnimProject.light.presets"
+      ]
+    },
+    {
+      "id": "S872",
+      "status": "done",
+      "summary": "Environment #101018 at 0% → 100% moves background rgb 0.00,0.00,0.00 → 0.28,0.28,0.37.",
+      "details": [
+        "gradient 50%",
+        "Colour + intensity drive the sky/environment term used by shading and reflections"
+      ]
+    },
+    {
+      "id": "S873",
+      "status": "done",
+      "summary": "Light “Fill point” at 10% → 100% intensity moves mean luma 0.237 → 0.261; falloff 60% gives 0.70× at 2 units and 0.46× at 6 units.",
+      "details": [
+        "kind point, temperature 7200 K",
+        "Attenuation mixes constant and inverse-square by the falloff control"
+      ]
+    },
+    {
+      "id": "S874",
+      "status": "done",
+      "summary": "Bilateral denoise (radius 1, strength 50%) reduces neighbour difference 0.0161 → 0.0148 (8% smoother).",
+      "details": [
+        "Edge-preserving bilateral filter on the CPU",
+        "No learned/GPU denoiser is available in this build"
+      ]
+    },
+    {
+      "id": "S875",
+      "status": "done",
+      "summary": "Lighting check: no problems found over 2 object(s), 3 active light(s), 188 triangles, mean luma 0.245.",
+      "details": [
+        "materials, lights and exposure are all within supported ranges"
+      ]
+    }
+  ],
+  "totals": {
+    "ready": 24,
+    "partial": 1
+  },
+  "render": {
+    "tris": 188,
+    "lights": 3,
+    "ssrHits": 0,
+    "shadowRays": 363,
+    "giRays": 931,
+    "ssrSteps": 0,
+    "spp": 1,
+    "tiles": 40,
+    "adaptiveTiles": 20,
+    "grid": 11,
+    "ms": 16.012064999999893
+  }
+}

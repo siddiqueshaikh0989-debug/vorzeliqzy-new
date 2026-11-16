@@ -1,7 +1,7 @@
 {
   "stage": "batch4-stage4",
   "range": "S826–S850",
-  "generatedAt": "2026-11-15T23:29:50.991Z",
+  "generatedAt": "2026-11-16T09:44:55.915Z",
   "features": [
     {
       "id": "S826",
@@ -33,7 +33,7 @@
       "professional": "Viewport Resolution Control System",
       "easy": "Resolution Lock",
       "status": "done",
-      "summary": "Viewport resolution locked to 160×90 (14400 px) rendered in 21.5 ms."
+      "summary": "Viewport resolution locked to 160×90 (14400 px) rendered in 15.6 ms."
     },
     {
       "id": "S830",
@@ -113,7 +113,7 @@
       "professional": "Interactive Viewport Shading Preview",
       "easy": "Shader Preview",
       "status": "done",
-      "summary": "Live shading preview 160×90 px in 10.3 ms, mean luma 0.2802, 188 triangle(s), 4723 shaded sample(s)."
+      "summary": "Live shading preview 160×90 px in 9.9 ms, mean luma 0.2802, 188 triangle(s), 4723 shaded sample(s)."
     },
     {
       "id": "S840",
@@ -193,7 +193,7 @@
       "professional": "Viewport Rendering Performance Benchmark",
       "easy": "Shading Benchmark",
       "status": "done",
-      "summary": "Viewport benchmark: raster 96×72 0.50 ms (3 runs), ray 48×36 29.19 ms (2 runs) over 188 triangle(s)."
+      "summary": "Viewport benchmark: raster 96×72 0.42 ms (3 runs), ray 48×36 19.64 ms (2 runs) over 188 triangle(s)."
     },
     {
       "id": "S850",

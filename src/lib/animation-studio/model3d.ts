@@ -32,6 +32,11 @@ export interface Model3DMaterial {
   color: string;
   roughness: number;
   metallic: number;
+  /** Optional extended PBR channels used by the lighting workspace (S851–S875). */
+  transmission?: number;
+  ior?: number;
+  normalStrength?: number;
+  displacement?: number;
 }
 
 export interface Model3DObject {

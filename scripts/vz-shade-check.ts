@@ -161,7 +161,7 @@ check("S824 loads a real HDR asset record", hdrLoaded.includes("studio.hdr") && 
 const catalogueRows = [...answers.keys()].map((id) => ALL_BY_ID.get(id));
 check("S801–S825 are catalogued as partial", catalogueRows.every((row) => row?.status === "partial"), catalogueRows.filter((row) => row?.status !== "partial").map((row) => row?.id).join(","));
 check("catalogue still has three names for each id", catalogueRows.every((row) => !!row && row.original.length > 3 && row.professional.length > 3 && row.easy.length > 1));
-check("naming rows are only S851–S1000", ALL_FEATURES.filter((feature) => feature.status === "naming").every((feature) => feature.number >= 851));
+check("naming rows are only S876–S1000", ALL_FEATURES.filter((feature) => feature.status === "naming").every((feature) => feature.number >= 876));
 
 const report = {
   stage: "batch4-stage3",

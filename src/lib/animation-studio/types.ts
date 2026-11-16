@@ -3010,6 +3010,8 @@ export interface AnimProject {
   models3d?: Model3DScene;
   /** Batch 4 stage 4 (S826–S850): viewport shading, shader graph and composite settings. */
   shade?: Partial<import("../vz-shade/settings").ShadeSettings> | undefined;
+  /** Batch 4 stage 5 (S851–S875): advanced lighting, materials and render quality. */
+  light?: Partial<import("../vz-light/settings").LightSettings> | undefined;
 }
 
 /** Batch 4 editorial marker (a labelled time on the project timeline). */

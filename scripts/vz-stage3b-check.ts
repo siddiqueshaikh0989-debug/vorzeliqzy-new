@@ -245,8 +245,8 @@ check("rig templates survive reopening", reopened542.templates.length === 1);
 const { runAnyFeature } = await import("../src/lib/vz-all/index");
 const dispatch = await runAnyFeature("S526", p526, {});
 check("dispatcher runs a stage-2 batch-3 tool", dispatch.ok && dispatch.source === "project", dispatch.message);
-const next = await runAnyFeature("S851", p526, {});
-check("S851 (later stage) is still naming-only", !next.ok && /naming/i.test(next.message), next.message);
+const next = await runAnyFeature("S876", p526, {});
+check("S876 (later stage) is still naming-only", !next.ok && /naming/i.test(next.message), next.message);
 
 const empty = freshProject();
 empty.characters = [];

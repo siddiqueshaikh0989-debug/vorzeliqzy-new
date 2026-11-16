@@ -79,11 +79,11 @@ check("category ranges end at 1700", bounds(ALL_CATEGORIES[ALL_CATEGORIES.length
 /* ── wiring ──────────────────────────────────────────────────────────── */
 
 const naming = ALL_FEATURES.filter((feature) => feature.status === "naming");
-check("only S851–S1000 remain naming-only", naming.length === 150, String(naming.length));
+check("only S876–S1000 remain naming-only", naming.length === 125, String(naming.length));
 check(
   "every naming row is outside the implemented ranges",
-  naming.every((feature) => feature.number >= 851 && feature.number <= 1000),
-  naming.find((feature) => feature.number < 851)?.id ?? "none",
+  naming.every((feature) => feature.number >= 876 && feature.number <= 1000),
+  naming.find((feature) => feature.number < 876)?.id ?? "none",
 );
 
 const implemented = ALL_FEATURES.filter((feature) => feature.status === "done");

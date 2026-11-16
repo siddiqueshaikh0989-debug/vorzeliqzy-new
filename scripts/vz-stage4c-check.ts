@@ -262,8 +262,8 @@ check("registry carries S776", !!row && row.original === "Procedural 3D Primitiv
 check("registry marks S776 ready", row?.status === "done");
 check("registry category is batch 4", row?.category === "b4");
 const counts = categoryCounts("b4");
-check("batch-4 category has 100 implemented rows", counts.done + counts.partial === 100, JSON.stringify(counts));
-check("remaining batch-4 ids are still naming (S851–S1000)", counts.naming === 150, String(counts.naming));
+check("batch-4 category has 125 implemented rows", counts.done + counts.partial === 125, JSON.stringify(counts));
+check("remaining batch-4 ids are still naming (S876–S1000)", counts.naming === 125, String(counts.naming));
 const partialCount = STAGE4B_FEATURES.filter((f) => f.status === "partial").length;
 check("partial rows are the documented ones", partialCount === 5, String(partialCount));
 
