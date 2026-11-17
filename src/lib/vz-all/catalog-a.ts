@@ -982,31 +982,31 @@ S972|Physics Rig Collision Mesh|Character Rig Collision Mesh System|Rig Collisio
 S973|Weather Snow Flake Density Tool|Snow Particle Density Controller|Snow Density
 S974|GPU Cloth Pin Constraint Core|CPU Cloth Pin Constraint Solver|Cloth Pins
 S975|Fluid Viscosity Coefficient Tool|Fluid Viscosity Parameter Controller|Fluid Viscosity
-S976|Fire Smoke Velocity Vector Tool|Fire Smoke Velocity Control|Smoke Velocity
-S977|Crowd Agent Navigation Mesh Builder|Crowd NavMesh Builder|Build NavMesh
-S978|Debris Particle Bounce Factor Tool|Debris Bounce Factor Control|Debris Bounce
-S979|Audio-Reactive Material Shader Driver|Audio-Driven Material Shader Driver|Beat Materials
-S980|Simulation Cache Bake Benchmark|Simulation Cache Bake Benchmark|Bake Benchmark
-S981|Cloth Rest Shape Configuration|Cloth Rest Shape Configuration|Rest Shape
-S982|Ocean Wave Spectrum Generator|Ocean Wave Spectrum Generator|Wave Spectrum
-S983|Blast Wave Pressure Velocity Tool|Blast Pressure and Velocity Control|Blast Pressure
-S984|Crowd Agent Formation Controller|Crowd Formation Controller|Crowd Formation
-S985|Fracture Pattern Voronoi Builder|Voronoi Fracture Pattern Builder|Fracture Patterns
-S986|Audio-Reactive Post-VFX Driver|Audio-Driven Post-VFX Driver|Beat VFX
-S987|Simulation Cache Disk Manager|Simulation Cache Disk Manager|Cache Storage
-S988|Physics Mass & Density Adjuster|Mass and Density Adjuster|Mass and Density
-S989|Wind Turbulence Frequency Slider|Wind Turbulence Frequency Control|Wind Turbulence
-S990|GPU Real-Time Cloth & Fur Simulator|GPU-Accelerated Cloth and Fur Simulation|Cloth and Fur
-S991|Volumetric Eulerian Fluid Engine|Eulerian Fluid Solver|Fluid Engine
-S992|Dynamic Smoke & Fire Physics Mesh|Smoke and Fire Physics System|Smoke Fire Physics
-S993|Swarm Crowd Behavior Engine|Multi-Agent Crowd Behavior System|Swarm Crowd
-S994|Procedural Debris & Fracture Simulator|Procedural Debris and Fracture Simulation|Debris Simulation
+S976|Fire Smoke Velocity Vector Tool|Smoke and Fire Velocity Field Controller|Smoke Movement
+S977|Crowd Agent Navigation Mesh Builder|Crowd Navigation Mesh Generation System|Navigation Builder
+S978|Debris Particle Bounce Factor Tool|Debris Particle Restitution Controller|Debris Bounce
+S979|Audio-Reactive Material Shader Driver|Audio-Driven Material Parameter System|Audio Materials
+S980|Simulation Cache Bake Benchmark|Simulation Cache Baking Performance Benchmark|Cache Benchmark
+S981|Cloth Rest Shape Configuration|Cloth Rest-State Configuration System|Cloth Shape
+S982|Ocean Wave Spectrum Generator|Ocean Wave Spectrum Generation System|Wave Spectrum
+S983|Blast Wave Pressure Velocity Tool|Blast Pressure and Velocity Analysis System|Blast Pressure
+S984|Crowd Agent Formation Controller|Multi-Agent Formation Control System|Crowd Formation
+S985|Fracture Pattern Voronoi Builder|Voronoi Fracture Pattern Generation System|Fracture Patterns
+S986|Audio-Reactive Post-VFX Driver|Audio-Driven Post-Processing Control System|Audio VFX
+S987|Simulation Cache Disk Manager|Simulation Cache Storage Manager|Cache Storage
+S988|Physics Mass & Density Adjuster|Physics Mass and Density Configuration System|Mass & Density
+S989|Wind Turbulence Frequency Slider|Wind Turbulence Frequency Controller|Wind Turbulence
+S990|GPU Real-Time Cloth & Fur Simulator|Real-Time CPU Cloth and Fur Simulation System|Cloth & Fur
+S991|Volumetric Eulerian Fluid Engine|Eulerian Fluid Simulation System|Fluid Engine
+S992|Dynamic Smoke & Fire Physics Mesh|Smoke and Fire Simulation Mesh System|Smoke & Fire
+S993|Swarm Crowd Behavior Engine|Multi-Agent Crowd Behavior System|Crowd Behavior
+S994|Procedural Debris & Fracture Simulator|Procedural Fracture and Debris Simulation System|Fracture Simulator
 S995|Real-Time Audio-Reactive Animation Engine|Audio-Driven Animation System|Audio Animation
-S996|Simulation Cache Bake & Rebuild Core|Simulation Cache Bake and Rebuild Manager|Rebuild Cache
-S997|Physics-to-Kinematic Blend Matrix|Physics-to-Kinematic Blending Matrix|Kinematic Blend
-S998|Procedural Anime Rain & Wind Generator|Procedural Rain and Wind Generator|Rain and Wind
-S999|Master Simulation Studio Engine|Simulation Studio Master Engine|Simulation Studio
-S1000|Autonomous Singularity VZ Animation Studio Master Engine|Autonomous Studio Master Orchestration Engine|Studio Master Engine`;
+S996|Simulation Cache Bake & Rebuild Core|Simulation Cache Baking and Reconstruction System|Cache Rebuild
+S997|Physics-to-Kinematic Blend Matrix|Physics and Kinematic Pose Blending System|Pose Blending
+S998|Procedural Anime Rain & Wind Generator|Procedural Anime Weather Generation System|Anime Weather
+S999|Master Simulation Studio Engine|Unified Simulation Studio Orchestration System|Simulation Hub
+S1000|Autonomous Singularity VZ Animation Studio Master Engine|Unified Animation Studio Workflow Orchestration System|Studio Control Center`;
 
 export interface CatalogueARow {
   id: string;

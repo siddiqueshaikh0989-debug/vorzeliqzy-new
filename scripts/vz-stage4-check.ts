@@ -431,11 +431,11 @@ check(
   dispatchTimeline.ok && dispatchTimeline.source === "project",
   dispatchTimeline.message,
 );
-const beyond = await runAnyFeature("S976", withHuman(freshProject()), {});
+const finalDispatch = await runAnyFeature("S999", withHuman(freshProject()), {});
 check(
-  "S976 (next stage) is still naming-only",
-  !beyond.ok && /naming/i.test(beyond.message),
-  beyond.message,
+  "final catalogue ids dispatch as engines",
+  finalDispatch.ok && finalDispatch.source === "engine",
+  finalDispatch.message,
 );
 
 const empty = freshProject();

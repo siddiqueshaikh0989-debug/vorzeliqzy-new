@@ -39,6 +39,8 @@ import { runVfx4, VFX4_IDS, VFX4_STATUS } from "../vz-vfx/stage4";
 import { runPhys5, PHYS5_IDS, PHYS5_STATUS } from "../vz-phys/stage5";
 import { runSim19Id } from "../vz-sim/stage19";
 import { SIM19_IDS, SIM19_STATUS } from "../vz-sim/catalogue19";
+import { runSim20Id } from "../vz-sim/stage20";
+import { SIM20_IDS, SIM20_STATUS } from "../vz-sim/catalogue20";
 import { STAGE1_FEATURES } from "../vz-stage1/catalog";
 import { runStage1 } from "../vz-stage1/run";
 import { STAGE2_ALL_FEATURES } from "../vz-stage2/catalog";
@@ -326,7 +328,8 @@ function build(): AllFeature[] {
       (SHADE3_IDS.includes(row.id) ? SHADE3_STATUS[row.id] : undefined) ??
       (VFX4_IDS.includes(row.id) ? VFX4_STATUS[row.id] : undefined) ??
       (PHYS5_IDS.includes(row.id) ? PHYS5_STATUS[row.id] : undefined) ??
-      (SIM19_IDS.includes(row.id) ? SIM19_STATUS[row.id] : undefined);
+      (SIM19_IDS.includes(row.id) ? SIM19_STATUS[row.id] : undefined) ??
+      (SIM20_IDS.includes(row.id) ? SIM20_STATUS[row.id] : undefined);
     list.push({
       ...row,
       number,
@@ -334,13 +337,17 @@ function build(): AllFeature[] {
       status: animStatus ?? "naming",
       note:
         animStatus === "done"
-          ? SIM19_IDS.includes(row.id)
-            ? "Runs in the Stage 19 simulation workspace with measured CPU solver output on the open project."
-            : "Runs in the shading workspace: real render, shader graph or composite output over the open project."
+          ? SIM20_IDS.includes(row.id)
+            ? "Runs in the Stage 20 workspace: measured solver output or orchestrator report over the open project."
+            : SIM19_IDS.includes(row.id)
+              ? "Runs in the Stage 19 simulation workspace with measured CPU solver output on the open project."
+              : "Runs in the shading workspace: real render, shader graph or composite output over the open project."
           : animStatus
-            ? SIM19_IDS.includes(row.id)
-              ? "Real CPU simulation output; the GPU, compiled-shader or mesh part of the title is not implemented."
-              : "Real CPU shading maths on the open project; the ray-tracing and wavefront paths have no GPU backend yet."
+            ? SIM20_IDS.includes(row.id)
+              ? "Real CPU implementation; the GPU, volumetric, exact-Voronoi or autonomy part of the title is not implemented."
+              : SIM19_IDS.includes(row.id)
+                ? "Real CPU simulation output; the GPU, compiled-shader or mesh part of the title is not implemented."
+                : "Real CPU shading maths on the open project; the ray-tracing and wavefront paths have no GPU backend yet."
             : "Naming row only: this build has no engine, dispatcher or workspace for this id yet.",
     });
   }
@@ -612,10 +619,23 @@ export async function runAnyFeature(
         ...(apply ? { apply: (fresh: AnimProject) => apply(fresh) } : {}),
       };
     }
+    if (n >= 976 && n <= 1000) {
+      if (!project) return needProject(id);
+      const out = runSim20Id(id, project);
+      if (!out) return missing(id);
+      const apply = out.apply;
+      return {
+        ok: true,
+        message: out.summary,
+        ...(out.details.length ? { note: out.details.join(" · ") } : {}),
+        source: "engine",
+        ...(apply ? { apply: (fresh: AnimProject) => apply(fresh) } : {}),
+      };
+    }
     if (n <= 1000)
       return {
         ok: false,
-        message: `S976–S1000 are naming rows only: ${feature.easy} has no implementation in this build.`,
+        message: `S${n} is outside the implemented range of the original 1,000-feature catalogue.`,
         note: feature.note,
         source: "none",
       };

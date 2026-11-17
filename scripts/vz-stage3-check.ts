@@ -444,11 +444,11 @@ check(
   dispatch501.ok && dispatch501.source === "project",
   dispatch501.message,
 );
-const dispatchNaming = await runAnyFeature("S976", p501, {});
+const dispatchFinal = await runAnyFeature("S999", p501, {});
 check(
-  "S976 (later stage) is still naming-only",
-  !dispatchNaming.ok && /naming/i.test(dispatchNaming.message),
-  dispatchNaming.message,
+  "final catalogue ids dispatch as engines",
+  dispatchFinal.ok && dispatchFinal.source === "engine",
+  dispatchFinal.message,
 );
 
 const empty = freshProject();

@@ -36,6 +36,9 @@ import { STAGE8_FEATURES } from "@/lib/vz-phys/catalog5";
 import { runPhys5 } from "@/lib/vz-phys/stage5";
 import { VzPhysStudio } from "./VzPhysStudio";
 import { VzSim19Studio } from "./VzSim19Studio";
+import { VzSim20Studio } from "./VzSim20Studio";
+import { SIM20_ROWS } from "@/lib/vz-sim/catalogue20";
+import { runSim20Id } from "@/lib/vz-sim/stage20";
 import { SIM19_ROWS } from "@/lib/vz-sim/catalogue19";
 import { runSim19Id } from "@/lib/vz-sim/stage19";
 import { runShade2 } from "@/lib/vz-shade/stage2";
@@ -59,7 +62,7 @@ const sliceRange = (features: ToolFeature[], from: number, to: number) =>
   });
 
 const STAGES: Array<{
-  id: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19;
+  id: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20;
   label: string;
   range: string;
   features: ToolFeature[];
@@ -98,6 +101,7 @@ const STAGES: Array<{
   { id: 17, label: "Stage 17", range: "S876–S900", features: STAGE7_FEATURES },
   { id: 18, label: "Stage 18", range: "S901–S925", features: STAGE8_FEATURES },
   { id: 19, label: "Stage 19", range: "S926–S975", features: SIM19_ROWS },
+  { id: 20, label: "Stage 20", range: "S976–S1000", features: SIM20_ROWS },
 ];
 
 const STATUS_STYLE = {
@@ -118,7 +122,7 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
   const [project, setProject] = useState<AnimProject | null>(null);
   const [characterId, setCharacterId] = useState("");
   const [stage, setStage] = useState<
-    1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19
+    1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20
   >(1);
   const activeStageRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -167,6 +171,21 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
     setBusy(true);
     try {
       const working = JSON.parse(JSON.stringify(project)) as AnimProject;
+      if (stage === 20) {
+        const final = runSim20Id(selected.id, working);
+        if (!final) {
+          setPreview({ summary: `${selected.id} has no Stage 20 handler.`, details: [] });
+        } else {
+          setPreview({
+            summary: final.summary,
+            details: final.details.map((detail) => ({ label: selected.id, value: detail })),
+            apply: final.apply,
+          });
+        }
+        setSaved(null);
+        setBusy(false);
+        return;
+      }
       if (stage === 19) {
         const sim = runSim19Id(selected.id, working);
         if (!sim) {
@@ -266,6 +285,28 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
     if (!project || !preview) return;
     const fresh = readProject(project.meta.id);
     if (!fresh) return;
+    if (stage === 20) {
+      const final = runSim20Id(selected.id, fresh);
+      if (!final?.apply) {
+        setSaved(
+          "This Stage 20 tool only reports; the orchestrators never write project data on their own.",
+        );
+        return;
+      }
+      setUndo({
+        project: JSON.parse(JSON.stringify(project)) as AnimProject,
+        label: selected.easy,
+      });
+      try {
+        final.apply(fresh);
+        writeProject(fresh);
+        setSaved(`Saved to ${fresh.meta.name} · ${selected.id} ${selected.easy}`);
+        setProject(readProject(fresh.meta.id));
+      } catch (error) {
+        setSaved(`Could not apply: ${error instanceof Error ? error.message : String(error)}`);
+      }
+      return;
+    }
     if (stage === 19) {
       const sim = runSim19Id(selected.id, fresh);
       if (!sim?.apply) {
@@ -406,7 +447,9 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
                   ? "Advanced physics & simulation"
                   : stage === 19
                     ? "Stage 19 simulation & effects workspace"
-                    : "Character rig tools"}
+                    : stage === 20
+                      ? "Stage 20 final catalogue: simulation & orchestration"
+                      : "Character rig tools"}
         </h1>
         <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1">
           {STAGES.map((entry) => (
@@ -494,6 +537,12 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
       {stage === 19 && project && (
         <div className="shrink-0 px-3 pt-3">
           <VzSim19Studio project={project} onStatus={(text) => setSaved(text)} />
+        </div>
+      )}
+
+      {stage === 20 && project && (
+        <div className="shrink-0 px-3 pt-3">
+          <VzSim20Studio project={project} onStatus={(text) => setSaved(text)} />
         </div>
       )}
 
