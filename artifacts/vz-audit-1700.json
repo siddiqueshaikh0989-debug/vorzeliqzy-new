@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-11-17T21:04:12.543Z",
+  "generatedAt": "2026-11-17T21:14:16.381Z",
   "totals": {
-    "done": 987,
+    "done": 999,
     "partial": 531,
     "config": 102,
     "blocked": 6,
-    "planned": 74,
+    "planned": 62,
     "naming": 0
   },
-  "works": 1545,
+  "works": 1557,
   "naming": 0,
-  "refuses": 155,
+  "refuses": 143,
   "brokenDone": [],
   "categories": [
     {
@@ -118,10 +118,10 @@
       "label": "2D Drawing & Painting",
       "range": "S1001–S1050",
       "rows": 50,
-      "works": 40,
+      "works": 47,
       "naming": 0,
-      "refuses": 10,
-      "emptyOk": 40
+      "refuses": 3,
+      "emptyOk": 47
     },
     {
       "id": "3d",
@@ -158,20 +158,20 @@
       "label": "Motion Capture & Performance",
       "range": "S1201–S1250",
       "rows": 50,
-      "works": 28,
+      "works": 32,
       "naming": 0,
-      "refuses": 22,
-      "emptyOk": 28
+      "refuses": 18,
+      "emptyOk": 32
     },
     {
       "id": "face",
       "label": "Facial Animation & Expression",
       "range": "S1251–S1300",
       "rows": 50,
-      "works": 31,
+      "works": 32,
       "naming": 0,
-      "refuses": 19,
-      "emptyOk": 31
+      "refuses": 18,
+      "emptyOk": 32
     },
     {
       "id": "comp",
@@ -3143,7 +3143,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig solved 200× in 0.48ms (0.002ms/eval).",
+      "rich": "5-bone rig solved 200× in 0.5ms (0.002ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3704,7 +3704,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rig suite: FK 0.006ms/eval · weights 0.016ms/pass · 5 bone(s), 2 chain(s).",
+      "rich": "Rig suite: FK 0.005ms/eval · weights 0.016ms/pass · 5 bone(s), 2 chain(s).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -5882,7 +5882,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig: 0.28ms for 200 solves (0.001ms/eval).",
+      "rich": "5-bone rig: 0.27ms for 200 solves (0.001ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6300,7 +6300,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6 bones · FK 0.015ms/eval · IK 0.005ms/eval · 0 constraints.",
+      "rich": "6 bones · FK 0.01ms/eval · IK 0.004ms/eval · 0 constraints.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6652,7 +6652,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6 bones · FK 0.002ms/eval · IK 0ms/eval · 0 constraints.",
+      "rich": "6 bones · FK 0.001ms/eval · IK 0ms/eval · 0 constraints.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6839,7 +6839,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6-bone rig: 0.51ms for 200 solves (0.003ms/eval).",
+      "rich": "6-bone rig: 0.29ms for 200 solves (0.001ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -9369,8 +9369,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.8 ms.",
-      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.1 ms.",
+      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.0 ms.",
+      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 8.7 ms.",
       "crash": false,
       "kind": "works"
     },
@@ -9479,8 +9479,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Live shading preview 160×90 px in 7.7 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
-      "empty": "Live shading preview 160×90 px in 7.3 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "rich": "Live shading preview 160×90 px in 7.3 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "empty": "Live shading preview 160×90 px in 8.2 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
       "crash": false,
       "kind": "works"
     },
@@ -11030,7 +11030,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache benchmark: 0 frames × 3 runs, best 0.0053 ms (0.0053 ms/frame), mean 0.0152 ms, 0 bytes, checksums differ.",
+      "rich": "Cache benchmark: 0 frames × 3 runs, best 0.0054 ms (0.0054 ms/frame), mean 0.0112 ms, 0 bytes, checksums differ.",
       "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0057 ms (0.0057 ms/frame), mean 0.0070 ms, 0 bytes, checksums differ.",
       "crash": false,
       "kind": "works"
@@ -11239,8 +11239,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Simulation hub: 12/12 systems ran in 12.0 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
-      "empty": "Simulation hub: 12/12 systems ran in 9.8 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "rich": "Simulation hub: 12/12 systems ran in 11.7 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "empty": "Simulation hub: 12/12 systems ran in 10.0 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
       "crash": false,
       "kind": "works"
     },
@@ -11411,14 +11411,14 @@
     },
     {
       "id": "S1015",
-      "status": "planned",
+      "status": "done",
       "category": "2d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Light bleed: 218 px above 0.75 (peak 1.81), halo spread over 694 px with radius 6 and energy 191.80, chromatic edge offset 1 px; centre sample 0.27/0.24/0.21.",
+      "empty": "Light bleed: 218 px above 0.75 (peak 1.81), halo spread over 694 px with radius 6 and energy 191.80, chromatic edge offset 1 px; centre sample 0.27/0.24/0.21.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1016",
@@ -11499,14 +11499,14 @@
     },
     {
       "id": "S1023",
-      "status": "planned",
+      "status": "done",
       "category": "2d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Vector brush export: 2 brushes and 58 stamps → JSON 2468 B (round-trip 2 brushes / 58 stamps) and SVG 4324 B carrying 58 <circle> nodes.",
+      "empty": "Vector brush export: 2 brushes and 58 stamps → JSON 2468 B (round-trip 2 brushes / 58 stamps) and SVG 4324 B carrying 58 <circle> nodes.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1024",
@@ -11543,14 +11543,14 @@
     },
     {
       "id": "S1027",
-      "status": "planned",
+      "status": "done",
       "category": "2d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Line weight ×0.60: ink mass 720 → 1011 (+291), edge energy 485 → 291, 36 of 48 rows still carry line, five strokes at 1/2/3/4/5 px.",
+      "empty": "Line weight ×0.60: ink mass 720 → 1011 (+291), edge energy 485 → 291, 36 of 48 rows still carry line, five strokes at 1/2/3/4/5 px.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1028",
@@ -11576,14 +11576,14 @@
     },
     {
       "id": "S1030",
-      "status": "planned",
+      "status": "done",
       "category": "2d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Dual brush: 664 px painted, 369 px carry both brushes, mean coverage 0.12, 16 alpha levels after grain overlay, paper grain 0.45.",
+      "empty": "Dual brush: 664 px painted, 369 px carry both brushes, mean coverage 0.12, 16 alpha levels after grain overlay, paper grain 0.45.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1031",
@@ -11719,14 +11719,14 @@
     },
     {
       "id": "S1043",
-      "status": "planned",
+      "status": "done",
       "category": "2d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Layer masking: shape 717 px → 253 px after the radial mask, clipped detail 915 px → 253 px kept inside the group, composite visible on 1728/1728 px.",
+      "empty": "Layer masking: shape 717 px → 253 px after the radial mask, clipped detail 915 px → 253 px kept inside the group, composite visible on 1728/1728 px.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1044",
@@ -11774,14 +11774,14 @@
     },
     {
       "id": "S1048",
-      "status": "planned",
+      "status": "done",
       "category": "2d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Canvas tilt 0°: paint travelled 27.39 px (27.38 px down-slope) in 24 steps, mass 157 → 157 (mass-conserving projection), spread 7.07 → 7.01 px.",
+      "empty": "Canvas tilt 0°: paint travelled 27.39 px (27.38 px down-slope) in 24 steps, mass 157 → 157 (mass-conserving projection), spread 7.07 → 7.01 px.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1049",
@@ -11796,14 +11796,14 @@
     },
     {
       "id": "S1050",
-      "status": "planned",
+      "status": "done",
       "category": "2d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "2D studio pipeline: 25 stamps → 625 px painted → 820 px after wet diffusion → grain and overlay composite (mean luma 0.13, paint coverage 0.18), harmonised accent #bc927b.",
+      "empty": "2D studio pipeline: 25 stamps → 625 px painted → 820 px after wet diffusion → grain and overlay composite (mean luma 0.13, paint coverage 0.18), harmonised accent #bc927b.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1051",
@@ -13307,7 +13307,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "scene_1794949450318_v2jiv0:28 low",
+      "rich": "scene_1794950054113_2phnwh:28 low",
       "empty": "SC001:52 medium · SC002:47 medium · SC003:35 low",
       "crash": false,
       "kind": "works"
@@ -13340,7 +13340,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Quality scene_1794949450318_v2jiv0 60/100",
+      "rich": "Quality scene_1794950054113_2phnwh 60/100",
       "empty": "Quality SC001 100/100, SC002 100/100, SC003 100/100",
       "crash": false,
       "kind": "works"
@@ -13490,14 +13490,14 @@
     },
     {
       "id": "S1204",
-      "status": "planned",
+      "status": "done",
       "category": "mocap",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Track Skeleton is planned: no implementation yet.",
-      "empty": "Track Skeleton is planned: no implementation yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Tracked a 8-joint chain over 12 frame(s) of “Sample walk cycle” by CCD: mean joint error 0 units, 12 frame(s) within 0.05 u using 17 rig bone(s)",
+      "empty": "Tracked a 6-joint chain over 12 frame(s) of “Sample walk cycle” by CCD: mean joint error 0 units, 12 frame(s) within 0.05 u",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1205",
@@ -13633,14 +13633,14 @@
     },
     {
       "id": "S1217",
-      "status": "planned",
+      "status": "done",
       "category": "mocap",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Sync Performance is planned: no implementation yet.",
-      "empty": "Sync Performance is planned: no implementation yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Synced the stabilised pass of “Sample walk cycle” to “Sample walk cycle”: +0 frame offset over 24 frames, correlation 1.000, residual RMS 0.0036",
+      "empty": "Synced the stabilised pass of “Sample walk cycle” to “Sample walk cycle”: +0 frame offset over 24 frames, correlation 1.000, residual RMS 0.0036",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1218",
@@ -13655,14 +13655,14 @@
     },
     {
       "id": "S1219",
-      "status": "planned",
+      "status": "done",
       "category": "mocap",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Check Capture Quality is planned: no implementation yet.",
-      "empty": "Check Capture Quality is planned: no implementation yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Capture quality 70.6/100 on “Sample walk cycle” over 24 samples: jitter 0.024311, 0 timing gap(s), 0 velocity spike(s), confidence 0.508",
+      "empty": "Capture quality 70.6/100 on “Sample walk cycle” over 24 samples: jitter 0.024311, 0 timing gap(s), 0 velocity spike(s), confidence 0.508",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1220",
@@ -13875,14 +13875,14 @@
     },
     {
       "id": "S1239",
-      "status": "planned",
+      "status": "done",
       "category": "mocap",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Motion Details is planned: no implementation yet.",
-      "empty": "Motion Details is planned: no implementation yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Clip metadata for “Sample walk cycle”: 0.958333s, 24 keys at 24.000008 fps, range 1.00×0.38×0.10 on x, travel 2.065421, loop open by 0.309396",
+      "empty": "Clip metadata for “Sample walk cycle”: 0.958333s, 24 keys at 24.000008 fps, range 1.00×0.38×0.10 on x, travel 2.065421, loop open by 0.309396",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1240",
@@ -14546,14 +14546,14 @@
     },
     {
       "id": "S1300",
-      "status": "planned",
+      "status": "done",
       "category": "face",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Facial Animation Studio is planned: no implementation yet.",
-      "empty": "Facial Animation Studio is planned: no implementation yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Facial studio pipeline: 5 viseme(s) over 0.385s, 10 control(s) with 10 above 1% after the mid-pose, 9-key expression transition, gaze 35°/-12.9946° (clamped), 3 mirrored pair(s) (max Δ 0.3)",
+      "empty": "Facial studio pipeline: 46 viseme(s) over 6.135s, 10 control(s) with 10 above 1% after the mid-pose, 9-key expression transition, gaze 35°/-12.9946° (clamped), 3 mirrored pair(s) (max Δ 0)",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1301",
@@ -14935,7 +14935,7 @@
       "category": "comp",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Preview 16×9 in 0 ms (64×36 source)",
+      "rich": "Preview 16×9 in 1 ms (64×36 source)",
       "empty": "Preview 16×9 in 1 ms (64×36 source)",
       "crash": false,
       "kind": "works"
@@ -15056,8 +15056,8 @@
       "category": "comp",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache key 64x36:9216: first pass 1 ms, cached-identity pass 0 ms",
-      "empty": "Cache key 64x36:9216: first pass 0 ms, cached-identity pass 0 ms",
+      "rich": "Cache key 64x36:9216: first pass 0 ms, cached-identity pass 0 ms",
+      "empty": "Cache key 64x36:9216: first pass 1 ms, cached-identity pass 0 ms",
       "crash": false,
       "kind": "works"
     },
@@ -17729,7 +17729,7 @@
       "category": "pipe",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Local project checksum da34658c49b0d13971f8f4b1…",
+      "rich": "Local project checksum be5a6ed4346a68a31b2cd831…",
       "empty": "Local project checksum 1048c090ad4887337a8dd3d2…",
       "crash": false,
       "kind": "works"

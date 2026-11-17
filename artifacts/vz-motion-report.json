@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-11-17T21:17:21.790Z",
+  "ids": [
+    "S1204",
+    "S1217",
+    "S1219",
+    "S1239",
+    "S1300"
+  ],
+  "passed": 54,
+  "failed": 0,
+  "failures": [],
+  "samples": {
+    "S1204": "Tracked a 6-joint chain over 12 frame(s) of “Sample walk cycle” by CCD: mean joint error 0 units, 12 frame(s) within 0.05 u",
+    "S1217": "Synced the stabilised pass of “Sample walk cycle” to “Sample walk cycle”: +0 frame offset over 24 frames, correlation 1.000, residual RMS 0.0036",
+    "S1219": "Capture quality 70.6/100 on “Sample walk cycle” over 24 samples: jitter 0.024311, 0 timing gap(s), 0 velocity spike(s), confidence 0.508",
+    "S1239": "Clip metadata for “Sample walk cycle”: 0.958333s, 24 keys at 24.000008 fps, range 1.00×0.38×0.10 on x, travel 2.065421, loop open by 0.309396",
+    "S1300": "Facial studio pipeline: 46 viseme(s) over 6.135s, 10 control(s) with 10 above 1% after the mid-pose, 9-key expression transition, gaze 35°/-12.9946° (clamped), 3 mirrored pair(s) (max Δ 0)"
+  }
+}

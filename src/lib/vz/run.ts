@@ -16,6 +16,7 @@ import * as mesh from "./engine/mesh";
 import * as uv from "./engine/uv";
 import * as brush from "./engine/brush";
 import { HistoryStack } from "./engine/history";
+import { runDrawId } from "../vz-draw/engine";
 
 export type RunResult = { ok: boolean; message: string };
 
@@ -52,6 +53,8 @@ const f2 = (n: number) => n.toFixed(2);
 
 export function runFeature(id: string): RunResult {
   try {
+    const draw = runDrawId(id);
+    if (draw) return draw;
     switch (id) {
       case "S1002":
       case "S1018":

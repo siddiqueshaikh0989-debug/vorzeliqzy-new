@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-11-17T21:17:20.841Z",
+  "ids": [
+    "S1015",
+    "S1023",
+    "S1027",
+    "S1030",
+    "S1043",
+    "S1048",
+    "S1050"
+  ],
+  "passed": 68,
+  "failed": 0,
+  "failures": [],
+  "samples": {
+    "S1015": "Light bleed: 218 px above 0.75 (peak 1.81), halo spread over 694 px with radius 6 and energy 191.80, chromatic edge offset 1 px; centre sample 0.27/0.24/0.21.",
+    "S1023": "Vector brush export: 2 brushes and 58 stamps → JSON 2468 B (round-trip 2 brushes / 58 stamps) and SVG 4324 B carrying 58 <circle> nodes.",
+    "S1027": "Line weight ×0.60: ink mass 720 → 1011 (+291), edge energy 485 → 291, 36 of 48 rows still carry line, five strokes at 1/2/3/4/5 px.",
+    "S1030": "Dual brush: 664 px painted, 369 px carry both brushes, mean coverage 0.12, 16 alpha levels after grain overlay, paper grain 0.45.",
+    "S1043": "Layer masking: shape 717 px → 253 px after the radial mask, clipped detail 915 px → 253 px kept inside the group, composite visible on 1728/1728 px.",
+    "S1048": "Canvas tilt 0°: paint travelled 27.39 px (27.38 px down-slope) in 24 steps, mass 157 → 157 (mass-conserving projection), spread 7.07 → 7.01 px.",
+    "S1050": "2D studio pipeline: 25 stamps → 625 px painted → 820 px after wet diffusion → grain and overlay composite (mean luma 0.13, paint coverage 0.18), harmonised accent #bc927b."
+  }
+}

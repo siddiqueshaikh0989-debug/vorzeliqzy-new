@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-17T21:03:17.609Z",
+  "generatedAt": "2026-11-17T21:13:53.661Z",
   "totals": {
-    "done": 987,
+    "done": 999,
     "partial": 531,
     "config": 102,
     "blocked": 6,
-    "planned": 74,
+    "planned": 62,
     "naming": 0
   },
-  "ranSuccessfully": 1545,
+  "ranSuccessfully": 1557,
   "categories": [
     {
       "id": "rig",
@@ -176,15 +176,15 @@
       "range": "S1001–S1050",
       "verified": true,
       "counts": {
-        "done": 35,
+        "done": 42,
         "partial": 5,
         "config": 3,
         "blocked": 0,
-        "planned": 7,
+        "planned": 0,
         "naming": 0
       },
       "rows": 50,
-      "ranOk": 40
+      "ranOk": 47
     },
     {
       "id": "3d",
@@ -240,15 +240,15 @@
       "range": "S1201–S1250",
       "verified": true,
       "counts": {
-        "done": 17,
+        "done": 21,
         "partial": 11,
         "config": 18,
         "blocked": 0,
-        "planned": 4,
+        "planned": 0,
         "naming": 0
       },
       "rows": 50,
-      "ranOk": 28
+      "ranOk": 32
     },
     {
       "id": "face",
@@ -256,15 +256,15 @@
       "range": "S1251–S1300",
       "verified": true,
       "counts": {
-        "done": 17,
+        "done": 18,
         "partial": 14,
         "config": 18,
         "blocked": 0,
-        "planned": 1,
+        "planned": 0,
         "naming": 0
       },
       "rows": 50,
-      "ranOk": 31
+      "ranOk": 32
     },
     {
       "id": "comp",

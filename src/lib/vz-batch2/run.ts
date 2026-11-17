@@ -460,6 +460,58 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
     };
   },
 
+  // ── Motion: multi-joint tracking, sync, capture quality and metadata ───
+  S1204: (ctx) => {
+    const clips = clipsOf(ctx);
+    const face = facesOf(ctx).items[0];
+    const bones = face?.bones.length ?? 0;
+    const joints = Math.max(3, Math.min(8, bones || 6));
+    const lengths = Array.from({ length: joints }, (_, index) => 0.5 + (index % 3) * 0.15);
+    const frames = clips.items[0]!.keys.filter((_, index) => index % 2 === 0);
+    const solved = frames.map((key) => M.solveChain([0, 0, 0], lengths, key.v));
+    const meanError =
+      solved.reduce((sum, entry) => sum + entry.error, 0) / Math.max(1, solved.length);
+    const reached = solved.filter((entry) => entry.error < 0.05).length;
+    return {
+      summary: `Tracked a ${joints}-joint chain over ${solved.length} frame(s) of “${clips.items[0]!.name}” by CCD: mean joint error ${round(meanError)} units, ${reached} frame(s) within 0.05 u${bones ? ` using ${bones} rig bone(s)` : ""}`,
+      data: { joints, frames: solved.length, meanError: round(meanError), reached, last: solved[solved.length - 1] },
+      source: clips.source,
+      ...noteIf(clips.note ?? (bones ? undefined : "No rig bones on this character — solving an engine sample chain")),
+    };
+  },
+  S1217: (ctx) => {
+    const clips = clipsOf(ctx);
+    const primary = clips.items[0]!;
+    const secondary = clips.items[1];
+    const target = secondary ? secondary.keys : M.smoothTrack(primary.keys, 2);
+    const sync = M.bestSyncOffset(primary.keys, target, 6);
+    return {
+      summary: `Synced ${secondary ? `“${secondary.name}”` : `the stabilised pass of “${primary.name}”`} to “${primary.name}”: ${sync.lag >= 0 ? "+" : ""}${sync.lag} frame offset over ${sync.frames} frames, correlation ${sync.correlation.toFixed(3)}, residual RMS ${sync.rms.toFixed(4)}`,
+      data: sync,
+      source: clips.source,
+      ...noteIf(clips.note ?? (secondary ? undefined : "One clip only — synchronised it against its own stabilised pass")),
+    };
+  },
+  S1219: (ctx) => {
+    const clips = clipsOf(ctx);
+    const quality = M.captureQuality(clips.items[0]!.keys);
+    return {
+      summary: `Capture quality ${quality.score}/100 on “${clips.items[0]!.name}” over ${quality.samples} samples: jitter ${quality.jitter}, ${quality.gaps} timing gap(s), ${quality.spikes} velocity spike(s), confidence ${quality.confidence}`,
+      data: quality,
+      source: clips.source,
+      ...noteIf(clips.note),
+    };
+  },
+  S1239: (ctx) => {
+    const clips = clipsOf(ctx);
+    const meta = M.clipMetadata(clips.items[0]!.keys, ctx.fps);
+    return {
+      summary: `Clip metadata for “${clips.items[0]!.name}”: ${meta.duration}s, ${meta.frames} keys at ${meta.sampleRate} fps, range ${meta.range.map((value) => value.toFixed(2)).join("×")} on ${meta.dominantAxis}, travel ${meta.travel}, loop ${meta.loopClosed ? "closed" : `open by ${meta.loopDistance}`}`,
+      data: meta,
+      source: clips.source,
+      ...noteIf(clips.note),
+    };
+  },
   // ── Face ────────────────────────────────────────────────────────────────
   S1251: (ctx) => {
     const norm = F.normalizeLandmarks([[-0.4, 0.2], [-0.1, 0.35], [0.1, 0.35], [0.4, 0.2], [0, 0], [0, -0.45]]);
@@ -1099,6 +1151,26 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: stages,
       source: faces.source,
       ...noteIf(faces.note),
+    };
+  },
+  S1300: (ctx) => {
+    const faces = facesOf(ctx);
+    const face = faces.items[0]!;
+    const lines = dialogueOf(ctx);
+    const text = lines.items.map((line) => line.text).join(" ") || textOf(ctx).text;
+    const timeline = F.visemeTimeline(text, 2.6);
+    const expressionA = face.expressions[0]?.weights ?? SAMPLE.faces[0]!.expressions[0]!.weights;
+    const expressionB = face.expressions[1]?.weights ?? expressionA;
+    const mid = F.interpolateWeights(face.weights, expressionA, 0.5);
+    const transition = F.expressionTransition(face.weights, expressionB, 8);
+    const gaze = F.gazeAngles([0, 0], [0.6, 0.15]);
+    const symmetry = F.symmetryReport(face.weights);
+    const active = Object.values(mid).filter((value) => value > 0.01).length;
+    return {
+      summary: `Facial studio pipeline: ${timeline.length} viseme(s) over ${round(timeline[timeline.length - 1]?.end ?? 0)}s, ${Object.keys(face.weights).length} control(s) with ${active} above 1% after the mid-pose, ${transition.length}-key expression transition, gaze ${gaze.yaw}°/${gaze.pitch}°${gaze.clamped ? " (clamped)" : ""}, ${symmetry.pairs.length} mirrored pair(s) (max Δ ${round(symmetry.maxDelta)})`,
+      data: { timeline: timeline.slice(0, 10), mid, transition, gaze, symmetry },
+      source: faces.source === "project" ? "project" : lines.source,
+      ...noteIf(faces.note ?? (lines.source === "project" ? undefined : "No dialogue transcripts — timing the project's scene text instead")),
     };
   },
 };
