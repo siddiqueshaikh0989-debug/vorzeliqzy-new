@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-11-17T12:27:59.726Z",
+  "generatedAt": "2026-11-17T12:54:23.911Z",
   "totals": {
-    "done": 949,
+    "done": 975,
     "partial": 531,
     "config": 102,
     "blocked": 6,
-    "planned": 112,
+    "planned": 86,
     "naming": 0
   },
-  "works": 1507,
+  "works": 1533,
   "naming": 0,
-  "refuses": 193,
+  "refuses": 167,
   "brokenDone": [],
   "categories": [
     {
@@ -128,10 +128,10 @@
       "label": "3D Modelling & Sculpting",
       "range": "S1051–S1100",
       "rows": 50,
-      "works": 17,
+      "works": 43,
       "naming": 0,
-      "refuses": 33,
-      "emptyOk": 17
+      "refuses": 7,
+      "emptyOk": 43
     },
     {
       "id": "uv",
@@ -3143,7 +3143,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig solved 200× in 0.53ms (0.003ms/eval).",
+      "rich": "5-bone rig solved 200× in 0.41ms (0.002ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3517,7 +3517,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone FK: 0.004ms/eval · weights: 0.011ms/pass · 2 chain(s) resolved in 0.007ms.",
+      "rich": "5-bone FK: 0.003ms/eval · weights: 0.013ms/pass · 2 chain(s) resolved in 0.008ms.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3704,7 +3704,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rig suite: FK 0.007ms/eval · weights 0.017ms/pass · 5 bone(s), 2 chain(s).",
+      "rich": "Rig suite: FK 0.006ms/eval · weights 0.028ms/pass · 5 bone(s), 2 chain(s).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -5882,7 +5882,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig: 0.64ms for 200 solves (0.003ms/eval).",
+      "rich": "5-bone rig: 0.47ms for 200 solves (0.002ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6300,7 +6300,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6 bones · FK 0.01ms/eval · IK 0.004ms/eval · 0 constraints.",
+      "rich": "6 bones · FK 0.008ms/eval · IK 0.004ms/eval · 0 constraints.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6652,7 +6652,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6 bones · FK 0.002ms/eval · IK 0ms/eval · 0 constraints.",
+      "rich": "6 bones · FK 0.022ms/eval · IK 0ms/eval · 0 constraints.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6839,7 +6839,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6-bone rig: 0.66ms for 200 solves (0.003ms/eval).",
+      "rich": "6-bone rig: 0.46ms for 200 solves (0.002ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -9369,8 +9369,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.4 ms.",
-      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 8.3 ms.",
+      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 11.9 ms.",
+      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 12.0 ms.",
       "crash": false,
       "kind": "works"
     },
@@ -9479,8 +9479,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Live shading preview 160×90 px in 6.8 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
-      "empty": "Live shading preview 160×90 px in 7.4 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "rich": "Live shading preview 160×90 px in 7.1 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "empty": "Live shading preview 160×90 px in 7.1 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
       "crash": false,
       "kind": "works"
     },
@@ -9501,7 +9501,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Wavefront render: geometry pass 0.1 ms, shading pass 0.6 ms over 3072 primary sample(s).",
+      "rich": "Wavefront render: geometry pass 0.1 ms, shading pass 1.2 ms over 3072 primary sample(s).",
       "empty": "Wavefront render: geometry pass 0.1 ms, shading pass 0.1 ms over 3072 primary sample(s).",
       "crash": false,
       "kind": "works"
@@ -11030,8 +11030,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache benchmark: 0 frames × 3 runs, best 0.0052 ms (0.0052 ms/frame), mean 0.0110 ms, 0 bytes, checksums differ.",
-      "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0056 ms (0.0056 ms/frame), mean 0.0069 ms, 0 bytes, checksums differ.",
+      "rich": "Cache benchmark: 0 frames × 3 runs, best 0.0086 ms (0.0086 ms/frame), mean 0.0146 ms, 0 bytes, checksums differ.",
+      "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0099 ms (0.0099 ms/frame), mean 0.0141 ms, 0 bytes, checksums differ.",
       "crash": false,
       "kind": "works"
     },
@@ -11239,8 +11239,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Simulation hub: 12/12 systems ran in 13.1 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
-      "empty": "Simulation hub: 12/12 systems ran in 10.0 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "rich": "Simulation hub: 12/12 systems ran in 9.5 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "empty": "Simulation hub: 12/12 systems ran in 9.3 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
       "crash": false,
       "kind": "works"
     },
@@ -11807,36 +11807,36 @@
     },
     {
       "id": "S1051",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1052",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1053",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1054",
@@ -11862,25 +11862,25 @@
     },
     {
       "id": "S1056",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1057",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1058",
@@ -11895,25 +11895,25 @@
     },
     {
       "id": "S1059",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1060",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1061",
@@ -11939,47 +11939,47 @@
     },
     {
       "id": "S1063",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1064",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1065",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1066",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1067",
@@ -11994,25 +11994,25 @@
     },
     {
       "id": "S1068",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1069",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1070",
@@ -12049,47 +12049,47 @@
     },
     {
       "id": "S1073",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1074",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1075",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1076",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1077",
@@ -12115,14 +12115,14 @@
     },
     {
       "id": "S1079",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1080",
@@ -12192,14 +12192,14 @@
     },
     {
       "id": "S1086",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1087",
@@ -12225,25 +12225,25 @@
     },
     {
       "id": "S1089",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1090",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1091",
@@ -12258,25 +12258,25 @@
     },
     {
       "id": "S1092",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1093",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1094",
@@ -12302,14 +12302,14 @@
     },
     {
       "id": "S1096",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1097",
@@ -12335,25 +12335,25 @@
     },
     {
       "id": "S1099",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1100",
-      "status": "planned",
+      "status": "done",
       "category": "3d",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1101",
@@ -13307,7 +13307,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "scene_1794918477609_hk7et4:28 low",
+      "rich": "scene_1794920061479_24pm87:28 low",
       "empty": "SC001:52 medium · SC002:47 medium · SC003:35 low",
       "crash": false,
       "kind": "works"
@@ -13340,7 +13340,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Quality scene_1794918477609_hk7et4 60/100",
+      "rich": "Quality scene_1794920061479_24pm87 60/100",
       "empty": "Quality SC001 100/100, SC002 100/100, SC003 100/100",
       "crash": false,
       "kind": "works"
@@ -14935,7 +14935,7 @@
       "category": "comp",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Preview 16×9 in 0 ms (64×36 source)",
+      "rich": "Preview 16×9 in 1 ms (64×36 source)",
       "empty": "Preview 16×9 in 1 ms (64×36 source)",
       "crash": false,
       "kind": "works"
@@ -17729,7 +17729,7 @@
       "category": "pipe",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Local project checksum 78485b6a4e906fca72ff6dfc…",
+      "rich": "Local project checksum df9cff6955bc02ba2d542375…",
       "empty": "Local project checksum 1048c090ad4887337a8dd3d2…",
       "crash": false,
       "kind": "works"

@@ -16,6 +16,7 @@ import { runFeature } from "../vz/run";
 import { VZ2_FEATURES, vz2Status } from "../vz-batch2/catalog";
 import { contextFromProject as ctxVz2, sampleContext } from "../vz-batch2/project-source";
 import { runVz2 } from "../vz-batch2/run";
+import { runSculptId, SCULPT_IDS } from "../vz-sculpt/stage";
 import { VZ3_FEATURES, vz3Status } from "../vz-batch3/catalog";
 import { contextFromProject as ctxVz3, emptyContext } from "../vz-batch3/project-source";
 import { runVz3 } from "../vz-batch3/run";
@@ -639,6 +640,17 @@ export async function runAnyFeature(
         note: feature.note,
         source: "none",
       };
+    if (n >= 1051 && n <= 1100 && SCULPT_IDS.includes(id)) {
+      if (!project) return needProject(id);
+      const out = runSculptId(id, project, opts);
+      if (!out) return missing(id);
+      return {
+        ok: true,
+        message: out.summary,
+        ...(out.apply ? { apply: out.apply } : {}),
+        source: "project",
+      };
+    }
     if (n <= 1150) {
       const out = runFeature(id);
       return { ok: out.ok, message: out.message, source: "engine" };

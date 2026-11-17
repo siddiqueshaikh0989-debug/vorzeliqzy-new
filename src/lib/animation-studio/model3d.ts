@@ -57,6 +57,14 @@ export interface Model3DObject {
   locked: boolean;
   /** Optional reference image (data URL) used by the projection tool. */
   reference: string | null;
+  /** Per-vertex colour written by the sculpting paint and heatmap tools. */
+  colors?: Vec3[] | undefined;
+  /** Per-vertex alpha written by the vertex-colour paint tool. */
+  alphas?: number[] | undefined;
+  /** Stored sculpt-layer deltas used by the shape-key vault. */
+  sculptLayers?: Array<{ id: string; name: string; delta: Vec3[] }> | undefined;
+  /** Last exporter result (bytes + counts) for the asset exporter. */
+  lastExport?: { format: string; bytes: number; vertices: number; triangles: number } | undefined;
 }
 
 export interface Model3DScene {
