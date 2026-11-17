@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-11-17T12:27:53.618Z",
+  "ids": [
+    "S328",
+    "S329",
+    "S343",
+    "S344",
+    "S359",
+    "S360",
+    "S373",
+    "S374"
+  ],
+  "passed": 119,
+  "failed": 0,
+  "failures": [],
+  "previews": {
+    "S328": "Non-Euclidean cage: 8/8 vertices moved on “Cube”, max 0.13 units.",
+    "S329": "Volume bend/twist/taper/stretch: 8/8 vertices moved on “Cube”, max 0.24 units.",
+    "S343": "Deformation lattice: 8/8 vertices moved on “Cube”, max 0.06 units.",
+    "S344": "Volumetric deformer: 8/8 vertices moved on “Cube”, max 0.12 units.",
+    "S359": "Cage sculptor: 8/8 vertices moved on “Cube”, max 0.17 units.",
+    "S360": "Bend & twist: 8/8 vertices moved on “Cube”, max 0.31 units.",
+    "S373": "Mesh warp: 8/8 vertices moved on “Cube”, max 0.15 units.",
+    "S374": "Stretch & taper: 8/8 vertices moved on “Cube”, max 0.24 units."
+  }
+}

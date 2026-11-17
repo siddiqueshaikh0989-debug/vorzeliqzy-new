@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-11-17T12:10:21.344Z",
+  "generatedAt": "2026-11-17T12:27:59.726Z",
   "totals": {
-    "done": 941,
+    "done": 949,
     "partial": 531,
     "config": 102,
     "blocked": 6,
-    "planned": 120,
+    "planned": 112,
     "naming": 0
   },
-  "works": 1499,
+  "works": 1507,
   "naming": 0,
-  "refuses": 201,
+  "refuses": 193,
   "brokenDone": [],
   "categories": [
     {
@@ -68,10 +68,10 @@
       "label": "Advanced Graph Editing & Timeline Mastery",
       "range": "S316–S380",
       "rows": 65,
-      "works": 57,
+      "works": 65,
       "naming": 0,
-      "refuses": 8,
-      "emptyOk": 57
+      "refuses": 0,
+      "emptyOk": 65
     },
     {
       "id": "render2",
@@ -3143,7 +3143,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig solved 200× in 0.44ms (0.002ms/eval).",
+      "rich": "5-bone rig solved 200× in 0.53ms (0.003ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3517,7 +3517,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone FK: 0.002ms/eval · weights: 0.011ms/pass · 2 chain(s) resolved in 0.006ms.",
+      "rich": "5-bone FK: 0.004ms/eval · weights: 0.011ms/pass · 2 chain(s) resolved in 0.007ms.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3704,7 +3704,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rig suite: FK 0.005ms/eval · weights 0.015ms/pass · 5 bone(s), 2 chain(s).",
+      "rich": "Rig suite: FK 0.007ms/eval · weights 0.017ms/pass · 5 bone(s), 2 chain(s).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3854,25 +3854,25 @@
     },
     {
       "id": "S328",
-      "status": "planned",
+      "status": "done",
       "category": "graph",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Deformation Cage is planned: Needs a persisted deformation-cage or lattice model; the project stores bones only.",
-      "empty": "Deformation Cage is planned: Needs a persisted deformation-cage or lattice model; the project stores bones only.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S329",
-      "status": "planned",
+      "status": "done",
       "category": "graph",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Bend, Twist & Stretch is planned: Needs a bound mesh with vertices; this build has no mesh deformer.",
-      "empty": "Bend, Twist & Stretch is planned: Needs a bound mesh with vertices; this build has no mesh deformer.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S330",
@@ -4019,25 +4019,25 @@
     },
     {
       "id": "S343",
-      "status": "planned",
+      "status": "done",
       "category": "graph",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Lattice Deformer is planned: Needs a persisted deformation-cage or lattice model; the project stores bones only.",
-      "empty": "Lattice Deformer is planned: Needs a persisted deformation-cage or lattice model; the project stores bones only.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S344",
-      "status": "planned",
+      "status": "done",
       "category": "graph",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Mesh Deformer is planned: Needs a bound mesh with vertices; this build has no mesh deformer.",
-      "empty": "Mesh Deformer is planned: Needs a bound mesh with vertices; this build has no mesh deformer.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S345",
@@ -4195,25 +4195,25 @@
     },
     {
       "id": "S359",
-      "status": "planned",
+      "status": "done",
       "category": "graph",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Cage Sculpting is planned: Needs a persisted deformation-cage or lattice model; the project stores bones only.",
-      "empty": "Cage Sculpting is planned: Needs a persisted deformation-cage or lattice model; the project stores bones only.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S360",
-      "status": "planned",
+      "status": "done",
       "category": "graph",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Bend & Twist is planned: Needs a bound mesh with vertices; this build has no mesh deformer.",
-      "empty": "Bend & Twist is planned: Needs a bound mesh with vertices; this build has no mesh deformer.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S361",
@@ -4349,25 +4349,25 @@
     },
     {
       "id": "S373",
-      "status": "planned",
+      "status": "done",
       "category": "graph",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Mesh Warp is planned: Needs a bound mesh with vertices; this build has no mesh deformer.",
-      "empty": "Mesh Warp is planned: Needs a bound mesh with vertices; this build has no mesh deformer.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S374",
-      "status": "planned",
+      "status": "done",
       "category": "graph",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Stretch & Taper is planned: Needs a bound mesh with vertices; this build has no mesh deformer.",
-      "empty": "Stretch & Taper is planned: Needs a bound mesh with vertices; this build has no mesh deformer.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S375",
@@ -5882,7 +5882,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig: 0.47ms for 200 solves (0.002ms/eval).",
+      "rich": "5-bone rig: 0.64ms for 200 solves (0.003ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6300,7 +6300,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6 bones · FK 0.008ms/eval · IK 0.004ms/eval · 0 constraints.",
+      "rich": "6 bones · FK 0.01ms/eval · IK 0.004ms/eval · 0 constraints.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6652,7 +6652,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6 bones · FK 0.001ms/eval · IK 0ms/eval · 0 constraints.",
+      "rich": "6 bones · FK 0.002ms/eval · IK 0ms/eval · 0 constraints.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6839,7 +6839,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6-bone rig: 0.54ms for 200 solves (0.003ms/eval).",
+      "rich": "6-bone rig: 0.66ms for 200 solves (0.003ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -9369,7 +9369,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 8.5 ms.",
+      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.4 ms.",
       "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 8.3 ms.",
       "crash": false,
       "kind": "works"
@@ -9479,8 +9479,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Live shading preview 160×90 px in 6.9 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
-      "empty": "Live shading preview 160×90 px in 6.8 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "rich": "Live shading preview 160×90 px in 6.8 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "empty": "Live shading preview 160×90 px in 7.4 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
       "crash": false,
       "kind": "works"
     },
@@ -9501,8 +9501,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Wavefront render: geometry pass 0.0 ms, shading pass 0.5 ms over 3072 primary sample(s).",
-      "empty": "Wavefront render: geometry pass 0.0 ms, shading pass 0.1 ms over 3072 primary sample(s).",
+      "rich": "Wavefront render: geometry pass 0.1 ms, shading pass 0.6 ms over 3072 primary sample(s).",
+      "empty": "Wavefront render: geometry pass 0.1 ms, shading pass 0.1 ms over 3072 primary sample(s).",
       "crash": false,
       "kind": "works"
     },
@@ -11030,8 +11030,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache benchmark: 0 frames × 3 runs, best 0.0051 ms (0.0051 ms/frame), mean 0.0094 ms, 0 bytes, checksums differ.",
-      "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0056 ms (0.0056 ms/frame), mean 0.0070 ms, 0 bytes, checksums differ.",
+      "rich": "Cache benchmark: 0 frames × 3 runs, best 0.0052 ms (0.0052 ms/frame), mean 0.0110 ms, 0 bytes, checksums differ.",
+      "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0056 ms (0.0056 ms/frame), mean 0.0069 ms, 0 bytes, checksums differ.",
       "crash": false,
       "kind": "works"
     },
@@ -11239,8 +11239,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Simulation hub: 12/12 systems ran in 10.7 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
-      "empty": "Simulation hub: 12/12 systems ran in 8.7 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "rich": "Simulation hub: 12/12 systems ran in 13.1 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "empty": "Simulation hub: 12/12 systems ran in 10.0 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
       "crash": false,
       "kind": "works"
     },
@@ -13307,7 +13307,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "scene_1794917419420_a42odv:28 low",
+      "rich": "scene_1794918477609_hk7et4:28 low",
       "empty": "SC001:52 medium · SC002:47 medium · SC003:35 low",
       "crash": false,
       "kind": "works"
@@ -13340,7 +13340,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Quality scene_1794917419420_a42odv 60/100",
+      "rich": "Quality scene_1794918477609_hk7et4 60/100",
       "empty": "Quality SC001 100/100, SC002 100/100, SC003 100/100",
       "crash": false,
       "kind": "works"
@@ -15057,7 +15057,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Cache key 64x36:9216: first pass 0 ms, cached-identity pass 0 ms",
-      "empty": "Cache key 64x36:9216: first pass 1 ms, cached-identity pass 0 ms",
+      "empty": "Cache key 64x36:9216: first pass 0 ms, cached-identity pass 0 ms",
       "crash": false,
       "kind": "works"
     },
@@ -17729,7 +17729,7 @@
       "category": "pipe",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Local project checksum b505d4ad20afe5c7a76518c4…",
+      "rich": "Local project checksum 78485b6a4e906fca72ff6dfc…",
       "empty": "Local project checksum 1048c090ad4887337a8dd3d2…",
       "crash": false,
       "kind": "works"

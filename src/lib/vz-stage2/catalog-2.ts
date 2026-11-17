@@ -46,10 +46,10 @@ const STATE: Record<string, [Stage2FeatureRow["status"], string]> = {
   S303: ["partial", "precision"], S305: ["partial", "mesh"], S308: ["partial", "viseme"],
   S311: ["partial", "retarget"], S312: ["partial", "linkage"], S314: ["partial", "cpu"],
 
-  S320: ["partial", "vector"], S328: ["planned", "cage"], S329: ["planned", "deform"],
-  S335: ["partial", "raster"], S343: ["planned", "cage"], S344: ["planned", "deform"],
-  S351: ["partial", "raster"], S359: ["planned", "cage"], S360: ["planned", "deform"],
-  S365: ["partial", "vector"], S373: ["planned", "deform"], S374: ["planned", "deform"],
+  S320: ["partial", "vector"],
+  S335: ["partial", "raster"],
+  S351: ["partial", "raster"],
+  S365: ["partial", "vector"],
   S379: ["partial", "vector"],
 
   S381: ["planned", "rt"], S389: ["planned", "rt"], S391: ["planned", "rt"],

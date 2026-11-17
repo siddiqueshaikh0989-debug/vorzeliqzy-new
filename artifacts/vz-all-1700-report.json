@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-17T10:48:34.212Z",
+  "generatedAt": "2026-11-17T12:27:56.619Z",
   "totals": {
-    "done": 921,
-    "partial": 526,
+    "done": 949,
+    "partial": 531,
     "config": 102,
     "blocked": 6,
-    "planned": 120,
-    "naming": 25
+    "planned": 112,
+    "naming": 0
   },
-  "ranSuccessfully": 1474,
+  "ranSuccessfully": 1507,
   "categories": [
     {
       "id": "rig",
@@ -96,15 +96,15 @@
       "range": "S316–S380",
       "verified": false,
       "counts": {
-        "done": 52,
+        "done": 60,
         "partial": 5,
         "config": 0,
         "blocked": 0,
-        "planned": 8,
+        "planned": 0,
         "naming": 0
       },
       "rows": 65,
-      "ranOk": 57
+      "ranOk": 65
     },
     {
       "id": "render2",
@@ -160,15 +160,15 @@
       "range": "S751–S1000",
       "verified": true,
       "counts": {
-        "done": 161,
-        "partial": 64,
+        "done": 181,
+        "partial": 69,
         "config": 0,
         "blocked": 0,
         "planned": 0,
-        "naming": 25
+        "naming": 0
       },
       "rows": 250,
-      "ranOk": 225
+      "ranOk": 250
     },
     {
       "id": "2d",
@@ -396,7 +396,7 @@
     }
   ],
   "failures": [],
-  "notImplemented": 25,
+  "notImplemented": 0,
   "sampleResults": [
     {
       "id": "S001",

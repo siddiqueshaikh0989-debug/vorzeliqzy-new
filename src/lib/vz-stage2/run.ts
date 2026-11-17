@@ -10,6 +10,7 @@
 import type { AnimProject, AnimCharacter, CharacterRigState, RigBone, IKChain, AnimPose, FaceControls, RigConstraint, RigConstraintKind } from "../animation-studio/types";
 import { solveFK, chainBones, solveIKCCD } from "../animation-studio/rig";
 import { hasStage2D, runStage2D } from "./run2";
+import { DEFORM_HANDLERS } from "../vz-deform/stage";
 import {
   pickCharacter, rigOf, parts, findBone, newBoneId, tree, pose, computeWeights, isDescendant,
   normalize, ensureChain, solveTwoBonePole, round, noCharacter, badCharacter,
@@ -4214,7 +4215,16 @@ const STAGE3E_HANDLERS: Record<string, Handler> = {
   S625: (project, opts) => STAGE3B_HANDLERS["S538"]!(project, opts),
 };
 
-export const STAGE2_ALL_HANDLERS: Record<string, Handler> = { ...STAGE2A_HANDLERS, ...STAGE2B_HANDLERS, ...STAGE2C_HANDLERS, ...STAGE3A_HANDLERS, ...STAGE3B_HANDLERS, ...STAGE3C_HANDLERS, ...STAGE3E_HANDLERS };
+export const STAGE2_ALL_HANDLERS: Record<string, Handler> = {
+  ...STAGE2A_HANDLERS,
+  ...STAGE2B_HANDLERS,
+  ...STAGE2C_HANDLERS,
+  ...STAGE3A_HANDLERS,
+  ...STAGE3B_HANDLERS,
+  ...STAGE3C_HANDLERS,
+  ...STAGE3E_HANDLERS,
+  ...DEFORM_HANDLERS,
+};
 export const STAGE2_HANDLERS = STAGE2_ALL_HANDLERS;
 
 export function hasStage2(id: string): boolean {
