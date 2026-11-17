@@ -84,7 +84,7 @@ const physOfProject = (project: AnimProject) =>
   physOf(project as unknown as { physics?: Partial<PhysSettings> | undefined });
 
 /** Physics settings mapped onto the VFX engine's parameter names. */
-function adapter(project: AnimProject): VfxSettings {
+export function adapter(project: AnimProject): VfxSettings {
   const base = defaultVfxSettings();
   const vfx = vfxOfProject(project);
   const phys = physOfProject(project);
@@ -117,7 +117,12 @@ function adapter(project: AnimProject): VfxSettings {
 
 const fmt = (value: number, digits = 2) => value.toFixed(digits);
 
-const writeGrid = (project: AnimProject, name: string, heights: number[], colour: string) => {
+export const writeGrid = (
+  project: AnimProject,
+  name: string,
+  heights: number[],
+  colour: string,
+) => {
   const n = Math.round(Math.sqrt(heights.length)) || 2;
   const positions = Array.from({ length: n * n }, (_, index) => ({
     x: ((index % n) / (n - 1) - 0.5) * 1.6,

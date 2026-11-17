@@ -39,6 +39,8 @@ export interface PhysCacheFrame {
   energy: number;
 }
 
+import { defaultSim19Settings, type Sim19Settings } from "../vz-sim/settings19";
+
 export interface PhysSettings {
   version: number;
   frame: number;
@@ -96,6 +98,8 @@ export interface PhysSettings {
     capacity: number;
     keepEvery: number;
   };
+  /** Stage 19 (S926–S975) parameters; merged in place by `sim19Of`. */
+  sim: Sim19Settings;
 }
 
 const uid = (prefix: string) => `${prefix}_${Math.random().toString(36).slice(2, 8)}`;
@@ -171,6 +175,7 @@ export function defaultPhysSettings(): PhysSettings {
       capacity: 60,
       keepEvery: 2,
     },
+    sim: defaultSim19Settings(),
   };
 }
 
@@ -215,6 +220,7 @@ export function physOf(project: { physics?: Partial<PhysSettings> | undefined })
     resolution: { ...base.resolution, ...(stored.resolution ?? {}) },
     stability: { ...base.stability, ...(stored.stability ?? {}) },
     cache: { ...base.cache, ...(stored.cache ?? {}) },
+    sim: { ...base.sim, ...(stored.sim ?? {}) },
   } as PhysSettings;
   project.physics = merged;
   return merged;

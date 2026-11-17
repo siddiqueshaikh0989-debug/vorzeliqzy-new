@@ -118,10 +118,10 @@ check(
 /* ── wiring ──────────────────────────────────────────────────────────── */
 
 const naming = ALL_FEATURES.filter((feature) => feature.status === "naming");
-check("only S926–S1000 remain naming-only", naming.length === 75, String(naming.length));
+check("only S976–S1000 remain naming-only", naming.length === 25, String(naming.length));
 check(
   "every naming row is outside the implemented ranges",
-  naming.every((feature) => feature.number >= 876 && feature.number <= 1000),
+  naming.every((feature) => feature.number >= 976 && feature.number <= 1000),
   naming.find((feature) => feature.number < 876)?.id ?? "none",
 );
 

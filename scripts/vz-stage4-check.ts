@@ -431,9 +431,9 @@ check(
   dispatchTimeline.ok && dispatchTimeline.source === "project",
   dispatchTimeline.message,
 );
-const beyond = await runAnyFeature("S926", withHuman(freshProject()), {});
+const beyond = await runAnyFeature("S976", withHuman(freshProject()), {});
 check(
-  "S901 (next stage) is still naming-only",
+  "S976 (next stage) is still naming-only",
   !beyond.ok && /naming/i.test(beyond.message),
   beyond.message,
 );

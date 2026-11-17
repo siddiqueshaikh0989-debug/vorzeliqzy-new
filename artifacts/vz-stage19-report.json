@@ -1,0 +1,467 @@
+{
+  "stage": "S926–S975",
+  "generatedAt": "2026-11-17T10:56:34.738Z",
+  "checks": {
+    "passed": 229,
+    "failed": 0,
+    "failures": []
+  },
+  "totals": {
+    "ready": 39,
+    "partial": 11,
+    "planned": 0,
+    "blocked": 0
+  },
+  "rows": [
+    {
+      "id": "S926",
+      "original": "Dynamic Fur Dynamics Simulator",
+      "professional": "CPU Fur Strand Dynamics System",
+      "easy": "Fur Physics",
+      "status": "done",
+      "summary": "Fur dynamics: 24 strands × 6 segments over 16 frames; tip travel 1.026, stiffness 55%.",
+      "note": "Verlet fur strands on CPU with stiffness and gravity."
+    },
+    {
+      "id": "S927",
+      "original": "Fluid Boundary Collision Solver",
+      "professional": "Fluid Boundary Collision System",
+      "easy": "Fluid Collisions",
+      "status": "done",
+      "summary": "Fluid boundaries: 92/576 edge cells, 0 escaped the 24² domain; pressure residual 14.06448, peak speed 0.8872.",
+      "note": "Edge cells tested against the boundary strength; escaped cells measured."
+    },
+    {
+      "id": "S928",
+      "original": "Fire Flame Color & Heat Shader",
+      "professional": "Fire Temperature and Color Shader",
+      "easy": "Fire Colors",
+      "status": "partial",
+      "summary": "Fire colours: 1000 K maps to #ff4400 (r255 g68 b0); solved peak 1533 K, spread 0.753.",
+      "note": "Temperature→RGB mapping is real, but it is not written into a compiled flame shader."
+    },
+    {
+      "id": "S929",
+      "original": "Crowd Agent Gait Synchronizer",
+      "professional": "Crowd Gait Synchronization System",
+      "easy": "Crowd Walking Sync",
+      "status": "done",
+      "summary": "Crowd gait: 28 agents, phase spread 1.776 → 0.711 at 60% sync; 17 synchronised.",
+      "note": "Walking phases measured and pulled toward the group mean."
+    },
+    {
+      "id": "S930",
+      "original": "Fracture Debris Scale Modifier",
+      "professional": "Debris Scale Control System",
+      "easy": "Debris Size",
+      "status": "done",
+      "summary": "Debris scale: ×1.00 over 4 fragments (48 triangles), mean fragment size 36.0 vertices.",
+      "note": "Scale changes fracture piece count and measured fragment size."
+    },
+    {
+      "id": "S931",
+      "original": "Audio-Reactive Camera Shake Driver",
+      "professional": "Audio-Driven Camera Motion System",
+      "easy": "Audio Camera Shake",
+      "status": "partial",
+      "summary": "Audio shake: tone.wav · low band · frame 2 — envelope 0.521 → 0.130 units.",
+      "note": "Offline WAV envelope produces the shake amplitude; no live audio input and no camera keys are written."
+    },
+    {
+      "id": "S932",
+      "original": "Simulation Cache Playback Speed Tool",
+      "professional": "Simulation Cache Playback Rate Controller",
+      "easy": "Cache Speed",
+      "status": "done",
+      "summary": "Cache speed: ×1.00 samples frame 2.00 of 6; 6 positions, checksum 4234723321, interpolated.",
+      "note": "Samples the cached frames at a scaled frame index with interpolation."
+    },
+    {
+      "id": "S933",
+      "original": "Cloth Stretching & Tension Tool",
+      "professional": "Cloth Stretch and Tension Analysis System",
+      "easy": "Cloth Tension",
+      "status": "done",
+      "summary": "Cloth tension: stiffness 50% on a 8² grid (112 edges); max stretch 0.2032, sag 1.461.",
+      "note": "Stiffness drives the solver; max stretch and sag are measured."
+    },
+    {
+      "id": "S934",
+      "original": "Water Surface Reflection Shader",
+      "professional": "Water Reflection Rendering System",
+      "easy": "Water Reflections",
+      "status": "done",
+      "summary": "Water reflection: fresnel 0.020 → reflectance 0.012, roughness 0.444, metallic 0.162 from crest normal 1.000.",
+      "note": "Fresnel reflectance from the wave normal, applied to the water material."
+    },
+    {
+      "id": "S935",
+      "original": "Combustion Particle Velocity Mesh",
+      "professional": "Combustion Particle Velocity Field System",
+      "easy": "Fire Particle Motion",
+      "status": "partial",
+      "summary": "Combustion velocity: 128 particles, mean speed 0.0563, peak 0.0696, mean rise 0.0541 per frame at turbulence 50%.",
+      "note": "Real particle velocity field is measured; no velocity mesh is emitted."
+    },
+    {
+      "id": "S936",
+      "original": "Crowd Agent Collision Radius Tool",
+      "professional": "Crowd Agent Collision Radius Controller",
+      "easy": "Agent Size",
+      "status": "done",
+      "summary": "Agent radius 0.42: 50 overlapping pairs of 378 (28 agents), min gap 0.066.",
+      "note": "Radius changes the overlap test over real agent positions."
+    },
+    {
+      "id": "S937",
+      "original": "Structural Explosion Physics Engine",
+      "professional": "Structural Impact and Explosion Simulation System",
+      "easy": "Explosion Physics",
+      "status": "done",
+      "summary": "Structural explosion: 144 J at strength 60% within 2.50 units hits 0 bodies, max impulse 0.000, 2 fragments destroyed.",
+      "note": "Radial impulse plus fracture; affected bodies and destroyed pieces counted."
+    },
+    {
+      "id": "S938",
+      "original": "Audio-Reactive Particle Emitter Driver",
+      "professional": "Audio-Driven Particle Emission System",
+      "easy": "Audio Particles",
+      "status": "partial",
+      "summary": "Audio particles: tone.wav · low band · frame 2 — envelope 0.521 → 62.000 particles.",
+      "note": "Offline WAV envelope sets the emission count; not a live audio source."
+    },
+    {
+      "id": "S939",
+      "original": "Simulation Cache Frame Range Tool",
+      "professional": "Simulation Cache Frame Range Controller",
+      "easy": "Cache Frame Range",
+      "status": "done",
+      "summary": "Cache range 1–6: 6/6 frames selected (frames 1–6).",
+      "note": "Selects the cached frames inside the configured range."
+    },
+    {
+      "id": "S940",
+      "original": "Physics Simulation Sub-Step Tuner",
+      "professional": "Physics Sub-Step Configuration System",
+      "easy": "Physics Sub-Steps",
+      "status": "done",
+      "summary": "Sub-steps 4: 20 frames, 109 collisions, energy drift 0.7163 (unstable vs 0.200).",
+      "note": "Sub-step count is passed to the body integrator; energy drift measured."
+    },
+    {
+      "id": "S941",
+      "original": "Weather Rain Drop Density Slider",
+      "professional": "Rain Particle Density Controller",
+      "easy": "Rain Density",
+      "status": "done",
+      "summary": "Rain density: 240 drops, coverage 0.829, mean fall 3.300, drift 0.470, evaporation 0.020000000000000004.",
+      "note": "Rain particle count and coverage from the weather solver."
+    },
+    {
+      "id": "S942",
+      "original": "GPU Cloth Self-Collision Solver",
+      "professional": "CPU Cloth Self-Collision Solver",
+      "easy": "Cloth Self-Collision",
+      "status": "partial",
+      "summary": "Cloth self-collision: 192 points, 25/552 pairs inside 0.020 thickness, 14 resolved, min distance 0.0000.",
+      "note": "CPU point-pair self-collision; no GPU execution."
+    },
+    {
+      "id": "S943",
+      "original": "Fluid Pressure & Velocity Solver",
+      "professional": "Fluid Pressure and Velocity Solver",
+      "easy": "Fluid Pressure",
+      "status": "done",
+      "summary": "Fluid pressure 50% / viscosity 30%: divergence 15.8828 → 13.3395 (16% projected, 8 iterations).",
+      "note": "Pressure projection reduces measured divergence."
+    },
+    {
+      "id": "S944",
+      "original": "Fire Combustion Temperature Shader",
+      "professional": "Fire Temperature Visualization Shader",
+      "easy": "Fire Temperature",
+      "status": "partial",
+      "summary": "Fire temperature: 1000 K target, 1533 K solved peak, colour #ff4400, spread 0.753.",
+      "note": "Temperature is computed and mapped to colour; no compiled shader is produced."
+    },
+    {
+      "id": "S945",
+      "original": "Crowd Pathfinding Waypoint Editor",
+      "professional": "Crowd Navigation Waypoint Editor",
+      "easy": "Crowd Waypoints",
+      "status": "done",
+      "summary": "Crowd waypoints: 3 segments, 35 path cells over a 400-cell grid, reached, detour 3.",
+      "note": "A* runs between the configured waypoints over the nav grid."
+    },
+    {
+      "id": "S946",
+      "original": "Debris Gravity Force Field Engine",
+      "professional": "Debris Gravity Simulation System",
+      "easy": "Debris Gravity",
+      "status": "done",
+      "summary": "Debris gravity 9.80 m/s²: 17 fragments fall 2.00 units, landing at frame 16.",
+      "note": "Gravity integrates fragment fall and reports the landing frame."
+    },
+    {
+      "id": "S947",
+      "original": "Audio-Reactive Focal Length Driver",
+      "professional": "Audio-Driven Camera Focal Length System",
+      "easy": "Audio Zoom",
+      "status": "partial",
+      "summary": "Audio focal: tone.wav · low band · frame 2 — envelope 0.521 → 42.182 mm.",
+      "note": "Offline WAV envelope produces the focal length value; no camera key is written."
+    },
+    {
+      "id": "S948",
+      "original": "Simulation Cache File Index Vault",
+      "professional": "Simulation Cache File Index System",
+      "easy": "Cache Index",
+      "status": "done",
+      "summary": "Cache index: 6 entries, 144 bytes, combined checksum 3935720936, valid.",
+      "note": "Builds a per-frame index with byte sizes and checksums."
+    },
+    {
+      "id": "S949",
+      "original": "Cloth Bending Stiffness Controller",
+      "professional": "Cloth Bending Stiffness System",
+      "easy": "Cloth Bending",
+      "status": "done",
+      "summary": "Cloth bending 55%: 8² grid (112 edges), sag 0.000, max stretch 0.1970, moving.",
+      "note": "Bending stiffness changes the solver; sag and stretch measured."
+    },
+    {
+      "id": "S950",
+      "original": "Ocean Wave Height & Scale Slider",
+      "professional": "Ocean Wave Height and Scale Controller",
+      "easy": "Wave Size",
+      "status": "done",
+      "summary": "Wave height 50% / scale 100%: 32² surface, amplitude 0.500, crest 0.045, trough -0.523 over 12 frames.",
+      "note": "Height and scale drive the Gerstner solver and the written wave mesh."
+    },
+    {
+      "id": "S951",
+      "original": "Dynamic Explosion Blast Shockwave",
+      "professional": "Radial Blast Wave Simulation System",
+      "easy": "Blast Wave",
+      "status": "done",
+      "summary": "Blast wave: strength 60%, radius 2.50, 144 J over 0 bodies, max impulse 0.000, displacement 0.370.",
+      "note": "Radial impulse integrated over project bodies."
+    },
+    {
+      "id": "S952",
+      "original": "Crowd Agent Emotion State Machine",
+      "professional": "Crowd Emotion State System",
+      "easy": "Crowd Emotions",
+      "status": "done",
+      "summary": "Crowd emotion: 0 calm, 0 alert, 28 panic (28 transitions) at threshold 1.12.",
+      "note": "Calm/alert/panic derived from local density and speed."
+    },
+    {
+      "id": "S953",
+      "original": "Fracture Debris Mass Balancer",
+      "professional": "Debris Mass Distribution System",
+      "easy": "Debris Weight",
+      "status": "done",
+      "summary": "Debris mass: 6.00 total over 3 fragments, mean 2.000, balance error 0.542, heaviest 3.625.",
+      "note": "Masses distributed per fragment; balance error measured."
+    },
+    {
+      "id": "S954",
+      "original": "Audio-Reactive Rig Control Driver",
+      "professional": "Audio-Driven Rig Animation System",
+      "easy": "Audio Rig Control",
+      "status": "partial",
+      "summary": "Audio rig: tone.wav · low band · frame 2 — envelope 0.521 → 9.381 °.",
+      "note": "Offline WAV envelope produces a bone rotation value; no live input."
+    },
+    {
+      "id": "S955",
+      "original": "Simulation Cache Purge & Clear Tool",
+      "professional": "Simulation Cache Cleanup Manager",
+      "easy": "Clear Cache",
+      "status": "done",
+      "summary": "Cache purge: 6 frames available, 0 cleared until you confirm; project data protected (saved).",
+      "note": "Explicit action clears cache frames only; project data is untouched."
+    },
+    {
+      "id": "S956",
+      "original": "Physics Gravity Force Field Slider",
+      "professional": "Gravity Field Controller",
+      "easy": "Gravity Control",
+      "status": "done",
+      "summary": "Gravity 9.80 m/s² over 5 bodies: 4.90 units in 1.00 s, field energy 49.0.",
+      "note": "Gravity is written to the body settings and used in the fall calculation."
+    },
+    {
+      "id": "S957",
+      "original": "Wind Direction Spatial Vector Tool",
+      "professional": "Spatial Wind Direction Controller",
+      "easy": "Wind Direction",
+      "status": "done",
+      "summary": "Wind vector (1.00, 0.00, 0.25) · magnitude 1.031 · 14.0° · applied force 0.722.",
+      "note": "3D wind vector drives the VFX wind field."
+    },
+    {
+      "id": "S958",
+      "original": "GPU Fur Strand Collision Solver",
+      "professional": "CPU Fur Strand Collision Solver",
+      "easy": "Fur Collisions",
+      "status": "partial",
+      "summary": "Fur collisions: 135 contacts over 24 strands (864 strand/object tests, radius 0.63), 95 resolved, max penetration 0.5789.",
+      "note": "CPU strand/object collision; no GPU execution."
+    },
+    {
+      "id": "S959",
+      "original": "Fluid Splash Particle Generator",
+      "professional": "Fluid Splash Particle Generation System",
+      "easy": "Water Splashes",
+      "status": "done",
+      "summary": "Splash: 140 drops from the fluid surface, max height 34.397, spread 6.580, 0 landed within 14 frames.",
+      "note": "Splash drops launched from the fluid surface; mesh written on apply."
+    },
+    {
+      "id": "S960",
+      "original": "Smoke Dissipation Rate Slider",
+      "professional": "Smoke Density Dissipation Controller",
+      "easy": "Smoke Dissipation",
+      "status": "done",
+      "summary": "Smoke dissipation: 39% of 45.3 density mass removed over 16 frames (27.4 left, peak 0.187).",
+      "note": "Dissipation removes measured density mass from the field."
+    },
+    {
+      "id": "S961",
+      "original": "Crowd Agent Velocity Modifier",
+      "professional": "Crowd Agent Velocity Controller",
+      "easy": "Crowd Speed",
+      "status": "done",
+      "summary": "Crowd velocity 55%: 28 agents, 28 moving, mean speed 1.4630, peak 1.8324.",
+      "note": "Speed setting changes real agent velocities."
+    },
+    {
+      "id": "S962",
+      "original": "Structural Debris Impact Force Mesh",
+      "professional": "Debris Impact Force Analysis System",
+      "easy": "Impact Forces",
+      "status": "done",
+      "summary": "Debris impact: 4 contacts over 4 fragments, total impulse 4.00, per-fragment 1.000, 4 resting at strength 50%.",
+      "note": "Contact impulses measured from debris collisions."
+    },
+    {
+      "id": "S963",
+      "original": "Audio-Reactive Geometry Deformer",
+      "professional": "Audio-Driven Geometry Deformation System",
+      "easy": "Audio Deformation",
+      "status": "done",
+      "summary": "Audio deformation: envelope 0.521 at frame 2 displaces vertices by 0.0834 units.",
+      "note": "Envelope displaces real mesh vertices; persisted on apply."
+    },
+    {
+      "id": "S964",
+      "original": "Simulation Cache Load Manager",
+      "professional": "Simulation Cache Loading and Validation System",
+      "easy": "Load Cache",
+      "status": "done",
+      "summary": "Cache load: 6/6 frames validate, 0 corrupt; last checksum 1645696729.",
+      "note": "Validates every cached frame checksum before load."
+    },
+    {
+      "id": "S965",
+      "original": "Cloth Mesh Sub-Division Slider",
+      "professional": "Cloth Mesh Subdivision Controller",
+      "easy": "Cloth Detail",
+      "status": "done",
+      "summary": "Cloth subdivision 8×8: 64 vertices, 112 edges, 98 triangles, max stretch 0.1523.",
+      "note": "Subdivision changes the actual cloth grid resolution and written mesh."
+    },
+    {
+      "id": "S966",
+      "original": "Water Surface Foam Density Tool",
+      "professional": "Water Surface Foam Density Controller",
+      "easy": "Water Foam",
+      "status": "done",
+      "summary": "Water foam: density 50% covers 22% of 1024 cells (224 foam cells), mean depth 0.0123, crest 0.045.",
+      "note": "Density changes the crest threshold and foam coverage."
+    },
+    {
+      "id": "S967",
+      "original": "Combustion Fire Light Emitter",
+      "professional": "Fire-Driven Light Emission System",
+      "easy": "Fire Lighting",
+      "status": "done",
+      "summary": "Fire light: 1499 K at 45% intensity (gain 0.6), colour #ff4400.",
+      "note": "Fire temperature drives the scene light intensity on apply."
+    },
+    {
+      "id": "S968",
+      "original": "Crowd Agent Perception Field Tool",
+      "professional": "Crowd Agent Perception and Awareness System",
+      "easy": "Agent Vision",
+      "status": "done",
+      "summary": "Agent perception 1.40 units: 28/28 aware, 0 blind, 250 neighbour links.",
+      "note": "Neighbour awareness counted within the perception radius."
+    },
+    {
+      "id": "S969",
+      "original": "Fracture Debris Lifetime Manager",
+      "professional": "Debris Lifetime Management System",
+      "easy": "Debris Lifetime",
+      "status": "done",
+      "summary": "Debris lifetime 90 frames: 17 active, 0 expired of 17, mean life 67.5 frames.",
+      "note": "Lifetime decides active and expired fragments."
+    },
+    {
+      "id": "S970",
+      "original": "Audio-Reactive Viseme Driver Node",
+      "professional": "Audio-Driven Viseme Animation Node",
+      "easy": "Audio Lip Sync",
+      "status": "partial",
+      "summary": "Audio viseme: tone.wav · low band · frame 2 — envelope 0.521 → 0.500 mouth open.",
+      "note": "Offline WAV band envelope yields mouth-open weight; no phoneme model."
+    },
+    {
+      "id": "S971",
+      "original": "Simulation Cache Memory Profiler",
+      "professional": "Simulation Cache Memory Analysis System",
+      "easy": "Cache Profiler",
+      "status": "done",
+      "summary": "Cache profiler: 6 frames, 36 points, 144 bytes (24 B/frame), 25.0% of 24-frame capacity.",
+      "note": "Reports bytes, points and capacity usage from real cache frames."
+    },
+    {
+      "id": "S972",
+      "original": "Physics Rig Collision Mesh",
+      "professional": "Character Rig Collision Mesh System",
+      "easy": "Rig Collisions",
+      "status": "done",
+      "summary": "Rig collision mesh: 4 capsules from 4 bones of Ava, radius 0.183, height 0.375.",
+      "note": "Capsule proxies built from bone positions; mesh written on apply."
+    },
+    {
+      "id": "S973",
+      "original": "Weather Snow Flake Density Tool",
+      "professional": "Snow Particle Density Controller",
+      "easy": "Snow Density",
+      "status": "done",
+      "summary": "Snow density: 200 flakes, coverage 0.830, mean fall 0.880, drift 0.470.",
+      "note": "Snow particle count and coverage from the weather solver."
+    },
+    {
+      "id": "S974",
+      "original": "GPU Cloth Pin Constraint Core",
+      "professional": "CPU Cloth Pin Constraint Solver",
+      "easy": "Cloth Pins",
+      "status": "partial",
+      "summary": "Cloth pins: 1 pin row(s) at 80% strength hold 8/64 vertices; sag 0.000.",
+      "note": "CPU pin constraints; no GPU execution."
+    },
+    {
+      "id": "S975",
+      "original": "Fluid Viscosity Coefficient Tool",
+      "professional": "Fluid Viscosity Parameter Controller",
+      "easy": "Fluid Viscosity",
+      "status": "done",
+      "summary": "Fluid viscosity 30%: pressure projection 16%, divergence 15.8828 → 13.3395.",
+      "note": "Viscosity damps the real velocity field and changes drag."
+    }
+  ]
+}
