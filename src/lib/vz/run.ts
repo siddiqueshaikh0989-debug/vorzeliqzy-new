@@ -17,6 +17,7 @@ import * as uv from "./engine/uv";
 import * as brush from "./engine/brush";
 import { HistoryStack } from "./engine/history";
 import { runDrawId } from "../vz-draw/engine";
+import { runRetopoId } from "../vz-retopo/stage";
 
 export type RunResult = { ok: boolean; message: string };
 
@@ -55,6 +56,8 @@ export function runFeature(id: string): RunResult {
   try {
     const draw = runDrawId(id);
     if (draw) return draw;
+    const retopo = runRetopoId(id);
+    if (retopo) return retopo;
     switch (id) {
       case "S1002":
       case "S1018":

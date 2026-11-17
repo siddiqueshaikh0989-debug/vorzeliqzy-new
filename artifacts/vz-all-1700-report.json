@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-17T21:13:53.661Z",
+  "generatedAt": "2026-11-17T22:28:51.956Z",
   "totals": {
-    "done": 999,
+    "done": 1061,
     "partial": 531,
     "config": 102,
     "blocked": 6,
-    "planned": 62,
+    "planned": 0,
     "naming": 0
   },
-  "ranSuccessfully": 1557,
+  "ranSuccessfully": 1619,
   "categories": [
     {
       "id": "rig",
@@ -80,15 +80,15 @@
       "range": "S251–S315",
       "verified": true,
       "counts": {
-        "done": 40,
+        "done": 43,
         "partial": 22,
         "config": 0,
         "blocked": 0,
-        "planned": 3,
+        "planned": 0,
         "naming": 0
       },
       "rows": 65,
-      "ranOk": 62
+      "ranOk": 65
     },
     {
       "id": "graph",
@@ -126,17 +126,17 @@
       "id": "sim2",
       "label": "Real-Time Simulation & Multi-Agent Swarms",
       "range": "S446–S500",
-      "verified": false,
+      "verified": true,
       "counts": {
-        "done": 1,
+        "done": 29,
         "partial": 26,
         "config": 0,
         "blocked": 0,
-        "planned": 28,
+        "planned": 0,
         "naming": 0
       },
       "rows": 55,
-      "ranOk": 27
+      "ranOk": 55
     },
     {
       "id": "b3",
@@ -208,15 +208,15 @@
       "range": "S1101–S1150",
       "verified": true,
       "counts": {
-        "done": 15,
+        "done": 46,
         "partial": 4,
         "config": 0,
         "blocked": 0,
-        "planned": 31,
+        "planned": 0,
         "naming": 0
       },
       "rows": 50,
-      "ranOk": 19
+      "ranOk": 50
     },
     {
       "id": "director",

@@ -42,6 +42,7 @@ import { runPhys5, PHYS5_IDS, PHYS5_STATUS } from "../vz-phys/stage5";
 import { runSim19Id } from "../vz-sim/stage19";
 import { SIM19_IDS, SIM19_STATUS } from "../vz-sim/catalogue19";
 import { runSim20Id } from "../vz-sim/stage20";
+import { runSim2Id, SIM2_IDS } from "../vz-sim2/stage";
 import { SIM20_IDS, SIM20_STATUS } from "../vz-sim/catalogue20";
 import { STAGE1_FEATURES } from "../vz-stage1/catalog";
 import { runStage1 } from "../vz-stage1/run";
@@ -132,8 +133,9 @@ export const ALL_CATEGORIES: AllCategory[] = [
     id: "sim2",
     label: "Real-Time Simulation & Multi-Agent Swarms",
     range: "S446–S500",
-    blurb: "Naming catalogue only so far — later stages of batch 2 implement it.",
-    verified: false,
+    blurb:
+      "CPU cloth, hair, fur, wave, smoke, fire, crowd, fracture, debris and shockwave solvers with measured output.",
+    verified: true,
   },
   {
     id: "b3",
@@ -161,14 +163,15 @@ export const ALL_CATEGORIES: AllCategory[] = [
     id: "3d",
     label: "3D Modelling & Sculpting",
     range: "S1051–S1100",
-    blurb: "Mesh, brush and UV engines; sculpt-only tools are marked planned.",
+    blurb: "Mesh, brush, sculpt and deformation engines with a real Run per tool.",
     verified: true,
   },
   {
     id: "uv",
     label: "UV Mapping & Retopology",
     range: "S1101–S1150",
-    blurb: "Unwrapping, packing, baking and texel-density maths.",
+    blurb:
+      "Quad remeshing, projection, pole reduction, unwrapping, packing, baking and texel-density maths.",
     verified: true,
   },
   {
@@ -516,6 +519,12 @@ export async function runAnyFeature(
         ...(details || out.note ? { note: [out.note, details].filter(Boolean).join(" — ") } : {}),
         source: "engine",
       };
+    }
+    if (n >= 446 && n <= 500 && (SIM2_IDS as readonly string[]).includes(id)) {
+      if (!project) return needProject(id);
+      const sim2 = runSim2Id(id);
+      if (!sim2) return missing(id);
+      return { ok: sim2.ok, message: sim2.message, source: "engine" };
     }
     if (n >= 251 && n <= 750) {
       if (!project) return needProject(id);

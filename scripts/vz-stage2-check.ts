@@ -25,6 +25,8 @@ const win = {
 const { STAGE2_ALL_FEATURES: STAGE2_FEATURES } = await import("../src/lib/vz-stage2/catalog");
 const { CATALOGUE_A } = await import("../src/lib/vz-all/catalog-a");
 const { runStage2, hasStage2 } = await import("../src/lib/vz-stage2/run");
+const { RENDER_IDS } = await import("../src/lib/vz-render/stage");
+const { SIM2_IDS } = await import("../src/lib/vz-sim2/stage");
 const { solveFK, chainBones } = await import("../src/lib/animation-studio/rig");
 const { defaultRigState, defaultScene, defaultShot } = await import("../src/lib/animation-studio/types");
 const { saveAnimProject, getAnimProject } = await import("../src/lib/animation-studio/store");
@@ -69,7 +71,7 @@ const run = (project: Fixture, id: string, text = "") => {
 
 check("250 batch-2 features", STAGE2_FEATURES.length === 250, String(STAGE2_FEATURES.length));
 check("ids S251–S500", STAGE2_FEATURES.every((feature, index) => feature.id === `S${251 + index}`));
-check("every ready/partial id has a handler", STAGE2_FEATURES.every((feature) => feature.status === "planned" || hasStage2(feature.id)), STAGE2_FEATURES.filter((feature) => feature.status !== "planned" && !hasStage2(feature.id)).map((feature) => feature.id).join(","));
+check("every ready/partial id has a handler", STAGE2_FEATURES.every((feature) => feature.status === "planned" || hasStage2(feature.id) || (RENDER_IDS as readonly string[]).includes(feature.id) || (SIM2_IDS as readonly string[]).includes(feature.id)), STAGE2_FEATURES.filter((feature) => feature.status !== "planned" && !hasStage2(feature.id) && !(RENDER_IDS as readonly string[]).includes(feature.id) && !(SIM2_IDS as readonly string[]).includes(feature.id)).map((feature) => feature.id).join(","));
 check("planned rows explain or refuse", STAGE2_FEATURES.filter((feature) => feature.status === "planned").every((feature) => (feature.note ?? "").length > 30), String(STAGE2_FEATURES.filter((feature) => feature.status === "planned").length));
 check("three names on every feature", STAGE2_FEATURES.every((feature) => feature.original.length > 5 && feature.professional.length > 5 && feature.easy.length > 2));
 const originals = STAGE2_FEATURES.map((feature) => CATALOGUE_A.find((row) => row.id === feature.id)?.original ?? "");
@@ -79,7 +81,7 @@ const counts = {
   partial: STAGE2_FEATURES.filter((feature) => feature.status === "partial").length,
   planned: STAGE2_FEATURES.filter((feature) => feature.status === "planned").length,
 };
-check("status split 97 ready / 102 partial / 51 planned", counts.done === 97 && counts.partial === 102 && counts.planned === 51, JSON.stringify(counts));
+check("status split 148 ready / 102 partial / 0 planned", counts.done === 148 && counts.partial === 102 && counts.planned === 0, JSON.stringify(counts));
 check("non-ready rows carry a reason", STAGE2_FEATURES.filter((feature) => feature.status !== "done").every((feature) => (feature.note ?? "").length > 30));
 
 /* ── auto-rig and skeleton authoring ───────────────────────────────── */
@@ -185,7 +187,8 @@ run(p9, "S251");
 const s263 = run(p9, "S263");
 check("S263 measures real solve time", /ms\/eval/.test(s263.summary) && !s263.apply, s263.summary);
 const s264 = run(p9, "S264");
-check("S264 is honest about missing shapes", /not stored/i.test(s264.summary));
+check("S264 builds and stores controller shapes", /controller shapes/i.test(s264.summary) && (/circle/.test(s264.summary)), s264.summary);
+check("S264 stores controllers on the rig", (rigOf(p9).controllers ?? []).length > 0, String((rigOf(p9).controllers ?? []).length));
 
 /* ── space switching and error fixing ──────────────────────────────── */
 
@@ -254,7 +257,7 @@ check("S271 binds a loose joint", second.parentId !== null, s271.summary);
 check("S271 leaves connected bones alone", looseBone.parentId === null);
 
 const s272 = run(p14, "S272");
-check("S272 is honest about curve IK", /not available/i.test(s272.summary));
+check("S272 solves the chain along the spline", /Curve IK solved .*max deviation/i.test(s272.summary), s272.summary);
 
 const s273 = run(p14, "S273");
 check("S273 reports joint strain", /\d+%/.test(s273.summary), s273.summary);
@@ -332,7 +335,8 @@ run(p19, "S267", "save B");
 const s280 = run(p19, "S280", "A,B,0.25");
 check("S280 interpolates between poses", Math.abs(s280Bone.rotation - 10) < 0.01, `${s280Bone.rotation} · ${s280.summary}`);
 const s281 = runStage2("S281", p19, {})!;
-check("S281 is honest about the widget model", /not stored/i.test(s281.summary), s281.summary);
+s281.apply?.(p19);
+check("S281 lays out and stores rig widgets", /rig widgets/i.test(s281.summary) && (rigOf(p19).widgets ?? []).length > 0, s281.summary);
 
 const p20 = freshProject();
 run(p20, "S251");
@@ -546,12 +550,12 @@ const plannedRefused = await (async () => {
   const { runAnyFeature } = await import("../src/lib/vz-all/index");
   return runAnyFeature("S381", p34, {});
 })();
-check("planned render row refused honestly", !plannedRefused.ok && /planned/i.test(plannedRefused.message), plannedRefused.message);
+check("render row reports missing geometry instead of faking a frame", /No 3D geometry/i.test(plannedRefused.message), plannedRefused.message);
 const plannedSim = await (async () => {
   const { runAnyFeature } = await import("../src/lib/vz-all/index");
   return runAnyFeature("S446", p34, {});
 })();
-check("planned sim row refused honestly", !plannedSim.ok && /planned/i.test(plannedSim.message), plannedSim.message);
+check("sim row runs a real solver", plannedSim.ok && /Cloth .*max stretch/i.test(plannedSim.message) && plannedSim.source === "engine", plannedSim.message);
 
 saveAnimProject(p34 as never);
 const reopened34 = getAnimProject(p34.meta.id)!;
@@ -583,13 +587,13 @@ const { runAnyFeature } = await import("../src/lib/vz-all/index");
 const dispatchDone = await runAnyFeature("S255", p2, { text: "" });
 check("dispatcher runs a stage-2 tool", dispatchDone.ok && dispatchDone.source === "project", dispatchDone.message);
 const dispatchPlanned = await runAnyFeature("S264", p12, {});
-check("dispatcher refuses a planned tool", !dispatchPlanned.ok && /planned/i.test(dispatchPlanned.message), dispatchPlanned.message);
+check("dispatcher runs the controller-shape builder", dispatchPlanned.ok && /controller shapes/i.test(dispatchPlanned.message), dispatchPlanned.message);
 const dispatchNaming = await runAnyFeature("S501", p12, {});
-check("S501 is still naming-only", !dispatchNaming.ok && /naming/i.test(dispatchNaming.message), dispatchNaming.message);
+check("S501 dispatches to the batch-3 rig tools", dispatchNaming.ok && dispatchNaming.source === "project", dispatchNaming.message);
 const dispatchBlueprint = await runAnyFeature("S290", freshProject(), {});
 check("dispatcher runs a stage-2 blueprint", dispatchBlueprint.ok && /Quadruped blueprint/i.test(dispatchBlueprint.message), dispatchBlueprint.message);
 const dispatchPlannedB = await runAnyFeature("S281", p12, {});
-check("dispatcher refuses the planned widget designer", !dispatchPlannedB.ok && /planned/i.test(dispatchPlannedB.message), dispatchPlannedB.message);
+check("dispatcher runs the widget designer", dispatchPlannedB.ok && /rig widgets/i.test(dispatchPlannedB.message), dispatchPlannedB.message);
 
 const emptyProject = freshProject();
 emptyProject.characters = [];

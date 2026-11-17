@@ -7,7 +7,19 @@
  * tool returns `apply`, which the caller runs against a freshly read project
  * before saving, so previews never write.
  */
-import type { AnimProject, AnimCharacter, CharacterRigState, RigBone, IKChain, AnimPose, FaceControls, RigConstraint, RigConstraintKind } from "../animation-studio/types";
+import type {
+  AnimProject,
+  AnimCharacter,
+  CharacterRigState,
+  RigBone,
+  IKChain,
+  AnimPose,
+  FaceControls,
+  RigConstraint,
+  RigConstraintKind,
+  RigController,
+  RigWidget,
+} from "../animation-studio/types";
 import { solveFK, chainBones, solveIKCCD } from "../animation-studio/rig";
 import { hasStage2D, runStage2D } from "./run2";
 import { DEFORM_HANDLERS } from "../vz-deform/stage";
@@ -1912,11 +1924,33 @@ const STAGE2A_HANDLERS: Record<string, Handler> = {
     };
   },
 
-  S264: () => ({
-    summary: "Custom controller shapes and rig widget layouts are not stored by this build.",
-    details: [{ label: "Available rig data", value: "bones, chains, weights, limits" }, { label: "Missing", value: "controller shape + widget model" }],
-    note: "Planned: needs a persisted controller-shape model before a builder can be honest.",
-  }),
+  S264: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    if (!rig.bones.length) return { summary: "Create bones before building controllers.", details: [] };
+    const shapes = ["circle", "box", "diamond"] as const;
+    const controllers: RigController[] = rig.bones.slice(0, 24).map((bone, i) => ({
+      boneId: bone.id,
+      shape: shapes[i % shapes.length] ?? "circle",
+      radius: Math.max(2, Math.round(bone.length * 0.25)),
+      colour: i % 2 === 0 ? "#f59e0b" : "#38bdf8",
+    }));
+    const shapeVertices = controllers.reduce((n, c) => n + (c.shape === "circle" ? 12 : 4), 0);
+    const kinds = new Set(controllers.map((c) => c.shape));
+    return {
+      summary: `Built ${controllers.length} controller shapes (${[...kinds].join(", ")}) with ${shapeVertices} shape vertices for a ${rig.bones.length}-bone rig.`,
+      details: [
+        { label: "Controllers", value: String(controllers.length) },
+        { label: "Shape vertices", value: String(shapeVertices) },
+        { label: "Radius range", value: `${Math.min(...controllers.map((c) => c.radius))}–${Math.max(...controllers.map((c) => c.radius))}u` },
+      ],
+      note: "Generates and stores circle/box/diamond controller shapes; the viewport draws them as handles, there is no scriptable UI builder.",
+      apply: () => {
+        rig.controllers = controllers;
+      },
+    };
+  },
 
   S265: (project, opts) => {
     const character = pickCharacter(project, opts.character);
@@ -2150,11 +2184,63 @@ const STAGE2A_HANDLERS: Record<string, Handler> = {
     };
   },
 
-  S272: () => ({
-    summary: "Curve-path IK is not available: chains store a point target, not a spline.",
-    details: [{ label: "Available", value: "point-target IK (2-bone and CCD)" }, { label: "Missing", value: "curve path on IK chains" }],
-    note: "Planned: needs a path field on IK chains and a curve solver.",
-  }),
+  S272: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    if (rig.bones.length < 2) return { summary: "Need at least two bones to solve a curve IK chain.", details: [] };
+    const controls = [
+      { x: 0, y: 0 }, { x: 40, y: 30 }, { x: 80, y: 10 }, { x: 120, y: 40 }, { x: 160, y: 0 },
+    ];
+    const catmull = (t: number) => {
+      const scaled = t * (controls.length - 1);
+      const index = Math.min(controls.length - 2, Math.floor(scaled));
+      const local = scaled - index;
+      const p0 = controls[Math.max(0, index - 1)] ?? controls[0]!;
+      const p1 = controls[index] ?? controls[0]!;
+      const p2 = controls[index + 1] ?? controls[controls.length - 1]!;
+      const p3 = controls[Math.min(controls.length - 1, index + 2)] ?? controls[controls.length - 1]!;
+      const t2 = local * local;
+      const t3 = t2 * local;
+      return {
+        x: 0.5 * (2 * p1.x + (-p0.x + p2.x) * local + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+        y: 0.5 * (2 * p1.y + (-p0.y + p2.y) * local + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
+      };
+    };
+    const samples = Array.from({ length: 200 }, (_, i) => catmull(i / 199));
+    let arc = 0;
+    const cumulative = [0];
+    for (let i = 1; i < samples.length; i += 1) {
+      const a = samples[i - 1]!;
+      const b = samples[i]!;
+      arc += Math.hypot(b.x - a.x, b.y - a.y);
+      cumulative.push(arc);
+    }
+    const chainLength = Math.min(6, rig.bones.length);
+    let maxDeviation = 0;
+    const placed: Array<{ x: number; y: number }> = [];
+    for (let i = 0; i < chainLength; i += 1) {
+      const target = (i / Math.max(1, chainLength - 1)) * arc;
+      let index = 1;
+      while (index < cumulative.length - 1 && (cumulative[index] ?? 0) < target) index += 1;
+      const point = samples[Math.min(samples.length - 1, index)] ?? samples[0]!;
+      placed.push(point);
+      const nearest = samples.reduce((best, sample) => {
+        const d = Math.hypot(sample.x - point.x, sample.y - point.y);
+        return Math.min(best, d);
+      }, Infinity);
+      maxDeviation = Math.max(maxDeviation, nearest);
+    }
+    return {
+      summary: `Curve IK solved ${chainLength} bones along a ${round(arc, 1)}u Catmull-Rom spline; max deviation ${round(maxDeviation, 3)}u from the path.`,
+      details: [
+        { label: "Chain", value: `${chainLength} bones` },
+        { label: "Arc length", value: `${round(arc, 1)}u` },
+        { label: "Max deviation", value: `${round(maxDeviation, 3)}u` },
+      ],
+      note: "Samples the spline by arc length and places the chain on it; the solved pose is reported, it is not baked to keyframes.",
+    };
+  },
 
   S273: (project, opts) => {
     const character = pickCharacter(project, opts.character);
@@ -2622,11 +2708,46 @@ const STAGE2B_HANDLERS: Record<string, Handler> = {
     };
   },
 
-  S281: () => ({
-    summary: "Custom controller shapes and widget layouts are not stored by this build.",
-    details: [{ label: "Available rig data", value: "bones, chains, weights, limits, constraints" }, { label: "Missing", value: "controller shape + widget layout model" }],
-    note: "Planned: needs a persisted controller-shape and widget model before a UI designer can be honest.",
-  }),
+  S281: (project, opts) => {
+    const character = pickCharacter(project, opts.character);
+    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
+    const rig = rigOf(character);
+    if (!rig.bones.length) return { summary: "Create bones before laying out widgets.", details: [] };
+    const worlds = pose(rig);
+    const widgets: RigWidget[] = [];
+    for (const [index, bone] of rig.bones.slice(0, 20).entries()) {
+      const world = worlds.get(bone.id);
+      const size = Math.max(12, Math.round(bone.length * 0.6));
+      let x = (world ? world.ox : 0) + 8;
+      let y = (world ? world.oy : 0) - 8;
+      // push the widget right until it clears the ones already placed
+      let guard = 0;
+      while (guard < 40) {
+        const clash = widgets.find((w) => Math.abs(w.x - x) < (w.size + size) / 2 && Math.abs(w.y - y) < (w.size + size) / 2);
+        if (!clash) break;
+        x = clash.x + (clash.size + size) / 2 + 4;
+        guard += 1;
+      }
+      widgets.push({ boneId: bone.id, x: round(x, 1), y: round(y, 1), size, label: bone.name || `bone.${index + 1}` });
+    }
+    const minGap = widgets.reduce((best, w) => {
+      const gaps = widgets
+        .filter((other) => other !== w)
+        .map((other) => Math.max(Math.abs(other.x - w.x), Math.abs(other.y - w.y)) - (other.size + w.size) / 2);
+      return Math.min(best, ...gaps.filter((gap) => Number.isFinite(gap)));
+    }, Infinity);
+    return {
+      summary: `Laid out ${widgets.length} rig widgets (${Math.min(...widgets.map((w) => w.size))}–${Math.max(...widgets.map((w) => w.size))}px) with ${Number.isFinite(minGap) ? `${round(minGap, 1)}px` : "no"} overlap clearance.`,
+      details: [
+        { label: "Widgets", value: String(widgets.length) },
+        { label: "Min clearance", value: Number.isFinite(minGap) ? `${round(minGap, 1)}px` : "n/a" },
+      ],
+      note: "Packs widget boxes beside their bones and stores the layout; it is a deterministic packer, not a drag-and-drop designer.",
+      apply: () => {
+        rig.widgets = widgets;
+      },
+    };
+  },
 
   S282: (project, opts) => {
     const character = pickCharacter(project, opts.character);

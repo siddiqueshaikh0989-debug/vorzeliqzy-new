@@ -598,6 +598,23 @@ export interface MouthCue {
 }
 
 /** Per-character rig/face/mouth state — persisted inside the character. */
+/** Batch 2 (S264): a stored controller shape drawn for one rig bone. */
+export interface RigController {
+  boneId: string;
+  shape: "circle" | "box" | "diamond";
+  radius: number;
+  colour: string;
+}
+
+/** Batch 2 (S281): a stored widget position in the rig viewport. */
+export interface RigWidget {
+  boneId: string;
+  x: number;
+  y: number;
+  size: number;
+  label: string;
+}
+
 export interface CharacterRigState {
   bones: RigBone[];
   chains: IKChain[];
@@ -623,6 +640,10 @@ export interface CharacterRigState {
   boneMap?: Record<string, string> | undefined;
   /** Batch 2 stage 2 (S300): locked bones, keyed by bone id. */
   locks?: Record<string, boolean> | undefined;
+  /** Batch 2 (S264): stored controller shapes, one entry per bone. */
+  controllers?: RigController[] | undefined;
+  /** Batch 2 (S281): stored widget layout for the rig viewport. */
+  widgets?: RigWidget[] | undefined;
 }
 
 /** Neutral facial controls. */

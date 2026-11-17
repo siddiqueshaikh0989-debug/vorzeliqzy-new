@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-11-17T21:14:16.381Z",
+  "generatedAt": "2026-11-17T22:25:56.926Z",
   "totals": {
-    "done": 999,
+    "done": 1061,
     "partial": 531,
     "config": 102,
     "blocked": 6,
-    "planned": 62,
+    "planned": 0,
     "naming": 0
   },
-  "works": 1557,
+  "works": 1619,
   "naming": 0,
-  "refuses": 143,
+  "refuses": 81,
   "brokenDone": [],
   "categories": [
     {
@@ -58,10 +58,10 @@
       "label": "Neural Hands-On Rigging & Kinematics",
       "range": "S251–S315",
       "rows": 65,
-      "works": 62,
+      "works": 65,
       "naming": 0,
-      "refuses": 3,
-      "emptyOk": 62
+      "refuses": 0,
+      "emptyOk": 65
     },
     {
       "id": "graph",
@@ -88,10 +88,10 @@
       "label": "Real-Time Simulation & Multi-Agent Swarms",
       "range": "S446–S500",
       "rows": 55,
-      "works": 27,
+      "works": 55,
       "naming": 0,
-      "refuses": 28,
-      "emptyOk": 27
+      "refuses": 0,
+      "emptyOk": 55
     },
     {
       "id": "b3",
@@ -138,10 +138,10 @@
       "label": "UV Mapping & Retopology",
       "range": "S1101–S1150",
       "rows": 50,
-      "works": 19,
+      "works": 50,
       "naming": 0,
-      "refuses": 31,
-      "emptyOk": 19
+      "refuses": 0,
+      "emptyOk": 50
     },
     {
       "id": "director",
@@ -3143,21 +3143,21 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig solved 200× in 0.5ms (0.002ms/eval).",
+      "rich": "5-bone rig solved 200× in 0.49ms (0.002ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S264",
-      "status": "planned",
+      "status": "done",
       "category": "rig2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Custom Rig Controls is planned: The rig model stores bones, chains, weights and limits only — controller shapes and widget layouts need a new persisted model.",
-      "empty": "Custom Rig Controls is planned: The rig model stores bones, chains, weights and limits only — controller shapes and widget layouts need a new persisted model.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Built 5 controller shapes (circle, box, diamond) with 36 shape vertices for a 5-bone rig.",
+      "empty": "This project has no characters to rig.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S265",
@@ -3238,14 +3238,14 @@
     },
     {
       "id": "S272",
-      "status": "planned",
+      "status": "done",
       "category": "rig2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Curve IK is planned: The rig has point-target IK chains only; solving along a spline needs a curve-path solver and a path field on chains.",
-      "empty": "Curve IK is planned: The rig has point-target IK chains only; solving along a spline needs a curve-path solver and a path field on chains.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Curve IK solved 5 bones along a 205.3u Catmull-Rom spline; max deviation 0u from the path.",
+      "empty": "This project has no characters to rig.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S273",
@@ -3337,14 +3337,14 @@
     },
     {
       "id": "S281",
-      "status": "planned",
+      "status": "done",
       "category": "rig2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Rig Widgets is planned: The rig model stores bones, chains, weights, limits and constraints only; controller widgets need a persisted shape and layout model.",
-      "empty": "Rig Widgets is planned: The rig model stores bones, chains, weights, limits and constraints only; controller widgets need a persisted shape and layout model.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Laid out 5 rig widgets (21–36px) with 4px overlap clearance.",
+      "empty": "This project has no characters to rig.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S282",
@@ -5152,58 +5152,58 @@
     },
     {
       "id": "S446",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Cloth, Hair & Fur Physics is planned: Physics needs a solver and GPU pipeline this build does not have; settings are stored only.",
-      "empty": "Cloth, Hair & Fur Physics is planned: Physics needs a solver and GPU pipeline this build does not have; settings are stored only.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Cloth 64 nodes: max stretch 1.2%, sag 0.009u. Hair 6 strands: tip 0.026u, length error 0.0059u. Fur 6 shells: offset 0.059u.",
+      "empty": "Cloth 64 nodes: max stretch 1.2%, sag 0.009u. Hair 6 strands: tip 0.026u, length error 0.0059u. Fur 6 shells: offset 0.059u.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S447",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Water & Ocean Physics is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Water & Ocean Physics is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Ocean surface: 64 samples, max height 0.286u, max slope 0.57, foam 12.5% of the surface.",
+      "empty": "Ocean surface: 64 samples, max height 0.286u, max slope 0.57, foam 12.5% of the surface.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S448",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Smoke & Fire Physics is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Smoke & Fire Physics is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Smoke plume reaches 91.7% of the domain (mass 37.1); fire particles peak 0.19u at 1194K mean.",
+      "empty": "Smoke plume reaches 91.7% of the domain (mass 37.1); fire particles peak 0.19u at 1194K mean.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S449",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Smart Crowd AI is planned: No agent simulation runs; population and behaviour parameters are stored only.",
-      "empty": "Smart Crowd AI is planned: No agent simulation runs; population and behaviour parameters are stored only.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Crowd of 24 agents: 17 arrived at step 47, min separation 0.041u, mean speed 0.727u/s.",
+      "empty": "Crowd of 24 agents: 17 arrived at step 47, min separation 0.041u, mean speed 0.727u/s.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S450",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Destruction Simulation is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Destruction Simulation is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Destruction: 64 fragments (volume 1), 88 debris bounces, 40 pieces at rest.",
+      "empty": "Destruction: 64 fragments (volume 1), 88 debris bounces, 40 pieces at rest.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S451",
@@ -5262,47 +5262,47 @@
     },
     {
       "id": "S456",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Fluid Velocity is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Fluid Velocity is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Velocity field: max 0.591u/s, mean 0.3, divergence 3.93, energy retained 47.4%.",
+      "empty": "Velocity field: max 0.591u/s, mean 0.3, divergence 3.93, energy retained 47.4%.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S457",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Fire Particles is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Fire Particles is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Fire particles: 240 live embers with 240 cooling cycles, plume 0.19u, hottest 1230K.",
+      "empty": "Fire particles: 240 live embers with 240 cooling cycles, plume 0.19u, hottest 1230K.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S458",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Crowd Pathfinding is planned: No agent simulation runs; population and behaviour parameters are stored only.",
-      "empty": "Crowd Pathfinding is planned: No agent simulation runs; population and behaviour parameters are stored only.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Crowd pathfinding around 14 blocked cells: path of 31 nodes, length 30u, 193 nodes expanded.",
+      "empty": "Crowd pathfinding around 14 blocked cells: path of 31 nodes, length 30u, 193 nodes expanded.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S459",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Fracture Generator is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Fracture Generator is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Fracture generator: 125 cells from a 5×5×5 split, largest fragment 0.01u³, mass conservation 99.9%.",
+      "empty": "Fracture generator: 125 cells from a 5×5×5 split, largest fragment 0.01u³, mass conservation 99.9%.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S460",
@@ -5361,47 +5361,47 @@
     },
     {
       "id": "S465",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Water Simulation is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Water Simulation is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Shallow-water sim on a 32² grid: peak amplitude 0.092, energy 0.447, wave speed 3.1u/s.",
+      "empty": "Shallow-water sim on a 32² grid: peak amplitude 0.092, energy 0.447, wave speed 3.1u/s.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S466",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Smoke Density is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Smoke Density is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Smoke density field: mean 0.064, peak 1.888, plume 91.7%.",
+      "empty": "Smoke density field: mean 0.064, peak 1.888, plume 91.7%.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S467",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Crowd AI States is planned: No agent simulation runs; population and behaviour parameters are stored only.",
-      "empty": "Crowd AI States is planned: No agent simulation runs; population and behaviour parameters are stored only.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Crowd state machine: 40 transitions, 0 seeking, 20 arrived, 0 idle.",
+      "empty": "Crowd state machine: 40 transitions, 0 seeking, 20 arrived, 0 idle.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S468",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Structure Destruction is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Structure Destruction is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Structure collapse: 5 of 12 blocks failed in 2 cascade step(s), 7 standing, final load factor 0.94.",
+      "empty": "Structure collapse: 5 of 12 blocks failed in 2 cascade step(s), 7 standing, final load factor 0.94.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S469",
@@ -5438,47 +5438,47 @@
     },
     {
       "id": "S472",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Surface Tension is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Surface Tension is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Surface tension: 182 cohesive pairs at 0.2 mean strength, droplet radius 0.4u, pressure 72.811.",
+      "empty": "Surface tension: 182 cohesive pairs at 0.2 mean strength, droplet radius 0.4u, pressure 72.811.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S473",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Sparks & Embers is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Sparks & Embers is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Sparks: 120 of 120 alive after 50 steps, mean throw 0.32u, max 0.44u.",
+      "empty": "Sparks: 120 of 120 alive after 50 steps, mean throw 0.32u, max 0.44u.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S474",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Avoid Obstacles is planned: No agent simulation runs; population and behaviour parameters are stored only.",
-      "empty": "Avoid Obstacles is planned: No agent simulation runs; population and behaviour parameters are stored only.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Obstacle avoidance: 15 agents routed, min separation 0.022u, grid route 30u around 14 blocked cells.",
+      "empty": "Obstacle avoidance: 15 agents routed, min separation 0.022u, grid route 30u around 14 blocked cells.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S475",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Debris Particles is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Debris Particles is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Debris: 48 pieces, 136 bounces, peak height 1.5u, residual energy 0.055.",
+      "empty": "Debris: 48 pieces, 136 bounces, peak height 1.5u, residual energy 0.055.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S476",
@@ -5526,58 +5526,58 @@
     },
     {
       "id": "S480",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Hair Physics is planned: Physics needs a solver and GPU pipeline this build does not have; settings are stored only.",
-      "empty": "Hair Physics is planned: Physics needs a solver and GPU pipeline this build does not have; settings are stored only.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Hair strands: 8 strands × 12 segments, tip displacement 0.032u, stretch error 0.00722u.",
+      "empty": "Hair strands: 8 strands × 12 segments, tip displacement 0.032u, stretch error 0.00722u.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S481",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Fluid Viscosity is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Fluid Viscosity is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Viscosity diffusion: velocity spread 1 → 0.087 (8.7% retained), mean 0.49.",
+      "empty": "Viscosity diffusion: velocity spread 1 → 0.087 (8.7% retained), mean 0.49.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S482",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Smoke Dissipation is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Smoke Dissipation is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Smoke dissipation 0.008/step → density half-life 86.3 frames; plume 91.7%.",
+      "empty": "Smoke dissipation 0.008/step → density half-life 86.3 frames; plume 91.7%.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S483",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Crowd Target Seeking is planned: No agent simulation runs; population and behaviour parameters are stored only.",
-      "empty": "Crowd Target Seeking is planned: No agent simulation runs; population and behaviour parameters are stored only.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Target seeking: 17 of 24 agents reached the goal by step 47, path length 145.4u.",
+      "empty": "Target seeking: 17 of 24 agents reached the goal by step 47, path length 145.4u.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S484",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Fracture Strength is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Fracture Strength is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Fracture strength test: 40 of 64 fragments exceed the strength threshold at 1.05× load, volume 1.",
+      "empty": "Fracture strength test: 40 of 64 fragments exceed the strength threshold at 1.05× load, volume 1.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S485",
@@ -5614,25 +5614,25 @@
     },
     {
       "id": "S488",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Ocean Foam is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Ocean Foam is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Ocean foam: 9.4% coverage from slope above 0.45, max slope 0.54, height 0.323u.",
+      "empty": "Ocean foam: 9.4% coverage from slope above 0.45, max slope 0.54, height 0.323u.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S489",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Shockwave Effects is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Shockwave Effects is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Shockwave: 33.44 Pa at 1u, 8.36 Pa at 2u, 2.09 Pa at 4u (impedance 420).",
+      "empty": "Shockwave: 33.44 Pa at 1u, 8.36 Pa at 2u, 2.09 Pa at 4u (impedance 420).",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S490",
@@ -5647,14 +5647,14 @@
     },
     {
       "id": "S491",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Debris Collisions is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Debris Collisions is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Debris collisions: 120 ground contacts, 40 pieces resting, peak 1.4u.",
+      "empty": "Debris collisions: 120 ground contacts, 40 pieces resting, peak 1.4u.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S492",
@@ -5702,36 +5702,36 @@
     },
     {
       "id": "S496",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Fur Physics is planned: Physics needs a solver and GPU pipeline this build does not have; settings are stored only.",
-      "empty": "Fur Physics is planned: Physics needs a solver and GPU pipeline this build does not have; settings are stored only.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Fur shells: 8 layers over 128 roots, mean offset 0.064u, max bend 0.018u.",
+      "empty": "Fur shells: 8 layers over 128 roots, mean offset 0.064u, max bend 0.018u.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S497",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Fluid Collisions is planned: Simulation parameters are stored on the project; no solver runs them yet.",
-      "empty": "Fluid Collisions is planned: Simulation parameters are stored on the project; no solver runs them yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Fluid collisions: 980 boundary contacts resolved, max penetration 0.076u, 48 particles inside, kinetic 3.07.",
+      "empty": "Fluid collisions: 980 boundary contacts resolved, max penetration 0.076u, 48 particles inside, kinetic 3.07.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S498",
-      "status": "planned",
+      "status": "done",
       "category": "sim2",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "Flame Color & Heat is planned: Volumetric rendering is not implemented; the parameters are stored only.",
-      "empty": "Flame Color & Heat is planned: Volumetric rendering is not implemented; the parameters are stored only.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Flame colour at 1194K → #ff5600; heat ramp #ff4400 (900K) to #ff7900 (1700K).",
+      "empty": "Flame colour at 1194K → #ff5600; heat ramp #ff4400 (900K) to #ff7900 (1700K).",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S499",
@@ -5882,7 +5882,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig: 0.27ms for 200 solves (0.001ms/eval).",
+      "rich": "5-bone rig: 0.3ms for 200 solves (0.001ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6300,7 +6300,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6 bones · FK 0.01ms/eval · IK 0.004ms/eval · 0 constraints.",
+      "rich": "6 bones · FK 0.009ms/eval · IK 0.004ms/eval · 0 constraints.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -9369,8 +9369,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.0 ms.",
-      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 8.7 ms.",
+      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.7 ms.",
+      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.3 ms.",
       "crash": false,
       "kind": "works"
     },
@@ -9479,8 +9479,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Live shading preview 160×90 px in 7.3 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
-      "empty": "Live shading preview 160×90 px in 8.2 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "rich": "Live shading preview 160×90 px in 7.6 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "empty": "Live shading preview 160×90 px in 7.3 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
       "crash": false,
       "kind": "works"
     },
@@ -9502,7 +9502,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Wavefront render: geometry pass 0.1 ms, shading pass 0.6 ms over 3072 primary sample(s).",
-      "empty": "Wavefront render: geometry pass 0.1 ms, shading pass 0.1 ms over 3072 primary sample(s).",
+      "empty": "Wavefront render: geometry pass 0.3 ms, shading pass 0.1 ms over 3072 primary sample(s).",
       "crash": false,
       "kind": "works"
     },
@@ -11030,8 +11030,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache benchmark: 0 frames × 3 runs, best 0.0054 ms (0.0054 ms/frame), mean 0.0112 ms, 0 bytes, checksums differ.",
-      "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0057 ms (0.0057 ms/frame), mean 0.0070 ms, 0 bytes, checksums differ.",
+      "rich": "Cache benchmark: 0 frames × 3 runs, best 0.0058 ms (0.0058 ms/frame), mean 0.0101 ms, 0 bytes, checksums differ.",
+      "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0056 ms (0.0056 ms/frame), mean 0.0071 ms, 0 bytes, checksums differ.",
       "crash": false,
       "kind": "works"
     },
@@ -11239,8 +11239,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Simulation hub: 12/12 systems ran in 11.7 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
-      "empty": "Simulation hub: 12/12 systems ran in 10.0 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "rich": "Simulation hub: 12/12 systems ran in 9.6 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "empty": "Simulation hub: 12/12 systems ran in 9.7 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
       "crash": false,
       "kind": "works"
     },
@@ -12357,14 +12357,14 @@
     },
     {
       "id": "S1101",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Voxel quad remesh produced 702 quads and 668 vertices, 226 non-4-valence poles, grid occupancy 55.3%.",
+      "empty": "Voxel quad remesh produced 702 quads and 668 vertices, 226 non-4-valence poles, grid occupancy 55.3%.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1102",
@@ -12401,14 +12401,14 @@
     },
     {
       "id": "S1105",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Projected 62 low vertices onto the high mesh: mean error 0.0337u, max 0.0698u, 0 unmatched.",
+      "empty": "Projected 62 low vertices onto the high mesh: mean error 0.0337u, max 0.0698u, 0 unmatched.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1106",
@@ -12434,36 +12434,36 @@
     },
     {
       "id": "S1108",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Pole reduction: 2 high-valence poles → 2 after 0 edge collapses (528 triangles remain).",
+      "empty": "Pole reduction: 2 high-valence poles → 2 after 0 edge collapses (528 triangles remain).",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1109",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Guide classifies the mesh as organic: 0% sharp edges, 0.6848u mean edge, recommended 0.6848u edge → 47 quads, 0 seam candidates.",
+      "empty": "Guide classifies the mesh as organic: 0% sharp edges, 0.6848u mean edge, recommended 0.6848u edge → 47 quads, 0 seam candidates.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1110",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "UV vault stored 3 versions (8640.0000 / 8640.0000 / 8645.3877), rollback restored v2 checksum 8640.0000 with 360 UVs.",
+      "empty": "UV vault stored 3 versions (8640.0000 / 8640.0000 / 8645.3877), rollback restored v2 checksum 8640.0000 with 360 UVs.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1111",
@@ -12478,25 +12478,25 @@
     },
     {
       "id": "S1112",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Animation-aware flow moved 13 vertices onto 8 joint bands; axis-aligned edge fraction 0.512 → 0.493.",
+      "empty": "Animation-aware flow moved 13 vertices onto 8 joint bands; axis-aligned edge fraction 0.512 → 0.493.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1113",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Grouped 1 UV island(s) covering 120 faces into 1 material indices (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119 faces).",
+      "empty": "Grouped 1 UV island(s) covering 120 faces into 1 material indices (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119 faces).",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1114",
@@ -12522,14 +12522,14 @@
     },
     {
       "id": "S1116",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Snapped 62 retopo vertices to the sculpt surface: mean residual 0.1117u, max 0.1553u.",
+      "empty": "Snapped 62 retopo vertices to the sculpt surface: mean residual 0.1117u, max 0.1553u.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1117",
@@ -12555,36 +12555,36 @@
     },
     {
       "id": "S1119",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "UV overlay rendered 1 island wireframe(s) at 128² with 2% coverage and mean luma 120.7.",
+      "empty": "UV overlay rendered 1 island wireframe(s) at 128² with 2% coverage and mean luma 120.7.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1120",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Facial retopology built 72 quads around 3 landmarks, 45° minimum interior angle, aspect ≤ 2.1.",
+      "empty": "Facial retopology built 72 quads around 3 landmarks, 45° minimum interior angle, aspect ≤ 2.1.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1121",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Poly-draw built 8 quads (18 vertices) with 0.806u² area and 0.0099u planarity error.",
+      "empty": "Poly-draw built 8 quads (18 vertices) with 0.806u² area and 0.0099u planarity error.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1122",
@@ -12599,14 +12599,14 @@
     },
     {
       "id": "S1123",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Exported 1 UV island(s): OBJ 7581 bytes, SVG 7287 bytes (first line \"# VZ UV layout export\").",
+      "empty": "Exported 1 UV island(s): OBJ 7581 bytes, SVG 7287 bytes (first line \"# VZ UV layout export\").",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1124",
@@ -12621,25 +12621,25 @@
     },
     {
       "id": "S1125",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Curvature analysis over 266 vertices: density scale 1.01–4 (mean 1.55), adaptive budget 3092 quads.",
+      "empty": "Curvature analysis over 266 vertices: density scale 1.01–4 (mean 1.55), adaptive budget 3092 quads.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1126",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Island edit: area 1.5 → 2.3438 UV², max vertex shift 0.475, 224 UVs outside 0–1.",
+      "empty": "Island edit: area 1.5 → 2.3438 UV², max vertex shift 0.475, 224 UVs outside 0–1.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1127",
@@ -12654,36 +12654,36 @@
     },
     {
       "id": "S1128",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Hand retopology generated 270 quads over 5 finger chains (360 vertices, 2.72u total length).",
+      "empty": "Hand retopology generated 270 quads over 5 finger chains (360 vertices, 2.72u total length).",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1129",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Garment unwrap: 3D area 12.571u² vs UV area 0.8, distortion ratio 15.714, seam path 48u.",
+      "empty": "Garment unwrap: 3D area 12.571u² vs UV area 0.8, distortion ratio 15.714, seam path 48u.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1130",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Harmonised 3 layouts to 512 px/unit: scale factors 1.45 / 0.71 / 0.51; density spread 264.7 → 0.",
+      "empty": "Harmonised 3 layouts to 512 px/unit: scale factors 1.45 / 0.71 / 0.51; density spread 264.7 → 0.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1131",
@@ -12709,91 +12709,91 @@
     },
     {
       "id": "S1133",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Projection preview 48²: low coverage 100%, high coverage 89.8%, mean normal error 10.6°, max 87.3°.",
+      "empty": "Projection preview 48²: low coverage 100%, high coverage 89.8%, mean normal error 10.6°, max 87.3°.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1134",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Creature retopology: 480 quads across 4 limbs with 5 rings per segment and 576 vertices.",
+      "empty": "Creature retopology: 480 quads across 4 limbs with 5 rings per segment and 576 vertices.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1135",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Island transform quantised: rotation error 15° to the 90° grid, scale snapped by ×0.75 (error 0.25).",
+      "empty": "Island transform quantised: rotation error 15° to the 90° grid, scale snapped by ×0.75 (error 0.25).",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1136",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Symmetry sync paired 25 mirrored vertices; max mismatch 0u → 0u.",
+      "empty": "Symmetry sync paired 25 mirrored vertices; max mismatch 0u → 0u.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1137",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Chamfer retopology inserted 168 loop vertices on 60 sharp edges: 120 → 456 triangles.",
+      "empty": "Chamfer retopology inserted 168 loop vertices on 60 sharp edges: 120 → 456 triangles.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1138",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Resolution match: body 256px, head 128px, hands 64px at 256 px/unit, 0.33 MB total.",
+      "empty": "Resolution match: body 256px, head 128px, hands 64px at 256 px/unit, 0.33 MB total.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1139",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Synthesised 4 UDIM tiles (1001 mean 0.7, 1002 mean 0.7, 1003 mean 0.7, 1004 mean 0.7), 16.0 KB.",
+      "empty": "Synthesised 4 UDIM tiles (1001 mean 0.7, 1002 mean 0.7, 1003 mean 0.7, 1004 mean 0.7), 16.0 KB.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1140",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Sculpt detail projected onto the low mesh: 38 vertices moved, mean 0.0337u, max 0.0698u.",
+      "empty": "Sculpt detail projected onto the low mesh: 38 vertices moved, mean 0.0337u, max 0.0698u.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1141",
@@ -12819,14 +12819,14 @@
     },
     {
       "id": "S1143",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Pinned 20 face(s) and relaxed the rest: 252 UVs moved, max 0.4752, pin error 0, spring energy 10.45.",
+      "empty": "Pinned 20 face(s) and relaxed the rest: 252 UVs moved, max 0.4752, pin error 0, spring energy 10.45.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1144",
@@ -12841,36 +12841,36 @@
     },
     {
       "id": "S1145",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Organised 4 layouts into UDIM tiles 1001, 1001, 1001, 1003 with 86% tile usage.",
+      "empty": "Organised 4 layouts into UDIM tiles 1001, 1001, 1001, 1003 with 86% tile usage.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1146",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Baked vertex colours into a 64² texture: 64.6% coverage, mean rgb(128, 10, 128).",
+      "empty": "Baked vertex colours into a 64² texture: 64.6% coverage, mean rgb(128, 10, 128).",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1147",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Mechanical retopology found 9 planar panels (18, 9, 18, 9, 18, 9, 18, 9, 12 faces), mean plane residual 0.0237, harmonic 0.994.",
+      "empty": "Mechanical retopology found 9 planar panels (18, 9, 18, 9, 18, 9, 18, 9, 12 faces), mean plane residual 0.0237, harmonic 0.994.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1148",
@@ -12885,25 +12885,25 @@
     },
     {
       "id": "S1149",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "Multi-layer UV workspace: UV0 · planar → 1 island(s), 100% in-bounds; UV1 · cylindrical → 1 island(s), 100% in-bounds across 62 shared vertices.",
+      "empty": "Multi-layer UV workspace: UV0 · planar → 1 island(s), 100% in-bounds; UV1 · cylindrical → 1 island(s), 100% in-bounds across 62 shared vertices.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1150",
-      "status": "planned",
+      "status": "done",
       "category": "uv",
-      "okRich": false,
-      "okEmpty": false,
-      "rich": "No engine wired for this tool yet.",
-      "empty": "No engine wired for this tool yet.",
+      "okRich": true,
+      "okEmpty": true,
+      "rich": "UV studio pipeline: 151 seams, 120 unwrapped faces, distortion avg 1.11 max 1.4, pack occupancy 27%, AO mean 0.89.",
+      "empty": "UV studio pipeline: 151 seams, 120 unwrapped faces, distortion avg 1.11 max 1.4, pack occupancy 27%, AO mean 0.89.",
       "crash": false,
-      "kind": "refuses"
+      "kind": "works"
     },
     {
       "id": "S1151",
@@ -13307,7 +13307,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "scene_1794950054113_2phnwh:28 low",
+      "rich": "scene_1794954354451_iyh45d:28 low",
       "empty": "SC001:52 medium · SC002:47 medium · SC003:35 low",
       "crash": false,
       "kind": "works"
@@ -13340,7 +13340,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Quality scene_1794950054113_2phnwh 60/100",
+      "rich": "Quality scene_1794954354451_iyh45d 60/100",
       "empty": "Quality SC001 100/100, SC002 100/100, SC003 100/100",
       "crash": false,
       "kind": "works"
@@ -17729,7 +17729,7 @@
       "category": "pipe",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Local project checksum be5a6ed4346a68a31b2cd831…",
+      "rich": "Local project checksum f3308ae1e1dc70eb6d657d97…",
       "empty": "Local project checksum 1048c090ad4887337a8dd3d2…",
       "crash": false,
       "kind": "works"
