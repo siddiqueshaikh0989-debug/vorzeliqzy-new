@@ -16,6 +16,7 @@ import { runFeature } from "../vz/run";
 import { VZ2_FEATURES, vz2Status } from "../vz-batch2/catalog";
 import { contextFromProject as ctxVz2, sampleContext } from "../vz-batch2/project-source";
 import { runVz2 } from "../vz-batch2/run";
+import { runRenderId, RENDER_IDS } from "../vz-render/stage";
 import { runSculptId, SCULPT_IDS } from "../vz-sculpt/stage";
 import { VZ3_FEATURES, vz3Status } from "../vz-batch3/catalog";
 import { contextFromProject as ctxVz3, emptyContext } from "../vz-batch3/project-source";
@@ -123,8 +124,9 @@ export const ALL_CATEGORIES: AllCategory[] = [
     id: "render2",
     label: "Photonic Rendering & Ray-Traced Cinematics",
     range: "S381–S445",
-    blurb: "Naming catalogue only so far — later stages of batch 2 implement it.",
-    verified: false,
+    blurb:
+      "CPU ray tracing, shadow rays, one-bounce GI, volume marching and a material compiler; the other render ids still store settings only.",
+    verified: true,
   },
   {
     id: "sim2",
@@ -501,6 +503,18 @@ export async function runAnyFeature(
         ...(out.note ? { note: out.note } : {}),
         source: "project",
         ...(out.apply ? { apply: out.apply } : {}),
+      };
+    }
+    if (n >= 381 && n <= 445 && (RENDER_IDS as readonly string[]).includes(id)) {
+      if (!project) return needProject(id);
+      const out = runRenderId(id, project, opts);
+      if (!out) return missing(id);
+      const details = out.details.map((detail) => `${detail.label}: ${detail.value}`).join(" · ");
+      return {
+        ok: true,
+        message: out.summary,
+        ...(details || out.note ? { note: [out.note, details].filter(Boolean).join(" — ") } : {}),
+        source: "engine",
       };
     }
     if (n >= 251 && n <= 750) {

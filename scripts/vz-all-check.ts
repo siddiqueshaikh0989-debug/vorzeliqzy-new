@@ -43,6 +43,7 @@ const { hasVz3Runner } = await import("../src/lib/vz-batch3/run");
 const { hasVz4Handler } = await import("../src/lib/vz-batch4/run");
 const { hasVz5Handler } = await import("../src/lib/vz-batch5/run");
 const { hasStage2 } = await import("../src/lib/vz-stage2/run");
+const { hasRenderHandler } = await import("../src/lib/vz-render/stage");
 const { hasTimelineFeature } = await import("../src/lib/vz-stage3/timeline");
 const { defaultScene, defaultShot, defaultRigState } =
   await import("../src/lib/animation-studio/types");
@@ -130,7 +131,7 @@ const noDispatcher = implemented.filter((feature) => {
   const n = feature.number;
   if (n <= 1150)
     return n >= 251 && n <= 750
-      ? !(hasStage2(feature.id) || hasTimelineFeature(feature.id))
+      ? !(hasStage2(feature.id) || hasTimelineFeature(feature.id) || hasRenderHandler(feature.id))
       : false; // runFeature covers the other ranges; proved by execution below
   if (n <= 1300) return !hasVz2Runner(feature.id);
   if (n <= 1450) return !hasVz3Runner(feature.id);

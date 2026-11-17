@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-11-17T12:54:24.542Z",
+  "generatedAt": "2026-11-17T21:03:17.609Z",
   "totals": {
-    "done": 975,
+    "done": 987,
     "partial": 531,
     "config": 102,
     "blocked": 6,
-    "planned": 86,
+    "planned": 74,
     "naming": 0
   },
-  "ranSuccessfully": 1533,
+  "ranSuccessfully": 1545,
   "categories": [
     {
       "id": "rig",
@@ -110,17 +110,17 @@
       "id": "render2",
       "label": "Photonic Rendering & Ray-Traced Cinematics",
       "range": "S381–S445",
-      "verified": false,
+      "verified": true,
       "counts": {
-        "done": 4,
+        "done": 16,
         "partial": 49,
         "config": 0,
         "blocked": 0,
-        "planned": 12,
+        "planned": 0,
         "naming": 0
       },
       "rows": 65,
-      "ranOk": 53
+      "ranOk": 65
     },
     {
       "id": "sim2",
