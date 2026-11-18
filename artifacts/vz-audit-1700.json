@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-17T22:25:56.926Z",
+  "generatedAt": "2026-11-18T17:55:06.395Z",
   "totals": {
-    "done": 1061,
-    "partial": 531,
+    "done": 1072,
+    "partial": 520,
     "config": 102,
     "blocked": 6,
     "planned": 0,
@@ -3143,7 +3143,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig solved 200× in 0.49ms (0.002ms/eval).",
+      "rich": "5-bone rig solved 200× in 0.42ms (0.002ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3517,7 +3517,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone FK: 0.003ms/eval · weights: 0.012ms/pass · 2 chain(s) resolved in 0.008ms.",
+      "rich": "5-bone FK: 0.004ms/eval · weights: 0.012ms/pass · 2 chain(s) resolved in 0.009ms.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3704,7 +3704,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rig suite: FK 0.005ms/eval · weights 0.016ms/pass · 5 bone(s), 2 chain(s).",
+      "rich": "Rig suite: FK 0.006ms/eval · weights 0.015ms/pass · 5 bone(s), 2 chain(s).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -5882,7 +5882,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig: 0.3ms for 200 solves (0.001ms/eval).",
+      "rich": "5-bone rig: 0.56ms for 200 solves (0.003ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6300,7 +6300,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6 bones · FK 0.009ms/eval · IK 0.004ms/eval · 0 constraints.",
+      "rich": "6 bones · FK 0.007ms/eval · IK 0.003ms/eval · 0 constraints.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6839,7 +6839,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6-bone rig: 0.29ms for 200 solves (0.001ms/eval).",
+      "rich": "6-bone rig: 0.53ms for 200 solves (0.003ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -9369,8 +9369,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.7 ms.",
-      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.3 ms.",
+      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 10.0 ms.",
+      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.2 ms.",
       "crash": false,
       "kind": "works"
     },
@@ -9479,8 +9479,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Live shading preview 160×90 px in 7.6 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
-      "empty": "Live shading preview 160×90 px in 7.3 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "rich": "Live shading preview 160×90 px in 7.0 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "empty": "Live shading preview 160×90 px in 7.2 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
       "crash": false,
       "kind": "works"
     },
@@ -9502,7 +9502,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Wavefront render: geometry pass 0.1 ms, shading pass 0.6 ms over 3072 primary sample(s).",
-      "empty": "Wavefront render: geometry pass 0.3 ms, shading pass 0.1 ms over 3072 primary sample(s).",
+      "empty": "Wavefront render: geometry pass 0.1 ms, shading pass 0.2 ms over 3072 primary sample(s).",
       "crash": false,
       "kind": "works"
     },
@@ -11030,8 +11030,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache benchmark: 0 frames × 3 runs, best 0.0058 ms (0.0058 ms/frame), mean 0.0101 ms, 0 bytes, checksums differ.",
-      "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0056 ms (0.0056 ms/frame), mean 0.0071 ms, 0 bytes, checksums differ.",
+      "rich": "Cache benchmark: 0 frames × 3 runs, best 0.0048 ms (0.0048 ms/frame), mean 0.0102 ms, 0 bytes, checksums differ.",
+      "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0056 ms (0.0056 ms/frame), mean 0.0069 ms, 0 bytes, checksums differ.",
       "crash": false,
       "kind": "works"
     },
@@ -11239,8 +11239,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Simulation hub: 12/12 systems ran in 9.6 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
-      "empty": "Simulation hub: 12/12 systems ran in 9.7 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "rich": "Simulation hub: 12/12 systems ran in 8.9 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "empty": "Simulation hub: 12/12 systems ran in 8.9 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
       "crash": false,
       "kind": "works"
     },
@@ -11257,12 +11257,12 @@
     },
     {
       "id": "S1001",
-      "status": "partial",
+      "status": "done",
       "category": "2d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Hybrid canvas traced 0 vector contour(s) from a 32×32 raster mask.",
-      "empty": "Hybrid canvas traced 0 vector contour(s) from a 32×32 raster mask.",
+      "rich": "Hybrid canvas: raster 1324 px, 2 iso-contours (54 pts after simplification) → vector fill 1323 px, composite 1331 px with 1316 px overlapping ink. At 4× the vector layer holds IoU 0.980 against the analytic shape (raster 0.980) using 694 B of path data instead of a 24576 B pixel buffer.",
+      "empty": "Hybrid canvas: raster 1324 px, 2 iso-contours (54 pts after simplification) → vector fill 1323 px, composite 1331 px with 1316 px overlapping ink. At 4× the vector layer holds IoU 0.980 against the analytic shape (raster 0.980) using 694 B of path data instead of a 24576 B pixel buffer.",
       "crash": false,
       "kind": "works"
     },
@@ -11422,12 +11422,12 @@
     },
     {
       "id": "S1016",
-      "status": "partial",
+      "status": "done",
       "category": "2d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Impasto stroke: 16 stamps, 435 px covered at grain 0.4.",
-      "empty": "Impasto stroke: 16 stamps, 435 px covered at grain 0.4.",
+      "rich": "Impasto: 42 stamps → height field 3.87 mm at the ridge, 840 px of paint, mean slope 0.17 mm/px; relief shading with grain 0.35 gives 43 specular px and 306 shadowed valleys (mean shade 0.71).",
+      "empty": "Impasto: 42 stamps → height field 3.87 mm at the ridge, 840 px of paint, mean slope 0.17 mm/px; relief shading with grain 0.35 gives 43 specular px and 306 shadowed valleys (mean shade 0.71).",
       "crash": false,
       "kind": "works"
     },
@@ -11455,12 +11455,12 @@
     },
     {
       "id": "S1019",
-      "status": "partial",
+      "status": "done",
       "category": "2d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Spectral mix in OKLab → rgb(140, 83, 162).",
-      "empty": "Spectral mix in OKLab → rgb(140, 83, 162).",
+      "rich": "Spectral mix over 31 bands (400–700 nm, Kubelka–Munk K/S): crimson #ff6700 + ultramarine #005de8 → #3e5139 at Y=0.072, vs additive #806274 at Y=0.225 and OKLab #99769b; subtractive mix is 3.12× darker. Yellow+crimson → #fa8a01 at Y=0.385 (additive 0.546).",
+      "empty": "Spectral mix over 31 bands (400–700 nm, Kubelka–Munk K/S): crimson #ff6700 + ultramarine #005de8 → #3e5139 at Y=0.072, vs additive #806274 at Y=0.225 and OKLab #99769b; subtractive mix is 3.12× darker. Yellow+crimson → #fa8a01 at Y=0.385 (additive 0.546).",
       "crash": false,
       "kind": "works"
     },
@@ -11785,12 +11785,12 @@
     },
     {
       "id": "S1049",
-      "status": "partial",
+      "status": "done",
       "category": "2d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Display targets calibrated: white on #121218 contrast 18.66:1.",
-      "empty": "Display targets calibrated: white on #121218 contrast 18.66:1.",
+      "rich": "Display calibration: 3 profiles (sRGB D65 γ2.2 3127K, Display P3 DCI γ2.6 3140K, Wide-gamut 5600K γ2.4 3302K) × 6 chart colours. ΔE OKLab mean 2.15 → 0.02, max 5.11 → 0.30; 18 Bradford adaptations with inverse TRC applied, residual below 0.298.",
+      "empty": "Display calibration: 3 profiles (sRGB D65 γ2.2 3127K, Display P3 DCI γ2.6 3140K, Wide-gamut 5600K γ2.4 3302K) × 6 chart colours. ΔE OKLab mean 2.15 → 0.02, max 5.11 → 0.30; 18 Bradford adaptations with inverse TRC applied, residual below 0.298.",
       "crash": false,
       "kind": "works"
     },
@@ -11884,12 +11884,12 @@
     },
     {
       "id": "S1058",
-      "status": "partial",
+      "status": "done",
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "12 tris, 0 boundary edges, 0 non-manifold.",
-      "empty": "12 tris, 0 boundary edges, 0 non-manifold.",
+      "rich": "Topology repair: 27 v / 14 tris with 26 boundary edges, 0 non-manifold, 1 degenerate and 16 duplicate verts → welded 16 verts, removed 1 fin face(s), filled 6 hole triangle(s), flipped 0 winding(s); result 13 v / 18 tris with 0 boundary, 0 non-manifold, 0 degenerate.",
+      "empty": "Topology repair: 27 v / 14 tris with 26 boundary edges, 0 non-manifold, 1 degenerate and 16 duplicate verts → welded 16 verts, removed 1 fin face(s), filled 6 hole triangle(s), flipped 0 winding(s); result 13 v / 18 tris with 0 boundary, 0 non-manifold, 0 degenerate.",
       "crash": false,
       "kind": "works"
     },
@@ -11917,12 +11917,12 @@
     },
     {
       "id": "S1061",
-      "status": "partial",
+      "status": "done",
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Mirrored mesh has 16 vertices.",
-      "empty": "Mirrored mesh has 16 vertices.",
+      "rich": "Symmetry sculpt: brush radius 0.62 at (0.72, 0.18, 0.62) moved 26 vertices, peak 0.213 units; 13 mirrored vertices with asymmetry 0.35 → mean mirror error 0.001 over 99 pairs (sculpted pairs mean 0.008 of 13, max 0.032), all-pair max 0.032.",
+      "empty": "Symmetry sculpt: brush radius 0.62 at (0.72, 0.18, 0.62) moved 26 vertices, peak 0.213 units; 13 mirrored vertices with asymmetry 0.35 → mean mirror error 0.001 over 99 pairs (sculpted pairs mean 0.008 of 13, max 0.032), all-pair max 0.032.",
       "crash": false,
       "kind": "works"
     },
@@ -11983,12 +11983,12 @@
     },
     {
       "id": "S1067",
-      "status": "partial",
+      "status": "done",
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Brush strength balanced: 11 stamps, radius 4.95–9.60 for pressure 0.2–0.93.",
-      "empty": "Brush strength balanced: 11 stamps, radius 4.95–9.60 for pressure 0.2–0.93.",
+      "rich": "Brush strain balance: 24 vertices touched at pressure 0.20–0.93, stamp radius 0.27–0.52; strain limiter corrected 0 edges in 8 PBD passes → max stretch 0.00% → 0.00%, peak vertex movement 0.099 units.",
+      "empty": "Brush strain balance: 24 vertices touched at pressure 0.20–0.93, stamp radius 0.27–0.52; strain limiter corrected 0 edges in 8 PBD passes → max stretch 0.00% → 0.00%, peak vertex movement 0.099 units.",
       "crash": false,
       "kind": "works"
     },
@@ -12027,12 +12027,12 @@
     },
     {
       "id": "S1071",
-      "status": "partial",
+      "status": "done",
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Surface texture field: 4096 of 4096 cells carry scratch detail.",
-      "empty": "Surface texture field: 4096 of 4096 cells carry scratch detail.",
+      "rich": "Micro-texture: 7-octave ridged scratch field displaced 357 of 362 vertices along their normals — RMS 0.0045 units, peak 0.0135, mean normal deviation 0.00°.",
+      "empty": "Micro-texture: 7-octave ridged scratch field displaced 357 of 362 vertices along their normals — RMS 0.0045 units, peak 0.0135, mean normal deviation 0.00°.",
       "crash": false,
       "kind": "works"
     },
@@ -12137,12 +12137,12 @@
     },
     {
       "id": "S1081",
-      "status": "partial",
+      "status": "done",
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Mirrored mesh has 16 vertices.",
-      "empty": "Mirrored mesh has 16 vertices.",
+      "rich": "Symmetry recovery: 99 mirror pairs, mean error 0.041 → 0.000, max 0.072 → 0.000 after snapping 7 midline verts, welding 2 seam pairs and averaging 192 mirrored verts (194 changed).",
+      "empty": "Symmetry recovery: 99 mirror pairs, mean error 0.041 → 0.000, max 0.072 → 0.000 after snapping 7 midline verts, welding 2 seam pairs and averaging 192 mirrored verts (194 changed).",
       "crash": false,
       "kind": "works"
     },
@@ -12159,12 +12159,12 @@
     },
     {
       "id": "S1083",
-      "status": "partial",
+      "status": "done",
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Ambient occlusion preview baked, mean occlusion 0.82 over 1024 px.",
-      "empty": "Ambient occlusion preview baked, mean occlusion 0.82 over 1024 px.",
+      "rich": "Mesh AO: 24 cosine-weighted rays on 288 vertices (576 triangles) → mean occlusion 0.00, range 0.00–0.00, 6912 of 6912 rays blocked (100.00%), 288 vertices carry baked occlusion.",
+      "empty": "Mesh AO: 24 cosine-weighted rays on 288 vertices (576 triangles) → mean occlusion 0.00, range 0.00–0.00, 6912 of 6912 rays blocked (100.00%), 288 vertices carry baked occlusion.",
       "crash": false,
       "kind": "works"
     },
@@ -12214,12 +12214,12 @@
     },
     {
       "id": "S1088",
-      "status": "partial",
+      "status": "done",
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Wrinkle normals baked: 1024 of 1024 px carry surface detail.",
-      "empty": "Wrinkle normals baked: 1024 of 1024 px carry surface detail.",
+      "rich": "Wrinkle sculpt: 734 of 738 vertices displaced by the 3-band wrinkle field — RMS 0.0130 units, peak 0.0335, normals bent up to 20.02°; baked 3916 of 4096 normal-map texels carry wrinkle slope.",
+      "empty": "Wrinkle sculpt: 734 of 738 vertices displaced by the 3-band wrinkle field — RMS 0.0130 units, peak 0.0335, normals bent up to 20.02°; baked 3916 of 4096 normal-map texels carry wrinkle slope.",
       "crash": false,
       "kind": "works"
     },
@@ -13307,7 +13307,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "scene_1794954354451_iyh45d:28 low",
+      "rich": "scene_1795024503775_6yclqr:28 low",
       "empty": "SC001:52 medium · SC002:47 medium · SC003:35 low",
       "crash": false,
       "kind": "works"
@@ -13340,7 +13340,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Quality scene_1794954354451_iyh45d 60/100",
+      "rich": "Quality scene_1795024503775_6yclqr 60/100",
       "empty": "Quality SC001 100/100, SC002 100/100, SC003 100/100",
       "crash": false,
       "kind": "works"
@@ -14935,7 +14935,7 @@
       "category": "comp",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Preview 16×9 in 1 ms (64×36 source)",
+      "rich": "Preview 16×9 in 0 ms (64×36 source)",
       "empty": "Preview 16×9 in 1 ms (64×36 source)",
       "crash": false,
       "kind": "works"
@@ -17729,7 +17729,7 @@
       "category": "pipe",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Local project checksum f3308ae1e1dc70eb6d657d97…",
+      "rich": "Local project checksum 8fab7d54969479724544e7a5…",
       "empty": "Local project checksum 1048c090ad4887337a8dd3d2…",
       "crash": false,
       "kind": "works"

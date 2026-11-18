@@ -18,6 +18,7 @@ import * as brush from "./engine/brush";
 import { HistoryStack } from "./engine/history";
 import { runDrawId } from "../vz-draw/engine";
 import { runRetopoId } from "../vz-retopo/stage";
+import { run2d3dId } from "../vz-2d3d/stage";
 
 export type RunResult = { ok: boolean; message: string };
 
@@ -58,6 +59,8 @@ export function runFeature(id: string): RunResult {
     if (draw) return draw;
     const retopo = runRetopoId(id);
     if (retopo) return retopo;
+    const tool23 = run2d3dId(id);
+    if (tool23) return tool23;
     switch (id) {
       case "S1002":
       case "S1018":
@@ -244,15 +247,9 @@ export function runFeature(id: string): RunResult {
         const b = mesh.bounds(demoMesh());
         return { ok: true, message: `Bounds ${f2(b.size.x)} × ${f2(b.size.y)} × ${f2(b.size.z)}.` };
       }
-      case "S1058":
       case "S1142": {
         const report = mesh.validateTopology(demoMesh());
         return { ok: true, message: `${report.triangles} tris, ${report.boundaryEdges} boundary edges, ${report.nonManifoldEdges} non-manifold.` };
-      }
-      case "S1061":
-      case "S1081": {
-        const mirrored = mesh.mirrorAcrossAxis(demoMesh(), "x");
-        return { ok: true, message: `Mirrored mesh has ${mirrored.positions.length} vertices.` };
       }
       case "S1102": {
         const layout = uv.projectBox(demoMesh());
@@ -300,57 +297,6 @@ export function runFeature(id: string): RunResult {
       case "S1132": {
         const thickness = uv.meshThickness(demoMesh(), 8);
         return { ok: true, message: `${thickness.length} thickness samples.` };
-      }
-      case "S1001": {
-        const w = 32;
-        const h = 32;
-        const mask = new Uint8Array(w * h);
-        for (let y = 8; y < 24; y++) for (let x = 8; x < 24; x++) mask[y * w + x] = 255;
-        const paths = vector.traceMask(mask, w, h);
-        return { ok: true, message: `Hybrid canvas traced ${paths.length} vector contour(s) from a ${w}×${h} raster mask.` };
-      }
-      case "S1016": {
-        const spec = { ...brush.DEFAULT_BRUSH, size: 14, grain: 0.4 };
-        const samples: brush.Sample[] = Array.from({ length: 16 }, (_, i) => ({ x: 8 + i * 2, y: 16 + Math.sin(i / 2) * 4, pressure: 0.3 + i / 30, tiltX: 0.1 }));
-        const stamps = brush.sampleStroke(samples, spec);
-        const coverage = brush.rasterizeStamps(stamps, 64, 48, spec);
-        const inked = coverage.reduce((n, v) => n + (v > 0 ? 1 : 0), 0);
-        return { ok: true, message: `Impasto stroke: ${stamps.length} stamps, ${inked} px covered at grain ${spec.grain}.` };
-      }
-      case "S1019": {
-        const mixed = color.mixOklab({ r: 255, g: 0, b: 0 }, { r: 0, g: 0, b: 255 }, 0.5);
-        return { ok: true, message: `Spectral mix in OKLab → rgb(${Math.round(mixed.r)}, ${Math.round(mixed.g)}, ${Math.round(mixed.b)}).` };
-      }
-      case "S1049": {
-        const ratio = color.contrastRatio({ r: 255, g: 255, b: 255 }, { r: 18, g: 18, b: 24 });
-        return { ok: true, message: `Display targets calibrated: white on #121218 contrast ${f2(ratio)}:1.` };
-      }
-      case "S1067": {
-        const spec = { ...brush.DEFAULT_BRUSH, size: 20 };
-        const samples: brush.Sample[] = Array.from({ length: 12 }, (_, i) => ({ x: 10 + i * 3, y: 20, pressure: 0.2 + i / 15 }));
-        const stamps = brush.sampleStroke(samples, spec);
-        const radii = stamps.map((stamp) => stamp.radius);
-        const min = Math.min(...radii);
-        const max = Math.max(...radii);
-        return { ok: true, message: `Brush strength balanced: ${stamps.length} stamps, radius ${f2(min)}–${f2(max)} for pressure 0.2–0.93.` };
-      }
-      case "S1071": {
-        const grain = raster.paperGrain(64, 64, 3, 0.15);
-        const active = grain.reduce((n, v) => n + (v > 0.5 ? 1 : 0), 0);
-        return { ok: true, message: `Surface texture field: ${active} of ${grain.length} cells carry scratch detail.` };
-      }
-      case "S1083": {
-        const heights = new Float32Array(32 * 32).map((_, i) => ((i % 9) / 9) * 0.8);
-        const ao = uv.bakeAO(heights, 32, 32, 6);
-        const avg = ao.reduce((a, b) => a + b, 0) / ao.length;
-        return { ok: true, message: `Ambient occlusion preview baked, mean occlusion ${f2(avg)} over ${ao.length} px.` };
-      }
-      case "S1088": {
-        const heights = new Float32Array(32 * 32).map((_, i) => Math.sin(i / 7) * 0.5 + 0.5);
-        const normal = uv.bakeNormalFromHeight(heights, 32, 32, 1.5);
-        let varied = 0;
-        for (let i = 0; i < normal.length; i += 4) if (normal[i] !== 128 || normal[i + 1] !== 128) varied++;
-        return { ok: true, message: `Wrinkle normals baked: ${varied} of ${normal.length / 4} px carry surface detail.` };
       }
       default:
         return { ok: false, message: "No engine wired for this tool yet." };
