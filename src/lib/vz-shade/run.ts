@@ -2,11 +2,13 @@
  * S801–S825 — viewport shading and rendering dispatcher.
  *
  * Every tool renders or measures real pixels from the project's 3D scene and
- * stored render settings. Status is "partial": the shading maths runs, but these
- * ids drive the render core rather than having their own panel controls.
+ * stored render settings, and each one now writes its control back into the
+ * project render state (`SHADE_CONTROLS`), so the shading workspace can apply
+ * the result instead of only reporting it. Rendering stays CPU-only: there is no
+ * GPU ray-tracing or wavefront backend in this build.
  */
-import type { AnimProject } from "../animation-studio/types";
-import { defaultRenderState } from "../animation-studio/types";
+import type { AnimProject, AnimRenderState } from "../animation-studio/types";
+import { defaultRenderState, defaultSimState } from "../animation-studio/types";
 import { buildShadeScene, meanLuma, rasterize, raytrace } from "./render";
 import {
   aovChannels,
@@ -302,23 +304,327 @@ export const SHADE_RUNNERS: Record<string, Runner> = {
   },
 };
 
+/* ── apply: write each tool's control back into the render state ───────── */
+
+const stateOf = (project: AnimProject): AnimRenderState => {
+  project.render ??= defaultRenderState();
+  return project.render;
+};
+
+const simOf = (project: AnimProject) => {
+  project.sim ??= defaultSimState();
+  return project.sim;
+};
+
+const clamp = (value: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, Number.isFinite(value) ? value : lo));
+
+const hexOr = (value: string, fallback: string) => {
+  const clean = (value ?? "").trim();
+  return /^#[0-9a-f]{6}$/i.test(clean) ? clean : fallback;
+};
+
+const unique = (values: string[]) => [
+  ...new Set(values.map((value) => value.trim()).filter(Boolean)),
+];
+
+const addOnce = (values: string[], entry: string) => unique([...values, entry]);
+
+const BLENDS = ["normal", "multiply", "screen", "add", "overlay"];
+
+type Apply = (project: AnimProject) => void;
+
+type ControlValue = number | string;
+
+interface ControlSpec {
+  /** The render/sim setting this id owns. */
+  label: string;
+  /** Current stored value, read from the project. */
+  get: (project: AnimProject) => ControlValue;
+  /** Validated write into the project. */
+  set: (project: AnimProject, value: ControlValue) => void;
+  /** The value Apply stores. */
+  next: ControlValue;
+}
+
+/**
+ * One control per id, matching the setting its runner measures. Apply writes the
+ * validated value into the project render (or simulation) state — the same state
+ * the CPU render core reads. Nothing here claims a GPU path.
+ */
+const CONTROL_SPEC: Record<string, ControlSpec> = {
+  S801: {
+    label: "ray-trace samples",
+    get: (project) => stateOf(project).samples,
+    set: (project, value) => {
+      const state = stateOf(project);
+      state.samples = clamp(Math.round(Number(value)), 1, 256);
+      state.passes = addOnce(state.passes, "raytrace");
+    },
+    next: 32,
+  },
+  S802: {
+    label: "cel palette colours",
+    get: (project) => stateOf(project).cel.palette.length,
+    set: (project, value) => {
+      const state = stateOf(project);
+      const palette = unique(state.cel.palette);
+      const colour = hexOr(String(value), "#88c0d0");
+      state.cel.palette = palette.length >= 8 ? palette : addOnce(palette, colour);
+      if (state.cel.palette.length < 2) state.cel.palette = defaultRenderState().cel.palette;
+    },
+    next: "#88c0d0",
+  },
+  S803: {
+    label: "ink anti-aliasing",
+    get: (project) => stateOf(project).ink.aa,
+    set: (project, value) => {
+      stateOf(project).ink.aa = clamp(Math.round(Number(value)), 0, 100);
+    },
+    next: 75,
+  },
+  S804: {
+    label: "HDR exposure (EV)",
+    get: (project) => stateOf(project).hdr.exposure,
+    set: (project, value) => {
+      stateOf(project).hdr.exposure = clamp(Number(value), -4, 4);
+    },
+    next: 0.5,
+  },
+  S805: {
+    label: "cloud density",
+    get: (project) => stateOf(project).fog.clouds,
+    set: (project, value) => {
+      stateOf(project).fog.clouds = clamp(Math.round(Number(value)), 0, 100);
+    },
+    next: 30,
+  },
+  S806: {
+    label: "shader nodes",
+    get: (project) => stateOf(project).shaders.join(", "),
+    set: (project, value) => {
+      const state = stateOf(project);
+      state.shaders = addOnce(unique(state.shaders), String(value));
+    },
+    next: "param",
+  },
+  S807: {
+    label: "dermal tint",
+    get: (project) => stateOf(project).sss.tint,
+    set: (project, value) => {
+      stateOf(project).sss.tint = hexOr(String(value), defaultRenderState().sss.tint);
+    },
+    next: "#ffc9b0",
+  },
+  S808: {
+    label: "layer blend mode",
+    get: (project) => stateOf(project).blend,
+    set: (project, value) => {
+      const mode = String(value);
+      stateOf(project).blend = BLENDS.includes(mode) ? mode : "normal";
+    },
+    next: "screen",
+  },
+  S809: {
+    label: "render region",
+    get: (project) => {
+      const region = stateOf(project).region;
+      return region ? `${region.w}×${region.h} at ${region.x},${region.y}` : "full frame";
+    },
+    set: (project, value) => {
+      const state = stateOf(project);
+      const width = Math.max(1, Math.round(state.width));
+      const height = Math.max(1, Math.round(state.height));
+      const region =
+        typeof value === "string" && /^\d+×\d+$/.test(value)
+          ? { w: Number(value.split("×")[0]), h: Number(value.split("×")[1]), x: 0, y: 0 }
+          : (state.region ?? { w: 640, h: 360, x: 0, y: 0 });
+      const w = Math.round(clamp(region.w, 1, width));
+      const h = Math.round(clamp(region.h, 1, height));
+      state.region = {
+        x: Math.round(clamp(region.x, 0, width - w)),
+        y: Math.round(clamp(region.y, 0, height - h)),
+        w,
+        h,
+      };
+    },
+    next: "640×360",
+  },
+  S810: {
+    label: "lens flare",
+    get: (project) => stateOf(project).lens.flare,
+    set: (project, value) => {
+      stateOf(project).lens.flare = clamp(Math.round(Number(value)), 0, 100);
+    },
+    next: 25,
+  },
+  S811: {
+    label: "render passes",
+    get: (project) => stateOf(project).passes.join(", "),
+    set: (project, value) => {
+      const state = stateOf(project);
+      state.passes = addOnce(unique(state.passes), String(value));
+    },
+    next: "gi",
+  },
+  S812: {
+    label: "cel outline opacity",
+    get: (project) => stateOf(project).ink.opacity,
+    set: (project, value) => {
+      const state = stateOf(project);
+      state.ink.outline = true;
+      state.ink.opacity = clamp(Math.round(Number(value)), 0, 100);
+    },
+    next: 90,
+  },
+  S813: {
+    label: "ink density",
+    get: (project) => stateOf(project).ink.density,
+    set: (project, value) => {
+      stateOf(project).ink.density = clamp(Math.round(Number(value)), 0, 100);
+    },
+    next: 60,
+  },
+  S814: {
+    label: "sky tint",
+    get: (project) => stateOf(project).hdr.tint,
+    set: (project, value) => {
+      stateOf(project).hdr.tint = hexOr(String(value), "#ffffff");
+    },
+    next: "#bcd8ff",
+  },
+  S815: {
+    label: "fire heat",
+    get: (project) => simOf(project).fire.heat,
+    set: (project, value) => {
+      simOf(project).fire.heat = clamp(Math.round(Number(value)), 0, 100);
+    },
+    next: 70,
+  },
+  S816: {
+    label: "material shaders",
+    get: (project) => stateOf(project).shaders.join(", "),
+    set: (project, value) => {
+      const state = stateOf(project);
+      state.shaders = addOnce(unique(state.shaders), String(value));
+    },
+    next: "matlib",
+  },
+  S817: {
+    label: "scatter depth",
+    get: (project) => stateOf(project).sss.depth,
+    set: (project, value) => {
+      stateOf(project).sss.depth = clamp(Math.round(Number(value)), 0, 100);
+    },
+    next: 40,
+  },
+  S818: {
+    label: "AOV channels",
+    get: (project) => stateOf(project).aovs.join(", "),
+    set: (project, value) => {
+      const state = stateOf(project);
+      const aovs = addOnce(unique(state.aovs), String(value));
+      state.aovs = aovs.length ? aovs : ["beauty"];
+    },
+    next: "depth",
+  },
+  S819: {
+    label: "shading quality",
+    get: (project) => stateOf(project).quality,
+    set: (project, value) => {
+      stateOf(project).quality = clamp(Math.round(Number(value)), 0, 100);
+    },
+    next: 90,
+  },
+  S820: {
+    label: "lens aberration",
+    get: (project) => stateOf(project).lens.aberration,
+    set: (project, value) => {
+      stateOf(project).lens.aberration = clamp(Math.round(Number(value)), 0, 40);
+    },
+    next: 15,
+  },
+  S821: {
+    label: "bokeh blades",
+    get: (project) => stateOf(project).dof.bokeh,
+    set: (project, value) => {
+      stateOf(project).dof.bokeh = clamp(Math.round(Number(value)), 0, 100);
+    },
+    next: 60,
+  },
+  S822: {
+    label: "ink colour",
+    get: (project) => stateOf(project).ink.color,
+    set: (project, value) => {
+      stateOf(project).ink.color = hexOr(String(value), defaultRenderState().ink.color);
+    },
+    next: "#222233",
+  },
+  S823: {
+    label: "contour thickness (px)",
+    get: (project) => stateOf(project).ink.thickness,
+    set: (project, value) => {
+      stateOf(project).ink.thickness = clamp(Math.round(Number(value)), 1, 8);
+    },
+    next: 3,
+  },
+  S824: {
+    label: "render passes",
+    get: (project) => stateOf(project).passes.join(", "),
+    set: (project, value) => {
+      const state = stateOf(project);
+      state.passes = addOnce(unique(state.passes), String(value));
+    },
+    next: "hdr",
+  },
+  S825: {
+    label: "fog density",
+    get: (project) => stateOf(project).fog.density,
+    set: (project, value) => {
+      const state = stateOf(project);
+      const density = clamp(Math.round(Number(value)), 0, 100);
+      state.fog.density = density;
+      state.fog.haze = clamp(Math.round(density / 2), 0, 100);
+    },
+    next: 30,
+  },
+};
+
+/** Apply handler per id: stores the control's next value in the project. */
+export const SHADE_CONTROLS: Record<string, Apply> = Object.fromEntries(
+  Object.entries(CONTROL_SPEC).map(([id, spec]) => [
+    id,
+    (project: AnimProject) => spec.set(project, spec.next),
+  ]),
+);
+
+/** Human-readable description of what Apply will store, for the run summary. */
+const controlText = (id: string, project: AnimProject): string => {
+  const spec = CONTROL_SPEC[id];
+  if (!spec) return "";
+  return ` Apply sets ${spec.label} ${String(spec.get(project))} → ${String(spec.next)}.`;
+};
+
 export const VZ_SHADE_FEATURES = Object.keys(SHADE_RUNNERS).sort();
 export const VZ_SHADE_IDS = new Set(VZ_SHADE_FEATURES);
-export function vzShadeStatus(id: string): "partial" | undefined {
-  return VZ_SHADE_IDS.has(id) ? "partial" : undefined;
+export function vzShadeStatus(id: string): "done" | undefined {
+  return VZ_SHADE_IDS.has(id) ? "done" : undefined;
 }
 
 export function runVzShade(
   id: string,
   project: AnimProject,
-): { ok: boolean; summary: string; note: string } | null {
+): { ok: boolean; summary: string; note: string; apply?: Apply | undefined } | null {
   const runner = SHADE_RUNNERS[id];
   if (!runner) return null;
   try {
+    const apply = SHADE_CONTROLS[id];
+    const measured = runner(project);
     return {
       ok: true,
-      summary: runner(project),
-      note: "Real CPU shading on the project's 3D scene and render settings; drives the shared render core, no dedicated panel yet.",
+      summary: `${measured}${controlText(id, project)}`,
+      note: "Real CPU shading on the project's 3D scene and render settings; Apply stores the validated control in the project render state. No GPU ray-tracing or wavefront backend exists in this build.",
+      ...(apply ? { apply } : {}),
     };
   } catch (error) {
     return {

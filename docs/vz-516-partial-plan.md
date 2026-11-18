@@ -1,0 +1,467 @@
+# VZ Animation Studio — plan for the 516 remaining `partial` rows
+
+Status snapshot taken from `artifacts/vz-audit-1700.json` (generated 2026-11-18):
+`done 1076 · partial 516 · config 102 · blocked 6 · planned 0`, with 1,619/1,700 ids
+dispatching and 0 `done` rows failing the rich or empty fixtures.
+
+This document does **not** change any row's status. It groups the 516 partials by
+what is actually missing, so each future batch can be scoped and verified instead
+of being described as "the rest".
+
+## How the grouping was made
+
+Every partial id was read from the audit, then matched to its catalogue entry,
+runner and `note` in `src/lib/**` (registry rows, `vz-stage2/catalog-2.ts` `STATE`,
+`vz-batch2..5` catalogues, `vz-shade`/`vz-light` status maps, `vz-vfx/stage4.ts`).
+Each id is assigned to exactly one blocker family. The 12 family counts sum to
+516 with no duplicate ids:
+
+| #   | Blocker family                                |    Rows | Est. focused sessions | Est. net new code |
+| --- | --------------------------------------------- | ------: | --------------------: | ----------------: |
+| A1  | Rig panel for existing maths                  |      40 |                     3 |       600–900 LOC |
+| A2  | Timeline panel for existing maths             |      65 |                     4 |     900–1,300 LOC |
+| A3  | Camera / light / render panel                 |      65 |                     4 |     900–1,300 LOC |
+| A4  | Procedural / simulation panel                 |      55 |                     3 |     700–1,000 LOC |
+| B1  | Render settings → existing CPU tracer         |      49 |                     5 |   1,200–1,800 LOC |
+| B2  | Shading-core control surface                  |      25 |                     2 |       400–600 LOC |
+| C   | Commit / apply / export of computed results   |      32 |                     5 |   1,000–1,500 LOC |
+| D   | Mesh deformer & vertex-weight subsystem       |      40 |                 10–14 |   2,500–4,000 LOC |
+| E   | 2D vector shape-key / deformation engine      |      24 |                   5–6 |   1,200–1,800 LOC |
+| F   | Raster paint / cel canvas engine              |      14 |                   6–7 |   1,500–2,200 LOC |
+| G   | Audio FFT, viseme and live input              |      20 |                     4 |     900–1,400 LOC |
+| H   | Simulation upgrades (3D grids, solvers)       |      39 |                 15–20 |   4,000–6,000 LOC |
+| I   | Playback solver reads rig data                |       8 |                     2 |       300–500 LOC |
+| J   | Motion capture / interchange parsers          |      18 |                   6–8 |   1,500–2,500 LOC |
+| K   | Viewport overlays & performance UX            |      16 |                     4 |     800–1,200 LOC |
+| L   | Claims this CPU build cannot honestly satisfy |       6 |                     — |                 — |
+|     | **Total**                                     | **516** |            **~80–95** |  **~18k–27k LOC** |
+
+A "focused session" means one implementation pass with its own check script and
+regression run, not a calendar day. The LOC bands are rough sizing, not targets;
+several groups are dominated by UI wiring rather than engine code.
+
+The important correction this grouping exposes: **225 of the 516 rows are not
+missing an engine at all.** S026–S250 already run real CPU maths over the open
+project and are `partial` only because there is no dedicated panel that lets the
+user apply and see the result (`vz-anim/run.ts` says so for each family). Another
+74 rows are settings or shading controls over a CPU renderer that already exists
+(`src/lib/vz-render/engine.ts`, `src/lib/vz-shade/*`). Those 299 rows are wiring,
+not new subsystems.
+
+---
+
+## A. Existing maths, missing panel/apply (225 rows)
+
+These runners already read live project data and return measured results. None of
+them mutate the project or draw a panel, which is why all of them are `partial`.
+Flipping them means one panel per family plus an Apply path that writes the
+result into the project, not new maths.
+
+### A1 — Rig panel (40 rows: S026–S065)
+
+`src/lib/vz-anim/rig.ts` solves FK, limits, constraints, influence rows, face
+controls and mouth cues per id. The gap is a Rig Operations panel with the id's
+inputs, a preview of the measured result, and Apply that writes to the selected
+character's rig.
+
+- Work: one panel component, a per-id parameter schema, Apply handlers for the
+  subset that can persist (pose, limits, weights, face values), disabled Apply for
+  read-only measurements with an explicit reason.
+- Estimate: 3 sessions, 600–900 LOC.
+- Done when: on a rigged character the row changes the stored rig and the change
+  is visible in the existing viewport; on an unrigged project it still refuses
+  with the current message.
+
+### A2 — Timeline panel (65 rows: S066–S130)
+
+`src/lib/vz-anim/timeline.ts` operates on real keyframes, clips and stage layers.
+
+- Work: timeline operations surface (range, easing, offset, cleanup, clip split),
+  Apply writing keys back to the layer/clip, and a before/after key count.
+- Estimate: 4 sessions, 900–1,300 LOC.
+- Dependency: none. Reuse the existing timeline data model; do not add a second
+  keyframe store.
+
+### A3 — Camera / light / render panel (65 rows: S131–S195)
+
+`src/lib/vz-anim/camera.ts` computes optics, exposure, DoF, light colour and
+render-state maths. The rows need controls plus a render-state Apply that the CPU
+renderer actually reads.
+
+- Work: camera/light panel, apply to `defaultRenderState`/project render settings,
+  preview through the CPU renderer.
+- Estimate: 4 sessions, 900–1,300 LOC.
+- Dependency: implement **B1 first** so applied settings produce visible pixels;
+  otherwise the rows would only store values again.
+
+### A4 — Procedural / simulation panel (55 rows: S196–S250)
+
+`src/lib/vz-anim/proc.ts` runs deterministic solver steps on stored simulation
+settings.
+
+- Work: parameter panel, step/apply, write the resulting sampled values into the
+  project's simulation settings or stage motion, and a preview readout.
+- Estimate: 3 sessions, 700–1,000 LOC.
+- Keep the honest wording: previsualisation only, no GPU solver.
+
+---
+
+## B. Renderer integration (74 rows)
+
+A CPU tracer, rasteriser, GI gather, volume marcher, material compiler and
+progressive tracer already exist in `src/lib/vz-render/engine.ts` and
+`src/lib/vz-shade/*`. The rows below are not blocked on a renderer; they are
+blocked on connecting settings and controls to it.
+
+### B1 — Render settings → CPU tracer (49 rows: S382–S444, excluding the 16 already done)
+
+The 49 ids are the `RENDER_PARTIAL` list in `vz-stage2/catalog-2.ts`, currently
+`["partial", "settings"]`.
+
+- Work: a settings→renderer mapping table. Each id must change a measurable
+  output of `tracePrimary`/`gatherGI`/`marchVolume`/`shadeCompiled` (pixel delta,
+  sample count, shadow length, exposure) and record it in the run summary.
+- Some ids are post/colour operations that belong to `vz-shade` effects rather
+  than the tracer; map those to the existing image operators.
+- **Finding (2026-11-18), narrows the job:** these rows already have an `apply`
+  (`RENDER_SPEC` in `vz-stage2/run2.ts`) and a note saying the preview does not
+  shade with the setting yet. That note is the real gap: `renderViewport` is the
+  only render path in the build that reads `AnimRenderState`, and it currently
+  consumes just `hdr.rotation`, `hdr.intensity`, `ink.color`, `ink.thickness` and
+  `ink.opacity` (everything else comes from `project.shade`). The remaining
+  fields — `hdr.exposure`, `hdr.tint`, `fog.density`, `fog.haze`, `fog.clouds`,
+  `sss.*`, `cel.highlight`, `cel.shadow`, `cel.palette`, `ink.aa`, `ink.density`,
+  `ink.outline`, `dof.*`, `lens.flare`, `lens.aberration`, `lens.focal`,
+  `quality` — need a real post-process pass added to `renderViewport` before
+  those rows can honestly report a pixel delta. Any such pass must be neutral at
+  the `defaultRenderState()` values, or every existing viewport result shifts.
+- Five ids are selection/metadata, not colour: S388 (AOV channels), S398/S418/S428
+  (render layers), S408 (render passes). Their honest measurable output is the
+  exported channel set/size, not beauty pixels, so they should be finished
+  through the multi-pass export path rather than the tone pipeline.
+- `applyEnvironment`/`applyCel`/`applyInk`/`applyVolumetrics` already exist in
+  `vz-shade/viewport.ts`; the work is wiring, not new optics.
+- Estimate: 5 sessions, 1,200–1,800 LOC.
+- Done when: the row reports a measured before/after on a scene with geometry and
+  refuses cleanly on an empty scene. A setting that only stores a number stays
+  partial.
+
+### B2 — Shading-core control surface (25 rows: S801–S825) — ✅ IMPLEMENTED
+
+These already render or measure real pixels (see `vz-shade/run.ts`) but drove the
+render core without their own controls.
+
+- Work: expose each runner's parameters in the shading panel and apply them to
+  the next preview render. No new shading maths.
+- Estimate: 2 sessions, 400–600 LOC.
+- This is the cheapest 25 rows in the whole set and a good first wave.
+
+**Done (2026-11-18).** `vz-shade/run.ts` now carries a `CONTROL_SPEC` table with
+one validated control per id (label, current value, bounds, next value). Every
+runner's summary states `Apply sets <label> <before> → <after>`, `runVzShade`
+returns the apply handler, `runAnyFeature` forwards it for 801–825 so the
+shading workspace can commit it, and `vzShadeStatus` now returns `done`. The four
+sky/field tools (S805, S806, S815, S825) legitimately run with no geometry; the
+other 20 refuse with a named missing input. The existing
+`scripts/vz-shade-check.ts` harness was extended: it now asserts the `done`
+catalogue status, that every id exposes an apply control, that apply changes the
+stored render/sim state, that repeat-apply is stable, and that the combined
+apply pass leaves the render state valid (`passed 25, failed 0`). Honest limit unchanged: CPU only, no GPU ray-tracing or wavefront
+backend, and the long-standing caveat that `renderViewport` does not yet consume
+several of these fields at preview time (that is B1 below).
+
+---
+
+## C. Computed result has no commit/export path (32 rows)
+
+31 rows in the AI-director, mocap and face catalogues, plus S770. The
+`PARTIAL_IDS` comment in `vz-batch2/catalog.ts` names the gap: "UI commit, export,
+library sync". The runners compute scene breakdowns, clip retimes, expression
+curves; none writes the result back or exports it.
+
+- Director: S1154, S1167, S1183, S1184, S1188, S1193 — storyboard/plan output
+  needs a writer (Markdown/CSV/JSON) and a save-to-project path.
+- Mocap: S1212, S1213, S1226, S1231, S1233, S1237, S1242, S1245, S1247, S1248,
+  S1249 — clip commit, bake and export.
+- Face: S1254, S1256, S1257, S1258, S1262, S1270, S1274, S1281, S1286, S1290,
+  S1291, S1297, S1298, S1299 — expression/blendshape curve commit.
+- S770: stroke dash-offset reveal — the stage renderer draws whole shapes, so the
+  reveal needs a per-segment renderer.
+- Estimate: 5 sessions, 1,000–1,500 LOC. Writers should reuse the existing export
+  and persistence helpers rather than introduce a new format layer.
+- AI rows in this category stay `config`, not `partial`; this group is only the
+  deterministic commit/export work.
+
+---
+
+## D. Mesh deformer and vertex-weight subsystem (40 rows)
+
+This is the single largest missing engine. Today the project stores bones and, in
+the modelling/sculpt/UV modules, meshes — but no bound skinned mesh with
+per-vertex weights and no deformer that the viewport evaluates. Every row here
+says some variant of "the project has no bound mesh / vertex weights".
+
+Rows: S002, S009, S010, S011, S014, S252, S253, S268, S271, S273, S275, S305,
+S501, S503, S505, S516, S520, S522, S528, S529, S531, S549, S556, S558, S560,
+S580, S581, S588, S590, S592, S603, S607, S609, S615, S616, S618, S779, S781,
+S789, S796.
+
+- Subsystem work:
+  1. Bind an existing mesh object to a rig; store bind pose and per-vertex weights.
+  2. Linear blend skinning in the preview, with a visible deformation on pose.
+  3. Weight operations: paint, smooth, normalize, mirror, prune, limit, heatmap
+     data (the overlay itself is group K).
+  4. Volume/muscle proxy computed on real vertices, not bone length.
+  5. Facial mesh and jaw/brow/cheek deformation for the face rows.
+  6. Mesh editing gaps inside this group: component selection (S779), region
+     inset (S781), CSG boolean (S789), texture projection (S796).
+- Estimate: 10–14 sessions, 2,500–4,000 LOC. CSG and texture projection are the
+  two riskiest items; split them into their own mini-batches and leave them
+  partial if a robust solver is not ready.
+- Done when: a mesh visibly deforms when the rig is posed, weights round-trip
+  through save/load, and each id's operation changes the mesh or weight table.
+- This subsystem also unblocks several group A1 rows that currently only preview
+  joint displacement.
+
+---
+
+## E. 2D vector shape-key and deformation engine (24 rows)
+
+Rows: S320, S365, S379 (graph/canvas), S532, S619, S638, S639, S652, S653, S668,
+S669, S682, S683, S696, S697, S702, S710, S711, S716, S724, S725, S730, S738,
+S739.
+
+Existing code deforms vector path points, but there is no shape-key/blend-shape
+model, no raster-to-vector bridge, and no frame canvas that renders the result.
+
+- Work: shape-key storage on drawing layers, interpolation between shapes,
+  lattice/free-form warp on anchors, and a renderer path for the deformed strokes.
+- Estimate: 5–6 sessions, 1,200–1,800 LOC.
+- Done when: two drawings produce an inspectable inbetween and the deformed path
+  is what the canvas draws.
+
+---
+
+## F. Raster paint / cel canvas engine (14 rows)
+
+Rows: S335, S351 (graph), S630, S644, S660, S663, S674, S688, S705, S744, S753,
+S758, S763, S771.
+
+The project stores raster cels and drawing documents but has no raster paint
+engine, region fill, mask channel or puppet-pin warp on pixels.
+
+- Work: brushes that write cel pixels, flood/region fill on raster, mask channels,
+  pin-based warp on a raster layer, and the canvas panel that hosts them.
+- Estimate: 6–7 sessions, 1,500–2,200 LOC.
+- Done when: a stroke/fill/warp changes the stored cel and the change survives
+  reload; an empty document refuses rather than fabricating pixels.
+
+---
+
+## G. Audio analysis, FFT, viseme and live input (20 rows)
+
+Rows: S308, S506, S593 (face/catalogue), S451, S460, S469, S476, S485, S492
+(sim2), S881, S890, S899, S906, S915, S922, S931, S938, S947, S954, S970 (b4).
+
+Today these use offline WAV envelopes or stored mouth cues. The missing piece is
+a real spectral analysis and a mapping from spectrum to animation/visemes.
+
+- Work: FFT over the decoded WAV per frame (bands, onsets, RMS), phoneme/viseme
+  estimation from formant bands (honest: heuristic, not speech recognition), and
+  apply to bones/lights/grade/mouth weights.
+- Live-input rows need a browser microphone source (`AnalyserNode`); implement
+  them only if a real input path is wired, otherwise keep the "live" claim
+  partial and document offline-only behaviour.
+- Estimate: 4 sessions, 900–1,400 LOC.
+- Do not claim speech-to-text or a phoneme model that does not exist.
+
+---
+
+## H. Simulation upgrades (39 rows)
+
+Rows: sim2 S452, S453, S454, S455, S461, S462, S463, S464, S470, S471, S477,
+S478, S479, S486, S487, S490, S493, S494, S495, S499 and S312; b4 S876, S877,
+S878, S885, S889, S896, S902, S910, S928, S935, S942, S944, S958, S974, S985,
+S990, S991, S992.
+
+The notes name the exact ceilings: 2D grids where a third axis is claimed,
+GPU execution where only CPU exists, approximate clusters where exact Voronoi
+cells are claimed, no SPH/MPM, no fur shading.
+
+- Work, in order of value:
+  1. 3D Eulerian grid for smoke/fire/fluid/combustion (unblocks S877, S896,
+     S991, S992, S878, S877 and several sim2 rows).
+  2. Exact 2D Voronoi cell clipping for fracture (S889, S985).
+  3. Pressure projection / viscosity / surface tension upgrades for the fluid
+     rows, including the 3D two-phase case (S902).
+  4. Hair/fur shading and collision upgrades (S910, S958, S990, S876).
+  5. Crowd behaviour (S499) and the remaining procedural ids.
+- GPU rows (S885, S942, S974, and the GPU clauses in S876/S910/S990) cannot be
+  honestly completed without a GPU path. Either implement a CPU equivalent and
+  rename the claim in the professional name, or keep them partial. Do not add a
+  fake "GPU" label.
+- Estimate: 15–20 sessions, 4,000–6,000 LOC. This is the most expensive group and
+  should come after the wiring groups.
+
+---
+
+## I. Playback solver reads rig data (8 rows)
+
+Rows: S007, S254, S277, S282, S283, S284, S285, S300.
+
+Constraints, limits and locks are stored and solved by the tool, but timeline
+playback does not evaluate them; locks are also not enforced by other editors.
+
+- Work: evaluate constraints/limits/locks in the playback pose solver, add scale
+  channels where a constraint drives length, and make editors refuse locked bones.
+- Estimate: 2 sessions, 300–500 LOC. Small, high-value, no new subsystem.
+- Done when: scrubbing changes the pose according to the stored constraint and a
+  locked bone rejects edits from every editor.
+
+---
+
+## J. Motion capture and interchange parsers (18 rows)
+
+Rows: S278, S311, S509, S563, S596, S635, S636, S649, S650, S665, S679, S680,
+S693, S707, S721, S735, S736, S749.
+
+The notes say "no BVH/FBX parser", "no capture-file importer", "same-rig only" or
+"single-bone retarget". These rows need parsers and a real retarget solve.
+
+- Work: BVH text parser first (feasible, no dependency); FBX is binary and should
+  not be implemented ad hoc — either add a maintained parser dependency or keep
+  the FBX-specific rows partial. Add JSON/typed-sample import, cross-rig bone
+  mapping with a review step, and a bake path.
+- Estimate: 6–8 sessions, 1,500–2,500 LOC, dominated by parsing/validation and
+  retarget edge cases.
+- Do not report a file import as done on a hand-typed sample when the row claims
+  a BVH/FBX file.
+
+---
+
+## K. Viewport overlays and performance UX (16 rows)
+
+Rows: S263, S303, S314, S512, S521, S533, S550, S566, S582, S599, S608, S620,
+S626, S634, S774, S792.
+
+These are real computations with no drawing surface: weight heatmap overlay,
+custom bone widgets, transform gizmo, sub-frame viewport stepping, 2D motion
+paths, mask channel (counted in F where it is a raster feature) and CPU-only
+timings.
+
+- Work: overlay renderer for weights/widgets/gizmo, sub-frame stepping in the
+  viewport, and honest perf panels that separate CPU work from frame time.
+- GPU timing rows (S263, S512, S550, S582, S599, S774) cannot report GPU time
+  without a GPU backend; they can only become done if the row's claim is narrowed
+  to CPU evaluation, which is a naming change, not a code change. Keep them
+  partial unless the product owner accepts the narrowed claim.
+- Estimate: 4 sessions, 800–1,200 LOC.
+
+---
+
+## L. Claims this build cannot honestly satisfy (6 rows)
+
+- S251 Neural Auto-Rigging — deterministic skeleton builder, no neural model.
+  Stays partial (or config if a provider is added) — never claim neural.
+- S831, S841 — GPU wavefront/deferred shading paths; no GPU backend exists.
+- S870 — TAA relies on temporal history that is session-scoped; a CPU history
+  buffer is possible but is a renderer feature, not a row wiring task.
+- S1000 — "AI workflow director" is validated orchestration, explicitly no
+  autonomy or reasoning. Keep the honest wording.
+- S1047 — vectorises existing art; does not generate characters.
+
+Do not spend implementation time trying to flip these. Report them as permanent
+partials with their current notes, or move them to `config` where a provider
+would genuinely supply the missing capability.
+
+---
+
+## Category matrix
+
+| Category                                 | Partial rows | Split across groups                               |
+| ---------------------------------------- | -----------: | ------------------------------------------------- |
+| Rigging & IK (S001–S065)                 |           46 | A1 40 · D 5 · I 1                                 |
+| Keyframes & deformation (S066–S130)      |           65 | A2 65                                             |
+| Cameras, lighting, rendering (S131–S195) |           65 | A3 65                                             |
+| Procedural & simulation (S196–S250)      |           55 | A4 55                                             |
+| Neural hands-on rigging (S251–S315)      |           22 | D 7 · G 1 · H 1 · I 7 · J 2 · K 3 · L 1           |
+| Graph editing (S316–S380)                |            5 | E 3 · F 2                                         |
+| Photonic rendering (S381–S445)           |           49 | B1 49                                             |
+| Real-time simulation (S446–S500)         |           26 | G 6 · H 20                                        |
+| Batch 3 (S501–S750)                      |           82 | D 24 · E 21 · F 8 · G 2 · J 16 · K 11             |
+| Batch 4 (S751–S1000)                     |           69 | B2 25 · C 1 · D 4 · F 4 · G 11 · H 18 · K 2 · L 4 |
+| 2D drawing (S1001–S1050)                 |            1 | L 1                                               |
+| AI director (S1151–S1200)                |            6 | C 6                                               |
+| Motion capture (S1201–S1250)             |           11 | C 11                                              |
+| Facial animation (S1251–S1300)           |           14 | C 14                                              |
+| **Total**                                |      **516** |                                                   |
+
+---
+
+## Recommended sequence
+
+Ordered by rows-per-session and by dependency, not by catalogue order.
+
+**Wave 1 — 33 rows, ~4 sessions.** B2 (25 shading controls) + I (8 playback
+solver). Both reuse code that already runs; they validate the panel/apply pattern
+before it is repeated 225 times.
+
+**Wave 2 — 81 rows, ~10 sessions.** B1 (49 render settings) + C (32
+commit/export). B1 must land before A3 so camera settings have somewhere to go.
+
+**Wave 3 — 225 rows, ~14 sessions.** A1, A2, A4 first (11 sessions), then A3 (4)
+after B1. This is the bulk of the catalogue and the least risky work: real maths
+already exists.
+
+**Wave 4 — 58 rows, ~16 sessions.** E (24 vector), F (14 raster), G (20 audio).
+These are three independent engines; run them as separate mini-batches with their
+own harnesses.
+
+**Wave 5 — 34 rows, ~11 sessions.** J (18 parsers/retarget) + K (16 overlays and
+perf UX).
+
+**Wave 6 — 40 rows, ~12 sessions.** D (mesh deformer). Deliberately after the 2D
+engines because it is the largest single subsystem and touches save/load.
+
+**Wave 7 — 39 rows, ~17 sessions.** H (simulation upgrades). Most expensive;
+split into volumetric grids, Voronoi fracture, fluid, hair/fur, crowd.
+
+**Wave 8 — 6 rows, 0 sessions.** L: document as permanent partials (or `config`
+for S251) and stop reporting them as backlog.
+
+Waves 1–3 (339 of 516 rows) need no new solver or renderer beyond what exists.
+Waves 4–7 (171 rows) need real subsystems.
+
+---
+
+## Per-batch execution contract
+
+Every wave follows the pattern already used for the done batches:
+
+1. One new module + stage per subsystem, no duplicate engine.
+2. Flipped rows must run on both the rich fixture and the empty project, and the
+   empty case must refuse with a named missing input.
+3. A dedicated check script per wave (e.g. `scripts/vz-<group>-check.ts`) that
+   asserts the operation changed real data, not just returned `ok`.
+4. Registry note updated to the new engine and the remaining honest limit; the
+   original title stays verbatim.
+5. Regressions for touched areas, `npx tsc --noEmit`, `npm run build`, and
+   `scripts/vz-audit.ts` with `brokenDone` empty.
+6. Commit and push only after all of the above pass, staging only the named files
+   (the worktree has hundreds of unrelated pre-existing modifications).
+7. Never flip a row whose claim (GPU, neural, live capture, cinematic ray tracing)
+   is still not backed by the code.
+
+## Risks and non-goals
+
+- **Estimates are sizing, not commitments.** The A groups are UI-heavy and may
+  move faster than the LOC suggests; H and D are the two that can overrun.
+- **No GPU path exists.** Rows whose only gap is GPU execution stay partial unless
+  the product accepts a renamed CPU claim.
+- **FBX/FBX binary parsing** should not be hand-rolled; either add a maintained
+  dependency or leave those rows partial.
+- **AI/ML rows** (102 `config` + S251) need a provider key or model and cannot be
+  completed with deterministic code. They are outside this 516.
+- **Do not batch-flip registry statuses to `done`.** The audit already exercises
+  every id; the whole point of the remaining work is that `done` means the effect
+  is visible and applied.

@@ -571,11 +571,13 @@ export async function runAnyFeature(
       if (!project) return needProject(id);
       const out = runVzShade(id, project);
       if (!out) return missing(id);
+      const apply = out.apply;
       return {
         ok: out.ok,
         message: out.summary,
         ...(out.note ? { note: out.note } : {}),
         source: "engine",
+        ...(apply ? { apply: (fresh: AnimProject) => apply(fresh) } : {}),
       };
     }
     if (n >= 826 && n <= 850) {

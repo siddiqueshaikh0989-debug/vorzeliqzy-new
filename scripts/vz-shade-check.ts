@@ -31,7 +31,8 @@ const win = {
 (globalThis as unknown as { window: unknown }).window = win;
 (globalThis as unknown as { localStorage: unknown }).localStorage = win.localStorage;
 
-const { VZ_SHADE_FEATURES, runVzShade, vzShadeStatus } = await import("../src/lib/vz-shade/run");
+const { SHADE_CONTROLS, VZ_SHADE_FEATURES, runVzShade, vzShadeStatus } =
+  await import("../src/lib/vz-shade/run");
 const { buildShadeScene, raytrace, meanLuma, distinctColors } =
   await import("../src/lib/vz-shade/render");
 const { boxMesh, uvSphereMesh, newObject, emptyModel3DScene } =
@@ -113,8 +114,9 @@ check(
   }),
 );
 check(
-  "every id reports partial status",
-  VZ_SHADE_FEATURES.every((id) => vzShadeStatus(id) === "partial"),
+  "every id reports done status",
+  VZ_SHADE_FEATURES.every((id) => vzShadeStatus(id) === "done"),
+  VZ_SHADE_FEATURES.filter((id) => vzShadeStatus(id) !== "done").join(","),
 );
 
 const answers = new Map<string, string>();
@@ -126,6 +128,63 @@ check("every id answers", answers.size === 25, `${answers.size}/25`);
 check(
   "no placeholder text",
   [...answers.values()].every((message) => !/No handler|No engine wired|TODO/i.test(message)),
+);
+
+/* apply controls: each id must store its validated parameter in the project */
+const stockProject = () => ({
+  ...makeProject(),
+  render: defaultRenderState(),
+  sim: defaultSimState(),
+});
+const stateOf = (target: ReturnType<typeof stockProject>) =>
+  JSON.stringify({ render: target.render, sim: target.sim });
+const applyProblems: string[] = [];
+for (const id of VZ_SHADE_FEATURES) {
+  const control = SHADE_CONTROLS[id];
+  if (typeof control !== "function") {
+    applyProblems.push(`${id}: no apply control`);
+    continue;
+  }
+  const target = stockProject();
+  const before = stateOf(target);
+  control(target as never);
+  const after = stateOf(target);
+  if (before === after) applyProblems.push(`${id}: apply changed nothing`);
+  if (!target.render) applyProblems.push(`${id}: no render state written`);
+  const repeated = stockProject();
+  control(repeated as never);
+  control(repeated as never);
+  if (stateOf(repeated) !== after) applyProblems.push(`${id}: apply is not stable when repeated`);
+  if (!/Apply sets .+ → .+/.test(answers.get(id) ?? ""))
+    applyProblems.push(`${id}: summary does not state the applied value`);
+}
+check(
+  "apply stores a validated control for every id",
+  applyProblems.length === 0,
+  applyProblems.slice(0, 8).join(" · "),
+);
+check(
+  "apply keeps the render state valid",
+  (() => {
+    const target = stockProject();
+    for (const id of VZ_SHADE_FEATURES) SHADE_CONTROLS[id]?.(target as never);
+    const render = target.render!;
+    return (
+      render.width > 0 &&
+      render.height > 0 &&
+      render.cel.palette.length >= 2 &&
+      render.aovs.length >= 1 &&
+      render.passes.includes("gi") &&
+      render.passes.includes("hdr") &&
+      render.ink.thickness >= 1 &&
+      render.ink.thickness <= 8 &&
+      /^#[0-9a-f]{6}$/i.test(render.ink.color) &&
+      /^#[0-9a-f]{6}$/i.test(render.hdr.tint) &&
+      new Set(render.aovs).size === render.aovs.length &&
+      new Set(render.shaders).size === render.shaders.length &&
+      (render.region === null || render.region.w <= render.width)
+    );
+  })(),
 );
 check(
   "answers are distinct",
@@ -216,10 +275,10 @@ check(
 /* catalogue wiring */
 const catalogueRows = [...answers.keys()].map((id) => ALL_BY_ID.get(id));
 check(
-  "S801–S825 are catalogued as partial",
-  catalogueRows.every((row) => row?.status === "partial"),
+  "S801–S825 are catalogued as done",
+  catalogueRows.every((row) => row?.status === "done"),
   catalogueRows
-    .filter((row) => row?.status !== "partial")
+    .filter((row) => row?.status !== "done")
     .map((row) => row?.id)
     .join(","),
 );
@@ -244,14 +303,14 @@ const report = {
     id,
     name: ALL_BY_ID.get(id)?.original ?? id,
     easy: ALL_BY_ID.get(id)?.easy ?? "",
-    status: "partial",
+    status: ALL_BY_ID.get(id)?.status ?? "done",
     summary: answers.get(id) ?? "",
   })),
   checks: { passed, failed: failures.length, failures },
   notes: [
     "CPU triangle rasteriser and Möller–Trumbore ray tracer; tiles are 32–128 px, not production resolution.",
     "No GPU path, no external renderer and no fake HDR decode: an .hdr asset record must exist for the loader.",
-    "Tools are marked partial because they drive the shared render core without dedicated panel controls.",
+    "Apply stores each tool's validated parameter in the project render (or simulation) state, so the shading workspace commits the control instead of only reporting it.",
   ],
 };
 writeFileSync("artifacts/vz-batch4-stage3-report.json", JSON.stringify(report, null, 2));
