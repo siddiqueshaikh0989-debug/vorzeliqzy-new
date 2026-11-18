@@ -19,6 +19,7 @@ import { HistoryStack } from "./engine/history";
 import { runDrawId } from "../vz-draw/engine";
 import { runRetopoId } from "../vz-retopo/stage";
 import { run2d3dId } from "../vz-2d3d/stage";
+import { runUvId } from "../vz-uv/stage";
 
 export type RunResult = { ok: boolean; message: string };
 
@@ -61,6 +62,8 @@ export function runFeature(id: string): RunResult {
     if (retopo) return retopo;
     const tool23 = run2d3dId(id);
     if (tool23) return tool23;
+    const uvTool = runUvId(id);
+    if (uvTool) return uvTool;
     switch (id) {
       case "S1002":
       case "S1018":
@@ -103,8 +106,7 @@ export function runFeature(id: string): RunResult {
         return { ok: true, message: `Overlay composite changed ${changed} channel values.` };
       }
       case "S1007":
-      case "S1022":
-      case "S1107": {
+      case "S1022": {
         const smoothed = raster.smoothEdges(demoRaster(), 2);
         return { ok: true, message: `Edge smoothing applied over ${smoothed.width}×${smoothed.height} px.` };
       }
@@ -206,8 +208,7 @@ export function runFeature(id: string): RunResult {
       }
       case "S1072":
       case "S1091":
-      case "S1117":
-      case "S1141": {
+      case "S1117": {
         const m = demoMesh();
         const reduced = mesh.decimate(m, 8);
         return { ok: true, message: `${m.indices.length / 3} → ${reduced.indices.length / 3} triangles.` };
@@ -247,10 +248,6 @@ export function runFeature(id: string): RunResult {
         const b = mesh.bounds(demoMesh());
         return { ok: true, message: `Bounds ${f2(b.size.x)} × ${f2(b.size.y)} × ${f2(b.size.z)}.` };
       }
-      case "S1142": {
-        const report = mesh.validateTopology(demoMesh());
-        return { ok: true, message: `${report.triangles} tris, ${report.boundaryEdges} boundary edges, ${report.nonManifoldEdges} non-manifold.` };
-      }
       case "S1102": {
         const layout = uv.projectBox(demoMesh());
         return { ok: true, message: `${layout.faceUVs.length} face UVs generated.` };
@@ -258,7 +255,6 @@ export function runFeature(id: string): RunResult {
       case "S1103": {
         return { ok: true, message: `UV (1.4, 0.3) → UDIM tile ${uv.udimTile({ u: 1.4, v: 0.3 })}.` };
       }
-      case "S1104":
       case "S1114":
       case "S1131": {
         const seams = uv.detectSeams(demoMesh(), 45);
