@@ -560,11 +560,13 @@ export async function runAnyFeature(
       if (!project) return needProject(id);
       const out = runVzAnim(id, project);
       if (!out) return missing(id);
+      const apply = out.apply;
       return {
         ok: out.ok,
         message: out.summary,
         ...(out.note ? { note: out.note } : {}),
         source: "project",
+        ...(apply ? { apply: (fresh: AnimProject) => apply(fresh) } : {}),
       };
     }
     if (n >= 801 && n <= 825) {

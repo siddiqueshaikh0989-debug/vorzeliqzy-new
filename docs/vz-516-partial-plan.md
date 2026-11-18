@@ -72,6 +72,23 @@ character's rig.
   is visible in the existing viewport; on an unrigged project it still refuses
   with the current message.
 
+**Done (2026-11-18).** `src/lib/vz-anim/rig-apply.ts` carries one `RIG_CONTROLS`
+entry per id: `intent` (shown in the run summary as `Apply: …`) plus an `apply`
+that performs the operation its title names on the stored `CharacterRigState` —
+bone rotations and hierarchy, face channels, expressions, mouth cues, limits,
+locks, constraints, influence weights, chain repair, `boneMap`, templates, the
+pose library and the controller/widget lists. `runVzAnim` attaches the handler
+only when the project actually has a rig, `runAnyFeature` forwards it for
+S026–S250 so `VzAllFeaturesPanel` commits it, and `vzAnimStatus` returns `done`
+for these 40 ids only (S066–S250 stay `partial`). The extended
+`scripts/vz-anim-check.ts` asserts that every id changes real rig data on its own
+isolated fixture, that no apply is offered without a rig, that applies are
+deterministic, and that the remaining families are untouched (`passed 24,
+failed 0`). Generators (S050–S055) run against a sparse rig so they genuinely
+add the missing bones. Honest scope: bones are 2D rest-space bones with chains
+and weights; since there is still no bound skinned mesh, no handler claims
+vertex deformation.
+
 ### A2 — Timeline panel (65 rows: S066–S130)
 
 `src/lib/vz-anim/timeline.ts` operates on real keyframes, clips and stage layers.
