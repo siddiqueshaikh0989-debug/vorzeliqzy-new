@@ -184,6 +184,19 @@ over the frame size for S191 — so applying twice lands on the same values.
 S170→S171 sequence repeat check and a four-apply S161 blackout guard
 (`passed 60, failed 0`).
 
+**Second review fix (2026-11-19).** The same compounding remained on eleven more
+A3 rows: S162/S165 doubled and re-derived the sample count from itself,
+S164/S190 halved the stored quality on every click, S172 multiplied the HDR
+intensity by 1.2, S174 added 5 to the cel highlight/shadow, S186 added 5 mm to
+the SSS depth and strength, S175/S177 added 5%/10% to the ink density, and S176
+added a pixel to the stroke and 10% to its anti-aliasing. Each now reads an
+input it does not write — the scene's triangle count (S162, S165, S175, S176,
+S177, S186), the emissive palette luma (S172), the palette base luma (S174,
+S186 strength), the quarter-size preview proxy against a 0.5 MP budget (S164),
+the shader graph's node count (S179) and one frame of the 50 Mray/s CPU preview
+budget at the project frame rate (S190) — so a second apply lands on the same
+values. The harness repeat-apply loop now covers 16 ids (`passed 60, failed 0`).
+
 ### A4 — Procedural / simulation panel (55 rows: S196–S250)
 
 `src/lib/vz-anim/proc.ts` runs deterministic solver steps on stored simulation

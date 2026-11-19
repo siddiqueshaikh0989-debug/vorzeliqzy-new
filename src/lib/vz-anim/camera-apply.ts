@@ -55,6 +55,18 @@ const renderOf = (project: AnimProject) => (project.render ??= defaultRenderStat
 const objectOf = (project: AnimProject): Model3DObject | null =>
   model3dScene(project).objects[0] ?? null;
 
+/** Triangle count of the first 3D object — a stable input for edge-driven writes. */
+const edgesOf = (project: AnimProject): number => {
+  const object = objectOf(project);
+  return object ? object.indices.length / 3 : 0;
+};
+
+/** Relative luma (0–1) of a stored hex colour, used to keep writes absolute. */
+const lumaOf = (hex: string): number => {
+  const rgb = hexToRgb(hex) ?? { r: 255, g: 255, b: 255 };
+  return (0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b) / 255;
+};
+
 const pathOf = (shot: AnimShot): CameraPath => (shot.stage.camera ??= defaultCameraPath());
 const lensOf = (shot: AnimShot): LensSettings => (shot.stage.lens ??= defaultLens());
 const lightingOf = (shot: AnimShot): LightingSetup => (shot.stage.lighting ??= defaultLighting());
@@ -666,15 +678,20 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
   /* ── A3.5 shadows, GI, AO, light linking (S162–S169) ─────────────────── */
   S162: control("write the ray-traced shadow pass", (project) => {
     const render = renderOf(project);
-    render.samples = Math.max(1, Math.min(256, render.samples * 2));
+    // Absolute: samples follow the scene's triangle count and shadow strength
+    // follows those samples, never the sample count this row overwrites.
+    const edges = edgesOf(project);
+    const shadowSpp = clamp(Math.round(Math.log2(edges + 1) * 2), 1, 256);
+    const strength = r2(clamp(shadowSpp * 4, 0, 100));
+    render.samples = shadowSpp;
     const passes = setPass(project, "shadow");
     let shots = 0;
     for (const shot of shotsOf(project)) {
       const setup = lightingOf(shot);
-      setup.shadowStrength = r2(clamp(render.samples * 2, 0, 100));
+      setup.shadowStrength = strength;
       shots += 1;
     }
-    return `Wrote the shadow pass at ${render.samples} spp (${passes} pass(es)) with strength ${r2(clamp(render.samples * 2, 0, 100))} on ${shots} shot(s).`;
+    return `Wrote the shadow pass at ${shadowSpp} spp over the ${edges}-triangle scene (${passes} pass(es)) with strength ${strength} on ${shots} shot(s).`;
   }),
   S163: control("widen the soft-shadow penumbra", (project) => {
     const render = renderOf(project);
@@ -687,16 +704,24 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
   }),
   S164: control("write the viewport shadow preview", (project) => {
     const render = renderOf(project);
-    render.quality = Math.max(10, Math.round(render.quality / 2));
+    // Absolute: quality is the quarter-size proxy's pixel count against a fixed
+    // 0.5 MP preview budget, so it does not halve again on the next click.
+    const proxyW = Math.max(1, Math.round(render.width / 4));
+    const proxyH = Math.max(1, Math.round(render.height / 4));
+    const quality = r2(clamp(((proxyW * proxyH) / 5e5) * 100, 10, 100));
+    render.quality = quality;
     const passes = setPass(project, "shadow");
-    return `Shadow preview stored at ${render.quality}% quality over ${Math.round(render.width / 4)}×${Math.round(render.height / 4)} proxies (${passes} pass(es)).`;
+    return `Shadow preview stored at ${quality}% quality over ${proxyW}×${proxyH} proxies (${passes} pass(es)).`;
   }),
   S165: control("write the global illumination pass", (project) => {
     const render = renderOf(project);
-    const bounces = clamp(Math.round(Math.log2(render.samples + 1)), 1, 8);
-    render.samples = bounces * 4;
+    // Absolute: the bounce count comes from the scene's triangle count, so the
+    // sample write never feeds its own result back in.
+    const edges = edgesOf(project);
+    const bounces = clamp(Math.round(Math.log2(edges + 1)), 1, 8);
+    render.samples = clamp(bounces * 6, 1, 256);
     const passes = setPass(project, "gi");
-    return `Wrote the GI pass with ${bounces} bounce(s) at ${render.samples} spp (${passes} pass(es)).`;
+    return `Wrote the GI pass with ${bounces} bounce(s) at ${render.samples} spp over ${edges} triangle(s) (${passes} pass(es)).`;
   }),
   S166: control("write the reflection pass", (project) => {
     const render = renderOf(project);
@@ -778,9 +803,13 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
   }),
   S172: control("write the bloom pass and emission", (project) => {
     const render = renderOf(project);
-    render.hdr.intensity = r2(clamp(render.hdr.intensity * 1.2, 0, 100));
+    // Absolute: emission follows the brightness of the emissive palette colour
+    // (or the environment tint), not the intensity this row writes.
+    const emissive = render.cel.palette[0] ?? render.hdr.tint;
+    const glow = lumaOf(emissive);
+    render.hdr.intensity = r2(clamp(30 + glow * 50, 0, 100));
     const passes = setPass(project, "bloom");
-    return `Wrote the bloom pass at ${render.hdr.intensity} emission intensity (${passes} pass(es)).`;
+    return `Wrote the bloom pass at ${render.hdr.intensity} emission intensity from the ${emissive} emissive colour (${passes} pass(es)).`;
   }),
   S173: control("write the sakuga toon shading", (project) => {
     const render = renderOf(project);
@@ -797,10 +826,13 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
     const shade = shadeOf(project);
     const character = project.characters.find((item) => (item.palette ?? []).length > 0);
     const palette = (character?.palette ?? render.cel.palette).slice(0, 6);
+    // Absolute: highlight and shadow come from the palette's base luma, so a
+    // second click writes the same steps instead of adding another 5.
+    const glow = lumaOf(palette[0] ?? render.hdr.tint);
     render.cel = {
       palette,
-      highlight: r2(clamp(render.cel.highlight + 5, 0, 100)),
-      shadow: r2(clamp(render.cel.shadow + 5, 0, 100)),
+      highlight: r2(clamp(20 + glow * 70, 0, 100)),
+      shadow: r2(clamp(80 - glow * 70, 0, 100)),
     };
     shade.celHighlight = palette[0] ?? shade.celHighlight;
     shade.celBands = Math.max(2, shade.celBands);
@@ -815,7 +847,8 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
       ...render.ink,
       thickness: r2(clamp(Math.max(1, Math.log2(edges + 1)), 0.5, 12)),
       outline: true,
-      density: r2(clamp(render.ink.density + 5, 0, 100)),
+      // Absolute: density tracks the edge count rather than the stored density.
+      density: r2(clamp(20 + Math.log2(edges + 1) * 5, 0, 100)),
     };
     shade.inkSmooth = r2(clamp(render.ink.thickness * 2, 0, 100));
     const passes = setPass(project, "ink");
@@ -824,8 +857,11 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
   S176: control("write the variable stroke thickness", (project) => {
     const render = renderOf(project);
     const shade = shadeOf(project);
-    const near = r2(clamp(render.ink.thickness + 1, 0.5, 12));
-    render.ink = { ...render.ink, thickness: near, aa: r2(clamp(render.ink.aa + 10, 0, 100)) };
+    // Absolute: stroke width and anti-aliasing are derived from the scene's
+    // edge count, not from the thickness/aa this row overwrites.
+    const edges = edgesOf(project);
+    const near = r2(clamp(Math.max(1, Math.log2(edges + 1)) * 0.75, 0.5, 12));
+    render.ink = { ...render.ink, thickness: near, aa: r2(clamp(near * 30, 0, 100)) };
     shade.inkSmooth = r2(clamp(near * 1.5, 0, 100));
     shade.inkTexture = r2(clamp(render.ink.density, 0, 100));
     return `Wrote near ${near} px / far ${r2(near * 0.5)} px strokes with ${render.ink.aa}% anti-aliasing.`;
@@ -837,7 +873,8 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
     render.ink = {
       ...render.ink,
       color: render.hdr.tint,
-      density: r2(clamp(render.ink.density + 10, 0, 100)),
+      // Absolute: density follows the scene's edge count, so re-applying is a no-op.
+      density: r2(clamp(Math.log2(edgesOf(project) + 1) * 12, 0, 100)),
       outline: true,
     };
     shade.inkTexture = r2(clamp(render.ink.density, 0, 100));
@@ -874,7 +911,9 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
       if (next) links.set(`${node.id}>${next.id}`, { from: node.id, to: next.id });
     });
     shade.graph.links = [...links.values()];
-    shade.samples = Math.max(1, Math.min(16, shade.samples + 1));
+    // Absolute: the sample count follows the graph's node count, so wiring the
+    // chain twice does not keep adding shader samples.
+    shade.samples = clamp(Math.round(Math.log2(shade.graph.nodes.length + 1) * 4), 1, 16);
     return `Wired ${shade.graph.nodes.length} shader node(s) into one chain (${links.size - before} new link(s)) at ${shade.samples} spp.`;
   }),
   S180: control("add the composite node to the graph", (project) => {
@@ -955,10 +994,13 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
   S186: control("write the subsurface scattering shader", (project) => {
     const render = renderOf(project);
     const shade = shadeOf(project);
+    // Absolute: scatter depth follows the scene's triangle count and strength
+    // the skin tint's luma, so re-applying does not add another 5 mm.
+    const tint = render.cel.palette[0] ?? render.sss.tint;
     render.sss = {
-      depth: r2(clamp(render.sss.depth + 5, 0, 100)),
-      tint: render.cel.palette[0] ?? render.sss.tint,
-      strength: r2(clamp(render.sss.strength + 5, 0, 100)),
+      depth: r2(clamp(10 + Math.log2(edgesOf(project) + 1) * 8, 0, 100)),
+      tint,
+      strength: r2(clamp(lumaOf(tint) * 80, 0, 100)),
     };
     shade.skinColor = render.sss.tint;
     shade.scatterRadius = r2(clamp(render.sss.depth / 10, 0, 10));
@@ -1002,10 +1044,14 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
   }),
   S190: control("write the fast frame-preview quality", (project) => {
     const render = renderOf(project);
-    render.quality = r2(clamp(render.quality / 2, 5, 100));
-    render.samples = Math.max(1, Math.min(4, render.samples));
-    const seconds = (render.width * render.height * render.samples) / 5e7;
-    return `Preview stored at ${render.quality}% quality, ${render.samples} spp (~${r2(Math.max(0.01, seconds))} s CPU).`;
+    // Absolute: both values follow one frame of the preview's 50 Mray/s CPU
+    // budget at the project frame rate, not the quality/samples this row writes.
+    const pixels = Math.max(1, render.width * render.height);
+    const affordable = 5e7 / Math.max(1, render.fps) / pixels;
+    render.samples = clamp(Math.floor(affordable), 1, 4);
+    render.quality = r2(clamp(affordable * 80, 5, 100));
+    const seconds = (pixels * render.samples) / 5e7;
+    return `Preview stored at ${render.quality}% quality, ${render.samples} spp (~${r2(Math.max(0.01, seconds))} s CPU at ${render.fps} fps).`;
   }),
   S191: control("write the viewport ray budget", (project) => {
     const render = renderOf(project);

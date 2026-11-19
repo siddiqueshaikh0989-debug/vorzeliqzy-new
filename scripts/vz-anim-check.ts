@@ -943,7 +943,24 @@ check(
 );
 
 /* ── A3 repeat-apply: the compounding rows must write absolute values ───── */
-const REPEAT_CAMERA = ["S159", "S161", "S170", "S171", "S191"];
+const REPEAT_CAMERA = [
+  "S159",
+  "S161",
+  "S162",
+  "S164",
+  "S165",
+  "S170",
+  "S171",
+  "S172",
+  "S174",
+  "S175",
+  "S176",
+  "S177",
+  "S179",
+  "S186",
+  "S190",
+  "S191",
+];
 const repeatProblems: string[] = [];
 for (const id of REPEAT_CAMERA) {
   const target = procFactory();
