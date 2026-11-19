@@ -32,6 +32,7 @@ import {
   defaultRenderState,
 } from "../animation-studio/types";
 import { model3dScene, type Model3DObject } from "../animation-studio/model3d";
+import { hexToRgb } from "../vz/engine/color";
 import { shadeOf } from "../vz-shade/settings";
 import { DEG, circleOfConfusion, clamp, kevinToRgb, r2 } from "./context";
 
@@ -620,11 +621,15 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
   }),
   S159: control("write the HDR environment range", (project) => {
     const render = renderOf(project);
-    const stops = Math.log2(Math.max(1, render.hdr.intensity) + 1) + render.hdr.exposure;
-    render.hdr.exposure = r2(clamp(stops - 4, -5, 5));
-    render.hdr.intensity = r2(clamp(stops * 20, 1, 100));
+    // Absolute: the range is read from the environment tint, not from the
+    // intensity/exposure this row writes, so a second apply lands unchanged.
+    const tint = hexToRgb(render.hdr.tint) ?? { r: 255, g: 255, b: 255 };
+    const luma = (0.2126 * tint.r + 0.7152 * tint.g + 0.0722 * tint.b) / 255;
+    const stops = r2(clamp(6 + luma * 4, 1, 16));
+    render.hdr.intensity = r2(clamp(stops * 10, 1, 100));
+    render.hdr.exposure = r2(clamp(stops - 8, -5, 5));
     render.samples = Math.max(1, Math.min(256, Math.round(stops * 4)));
-    return `Wrote ${r2(stops)} stops of HDR range: intensity ${render.hdr.intensity}, exposure ${render.hdr.exposure}, ${render.samples} spp.`;
+    return `Wrote ${stops} stops of HDR range from the ${render.hdr.tint} environment: intensity ${render.hdr.intensity}, exposure ${render.hdr.exposure}, ${render.samples} spp.`;
   }),
   S160: control("write the light colour temperature", (project) => {
     const render = renderOf(project);
@@ -643,15 +648,19 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
     const render = renderOf(project);
     const distance = 3;
     const attenuation = 1 / (distance * distance);
-    const before = r2(render.hdr.intensity);
-    render.hdr.intensity = r2(clamp(before * attenuation, 0.1, 100));
+    // Absolute: the key's 1 m power is the fixed 100% reference, so the 3 m
+    // level is always the same value however many times the row is applied.
+    const level = r2(clamp(100 * attenuation, 0.1, 100));
+    render.hdr.intensity = level;
+    let lights = 0;
     for (const shot of shotsOf(project)) {
       const setup = lightingOf(shot);
       for (const light of setup.lights) {
-        light.intensity = r2(clamp(light.intensity * attenuation, 0, 100));
+        light.intensity = level;
+        lights += 1;
       }
     }
-    return `Attenuated light ${before} → ${r2(render.hdr.intensity)} at ${distance} m (inverse-square, ${r2(attenuation * 100)}%).`;
+    return `Wrote the 100% key attenuated to ${level} at ${distance} m (inverse-square, ${r2(attenuation * 100)}% left) on the HDR level and ${lights} light(s).`;
   }),
 
   /* ── A3.5 shadows, GI, AO, light linking (S162–S169) ─────────────────── */
@@ -740,22 +749,32 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
   /* ── A3.6 atmosphere, emission and ink (S170–S177) ───────────────────── */
   S170: control("write the volumetric fog densities", (project) => {
     const render = renderOf(project);
-    const fog = render.fog;
-    const transmittance = Math.exp(-Math.max(0.1, fog.density) / 100);
+    // Absolute: the three densities are derived from the scene's depth range,
+    // not from the fog values this row overwrites, so re-applying is a no-op.
+    const object = objectOf(project);
+    const depth =
+      object && object.positions.length
+        ? Math.max(...object.positions.map((point) => point.z)) -
+          Math.min(...object.positions.map((point) => point.z))
+        : 1;
     render.fog = {
-      density: r2(clamp(fog.density + fog.haze / 4, 0, 100)),
-      haze: r2(clamp(fog.haze + fog.clouds / 5, 0, 100)),
-      clouds: r2(clamp(fog.clouds + 5, 0, 100)),
+      density: r2(clamp(20 + depth * 20, 0, 100)),
+      haze: r2(clamp(8 + depth * 12, 0, 100)),
+      clouds: r2(clamp(12 + depth * 18, 0, 100)),
     };
+    const transmittance = Math.exp(-render.fog.density / 100);
     for (const shot of shotsOf(project)) lightingOf(shot).atmosphere = render.fog.haze;
-    return `Wrote fog density ${render.fog.density} (${r2(transmittance * 100)}% transmission per 0.01 m) with ${render.fog.haze}% haze and ${render.fog.clouds}% clouds.`;
+    return `Wrote fog density ${render.fog.density} over the ${r2(depth)}-unit depth range (${r2(transmittance * 100)}% transmission per 0.01 m) with ${render.fog.haze}% haze and ${render.fog.clouds}% clouds.`;
   }),
   S171: control("write the atmospheric haze", (project) => {
     const render = renderOf(project);
-    render.fog.haze = r2(clamp(render.fog.haze + 15, 0, 100));
-    for (const shot of shotsOf(project)) lightingOf(shot).atmosphere = render.fog.haze;
-    const limit = r2(100 / Math.max(1, render.fog.haze));
-    return `Wrote ${render.fog.haze}% haze (visibility limit ${limit} units) into the render state and every shot's atmosphere.`;
+    // Absolute: haze tracks the fog density (which this row leaves alone), so
+    // clicking again writes exactly the same percentage instead of +15 each time.
+    const haze = r2(clamp(render.fog.density * 0.6 + 6, 0, 100));
+    render.fog.haze = haze;
+    for (const shot of shotsOf(project)) lightingOf(shot).atmosphere = haze;
+    const limit = r2(100 / Math.max(1, haze));
+    return `Wrote ${haze}% haze from the ${render.fog.density}% fog density (visibility limit ${limit} units) into the render state and every shot's atmosphere.`;
   }),
   S172: control("write the bloom pass and emission", (project) => {
     const render = renderOf(project);
@@ -990,10 +1009,14 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
   }),
   S191: control("write the viewport ray budget", (project) => {
     const render = renderOf(project);
-    render.samples = clamp(render.samples + 4, 1, 64);
-    render.quality = r2(clamp(render.quality + 5, 0, 100));
-    const rays = render.width * render.height * render.samples;
-    return `Wrote ${render.samples} spp (${rays} primary ray(s)) at ${render.quality}% quality.`;
+    // Absolute: the sample count and quality follow the frame size and a fixed
+    // per-frame budget, so re-applying does not keep adding samples.
+    const budget = 48e6;
+    const pixels = Math.max(1, render.width * render.height);
+    render.samples = clamp(Math.round(budget / pixels), 1, 64);
+    render.quality = r2(clamp(100 - render.samples / 2, 50, 95));
+    const rays = pixels * render.samples;
+    return `Wrote ${render.samples} spp (${r2(rays / 1e6)} M primary ray(s)) at ${render.quality}% quality from the 48 Mray viewport budget.`;
   }),
   S192: control("apply a one-click render quality preset", (project) => {
     const render = renderOf(project);

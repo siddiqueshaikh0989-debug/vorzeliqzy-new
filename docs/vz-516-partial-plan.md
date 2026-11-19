@@ -172,6 +172,18 @@ is CPU and deterministic; the shadow/GI/AO/reflection ids write the pass,
 sample and lighting settings the CPU preview reads — no GPU tracer or
 real-time ray-traced shadow map is claimed.
 
+**Review fix (2026-11-19).** Five A3 rows compounded when re-applied: S161
+multiplied the key intensity by 1/9 per click (60 → 6.67 → 0.74 → 0.1) and
+blacked the scene out, S170 re-added haze and clouds into the fog densities,
+S171 added 15% haze per click, and S159/S191 kept feeding their own sample
+count back in. They now read an input they do not write — the environment tint
+luma for S159's HDR range, the fixed 100% key at 3 m for S161, the 3D scene's
+depth range for S170, the fog density for S171 and the fixed 48 Mray budget
+over the frame size for S191 — so applying twice lands on the same values.
+`scripts/vz-anim-check.ts` adds a repeat-apply loop over those five ids, an
+S170→S171 sequence repeat check and a four-apply S161 blackout guard
+(`passed 60, failed 0`).
+
 ### A4 — Procedural / simulation panel (55 rows: S196–S250)
 
 `src/lib/vz-anim/proc.ts` runs deterministic solver steps on stored simulation

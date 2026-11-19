@@ -942,6 +942,44 @@ check(
   cameraProblems.slice(0, 10).join(" · "),
 );
 
+/* ── A3 repeat-apply: the compounding rows must write absolute values ───── */
+const REPEAT_CAMERA = ["S159", "S161", "S170", "S171", "S191"];
+const repeatProblems: string[] = [];
+for (const id of REPEAT_CAMERA) {
+  const target = procFactory();
+  CAMERA_CONTROLS[id]!.apply(target);
+  const once = timelineFingerprint(target);
+  CAMERA_CONTROLS[id]!.apply(target);
+  CAMERA_CONTROLS[id]!.apply(target);
+  if (timelineFingerprint(target) !== once)
+    repeatProblems.push(`${id}: the second apply changed the stored values`);
+}
+check(
+  "A3 compounding rows write absolute values (a second apply lands unchanged)",
+  repeatProblems.length === 0,
+  repeatProblems.join(" · "),
+);
+
+const fogged = procFactory();
+CAMERA_CONTROLS.S170!.apply(fogged);
+CAMERA_CONTROLS.S171!.apply(fogged);
+const fogOnce = timelineFingerprint(fogged);
+CAMERA_CONTROLS.S170!.apply(fogged);
+CAMERA_CONTROLS.S171!.apply(fogged);
+check(
+  "S170/S171 fog and haze stay absolute when re-applied in sequence",
+  timelineFingerprint(fogged) === fogOnce,
+  JSON.stringify(fogged.render?.fog ?? null),
+);
+
+const attenuated = procFactory();
+for (let pass = 0; pass < 4; pass += 1) CAMERA_CONTROLS.S161!.apply(attenuated);
+check(
+  "S161 keeps the attenuated intensity above blackout after four applies",
+  (attenuated.render?.hdr.intensity ?? 0) >= 10,
+  String(attenuated.render?.hdr.intensity),
+);
+
 const orbit = procFactory();
 CAMERA_CONTROLS.S139!.apply(orbit);
 check(
