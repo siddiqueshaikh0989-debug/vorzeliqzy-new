@@ -7,6 +7,11 @@
  * these write. Nothing here fabricates a skeleton result: a rig with no head bone
  * gets no invented head bone.
  *
+ * A few operations act on one bone rather than the whole rig (S046 space switch,
+ * S063 freeze). Those accept an explicit target through `RigApplyOptions`: the
+ * caller passes the bone the user has selected. With no target they fall back to
+ * a documented default — see each entry — and never sweep the whole rig.
+ *
  * Honest scope: bones are 2D rest-space bones (x, y, rotation, length) with an IK
  * chain list, influence weights, limits, constraints, locks, face channels,
  * expressions and mouth cues. There is no skinned mesh here (that is S002/S009/
@@ -31,11 +36,23 @@ export interface RigTarget {
   rig: CharacterRigState;
 }
 
+/**
+ * Which bone a single-bone operation acts on. The caller supplies the user's
+ * selection; when it is omitted the operation uses its own documented default
+ * (the deepest parented bone for S046, the rig root for S063).
+ */
+export interface RigApplyOptions {
+  /** Bone id; wins over `boneName`. */
+  boneId?: string | undefined;
+  /** Exact bone name, used when no id is given. */
+  boneName?: string | undefined;
+}
+
 export interface RigControl {
   /** What Apply writes, shown in the run summary before the user commits. */
   intent: string;
   /** Mutates the rig; returns what changed, or null when there is nothing to edit. */
-  apply: (project: AnimProject) => string | null;
+  apply: (project: AnimProject, options?: RigApplyOptions) => string | null;
 }
 
 const rigOf = (project: AnimProject): RigTarget | null => {
@@ -98,13 +115,64 @@ const ensureBone = (
 
 const rootId = (rig: CharacterRigState) => rig.bones.find((bone) => !bone.parentId)?.id ?? null;
 
+/** Parent-chain depth of a bone; cycles and dangling parents stop the walk. */
+const depthOf = (rig: CharacterRigState, bone: RigBone): number => {
+  let depth = 0;
+  let current: RigBone | undefined = bone;
+  const seen = new Set<string>([bone.id]);
+  while (current?.parentId) {
+    const parent = rig.bones.find((entry) => entry.id === current?.parentId);
+    if (!parent || seen.has(parent.id)) break;
+    seen.add(parent.id);
+    depth += 1;
+    current = parent;
+  }
+  return depth;
+};
+
+/** Deepest bone that has a parent — the S046 default target. */
+const deepestParented = (rig: CharacterRigState): RigBone | null => {
+  let best: RigBone | null = null;
+  let bestDepth = -1;
+  for (const bone of rig.bones) {
+    if (!bone.parentId) continue;
+    const depth = depthOf(rig, bone);
+    if (depth > bestDepth) {
+      best = bone;
+      bestDepth = depth;
+    }
+  }
+  return best;
+};
+
+/**
+ * Resolve the bone an operation should edit: an explicit id or name when the
+ * caller supplies one (an unknown target resolves to null so the control
+ * refuses rather than editing a different bone), otherwise `fallback`.
+ */
+const targetBone = (
+  rig: CharacterRigState,
+  options: RigApplyOptions | undefined,
+  fallback: (rig: CharacterRigState) => RigBone | null,
+): RigBone | null => {
+  if (options?.boneId) return rig.bones.find((bone) => bone.id === options.boneId) ?? null;
+  if (options?.boneName) return rig.bones.find((bone) => bone.name === options.boneName) ?? null;
+  return fallback(rig);
+};
+
 const control = (intent: string, apply: RigControl["apply"]): RigControl => ({ intent, apply });
 
 const withRig =
-  (fn: (target: RigTarget, project: AnimProject) => string | null): RigControl["apply"] =>
-  (project) => {
+  (
+    fn: (
+      target: RigTarget,
+      project: AnimProject,
+      options: RigApplyOptions | undefined,
+    ) => string | null,
+  ): RigControl["apply"] =>
+  (project, options) => {
     const target = rigOf(project);
-    return target ? fn(target, project) : null;
+    return target ? fn(target, project, options) : null;
   };
 
 export const RIG_CONTROLS: Record<string, RigControl> = {
@@ -382,15 +450,18 @@ export const RIG_CONTROLS: Record<string, RigControl> = {
       return `Added a scale constraint: ${last.name} inherits scale from ${root}.`;
     }),
   ),
+  // Target bone: `options.boneId`/`boneName`, else the deepest parented bone.
   S046: control(
-    "space-switch the deepest bone up one parent level",
-    withRig(({ rig }) => {
-      const bone = [...rig.bones].reverse().find((entry) => entry.parentId);
-      if (!bone) return null;
+    "space-switch the target bone up one parent level",
+    withRig(({ rig }, _project, options) => {
+      const bone = targetBone(rig, options, deepestParented);
+      if (!bone?.parentId) return null;
       const parent = rig.bones.find((entry) => entry.id === bone.parentId);
-      const grand = parent?.parentId ?? null;
+      if (!parent) return null;
+      const grand = parent.parentId ?? null;
       bone.parentId = grand;
-      return `Space-switched ${bone.name} from ${parent?.name ?? "its parent"} to ${grand ?? "the rig root"}.`;
+      const chosen = options?.boneId || options?.boneName ? "" : " (default target: deepest bone)";
+      return `Space-switched ${bone.name} from ${parent.name} to ${grand ?? "the rig root"}${chosen}.`;
     }),
   ),
   S047: control(
@@ -652,17 +723,23 @@ export const RIG_CONTROLS: Record<string, RigControl> = {
       return `Added ${added} joint limit(s); ${Object.keys(rig.limits).length} joint(s) now bounded.`;
     }),
   ),
+  // Target bone: `options.boneId`/`boneName`, else the rig root (first bone when
+  // the rig has no root). One bone is frozen; the rest of the rig stays editable.
   S063: control(
-    "freeze every bone in the lock manager",
-    withRig(({ rig }) => {
+    "freeze the target bone in the lock manager",
+    withRig(({ rig }, _project, options) => {
+      const bone = targetBone(
+        rig,
+        options,
+        (state) => state.bones.find((entry) => !entry.parentId) ?? state.bones[0] ?? null,
+      );
+      if (!bone) return null;
       rig.locks ??= {};
-      let locked = 0;
-      for (const bone of rig.bones) {
-        if (rig.locks[bone.id]) continue;
-        rig.locks[bone.id] = true;
-        locked += 1;
-      }
-      return `Locked ${locked} bone(s); ${Object.values(rig.locks).filter(Boolean).length} of ${rig.bones.length} are frozen.`;
+      if (rig.locks[bone.id]) return null;
+      rig.locks[bone.id] = true;
+      const frozen = Object.values(rig.locks).filter(Boolean).length;
+      const chosen = options?.boneId || options?.boneName ? "" : " (default target: rig root)";
+      return `Locked ${bone.name}${chosen}; ${frozen} of ${rig.bones.length} bone(s) frozen.`;
     }),
   ),
   S064: control(
@@ -702,11 +779,19 @@ export const RIG_CONTROLS: Record<string, RigControl> = {
   ),
 };
 
-/** Apply one rig control. Returns the change description, or null when it cannot apply. */
-export function applyRigControl(id: string, project: AnimProject): string | null {
+/**
+ * Apply one rig control. Returns the change description, or null when it cannot
+ * apply. Pass `options` to target a selected bone on single-bone operations
+ * (S046, S063); without it those use their documented default.
+ */
+export function applyRigControl(
+  id: string,
+  project: AnimProject,
+  options?: RigApplyOptions,
+): string | null {
   const entry = RIG_CONTROLS[id];
   if (!entry) return null;
-  return entry.apply(project);
+  return entry.apply(project, options);
 }
 
 /** True when the id exists in the rig family. */

@@ -500,6 +500,73 @@ check(
   (runVzAnim("S026", bareProject as never)?.summary ?? "").includes("No character rig exists"),
 );
 
+/* ── S046/S063 act on a chosen bone instead of sweeping the rig ─────────── */
+type Bone = { id: string; name: string; parentId: string | null };
+const bonesOf = (project: unknown) =>
+  (project as { characters: Array<{ rig: { bones: Bone[]; locks?: Record<string, boolean> } }> })
+    .characters[0]!.rig;
+
+const spaceProject = clone(BASE_RICH);
+(bonesOf(spaceProject) as unknown as { chains: unknown[] }).chains = [];
+const spaceRig = bonesOf(spaceProject);
+const spaceOthersBefore = spaceRig.bones
+  .filter((bone) => bone.id !== "hand_L")
+  .map((bone) => `${bone.id}:${bone.parentId}`)
+  .join(",");
+const spaceMsg = RIG_CONTROLS.S046!.apply(spaceProject as never, { boneId: "hand_L" }) ?? "";
+check(
+  "S046 space-switches the named bone",
+  spaceRig.bones.find((bone) => bone.id === "hand_L")?.parentId === "shoulder_L",
+  spaceMsg || "no change",
+);
+check(
+  "S046 leaves every other bone's parent alone",
+  spaceOthersBefore ===
+    spaceRig.bones
+      .filter((bone) => bone.id !== "hand_L")
+      .map((bone) => `${bone.id}:${bone.parentId}`)
+      .join(","),
+);
+const spaceDefault = clone(BASE_RICH);
+const spaceDefaultMsg = RIG_CONTROLS.S046!.apply(spaceDefault as never) ?? "";
+check(
+  "S046 default targets one bone and says so",
+  /default target: deepest bone/.test(spaceDefaultMsg),
+  spaceDefaultMsg,
+);
+const spaceUnknown = clone(BASE_RICH);
+const spaceUnknownBefore = fingerprint(spaceUnknown);
+check(
+  "S046 refuses an unknown bone instead of editing another",
+  RIG_CONTROLS.S046!.apply(spaceUnknown as never, { boneId: "no_such_bone" }) === null &&
+    fingerprint(spaceUnknown) === spaceUnknownBefore,
+);
+
+const freezeProject = clone(BASE_RICH);
+const freezeMsg = RIG_CONTROLS.S063!.apply(freezeProject as never, { boneId: "hand_R" }) ?? "";
+check(
+  "S063 freezes only the named bone",
+  bonesOf(freezeProject).locks?.hand_R === true &&
+    Object.keys(bonesOf(freezeProject).locks ?? {}).length === 1,
+  freezeMsg || "no change",
+);
+const freezeDefault = clone(BASE_RICH);
+const freezeDefaultMsg = RIG_CONTROLS.S063!.apply(freezeDefault as never) ?? "";
+const defaultLocks = Object.entries(bonesOf(freezeDefault).locks ?? {}).filter(
+  ([, value]) => value,
+);
+check(
+  "S063 default freezes the rig root only",
+  defaultLocks.length === 1 && defaultLocks[0]![0] === "root",
+  `${freezeDefaultMsg} → ${defaultLocks.map(([id]) => id).join(",") || "none"}`,
+);
+const freezeTwice = clone(BASE_RICH);
+RIG_CONTROLS.S063!.apply(freezeTwice as never, { boneId: "head" });
+check(
+  "S063 is a no-op when that bone is already frozen",
+  RIG_CONTROLS.S063!.apply(freezeTwice as never, { boneId: "head" }) === null,
+);
+
 const rigAnswers = rigIds.map((id) => runVzAnim(id, clone(BASE_RICH) as never)?.summary ?? "");
 check(
   "every rig id answers on a rigged project",
