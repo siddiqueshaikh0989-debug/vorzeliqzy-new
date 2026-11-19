@@ -33,7 +33,7 @@ import {
 import { buildCtx5 } from "../vz-batch5/context";
 import { runVz5 } from "../vz-batch5/run";
 import { CATALOGUE_A } from "./catalog-a";
-import { runVzAnim, vzAnimStatus } from "../vz-anim/run";
+import { runVzAnim, vzAnimNote, vzAnimStatus } from "../vz-anim/run";
 import { runVzShade, vzShadeStatus } from "../vz-shade/run";
 import { runShade2, SHADE2_IDS, SHADE2_STATUS } from "../vz-shade/stage2";
 import { runShade3, SHADE3_IDS, SHADE3_STATUS } from "../vz-light/stage3";
@@ -342,7 +342,8 @@ function build(): AllFeature[] {
       category: CATEGORY_BY_NUMBER(number),
       status: animStatus ?? "naming",
       note:
-        animStatus === "done"
+        vzAnimNote(row.id) ??
+        (animStatus === "done"
           ? SIM20_IDS.includes(row.id)
             ? "Runs in the Stage 20 workspace: measured solver output or orchestrator report over the open project."
             : SIM19_IDS.includes(row.id)
@@ -354,7 +355,7 @@ function build(): AllFeature[] {
               : SIM19_IDS.includes(row.id)
                 ? "Real CPU simulation output; the GPU, compiled-shader or mesh part of the title is not implemented."
                 : "Real CPU shading maths on the open project; the ray-tracing and wavefront paths have no GPU backend yet."
-            : "Naming row only: this build has no engine, dispatcher or workspace for this id yet.",
+            : "Naming row only: this build has no engine, dispatcher or workspace for this id yet."),
     });
   }
   for (const feature of VZ_FEATURES) {

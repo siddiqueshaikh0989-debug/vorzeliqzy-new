@@ -11,15 +11,13 @@
  * Honest scope: keyframe times are seconds inside a shot, so frame-rate changes
  * rescale nothing; deformation ids bake a real displacement into the object's
  * vertex list (there is no live modifier stack here); nothing claims a GPU
- * solver, a neural matcher or an external motion-capture service. Importers
- * (S108) only normalise tracks that are already in the project.
+ * solver, a neural matcher or an external motion-capture service.
  */
 import type {
   AnimPose,
   AnimProject,
   CharAnimTrack,
   CharKeyframe,
-  DrawingFrame,
   LayerKeyframe,
   LayerProp,
   PathPoint,
@@ -501,24 +499,6 @@ export const TIMELINE_CONTROLS: Record<string, TimelineControl> = {
       ? `Expanded ${added} long exposure(s) into explicit hold cell(s) across the x-sheets.`
       : null;
   }),
-  S085: control("trim drawing cels that fall outside their shot", (project) => {
-    const fps = fpsOf(project);
-    let removed = 0;
-    for (const shot of shotsOf(project)) {
-      const limit = Math.max(1, Math.round((shot.duration ?? 1) * fps));
-      const frames = shot.drawing?.frames ?? [];
-      if (!frames.length) continue;
-      const kept: DrawingFrame[] = frames
-        .filter((frame) => frame.frame >= 0 && frame.frame < limit)
-        .sort((a, b) => a.frame - b.frame);
-      if (kept.length === frames.length) continue;
-      removed += frames.length - kept.length;
-      shot.drawing.frames = kept;
-    }
-    return removed
-      ? `Removed ${removed} drawing cel(s) outside their shot and sorted the remaining cels.`
-      : null;
-  }),
   S086: control("enable onion skinning and widen the ghost range to ±3", (project) => {
     let changed = 0;
     for (const shot of shotsOf(project)) {
@@ -632,39 +612,6 @@ export const TIMELINE_CONTROLS: Record<string, TimelineControl> = {
     if (to === from) return null;
     project.render.fps = to;
     return `Playback speed 1.5× written as a ${to} fps render rate (was ${from} fps); motion timing keys are untouched.`;
-  }),
-  S093: control("bake the frame-0 pose into the layer transforms", (project) => {
-    let baked = 0;
-    for (const layer of layersOf(project)) {
-      const keys = layer.keyframes ?? [];
-      if (!keys.length) continue;
-      let changed = false;
-      for (const prop of PROPS) {
-        const channel = keys.filter((key) => key.prop === prop);
-        if (!channel.length) continue;
-        const value = r2(sampleKeys(channel, 0, "smooth"));
-        if (Math.abs(value - layer[prop]) < 1e-9) continue;
-        layer[prop] = value;
-        changed = true;
-      }
-      if (changed) baked += 1;
-    }
-    return baked
-      ? `Baked the frame-0 timeline pose into ${baked} layer base transform(s) so the viewport opens on that pose.`
-      : null;
-  }),
-  S094: control("unlock every layer without touching its keys", (project) => {
-    let unlocked = 0;
-    for (const layer of layersOf(project)) {
-      const props = layer.lockedProps ?? [];
-      if (!layer.locked && !props.length) continue;
-      layer.locked = false;
-      layer.lockedProps = [];
-      unlocked += 1;
-    }
-    return unlocked
-      ? `Unlocked ${unlocked} layer(s) for non-destructive editing; every keyframe was kept.`
-      : null;
   }),
   S095: control("blend the second layer's opacity at 0.4/0.6", (project) => {
     const layers = layersOf(project);
@@ -861,7 +808,7 @@ export const TIMELINE_CONTROLS: Record<string, TimelineControl> = {
     return `Generated a ${frames}-frame walk cycle for ${character.name} on ${shot.name}: ${keyframes.length} keys, ±24° leg swing, ${character.rig.bones.length} bone(s).`;
   }),
 
-  /* ── A2.5 motion paths and motion capture (S105–S108) ───────────────── */
+  /* ── A2.5 motion paths (S105–S107) ──────────────────────────────────── */
   S105: control("enable the motion path and attach the first layer", (project) => {
     for (const shot of shotsOf(project)) {
       const path = shot.motionPath;
@@ -905,39 +852,6 @@ export const TIMELINE_CONTROLS: Record<string, TimelineControl> = {
     }
     return null;
   }),
-  S108: control("sanitise the imported motion-capture tracks", (project) => {
-    let sorted = 0;
-    let dropped = 0;
-    let filled = 0;
-    for (const track of tracksOf(project)) {
-      const keys = [...(track.keyframes ?? [])].sort((a, b) => a.frame - b.frame);
-      const seen = new Set<number>();
-      const kept: CharKeyframe[] = [];
-      for (const key of keys) {
-        if (seen.has(key.frame)) {
-          dropped += 1;
-          continue;
-        }
-        seen.add(key.frame);
-        if (!Number.isFinite(key.frame) || key.frame < 0) {
-          dropped += 1;
-          continue;
-        }
-        if (!key.bones || !Object.keys(key.bones).length) {
-          filled += 1;
-          key.bones = kept.at(-1)?.bones ?? {};
-        }
-        kept.push(key);
-      }
-      const source = track.keyframes ?? [];
-      if (kept.some((key, i) => key !== source[i])) sorted += 1;
-      track.keyframes = kept;
-    }
-    return sorted || dropped || filled
-      ? `Sanitised the imported tracks: ${sorted} reordered, ${dropped} duplicate/invalid frame(s) dropped, ${filled} empty bone set(s) filled from the previous key.`
-      : null;
-  }),
-
   /* ── A2.6 retargeting and cleaning (S109–S116) ──────────────────────── */
   S109: control("smooth the track's bone rotations", (project) => {
     let cleaned = 0;
@@ -1422,38 +1336,6 @@ export const TIMELINE_CONTROLS: Record<string, TimelineControl> = {
   }),
 
   /* ── A2.9 workspace (S130) ──────────────────────────────────────────── */
-  S130: control("normalise the whole animation workspace", (project) => {
-    let fixes = 0;
-    for (const layer of layersOf(project)) {
-      const keys = layer.keyframes ?? [];
-      const sorted = [...keys].sort(
-        (a, b) => PROPS.indexOf(a.prop) - PROPS.indexOf(b.prop) || a.t - b.t,
-      );
-      if (!sorted.every((key, i) => key === keys[i])) {
-        layer.keyframes = sorted;
-        fixes += 1;
-      }
-      const opacity = clamp(layer.opacity, 0, 100);
-      if (opacity !== layer.opacity) {
-        layer.opacity = opacity;
-        fixes += 1;
-      }
-      const scale = Math.max(0.01, layer.scale);
-      if (scale !== layer.scale) {
-        layer.scale = r2(scale);
-        fixes += 1;
-      }
-    }
-    const fps = fpsOf(project);
-    for (const shot of shotsOf(project)) {
-      if (Number.isFinite(shot.duration) && shot.duration * fps >= 1) continue;
-      shot.duration = r2(1 / fps);
-      fixes += 1;
-    }
-    return fixes
-      ? `Normalised the workspace: ${fixes} fix(es) across layers and shots (ordered channels, opacity 0–100, positive scale, at least one frame per shot).`
-      : null;
-  }),
 };
 
 /** Apply one timeline control. Returns the change description, or null when it cannot apply. */

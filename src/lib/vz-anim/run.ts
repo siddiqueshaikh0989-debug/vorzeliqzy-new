@@ -1,15 +1,17 @@
 /**
  * Dispatcher for S066–S250.
  *
- * These ids were naming rows only. Each one now runs a real computation over
- * the open project (timeline/keyframe data, stored render state or the project's
- * simulation settings) and is reported as "partial": the maths is real and reads
- * live project data, but these groups do not have a dedicated panel yet.
+ * Each id runs a real computation over the open project and, for the families
+ * with an apply table (rig, timeline, procedural/simulation), offers an Apply
+ * that writes the operation back into the stored project — see `RIG_CONTROLS`,
+ * `TIMELINE_CONTROLS` and `PROC_CONTROLS`. The camera/lighting group still
+ * measures only and is reported as "partial".
  */
 import type { AnimProject } from "../animation-studio/types";
 import { buildAnimCtx } from "./context";
 import { CAMERA_RUNNERS } from "./camera";
 import { PROC_RUNNERS } from "./proc";
+import { PROC_CONTROLS, applyProcControl } from "./proc-apply";
 import { RIG_RUNNERS } from "./rig";
 import { RIG_CONTROLS, applyRigControl, hasRig } from "./rig-apply";
 import { TIMELINE_RUNNERS } from "./timeline";
@@ -28,7 +30,7 @@ export const VZ_ANIM_IDS = new Set(VZ_ANIM_FEATURES);
 
 export function vzAnimStatus(id: string): "partial" | "done" | undefined {
   if (!VZ_ANIM_IDS.has(id)) return undefined;
-  return RIG_CONTROLS[id] || TIMELINE_CONTROLS[id] ? "done" : "partial";
+  return RIG_CONTROLS[id] || TIMELINE_CONTROLS[id] || PROC_CONTROLS[id] ? "done" : "partial";
 }
 
 const NOTE: Record<string, string> = {
@@ -37,8 +39,24 @@ const NOTE: Record<string, string> = {
     "Real keyframe, clip and deformation maths on the open project; Apply writes the operation back into the stored keys, layers, clips, x-sheet cells, motion path, pose library or 3D vertices; no dedicated timeline panel yet.",
   camera:
     "Real optics, lighting and render-state maths on the stored settings; no dedicated camera panel yet.",
-  proc: "Real deterministic solver steps on the project's simulation settings; previsualisation only, no GPU solver.",
+  proc: "Real deterministic CPU solver steps on the project's simulation settings; Apply stores the solved parameters, cached frames, per-shot effects or generated cycles back into the project. Previsualisation only, no GPU solver.",
 };
+
+/**
+ * Honest per-row notes for the ids that stay partial inside an apply family.
+ * These five catalogue rows name a live runtime or an import pipeline that this
+ * build does not have, so no data-level Apply is offered for them.
+ */
+const ID_NOTE: Record<string, string> = {
+  S085: "Frame-by-frame raster/vector drawing is the drawing canvas: per-frame raster cels plus the pure pixel/brush engine. Rasterising strokes needs that canvas, so the dispatcher measures the stored cels and shapes and offers no Apply.",
+  S093: "A zero-latency viewport preview is a UI runtime (canvas paint loop over the open stage); it is not project data, so this row keeps partial and this dispatcher only reports what the viewport would draw at frame 0.",
+  S094: "Non-destructive animation layers are already how the studio stores motion: keyframes override the base transform, `lockedProps` guards individual channels and undo snapshots precede every commit. There is no second layer-compositing runtime to write into, so the row keeps partial instead of claiming a clean-up.",
+  S108: "Importing MoCap files needs a file picker plus a maintained BVH/FBX parser; this build reads no external capture files (and does not hand-roll FBX), so the row keeps partial and the dispatcher only reports the tracks already in the project.",
+  S130: "The master workspace is the panel layout that arranges the timeline, deformation and simulation tools; it is UI state rather than project data, so the row keeps partial and the dispatcher reports the stored scene, layers and keys the workspace opens on.",
+};
+
+/** Honest note for a specific anim id, when the family note would mislead. */
+export const vzAnimNote = (id: string): string | undefined => ID_NOTE[id];
 
 const familyOf = (id: string) =>
   RIG_RUNNERS[id]
@@ -53,7 +71,7 @@ export interface AnimRun {
   ok: boolean;
   summary: string;
   note?: string | undefined;
-  /** Rig ids write their operation back into the character rig. */
+  /** Apply writes the operation back into the stored project. */
   apply?: ((project: AnimProject) => void) | undefined;
 }
 
@@ -65,18 +83,28 @@ export function runVzAnim(id: string, project: AnimProject): AnimRun | null {
     const summary = runner(ctx);
     const rig = RIG_CONTROLS[id];
     const timeline = TIMELINE_CONTROLS[id];
+    const proc = PROC_CONTROLS[id];
     const rigApply = rig !== undefined && hasRig(project);
     const timelineApply = timeline !== undefined && hasTimeline(project);
-    const intent = rigApply ? rig.intent : timelineApply ? timeline!.intent : null;
+    const procApply = proc !== undefined;
+    const intent = rigApply
+      ? rig.intent
+      : timelineApply
+        ? timeline!.intent
+        : procApply
+          ? proc!.intent
+          : null;
     return {
       ok: true,
       summary: intent ? `${summary} Apply: ${intent}.` : summary,
-      note: NOTE[familyOf(id)],
+      note: ID_NOTE[id] ?? NOTE[familyOf(id)],
       ...(rigApply
         ? { apply: (target: AnimProject) => void applyRigControl(id, target) }
         : timelineApply
           ? { apply: (target: AnimProject) => void applyTimelineControl(id, target) }
-          : {}),
+          : procApply
+            ? { apply: (target: AnimProject) => void applyProcControl(id, target) }
+            : {}),
     };
   } catch (error) {
     return {

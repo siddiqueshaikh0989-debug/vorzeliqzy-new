@@ -31,6 +31,7 @@ const win = {
 const { VZ_ANIM_FEATURES, runVzAnim, vzAnimStatus } = await import("../src/lib/vz-anim/run");
 const { RIG_CONTROLS } = await import("../src/lib/vz-anim/rig-apply");
 const { TIMELINE_CONTROLS } = await import("../src/lib/vz-anim/timeline-apply");
+const { PROC_CONTROLS } = await import("../src/lib/vz-anim/proc-apply");
 const { defaultScene, defaultShot, defaultRigState, defaultRenderState, defaultSimState } =
   await import("../src/lib/animation-studio/types");
 const { saveAnimProject } = await import("../src/lib/animation-studio/store");
@@ -243,16 +244,40 @@ check(
 );
 const rigIds = Object.keys(RIG_CONTROLS).sort();
 const timelineIds = Object.keys(TIMELINE_CONTROLS).sort();
+const procIds = Object.keys(PROC_CONTROLS).sort();
+/** S066–S130 rows that name a live runtime or an import pipeline this build lacks. */
+const TIMELINE_PARTIAL = ["S085", "S093", "S094", "S108", "S130"];
 check(
   "every rig id reports done status",
   rigIds.every((id) => vzAnimStatus(id) === "done"),
   rigIds.filter((id) => vzAnimStatus(id) !== "done").join(","),
 );
 check(
-  "timeline apply covers S066–S130 exactly",
-  timelineIds.length === 65 &&
-    timelineIds.every((id) => Number(id.slice(1)) >= 66 && Number(id.slice(1)) <= 130),
+  "timeline apply covers S066–S130 except the five runtime rows",
+  timelineIds.length === 60 &&
+    timelineIds.every((id) => Number(id.slice(1)) >= 66 && Number(id.slice(1)) <= 130) &&
+    TIMELINE_PARTIAL.every((id) => !timelineIds.includes(id)),
   String(timelineIds.length),
+);
+check(
+  "the five runtime rows stay partial with an honest note",
+  TIMELINE_PARTIAL.every(
+    (id) =>
+      vzAnimStatus(id) === "partial" &&
+      typeof runVzAnim(id, makeProject() as never)?.apply !== "function",
+  ),
+  TIMELINE_PARTIAL.filter((id) => vzAnimStatus(id) === "partial").join(","),
+);
+check(
+  "proc apply covers S196–S250 exactly",
+  procIds.length === 55 &&
+    procIds.every((id) => Number(id.slice(1)) >= 196 && Number(id.slice(1)) <= 250),
+  String(procIds.length),
+);
+check(
+  "every proc id reports done status",
+  procIds.every((id) => vzAnimStatus(id) === "done"),
+  procIds.filter((id) => vzAnimStatus(id) !== "done").join(","),
 );
 check(
   "every timeline id reports done status",
@@ -260,10 +285,10 @@ check(
   timelineIds.filter((id) => vzAnimStatus(id) !== "done").join(","),
 );
 check(
-  "the remaining camera/simulation ids still report partial",
-  VZ_ANIM_FEATURES.filter((id) => !RIG_CONTROLS[id] && !TIMELINE_CONTROLS[id]).every(
-    (id) => vzAnimStatus(id) === "partial",
-  ),
+  "the remaining camera/lighting ids still report partial",
+  VZ_ANIM_FEATURES.filter(
+    (id) => !RIG_CONTROLS[id] && !TIMELINE_CONTROLS[id] && !PROC_CONTROLS[id],
+  ).every((id) => vzAnimStatus(id) === "partial"),
 );
 check(
   "rig apply covers S026–S065 exactly",
@@ -804,6 +829,80 @@ check(
   "S084 expands exposures into hold cells",
   sheet.scenes[0]!.shots[0]!.xsheets[0]!.cells.length > cellsBefore,
   `${cellsBefore} cells`,
+);
+
+/* ── A4 apply: S196–S250 must write into the stored simulation data ─────── */
+const procFactory = () => JSON.parse(JSON.stringify(BASE_TIMELINE)) as TimelineProject;
+const procProblems: string[] = [];
+for (const id of procIds) {
+  const target = procFactory();
+  const before = timelineFingerprint(target);
+  const message = PROC_CONTROLS[id]!.apply(target);
+  const after = timelineFingerprint(target);
+  if (!message) procProblems.push(`${id}: apply returned no change description`);
+  if (before === after) procProblems.push(`${id}: apply changed nothing`);
+  if (!PROC_CONTROLS[id]!.intent) procProblems.push(`${id}: no intent text`);
+
+  const twice = procFactory();
+  PROC_CONTROLS[id]!.apply(twice);
+  PROC_CONTROLS[id]!.apply(twice);
+  const other = procFactory();
+  PROC_CONTROLS[id]!.apply(other);
+  PROC_CONTROLS[id]!.apply(other);
+  if (timelineFingerprint(twice) !== timelineFingerprint(other))
+    procProblems.push(`${id}: apply is not deterministic`);
+
+  const dispatched = runVzAnim(id, procFactory());
+  if (typeof dispatched?.apply !== "function")
+    procProblems.push(`${id}: dispatcher attached no apply`);
+  if (!/Apply: .+/.test(dispatched?.summary ?? ""))
+    procProblems.push(`${id}: summary does not state what apply writes`);
+}
+check(
+  "every proc id applies a real change to the stored simulation data",
+  procProblems.length === 0,
+  procProblems.slice(0, 10).join(" · "),
+);
+
+const rain = procFactory();
+PROC_CONTROLS.S223!.apply(rain);
+const rainFx = rain.scenes[0]!.shots[0]!.stage.vfx.find((fx) => fx.kind === "rain");
+check(
+  "S223 authors a rain effect with keyed wind",
+  !!rainFx && (rainFx.keys ?? []).length >= 2 && rainFx.density > 0,
+  rainFx ? `${rainFx.name} density ${rainFx.density}` : "no rain layer",
+);
+
+const bake = procFactory();
+PROC_CONTROLS.S247!.apply(bake);
+check(
+  "S247 bakes solver frames into the VFX cache",
+  (bake.vfx?.cache.frames.length ?? 0) >= 2 &&
+    (bake.vfx?.cache.frames[0]?.positions.length ?? 0) === 3,
+  `${bake.vfx?.cache.frames.length ?? 0} frame(s)`,
+);
+
+const sized = procFactory();
+PROC_CONTROLS.S244!.apply(sized);
+check(
+  "S244 sizes both caches",
+  (sized.vfx?.cache.capacity ?? 0) > 0 && (sized.physics?.cache.capacity ?? 0) > 0,
+  `${sized.vfx?.cache.capacity ?? 0} / ${sized.physics?.cache.capacity ?? 0}`,
+);
+
+const initialised = procFactory();
+delete (initialised as { vfx?: unknown }).vfx;
+delete (initialised as { physics?: unknown }).physics;
+PROC_CONTROLS.S250!.apply(initialised);
+check("S250 initialises the missing workspace stores", !!initialised.vfx && !!initialised.physics);
+
+const curls = procFactory();
+PROC_CONTROLS.S206!.apply(curls);
+check(
+  "S206 caches a real cloth grid",
+  !!curls.vfx?.cloth.objectName &&
+    (curls.vfx?.cache.frames[0]?.positions.length ?? 0) === 8 * 8 * 3,
+  `${curls.vfx?.cloth.objectName ?? "none"} · ${curls.vfx?.cache.frames[0]?.positions.length ?? 0} values`,
 );
 
 console.log(`passed ${passed}, failed ${failures.length}`);

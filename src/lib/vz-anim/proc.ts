@@ -37,7 +37,7 @@ const heightField = (size: number, seed: number) => {
 };
 
 /** Tiny arithmetic evaluator for the expression-node tool (no eval). */
-function evalExpr(source: string): number | null {
+export function evalExpr(source: string): number | null {
   const tokens = source.match(/\d+(\.\d+)?|[-+*/()]/g);
   if (!tokens) return null;
   let i = 0;

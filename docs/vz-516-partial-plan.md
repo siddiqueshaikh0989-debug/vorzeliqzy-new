@@ -126,6 +126,16 @@ Honest scope: every apply edits data the app already stores; importers only
 normalise tracks present in the project, and deformation ids bake a displacement
 into `positions` rather than adding a live modifier stack.
 
+**Review fix (2026-11-19).** Five rows had been given an adjacent clean-up
+instead of the operation their title names, so they were set back to `partial`
+and removed from `TIMELINE_CONTROLS` (60 ids remain). Each keeps its measured
+runner and carries an honest per-row note in `run.ts` (`ID_NOTE`, surfaced by
+`vzAnimNote` in the catalogue): S085 frame-by-frame drawing is the drawing
+canvas and its raster/vector engine; S093 is the live viewport runtime; S094 is
+the non-destructive keyframe model the studio already uses; S108 needs a file
+picker and a maintained BVH/FBX parser; S130 is the panel workspace layout.
+None of those is project data that an Apply could honestly write.
+
 ### A3 — Camera / light / render panel (65 rows: S131–S195)
 
 `src/lib/vz-anim/camera.ts` computes optics, exposure, DoF, light colour and
@@ -147,6 +157,27 @@ settings.
   project's simulation settings or stage motion, and a preview readout.
 - Estimate: 3 sessions, 700–1,000 LOC.
 - Keep the honest wording: previsualisation only, no GPU solver.
+
+**Done (2026-11-19).** `src/lib/vz-anim/proc-apply.ts` carries one
+`PROC_CONTROLS` entry per id (55): `intent` plus an `apply` that persists the
+row's solved result — the procedural graph and driver/expression nodes
+(`vfx.graph`), generated x/y and ballistic layer curves, seeded variation
+assets, rigid-body/constraint/collision-shape settings, cached solver frames in
+`vfx.cache` and `physics.cache` (cloth, hair, fur, soft body, Eulerian fluid,
+water, smoke, fire, ocean, particles, crowd, terrain erosion, fracture,
+destruction, blast), per-shot rain/snow/ribbon effects and particle emitters on
+`shot.stage`, vegetation sway and follow-through on `layer.motion` /
+`layer.jiggle`, crowd and weather parameters, generated creature/biped tracks,
+baked facial impulses, audio-reactive opacity keys, physics-to-kinematic blend,
+cache sizing/trimming, sub-step precision, a full bake, solver presets in the
+asset vault, a profiler note, and workspace-store initialisation.
+`vzAnimStatus` returns `done` for S196–S250 and `runVzAnim` attaches the apply
+unconditionally (these operations are settings- and scene-level).
+`scripts/vz-anim-check.ts` adds a 55-id loop on the shared rich fixture with
+per-id change, determinism, dispatcher and intent checks plus spot checks for
+the rain effect, cloth grid, cache bake, cache sizing and workspace init
+(`passed 48, failed 0`). Honest scope: every solver is CPU, small-grid and
+deterministic; the notes keep previsualisation explicit.
 
 ---
 
