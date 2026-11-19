@@ -80,7 +80,7 @@ locks, constraints, influence weights, chain repair, `boneMap`, templates, the
 pose library and the controller/widget lists. `runVzAnim` attaches the handler
 only when the project actually has a rig, `runAnyFeature` forwards it for
 S026–S250 so `VzAllFeaturesPanel` commits it, and `vzAnimStatus` returns `done`
-for these 40 ids only (S066–S250 stay `partial`). The extended
+for these 40 ids only (S066–S130 are handled by A2; S131–S250 stay `partial`). The extended
 `scripts/vz-anim-check.ts` asserts that every id changes real rig data on its own
 isolated fixture, that no apply is offered without a rig, that applies are
 deterministic, and that the remaining families are untouched (`passed 31,
@@ -104,6 +104,27 @@ vertex deformation.
 - Estimate: 4 sessions, 900–1,300 LOC.
 - Dependency: none. Reuse the existing timeline data model; do not add a second
   keyframe store.
+
+**Done (2026-11-19).** `src/lib/vz-anim/timeline-apply.ts` carries one
+`TIMELINE_CONTROLS` entry per id (65): `intent` plus an `apply` that performs the
+row's edit on stored project data — fps and render rate, layer keyframes and
+their curves (insert/duplicate/prune/lasso-group/snap/scale/remap/reverse),
+interpolation and bézier handles, Catmull-Rom and stepped bakes, dope-sheet
+ordering, x-sheet cells and exposures, drawing-cel trimming, onion skin ranges
+and tints, loop closing, project markers, render region, layer transforms and
+masked opacity, motion clips in the asset vault, clip blending and shot
+splitting, motion-path setup, mocap track sanitising/smoothing/retargeting,
+bone mapping, cross-rig transmission, pose library writes, mirrored poses,
+pose morphing and transition solving, and vertex-level deformation bakes
+(S123–S129) onto the 3D scene. `runVzAnim` attaches the handler only when the
+project has a shot, `runAnyFeature` already forwards applies for S026–S250, and
+`vzAnimStatus` returns `done` for S026–S130. `scripts/vz-anim-check.ts` adds a
+65-id timeline fixture and asserts per-id change, determinism, dispatcher
+wiring, no apply without a timeline, rig isolation (S111 only writes
+`rig.boneMap`) and real vertex movement for S123 (`passed 39, failed 0`).
+Honest scope: every apply edits data the app already stores; importers only
+normalise tracks present in the project, and deformation ids bake a displacement
+into `positions` rather than adding a live modifier stack.
 
 ### A3 — Camera / light / render panel (65 rows: S131–S195)
 

@@ -30,6 +30,7 @@ const win = {
 
 const { VZ_ANIM_FEATURES, runVzAnim, vzAnimStatus } = await import("../src/lib/vz-anim/run");
 const { RIG_CONTROLS } = await import("../src/lib/vz-anim/rig-apply");
+const { TIMELINE_CONTROLS } = await import("../src/lib/vz-anim/timeline-apply");
 const { defaultScene, defaultShot, defaultRigState, defaultRenderState, defaultSimState } =
   await import("../src/lib/animation-studio/types");
 const { saveAnimProject } = await import("../src/lib/animation-studio/store");
@@ -241,14 +242,28 @@ check(
   }) && VZ_ANIM_FEATURES.length === 225,
 );
 const rigIds = Object.keys(RIG_CONTROLS).sort();
+const timelineIds = Object.keys(TIMELINE_CONTROLS).sort();
 check(
   "every rig id reports done status",
   rigIds.every((id) => vzAnimStatus(id) === "done"),
   rigIds.filter((id) => vzAnimStatus(id) !== "done").join(","),
 );
 check(
-  "the remaining timeline/camera/simulation ids still report partial",
-  VZ_ANIM_FEATURES.filter((id) => !RIG_CONTROLS[id]).every((id) => vzAnimStatus(id) === "partial"),
+  "timeline apply covers S066–S130 exactly",
+  timelineIds.length === 65 &&
+    timelineIds.every((id) => Number(id.slice(1)) >= 66 && Number(id.slice(1)) <= 130),
+  String(timelineIds.length),
+);
+check(
+  "every timeline id reports done status",
+  timelineIds.every((id) => vzAnimStatus(id) === "done"),
+  timelineIds.filter((id) => vzAnimStatus(id) !== "done").join(","),
+);
+check(
+  "the remaining camera/simulation ids still report partial",
+  VZ_ANIM_FEATURES.filter((id) => !RIG_CONTROLS[id] && !TIMELINE_CONTROLS[id]).every(
+    (id) => vzAnimStatus(id) === "partial",
+  ),
 );
 check(
   "rig apply covers S026–S065 exactly",
@@ -573,6 +588,223 @@ check(
   rigAnswers.every((message) => message.length > 24),
 );
 check("rig answers are distinct", new Set(rigAnswers).size === rigAnswers.length);
+
+/* ── A2 apply: S066–S130 must write into the stored timeline ─────────────── */
+type TimelineProject = ReturnType<typeof makeProject>;
+const timelineProject = (): TimelineProject => {
+  const project = JSON.parse(JSON.stringify(makeProject())) as TimelineProject;
+  project.meta.fps = 24;
+  const shotA = project.scenes[0]!.shots[0]!;
+  const shotB = project.scenes[0]!.shots[1]!;
+  // the A1 fixtures reassign the shared rig object; give this fixture its own bones
+  project.characters[0]!.rig.bones = [
+    rigBone("hips", null, 0, 12),
+    rigBone("spine", "hips", 0, 12),
+    rigBone("hand_L", "spine", 0, 6),
+    rigBone("hand_R", "spine", 0, 6),
+  ] as never;
+  shotA.duration = 2;
+  shotB.duration = 3;
+  shotB.layers = [];
+  shotB.charTracks = [];
+
+  const layerA = shotA.layers[0]!;
+  layerA.name = "Ren";
+  layerA.x = 50;
+  layerA.y = 50;
+  layerA.opacity = 100;
+  layerA.scale = 1;
+  layerA.locked = false;
+  layerA.keyframes = [
+    { id: "kx2", t: 2, prop: "x", value: 25, ease: "linear" },
+    { id: "ko2", t: 2, prop: "opacity", value: 40, ease: "linear" },
+    { id: "kx1", t: 1, prop: "x", value: 10, ease: "ease-in-out" },
+    { id: "kx3", t: 1.01, prop: "x", value: 12, ease: "linear" },
+    { id: "kx0", t: 0, prop: "x", value: 10, ease: "ease-in-out" },
+    { id: "ko1", t: 0.5, prop: "opacity", value: -20, ease: "linear" },
+  ] as never;
+  const layerB = JSON.parse(
+    JSON.stringify(layerA),
+  ) as TimelineProject["scenes"][number]["shots"][number]["layers"][number];
+  layerB.id = "layer_2";
+  layerB.name = "Prop";
+  layerB.opacity = 40;
+  layerB.locked = true;
+  layerB.lockedProps = ["x"];
+  layerB.keyframes = [];
+  shotA.layers.push(layerB);
+
+  shotA.drawing.frames = [{ frame: 999, dataUrl: "", createdAt: 1 }];
+  shotA.drawing.onion.enabled = false;
+  shotA.drawing.onion.range = 1;
+  delete shotA.drawing.onion.tintPast;
+  delete shotA.drawing.onion.tintFuture;
+  shotA.motionPath = {
+    enabled: false,
+    points: [
+      { id: "p1", x: 0, y: 0 },
+      { id: "p2", x: 10, y: 5 },
+    ],
+    attachedLayerId: null,
+    orient: false,
+    keys: [],
+  };
+  shotA.markers = [];
+
+  const face = { ...project.characters[0]!.rig.face };
+  const pose = (hipsRotation: number, handRotation: number, hips: { x: number; y: number }) => ({
+    hips: { x: hips.x, y: hips.y, rotation: hipsRotation },
+    spine: { x: 0, y: 10, rotation: 0 },
+    hand_L: { x: 5, y: 0, rotation: handRotation },
+    hand_R: { x: -5, y: 0, rotation: -handRotation },
+  });
+  shotA.charTracks = [
+    {
+      characterId: "char_1",
+      keyframes: [
+        { frame: 24, bones: pose(5, -10, { x: 200, y: 120 }), face, ease: "ease-in-out" },
+        { frame: 0, bones: pose(0, 10, { x: 0, y: 0 }), face, ease: "ease-in-out" },
+        { frame: 12, bones: pose(60, 200, { x: 100, y: 40 }), face, ease: "ease-in-out" },
+      ],
+    },
+    {
+      characterId: "char_2",
+      keyframes: [
+        { frame: 0, bones: pose(30, 40, { x: 10, y: 0 }), face, ease: "ease-in-out" },
+        { frame: 10, bones: pose(45, -40, { x: 20, y: 5 }), face, ease: "ease-in-out" },
+        { frame: 20, bones: pose(10, 0, { x: 30, y: 10 }), face, ease: "ease-in-out" },
+      ],
+    },
+    {
+      characterId: "char_1",
+      keyframes: [{ frame: 0, bones: pose(9, 9, { x: 9, y: 9 }), face, ease: "linear" }],
+    },
+  ] as never;
+
+  const second = JSON.parse(
+    JSON.stringify(project.characters[0]),
+  ) as TimelineProject["characters"][number];
+  second.id = "char_2";
+  second.name = "Mira";
+  project.characters.push(second);
+
+  project.poses = [];
+  project.assets = [];
+  (project as unknown as { markers?: unknown }).markers = undefined;
+  project.render.region = null;
+  project.render.fps = 24;
+  return project;
+};
+
+const BASE_TIMELINE = JSON.parse(JSON.stringify(timelineProject()));
+const timelineFingerprint = (project: unknown) =>
+  JSON.stringify(
+    project as {
+      scenes: unknown;
+      poses: unknown;
+      assets: unknown;
+      markers: unknown;
+      render: unknown;
+    },
+    (key, entry) => (key === "id" || key === "createdAt" ? undefined : entry),
+  );
+const timelineFactory = () => JSON.parse(JSON.stringify(BASE_TIMELINE)) as TimelineProject;
+
+const timelineProblems: string[] = [];
+for (const id of timelineIds) {
+  const target = timelineFactory();
+  const before = timelineFingerprint(target);
+  const message = TIMELINE_CONTROLS[id]!.apply(target);
+  const after = timelineFingerprint(target);
+  if (!message) timelineProblems.push(`${id}: apply returned no change description`);
+  if (before === after) timelineProblems.push(`${id}: apply changed nothing`);
+  if (!TIMELINE_CONTROLS[id]!.intent) timelineProblems.push(`${id}: no intent text`);
+
+  const twice = timelineFactory();
+  TIMELINE_CONTROLS[id]!.apply(twice);
+  TIMELINE_CONTROLS[id]!.apply(twice);
+  const other = timelineFactory();
+  TIMELINE_CONTROLS[id]!.apply(other);
+  TIMELINE_CONTROLS[id]!.apply(other);
+  if (timelineFingerprint(twice) !== timelineFingerprint(other))
+    timelineProblems.push(`${id}: apply is not deterministic`);
+
+  const dispatched = runVzAnim(id, timelineFactory());
+  if (typeof dispatched?.apply !== "function")
+    timelineProblems.push(`${id}: dispatcher attached no apply`);
+  if (!/Apply: .+/.test(dispatched?.summary ?? ""))
+    timelineProblems.push(`${id}: summary does not state what apply writes`);
+}
+check(
+  "every timeline id applies a real change to the stored timeline",
+  timelineProblems.length === 0,
+  timelineProblems.slice(0, 10).join(" · "),
+);
+
+// family isolation: timeline applies never rewrite the character rig
+// (S111's bone mapping is the one timeline row that deliberately writes rig.boneMap)
+const rigCore = (rig: {
+  bones: unknown;
+  chains: unknown;
+  face: unknown;
+  limits?: unknown;
+  weights?: unknown;
+}) =>
+  JSON.stringify({
+    bones: rig.bones,
+    chains: rig.chains,
+    face: rig.face,
+    limits: rig.limits,
+    weights: rig.weights,
+  });
+const rigUntouched = timelineIds.filter((id) => {
+  const target = timelineFactory();
+  const rig = target.characters[0]!.rig;
+  const before = rigCore(rig);
+  TIMELINE_CONTROLS[id]!.apply(target);
+  return rigCore(rig) !== before;
+});
+check(
+  "timeline applies leave the rig pose untouched",
+  rigUntouched.length === 0,
+  rigUntouched.join(","),
+);
+const mapped = timelineFactory();
+TIMELINE_CONTROLS.S111!.apply(mapped);
+check(
+  "S111 writes the rig bone map and nothing else",
+  Object.keys(mapped.characters[0]!.rig.boneMap ?? {}).length > 0,
+);
+
+const emptyTimeline = makeProject();
+emptyTimeline.scenes = [];
+const timelineOffers = timelineIds.filter(
+  (id) => typeof runVzAnim(id, emptyTimeline as never)?.apply === "function",
+);
+check(
+  "no timeline apply is offered without a timeline",
+  timelineOffers.length === 0,
+  timelineOffers.join(","),
+);
+
+// deep edits are real: the deformation ids move 3D vertices
+const deformed = timelineFactory();
+const objectBefore = JSON.stringify(deformed.models3d.objects[0]!.positions);
+TIMELINE_CONTROLS.S123!.apply(deformed);
+check(
+  "S123 bakes the cage into the mesh vertices",
+  JSON.stringify(deformed.models3d.objects[0]!.positions) !== objectBefore,
+);
+
+// named edits land where they say: S084 adds hold cells, S063-style targeting is not needed here
+const sheet = timelineFactory();
+const cellsBefore = sheet.scenes[0]!.shots[0]!.xsheets[0]!.cells.length;
+TIMELINE_CONTROLS.S084!.apply(sheet);
+check(
+  "S084 expands exposures into hold cells",
+  sheet.scenes[0]!.shots[0]!.xsheets[0]!.cells.length > cellsBefore,
+  `${cellsBefore} cells`,
+);
 
 console.log(`passed ${passed}, failed ${failures.length}`);
 if (failures.length) {

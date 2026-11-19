@@ -868,6 +868,11 @@ export interface LayerKeyframe {
   ease: LayerEase;
   /** Optional cubic-bézier override (x1,y1,x2,y2) edited in the curve editor. */
   cubic?: [number, number, number, number];
+  /**
+   * VZ A2 (S072): dope-sheet selection group this key was lassoed into.
+   * Optional so legacy projects load unchanged.
+   */
+  group?: string | undefined;
 }
 
 /**

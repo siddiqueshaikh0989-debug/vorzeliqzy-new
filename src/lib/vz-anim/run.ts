@@ -13,6 +13,7 @@ import { PROC_RUNNERS } from "./proc";
 import { RIG_RUNNERS } from "./rig";
 import { RIG_CONTROLS, applyRigControl, hasRig } from "./rig-apply";
 import { TIMELINE_RUNNERS } from "./timeline";
+import { TIMELINE_CONTROLS, applyTimelineControl, hasTimeline } from "./timeline-apply";
 
 const ALL: Record<string, (ctx: ReturnType<typeof buildAnimCtx>) => string> = {
   ...RIG_RUNNERS,
@@ -27,13 +28,13 @@ export const VZ_ANIM_IDS = new Set(VZ_ANIM_FEATURES);
 
 export function vzAnimStatus(id: string): "partial" | "done" | undefined {
   if (!VZ_ANIM_IDS.has(id)) return undefined;
-  return RIG_CONTROLS[id] ? "done" : "partial";
+  return RIG_CONTROLS[id] || TIMELINE_CONTROLS[id] ? "done" : "partial";
 }
 
 const NOTE: Record<string, string> = {
   rig: "Real FK, limit, constraint and influence maths on the open character's rig; Apply writes the operation back into the stored rig bones, limits, constraints, weights, locks or face channels.",
   timeline:
-    "Real keyframe, clip and deformation maths on the open project; no dedicated timeline panel yet.",
+    "Real keyframe, clip and deformation maths on the open project; Apply writes the operation back into the stored keys, layers, clips, x-sheet cells, motion path, pose library or 3D vertices; no dedicated timeline panel yet.",
   camera:
     "Real optics, lighting and render-state maths on the stored settings; no dedicated camera panel yet.",
   proc: "Real deterministic solver steps on the project's simulation settings; previsualisation only, no GPU solver.",
@@ -62,13 +63,20 @@ export function runVzAnim(id: string, project: AnimProject): AnimRun | null {
   try {
     const ctx = buildAnimCtx(project);
     const summary = runner(ctx);
-    const control = RIG_CONTROLS[id];
-    const canApply = control !== undefined && hasRig(project);
+    const rig = RIG_CONTROLS[id];
+    const timeline = TIMELINE_CONTROLS[id];
+    const rigApply = rig !== undefined && hasRig(project);
+    const timelineApply = timeline !== undefined && hasTimeline(project);
+    const intent = rigApply ? rig.intent : timelineApply ? timeline!.intent : null;
     return {
       ok: true,
-      summary: canApply ? `${summary} Apply: ${control.intent}.` : summary,
+      summary: intent ? `${summary} Apply: ${intent}.` : summary,
       note: NOTE[familyOf(id)],
-      ...(canApply ? { apply: (target: AnimProject) => void applyRigControl(id, target) } : {}),
+      ...(rigApply
+        ? { apply: (target: AnimProject) => void applyRigControl(id, target) }
+        : timelineApply
+          ? { apply: (target: AnimProject) => void applyTimelineControl(id, target) }
+          : {}),
     };
   } catch (error) {
     return {
