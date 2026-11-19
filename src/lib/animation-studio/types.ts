@@ -774,6 +774,16 @@ export interface PerspectiveGuides {
   showGridRect?: boolean;
   /** Rect grid cell size in stage-% (5-25). */
   gridSize?: number;
+  /**
+   * VZ A3 (S149–S152): composition overlay state — the thirds and golden-ratio
+   * guides plus the broadcast safe-area percentages. Optional so legacy
+   * projects load with no overlays drawn.
+   */
+  overlays?: {
+    thirds: boolean;
+    golden: boolean;
+    safeArea: { action: number; title: number };
+  };
 }
 
 export interface CameraKeyPosition {
@@ -2081,6 +2091,11 @@ export interface LightingSetup {
   /** Shadow direction offset 0-100 (length of cast shadows). */
   shadowStrength: number;
   lights: StageLight[];
+  /**
+   * VZ A3 (S168–S169): light linking — which layer ids each light may
+   * illuminate. Optional so legacy setups light every layer.
+   */
+  linking?: Array<{ lightId: string; layerIds: string[] }>;
 }
 
 export function defaultLighting(): LightingSetup {

@@ -1,15 +1,14 @@
 /**
  * Dispatcher for S066–S250.
  *
- * Each id runs a real computation over the open project and, for the families
- * with an apply table (rig, timeline, procedural/simulation), offers an Apply
+ * Each id runs a real computation over the open project and offers an Apply
  * that writes the operation back into the stored project — see `RIG_CONTROLS`,
- * `TIMELINE_CONTROLS` and `PROC_CONTROLS`. The camera/lighting group still
- * measures only and is reported as "partial".
+ * `TIMELINE_CONTROLS`, `PROC_CONTROLS` and `CAMERA_CONTROLS`.
  */
 import type { AnimProject } from "../animation-studio/types";
 import { buildAnimCtx } from "./context";
 import { CAMERA_RUNNERS } from "./camera";
+import { CAMERA_CONTROLS, applyCameraControl } from "./camera-apply";
 import { PROC_RUNNERS } from "./proc";
 import { PROC_CONTROLS, applyProcControl } from "./proc-apply";
 import { RIG_RUNNERS } from "./rig";
@@ -30,7 +29,9 @@ export const VZ_ANIM_IDS = new Set(VZ_ANIM_FEATURES);
 
 export function vzAnimStatus(id: string): "partial" | "done" | undefined {
   if (!VZ_ANIM_IDS.has(id)) return undefined;
-  return RIG_CONTROLS[id] || TIMELINE_CONTROLS[id] || PROC_CONTROLS[id] ? "done" : "partial";
+  return RIG_CONTROLS[id] || TIMELINE_CONTROLS[id] || PROC_CONTROLS[id] || CAMERA_CONTROLS[id]
+    ? "done"
+    : "partial";
 }
 
 const NOTE: Record<string, string> = {
@@ -38,7 +39,7 @@ const NOTE: Record<string, string> = {
   timeline:
     "Real keyframe, clip and deformation maths on the open project; Apply writes the operation back into the stored keys, layers, clips, x-sheet cells, motion path, pose library or 3D vertices; no dedicated timeline panel yet.",
   camera:
-    "Real optics, lighting and render-state maths on the stored settings; no dedicated camera panel yet.",
+    "Real optics, lighting and shading maths on the stored settings; Apply writes the operation into the shot's camera path, lens, guides, lighting (with light linking), the shading graph or the render state that the CPU preview reads. No dedicated camera panel yet.",
   proc: "Real deterministic CPU solver steps on the project's simulation settings; Apply stores the solved parameters, cached frames, per-shot effects or generated cycles back into the project. Previsualisation only, no GPU solver.",
 };
 
@@ -84,16 +85,20 @@ export function runVzAnim(id: string, project: AnimProject): AnimRun | null {
     const rig = RIG_CONTROLS[id];
     const timeline = TIMELINE_CONTROLS[id];
     const proc = PROC_CONTROLS[id];
+    const camera = CAMERA_CONTROLS[id];
     const rigApply = rig !== undefined && hasRig(project);
     const timelineApply = timeline !== undefined && hasTimeline(project);
     const procApply = proc !== undefined;
+    const cameraApply = camera !== undefined;
     const intent = rigApply
       ? rig.intent
       : timelineApply
         ? timeline!.intent
         : procApply
           ? proc!.intent
-          : null;
+          : cameraApply
+            ? camera!.intent
+            : null;
     return {
       ok: true,
       summary: intent ? `${summary} Apply: ${intent}.` : summary,
@@ -104,7 +109,9 @@ export function runVzAnim(id: string, project: AnimProject): AnimRun | null {
           ? { apply: (target: AnimProject) => void applyTimelineControl(id, target) }
           : procApply
             ? { apply: (target: AnimProject) => void applyProcControl(id, target) }
-            : {}),
+            : cameraApply
+              ? { apply: (target: AnimProject) => void applyCameraControl(id, target) }
+              : {}),
     };
   } catch (error) {
     return {

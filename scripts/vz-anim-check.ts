@@ -32,6 +32,7 @@ const { VZ_ANIM_FEATURES, runVzAnim, vzAnimStatus } = await import("../src/lib/v
 const { RIG_CONTROLS } = await import("../src/lib/vz-anim/rig-apply");
 const { TIMELINE_CONTROLS } = await import("../src/lib/vz-anim/timeline-apply");
 const { PROC_CONTROLS } = await import("../src/lib/vz-anim/proc-apply");
+const { CAMERA_CONTROLS } = await import("../src/lib/vz-anim/camera-apply");
 const { defaultScene, defaultShot, defaultRigState, defaultRenderState, defaultSimState } =
   await import("../src/lib/animation-studio/types");
 const { saveAnimProject } = await import("../src/lib/animation-studio/store");
@@ -245,6 +246,7 @@ check(
 const rigIds = Object.keys(RIG_CONTROLS).sort();
 const timelineIds = Object.keys(TIMELINE_CONTROLS).sort();
 const procIds = Object.keys(PROC_CONTROLS).sort();
+const cameraIds = Object.keys(CAMERA_CONTROLS).sort();
 /** S066–S130 rows that name a live runtime or an import pipeline this build lacks. */
 const TIMELINE_PARTIAL = ["S085", "S093", "S094", "S108", "S130"];
 check(
@@ -285,10 +287,22 @@ check(
   timelineIds.filter((id) => vzAnimStatus(id) !== "done").join(","),
 );
 check(
-  "the remaining camera/lighting ids still report partial",
+  "camera apply covers S131–S195 exactly",
+  cameraIds.length === 65 &&
+    cameraIds.every((id) => Number(id.slice(1)) >= 131 && Number(id.slice(1)) <= 195),
+  String(cameraIds.length),
+);
+check(
+  "every camera id reports done status",
+  cameraIds.every((id) => vzAnimStatus(id) === "done"),
+  cameraIds.filter((id) => vzAnimStatus(id) !== "done").join(","),
+);
+check(
+  "every S026–S250 id has an apply except the five runtime rows",
+  VZ_ANIM_FEATURES.every((id) => vzAnimStatus(id) === "done" || TIMELINE_PARTIAL.includes(id)),
   VZ_ANIM_FEATURES.filter(
-    (id) => !RIG_CONTROLS[id] && !TIMELINE_CONTROLS[id] && !PROC_CONTROLS[id],
-  ).every((id) => vzAnimStatus(id) === "partial"),
+    (id) => vzAnimStatus(id) !== "done" && !TIMELINE_PARTIAL.includes(id),
+  ).join(","),
 );
 check(
   "rig apply covers S026–S065 exactly",
@@ -895,6 +909,84 @@ delete (initialised as { vfx?: unknown }).vfx;
 delete (initialised as { physics?: unknown }).physics;
 PROC_CONTROLS.S250!.apply(initialised);
 check("S250 initialises the missing workspace stores", !!initialised.vfx && !!initialised.physics);
+
+/* ── A3 apply: S131–S195 must write into the stored camera/render state ─── */
+const cameraProblems: string[] = [];
+for (const id of cameraIds) {
+  const target = procFactory();
+  const before = timelineFingerprint(target);
+  const message = CAMERA_CONTROLS[id]!.apply(target);
+  const after = timelineFingerprint(target);
+  if (!message) cameraProblems.push(`${id}: apply returned no change description`);
+  if (before === after) cameraProblems.push(`${id}: apply changed nothing`);
+  if (!CAMERA_CONTROLS[id]!.intent) cameraProblems.push(`${id}: no intent text`);
+
+  const twice = procFactory();
+  CAMERA_CONTROLS[id]!.apply(twice);
+  CAMERA_CONTROLS[id]!.apply(twice);
+  const other = procFactory();
+  CAMERA_CONTROLS[id]!.apply(other);
+  CAMERA_CONTROLS[id]!.apply(other);
+  if (timelineFingerprint(twice) !== timelineFingerprint(other))
+    cameraProblems.push(`${id}: apply is not deterministic`);
+
+  const dispatched = runVzAnim(id, procFactory());
+  if (typeof dispatched?.apply !== "function")
+    cameraProblems.push(`${id}: dispatcher attached no apply`);
+  if (!/Apply: .+/.test(dispatched?.summary ?? ""))
+    cameraProblems.push(`${id}: summary does not state what apply writes`);
+}
+check(
+  "every camera id applies a real change to the stored camera/render state",
+  cameraProblems.length === 0,
+  cameraProblems.slice(0, 10).join(" · "),
+);
+
+const orbit = procFactory();
+CAMERA_CONTROLS.S139!.apply(orbit);
+check(
+  "S139 bakes a 12-key orbit path",
+  orbit.scenes[0]!.shots[0]!.stage.camera.keys.length === 12,
+  `${orbit.scenes[0]!.shots[0]!.stage.camera.keys.length} keys`,
+);
+
+const safe = procFactory();
+CAMERA_CONTROLS.S150!.apply(safe);
+check(
+  "S150 stores the safe-area overlay",
+  safe.scenes[0]!.shots[0]!.stage.guides.overlays?.safeArea.action === 90,
+  JSON.stringify(safe.scenes[0]!.shots[0]!.stage.guides.overlays ?? null),
+);
+
+const linked = procFactory();
+CAMERA_CONTROLS.S168!.apply(linked);
+check(
+  "S168 links the key light to the visible layers",
+  (linked.scenes[0]!.shots[0]!.stage.lighting.linking ?? []).some(
+    (entry) => entry.layerIds.length > 0,
+  ),
+);
+
+const aov = procFactory();
+CAMERA_CONTROLS.S193!.apply(aov);
+check("S193 writes the AOV channels", (aov.render?.aovs ?? []).includes("depth"));
+
+const res = procFactory();
+const beforeRes = `${res.render!.width}x${res.render!.height}`;
+CAMERA_CONTROLS.S187!.apply(res);
+check(
+  "S187 steps the render resolution",
+  `${res.render!.width}x${res.render!.height}` !== beforeRes,
+  `${beforeRes} → ${res.render!.width}x${res.render!.height}`,
+);
+
+const uvs = procFactory();
+CAMERA_CONTROLS.S181!.apply(uvs);
+check(
+  "S181 projects UVs onto every vertex",
+  uvs.models3d!.objects[0]!.uv.length === uvs.models3d!.objects[0]!.positions.length,
+  `${uvs.models3d!.objects[0]!.uv.length} texcoords`,
+);
 
 const curls = procFactory();
 PROC_CONTROLS.S206!.apply(curls);

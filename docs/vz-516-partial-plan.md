@@ -148,6 +148,30 @@ renderer actually reads.
 - Dependency: implement **B1 first** so applied settings produce visible pixels;
   otherwise the rows would only store values again.
 
+**Done (2026-11-19).** `src/lib/vz-anim/camera-apply.ts` carries one
+`CAMERA_CONTROLS` entry per id (65): `intent` plus an `apply` that writes the
+row's edit into stored project data — camera setups and paths (crane follow,
+12-key orbit, one-pixel pan, 1.4× dolly, tracked midpoint, rail stops,
+handheld shake, per-shot sequencing, 3D depth dive, look-at alignment, live
+setup switching), lens and perspective/orthographic controls, focus tracking,
+composition overlays (thirds, golden ratio, safe areas, rect grid — stored in a
+new optional `guides.overlays` field), the full light set (sun, point,
+spotlight, area, ambient, temperature, attenuation, workspace) with light
+linking and per-object isolation (new optional `lighting.linking` field),
+shadow/GI/reflection/AO passes and penumbra, fog/haze/bloom, toon/cel shading,
+ink lines, the shader and composite graphs in `project.shade`, planar UV
+projection and atlas unwrap, normal/PBR/transmission/SSS material channels, and
+the render state (resolution, frame rate, crop region, preview quality, ray
+budget, presets, AOVs, render layers, workspace init). `vzAnimStatus` returns
+`done` for S026–S250 apart from the five runtime rows reverted in the A2 review,
+and `runVzAnim` attaches the apply. `scripts/vz-anim-check.ts` adds a 65-id loop
+with change, determinism, dispatcher and intent checks plus spot checks for the
+orbit path, safe-area overlay, light linking, AOVs, resolution step and UV
+projection (`passed 57, failed 0`). Honest scope: the optics and lighting maths
+is CPU and deterministic; the shadow/GI/AO/reflection ids write the pass,
+sample and lighting settings the CPU preview reads — no GPU tracer or
+real-time ray-traced shadow map is claimed.
+
 ### A4 — Procedural / simulation panel (55 rows: S196–S250)
 
 `src/lib/vz-anim/proc.ts` runs deterministic solver steps on stored simulation
