@@ -725,9 +725,29 @@ export const CAMERA_CONTROLS: Record<string, CameraControl> = {
   }),
   S166: control("write the reflection pass", (project) => {
     const render = renderOf(project);
+    // Absolute: the flare halo is the reflected ray's angular deviation off the
+    // scene's first vertex, an input this row never writes — so a second click
+    // lands on the same halo instead of stacking another 5 points onto it.
+    const point = objectOf(project)?.positions[0] ?? { x: 0, y: 0, z: 0 };
+    const normal = { x: 0, y: 1, z: 0 };
+    const dot = point.x * normal.x + point.y * normal.y + point.z * normal.z;
+    const reflected = {
+      x: point.x - 2 * dot * normal.x,
+      y: point.y - 2 * dot * normal.y,
+      z: point.z - 2 * dot * normal.z,
+    };
+    const incident = Math.hypot(point.x, point.y, point.z) || 1;
+    const bounce = Math.hypot(reflected.x, reflected.y, reflected.z) || 1;
+    const cos = clamp(
+      (point.x * reflected.x + point.y * reflected.y + point.z * reflected.z) / (incident * bounce),
+      -1,
+      1,
+    );
+    const deviation = r2(Math.acos(cos) / DEG);
+    const flare = r2(clamp(deviation, 0, 100));
+    render.lens.flare = flare;
     const passes = setPass(project, "reflection");
-    render.lens.flare = r2(clamp(render.lens.flare + 5, 0, 100));
-    return `Wrote the reflection pass at ${render.samples} sample(s) (${passes} pass(es)).`;
+    return `Wrote the reflection pass at ${render.samples} sample(s) with a ${flare} flare halo (${deviation}° reflected deviation, ${passes} pass(es)).`;
   }),
   S167: control("write the ambient occlusion pass", (project) => {
     const render = renderOf(project);

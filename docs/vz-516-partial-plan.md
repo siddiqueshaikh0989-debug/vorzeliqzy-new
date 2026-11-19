@@ -197,6 +197,11 @@ the shader graph's node count (S179) and one frame of the 50 Mray/s CPU preview
 budget at the project frame rate (S190) — so a second apply lands on the same
 values. The harness repeat-apply loop now covers 16 ids (`passed 60, failed 0`).
 
+**Third review fix (2026-11-19).** S166 (reflection pass) still added 5 to the
+lens flare on every click. It now derives the halo from the reflected ray's
+angular deviation off the scene's first vertex — geometry the row never writes
+— and the repeat-apply loop covers 17 ids.
+
 ### A4 — Procedural / simulation panel (55 rows: S196–S250)
 
 `src/lib/vz-anim/proc.ts` runs deterministic solver steps on stored simulation
