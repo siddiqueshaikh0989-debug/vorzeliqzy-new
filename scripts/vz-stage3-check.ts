@@ -147,8 +147,8 @@ const counts = {
   planned: STAGE3_FEATURES.filter((feature) => feature.status === "planned").length,
 };
 check(
-  "status split 15 ready / 10 partial / 0 planned",
-  counts.done === 15 && counts.partial === 10 && counts.planned === 0,
+  "status split 16 ready / 9 partial / 0 planned",
+  counts.done === 16 && counts.partial === 9 && counts.planned === 0,
   JSON.stringify(counts),
 );
 check(
@@ -226,9 +226,11 @@ rigOf(p506).mouthCues = [
   >[1]["characters"][0]["rig"]["mouthCues"][0],
 ];
 const s506 = run(p506, "S506");
+/* S506 now derives the viseme track from the analysed WAV spectrum (group G),
+   so a project with stored cues but no audio refuses instead of reusing them. */
 check(
-  "S506 maps visemes to face controls",
-  rigOf(p506).face.jaw === 80 && !!rigOf(p506).boneMap?.["viseme:jaw"],
+  "S506 refuses without a WAV instead of mapping stale cues",
+  /WAV|audio asset/i.test(s506.summary) && !rigOf(p506).boneMap?.["viseme:jaw"],
   s506.summary,
 );
 

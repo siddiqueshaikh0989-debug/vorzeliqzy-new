@@ -10,6 +10,7 @@
  * apply, which the dispatcher reports honestly.
  */
 import type { AnimProject } from "../animation-studio/types";
+import { hasAudioRow, runAudioRow } from "../vz-audio/rows";
 import { model3dScene, type Model3DObject } from "../animation-studio/model3d";
 import { lightOf } from "../vz-light/settings";
 import {
@@ -855,6 +856,17 @@ const runners: Record<string, (project: AnimProject) => SimResult> = {
 };
 
 export function runSimId(id: string, project: AnimProject): SimResult | null {
+  /* Group G — the audio rows read the real spectrum, not a one-pole envelope. */
+  if (hasAudioRow(id)) {
+    const audio = runAudioRow(id, project);
+    if (audio) {
+      return {
+        summary: audio.summary,
+        details: audio.details,
+        ...(audio.apply ? { apply: audio.apply } : {}),
+      };
+    }
+  }
   return runners[id]?.(project) ?? null;
 }
 

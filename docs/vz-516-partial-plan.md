@@ -536,6 +536,46 @@ valid but larger than a canvas-encoded cel.
 
 ## G. Audio analysis, FFT, viseme and live input (20 rows)
 
+**Done (2026-11-20) — 17 rows.** `src/lib/vz-audio/engine.ts` is the spectral
+analysis the audio rows were missing, and `src/lib/vz-audio/rows.ts` carries one
+handler per id. Everything is CPU and deterministic:
+
+1. **A real FFT.** `fft` is an in-place iterative radix-2 Cooley–Tukey transform;
+   `magnitudeSpectrum` applies a Hann window and returns the half-spectrum.
+   `analyseProjectAudio` decodes the project's local PCM WAV (8/16-bit mono or
+   multi-channel, mixed down), runs one centred 1024-sample window per timeline
+   frame, and stores normalised RMS, low/mid/high band energy, spectral centroid,
+   peak bin and onset flux per frame.
+2. **A band heuristic viseme.** `visemeAt` maps band energy and spectral centroid
+   to a mouth shape plus open/wide/jaw values, and `visemeCues` collapses it into a
+   mouth-cue track. Honest: this is a band heuristic, not phoneme recognition and
+   not speech-to-text.
+3. **Drivers that write stored data.** S451/S881 write transform keys,
+   S469/S476/S899 write scale/rotation/motion keys, S890 writes band-driven
+   opacity keys, S460 selects and stores the dominant band, S485 writes the stage
+   light intensity, S492 selects a stored LUT and strength, S931 writes camera
+   keys, S938 the emitter rate, S947 the shot lens focal length, S954 an absolute
+   audio-driven rig pose, and S308/S506/S593/S970 write face controls, a viseme
+   cue track and a per-viseme bone-weight matrix (`CharacterRigState.visemeMap`).
+
+`runStage2`, `runStage3`, `runSimId` and `runSim19Id` check the group before
+their own handlers, so each id has exactly one path. `scripts/vz-audio-check.ts`
+(179 checks) synthesizes a two-tone WAV and asserts the decode, the FFT bin, the
+band levels, the viseme heuristic, that every row answers through the real
+dispatcher, changes stored data, is stable on a second apply, and refuses without
+writing when the project has no WAV; it also covers `cloneShot`'s deep copy of
+`charTracks`. The audit moves to `done 1456 · partial 136 · config 102 · blocked 6`,
+`vz-stage2-check` expects `209 ready / 41 partial`, and `vz-stage3-check`
+expects `16 ready / 9 partial`.
+
+Honest scope: offline PCM WAV analysis only. There is no live microphone source,
+no compressed-audio decoder and no phoneme model; the rows say so in their notes.
+The plan listed S906, S915 and S922 in this family, but those three are physics
+rows (muscle deformation, pose blending, multi-resolution simulation) and remain
+in group H — they are not audio rows and were not changed here.
+
+### Original plan
+
 Rows: S308, S506, S593 (face/catalogue), S451, S460, S469, S476, S485, S492
 (sim2), S881, S890, S899, S906, S915, S922, S931, S938, S947, S954, S970 (b4).
 

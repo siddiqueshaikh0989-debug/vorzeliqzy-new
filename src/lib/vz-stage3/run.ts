@@ -7,6 +7,7 @@ import type { AnimProject } from "../animation-studio/types";
 import { runStage2 } from "../vz-stage2/run";
 import { hasTimelineFeature, runTimelineFeature } from "./timeline";
 import { hasShapeRow } from "../vz-shapekey/rows";
+import { hasAudioRow, runAudioRow } from "../vz-audio/rows";
 import type { Stage2Result } from "../vz-stage2/run";
 
 export interface Stage3Options {
@@ -20,12 +21,29 @@ export const TIMELINE_RANGE: [number, number] = [626, 750];
 export function hasStage3(id: string): boolean {
   /* Group E rows run through the vector shape-key engine in ./rows. */
   if (hasShapeRow(id)) return true;
+  /* Group G audio rows own their ids across the batch-2/3 ranges. */
+  if (hasAudioRow(id)) return true;
   const number = Number(id.slice(1));
   return (number >= STAGE3_RANGE[0] && number <= STAGE3_RANGE[1]) || hasTimelineFeature(id);
 }
 
-export function runStage3(id: string, project: AnimProject, opts: Stage3Options = {}): Stage2Result | null {
+export function runStage3(
+  id: string,
+  project: AnimProject,
+  opts: Stage3Options = {},
+): Stage2Result | null {
   if (!hasStage3(id)) return null;
+  if (hasAudioRow(id)) {
+    const audio = runAudioRow(id, project);
+    if (audio) {
+      return {
+        summary: audio.summary,
+        details: audio.details.map((value) => ({ label: "Audio", value })),
+        ...(audio.apply ? { apply: audio.apply } : {}),
+        ...(audio.note ? { note: audio.note } : {}),
+      };
+    }
+  }
   const number = Number(id.slice(1));
   if (number >= TIMELINE_RANGE[0]) return runTimelineFeature(id, project, opts);
   return runStage2(id, project, opts);

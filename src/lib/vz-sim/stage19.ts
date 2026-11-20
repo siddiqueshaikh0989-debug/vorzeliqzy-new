@@ -7,6 +7,7 @@
  * the physics parameters the control owns.
  */
 import type { AnimProject } from "../animation-studio/types";
+import { hasAudioRow, runAudioRow } from "../vz-audio/rows";
 import { lightOf } from "../vz-light/settings";
 import { physOf, type PhysSettings } from "../vz-phys/settings";
 import { vfxOf } from "../vz-vfx/settings";
@@ -527,6 +528,17 @@ const runners: Record<string, (project: AnimProject) => SimResult> = {
 };
 
 export function runSim19Id(id: string, project: AnimProject): SimResult | null {
+  /* Group G — audio analysis rows answer before the legacy envelope nodes. */
+  if (hasAudioRow(id)) {
+    const audio = runAudioRow(id, project);
+    if (audio) {
+      return {
+        summary: audio.summary,
+        details: audio.details,
+        ...(audio.apply ? { apply: audio.apply } : {}),
+      };
+    }
+  }
   return runners[id]?.(project) ?? null;
 }
 

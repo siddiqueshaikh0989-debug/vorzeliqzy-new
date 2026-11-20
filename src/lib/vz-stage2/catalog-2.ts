@@ -59,7 +59,8 @@ const NOTE: Record<string, string> = {
   settingsChannels:
     "Selects which AOV/layer/pass buffers the multi-pass export writes; the export produces real 8-bit PNG channel files from the CPU viewport, with no EXR, deep channels or GPU path.",
   precision: "No skeleton mesh is generated; “Sub-Planckian” is the product name, not a physical claim.",
-  viseme: "Maps cue shapes to face controls and stores the mapping; there is no audio-driven lip-sync solver.",
+  viseme: "Maps cue shapes to face controls; the audio-driven viseme rows analyse a local WAV spectrum, not speech.",
+  audioFft: "Real FFT per frame over the project's local PCM WAV: band energy, centroid, onset flux and a band-heuristic viseme. No live microphone input.",
   retarget: "Name-pattern bone mapping between bipeds and quadrupeds; review limb pairing before baking.",
   linkage: "Adds a two-bone piston linkage with stroke limits; no hydraulic dynamics run.",
   cpu: "CPU timings only; viewport and GPU time are not measured.",
@@ -67,7 +68,7 @@ const NOTE: Record<string, string> = {
 
 /** Status + reason for every id that is not ready. Everything else is done. */
 const STATE: Record<string, [Stage2FeatureRow["status"], string]> = {
-  S303: ["partial", "precision"], S305: ["partial", "mesh"], S308: ["partial", "viseme"],
+  S303: ["partial", "precision"], S305: ["partial", "mesh"], S308: ["done", "audioFft"],
   S311: ["partial", "retarget"], S312: ["partial", "linkage"], S314: ["partial", "cpu"],
 
   S320: ["done", "vectorFrames"],
@@ -92,9 +93,9 @@ const STATE: Record<string, [Stage2FeatureRow["status"], string]> = {
   S491: ["done", "cpuFracture"], S496: ["done", "cpuCloth"], S497: ["done", "cpuFluid"],
   S498: ["done", "cpuFlame"],
 
-  S451: ["partial", "audio"], S454: ["partial", "sim"], S460: ["partial", "audio"],
-  S469: ["partial", "audio"], S476: ["partial", "audio"], S485: ["partial", "audio"],
-  S492: ["partial", "audio"], S499: ["partial", "crowd"],
+  S451: ["done", "audioFft"], S454: ["partial", "sim"], S460: ["done", "audioFft"],
+  S469: ["done", "audioFft"], S476: ["done", "audioFft"], S485: ["done", "audioFft"],
+  S492: ["done", "audioFft"], S499: ["partial", "crowd"],
 };
 
 /** S382–S444 shaded by the render-state post pass in `vz-shade/post.ts`. */

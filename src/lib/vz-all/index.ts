@@ -34,6 +34,7 @@ import { buildCtx5 } from "../vz-batch5/context";
 import { runVz5 } from "../vz-batch5/run";
 import { CATALOGUE_A } from "./catalog-a";
 import { runVzAnim, vzAnimNote, vzAnimStatus } from "../vz-anim/run";
+import { vzAudioNote } from "../vz-audio/rows";
 import { runVzShade, vzShadeStatus } from "../vz-shade/run";
 import { runShade2, SHADE2_IDS, SHADE2_STATUS } from "../vz-shade/stage2";
 import { runShade3, SHADE3_IDS, SHADE3_STATUS } from "../vz-light/stage3";
@@ -343,6 +344,7 @@ function build(): AllFeature[] {
       status: animStatus ?? "naming",
       note:
         vzAnimNote(row.id) ??
+        vzAudioNote(row.id) ??
         (animStatus === "done"
           ? SIM20_IDS.includes(row.id)
             ? "Runs in the Stage 20 workspace: measured solver output or orchestrator report over the open project."

@@ -69,8 +69,8 @@ export const CORRECTED_ROWS: CorrectedRow[] = [
     original: "Real-Time Audio-Reactive Animation Engine",
     professional: "WAV Audio-Reactive Animation Driver",
     easy: "Audio Motion",
-    status: "partial",
-    note: "Offline WAV analysis per timeline frame; no live microphone/real-time audio input.",
+    status: "done",
+    note: "Real FFT per timeline frame over the local PCM WAV writes band-driven layer keys; no live microphone input.",
   },
   {
     id: "S882",
@@ -141,8 +141,8 @@ export const CORRECTED_ROWS: CorrectedRow[] = [
     original: "Audio-Reactive Frequency Driver Node",
     professional: "Audio Band Frequency Driver Node",
     easy: "Frequency Driver",
-    status: "partial",
-    note: "One-pole band envelopes from local WAV data; not a multi-band FFT node.",
+    status: "done",
+    note: "Radix-2 FFT bands per frame pick the dominant band and write its animated result.",
   },
   {
     id: "S891",
@@ -213,8 +213,8 @@ export const CORRECTED_ROWS: CorrectedRow[] = [
     original: "Audio-Reactive Motion Scale Driver",
     professional: "Audio Motion Scale Driver",
     easy: "Audio Motion Scale",
-    status: "partial",
-    note: "Offline WAV envelope scales bone motion; no live input.",
+    status: "done",
+    note: "FFT low-band envelope scales the layer's motion into x keys; offline WAV only.",
   },
   {
     id: "S900",

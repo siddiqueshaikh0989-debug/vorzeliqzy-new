@@ -19,7 +19,7 @@ export const STAGE3D_FEATURES: Stage3Feature[] = [
   { id: "S590", original: "Volumetric Muscle Deformation Suite", professional: "Muscle Volume Deformation Toolkit", easy: "Muscle Deformation Tools", status: "partial", note: "Bone-length volume proxy; no muscle mesh." },
   { id: "S591", original: "Multi-Segment Hyper-Rig IK Solver", professional: "Multi-Segment IK Rig Solver", easy: "Multi-Bone IK", status: "done" },
   { id: "S592", original: "Real-Time Dermal Weight Smoother", professional: "Real-Time Skin Weight Smoothing System", easy: "Skin Weight Smooth", status: "partial", note: "Joint-weight smoothing only." },
-  { id: "S593", original: "Viseme-to-Bone Mapping Matrix", professional: "Viseme-to-Bone Mapping System", easy: "Viseme Bone Mapper", status: "partial", note: "Maps stored cue shapes to face/bone controls; no audio solver." },
+  { id: "S593", original: "Viseme-to-Bone Mapping Matrix", professional: "Viseme-to-Bone Mapping System", easy: "Viseme Bone Mapper", status: "done", note: "Builds a per-viseme bone-weight matrix from the analysed WAV spectrum and applies it to face controls. Band heuristic, not phoneme recognition; offline WAV only, no live input." },
   { id: "S594", original: "Universal Rig Decompiler Mesh", professional: "Universal Rig Structure Converter", easy: "Rig Structure Converter", status: "done" },
   { id: "S595", original: "Zero-Latency Pose Mirroring Engine", professional: "Real-Time Pose Mirroring System", easy: "Pose Mirror", status: "done" },
   { id: "S596", original: "Biped-to-Quadruped Retargeter", professional: "Biped-to-Quadruped Rig Retargeter", easy: "Creature Retargeter", status: "partial", note: "Name-pattern bone mapping; review limb pairing." },

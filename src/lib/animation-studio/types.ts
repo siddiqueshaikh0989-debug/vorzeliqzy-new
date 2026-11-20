@@ -632,6 +632,11 @@ export interface CharacterRigState {
    * normalization. Optional so older rigs load unchanged.
    */
   weights?: Record<string, Record<string, number>> | undefined;
+  /**
+   * Group G (S593): per-viseme bone weights built from the analysed audio
+   * track. Optional so older rigs load unchanged.
+   */
+  visemeMap?: Record<string, Record<string, number>> | undefined;
   /** Stage 1 (S007): joint rotation limits in degrees, keyed by bone id. */
   limits?: Record<string, { min: number; max: number }> | undefined;
   /** Batch 2 stage 2 (S277/S282–S285): stored constraints, solved by the tools. */
@@ -3585,6 +3590,24 @@ function cloneVecFrames(frames: VecFrame[], rid: FreshId): VecFrame[] {
 }
 
 /**
+ * Group G: pose-to-pose character tracks are per-frame animation data too, so
+ * a duplicated shot must own its own keys, bone overrides and face values.
+ */
+function cloneCharTracks(tracks: CharAnimTrack[], rid: FreshId): CharAnimTrack[] {
+  return tracks.map((track) => ({
+    characterId: track.characterId,
+    keyframes: track.keyframes.map((key) => ({
+      ...key,
+      bones: Object.fromEntries(
+        Object.entries(key.bones).map(([boneId, bone]) => [boneId, { ...bone }]),
+      ),
+      face: { ...key.face },
+      ...(key.chainBlends ? { chainBlends: { ...key.chainBlends } } : {}),
+    })),
+  }));
+}
+
+/**
  * Deep-clone a stage layer with fresh ids — fx/motion carried over, no shared
  * mutable state (Drawing chunk AF-200). Every per-frame field is copied, not
  * referenced: duplicating a layer must never leave two layers pointing at the
@@ -3653,6 +3676,7 @@ export function cloneShot(shot: AnimShot, name: string): AnimShot {
       })),
     },
     layers: shot.layers.map((layer) => cloneLayer(layer, layer.name)),
+    charTracks: cloneCharTracks(shot.charTracks ?? [], rid),
     drawing: {
       ...shot.drawing,
       frames: shot.drawing.frames.map((f) => ({ ...f })),

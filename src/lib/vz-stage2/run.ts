@@ -22,6 +22,7 @@ import type {
 } from "../animation-studio/types";
 import { solveFK, chainBones, solveIKCCD } from "../animation-studio/rig";
 import { hasStage2D, runStage2D } from "./run2";
+import { hasAudioRow, runAudioRow } from "../vz-audio/rows";
 import { DEFORM_HANDLERS } from "../vz-deform/stage";
 import { SHAPE_HANDLERS } from "../vz-shapekey/rows";
 import { CEL_HANDLERS } from "../vz-cel/rows";
@@ -4361,6 +4362,18 @@ export function hasStage2(id: string): boolean {
 }
 
 export function runStage2(id: string, project: AnimProject, opts: Stage2Options = {}): Stage2Result | null {
+  /* Group G — audio analysis and viseme rows own their ids. */
+  if (hasAudioRow(id)) {
+    const audio = runAudioRow(id, project);
+    if (audio) {
+      return {
+        summary: audio.summary,
+        details: audio.details.map((value) => ({ label: "Audio", value })),
+        ...(audio.apply ? { apply: audio.apply } : {}),
+        ...(audio.note ? { note: audio.note } : {}),
+      };
+    }
+  }
   const handler = STAGE2_HANDLERS[id];
   if (handler) return handler(project, opts);
   const n = Number(id.slice(1));
