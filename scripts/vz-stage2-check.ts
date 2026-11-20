@@ -81,7 +81,7 @@ const counts = {
   partial: STAGE2_FEATURES.filter((feature) => feature.status === "partial").length,
   planned: STAGE2_FEATURES.filter((feature) => feature.status === "planned").length,
 };
-check("status split 148 ready / 102 partial / 0 planned", counts.done === 148 && counts.partial === 102 && counts.planned === 0, JSON.stringify(counts));
+check("status split 192 ready / 58 partial / 0 planned", counts.done === 192 && counts.partial === 58 && counts.planned === 0, JSON.stringify(counts));
 check("non-ready rows carry a reason", STAGE2_FEATURES.filter((feature) => feature.status !== "done").every((feature) => (feature.note ?? "").length > 30));
 
 /* ── auto-rig and skeleton authoring ───────────────────────────────── */
@@ -530,6 +530,11 @@ check("S325 cleans pose keys", /Smooth \d+ pose key/.test(s325.summary), s325.su
 
 /* render/simulation stored settings */
 const p34 = freshProject();
+// The render rows shade the 3D scene, so this fixture needs geometry to measure.
+const model3dModule = await import("../src/lib/animation-studio/model3d");
+const p34scene = model3dModule.emptyModel3DScene();
+p34scene.objects.push(model3dModule.newObject("Cube", model3dModule.boxMesh(1.2)));
+(p34 as unknown as { models3d: unknown }).models3d = p34scene;
 const s388 = run(p34, "S388");
 check("S388 adds an AOV output", (p34.render?.aovs ?? []).includes("depth"), s388.summary);
 const s400 = run(p34, "S400");
@@ -550,7 +555,7 @@ const plannedRefused = await (async () => {
   const { runAnyFeature } = await import("../src/lib/vz-all/index");
   return runAnyFeature("S381", p34, {});
 })();
-check("render row reports missing geometry instead of faking a frame", /No 3D geometry/i.test(plannedRefused.message), plannedRefused.message);
+check("render row runs its real trace on a scene", /float64 primary rays/i.test(plannedRefused.message), plannedRefused.message);
 const plannedSim = await (async () => {
   const { runAnyFeature } = await import("../src/lib/vz-all/index");
   return runAnyFeature("S446", p34, {});

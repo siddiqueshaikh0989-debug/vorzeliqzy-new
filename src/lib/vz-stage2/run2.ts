@@ -15,6 +15,13 @@ import { solveFK } from "../animation-studio/rig";
 import { defaultRenderState, defaultSimState, defaultShot, defaultScene } from "../animation-studio/types";
 import { pickCharacter, rigOf, pose, findBone, round, noCharacter, badCharacter } from "../vz-stage1/run";
 import type { Stage1Result } from "../vz-stage1/run";
+import {
+  RENDER_CHANNEL_SETTINGS,
+  RENDER_SETTINGS,
+  applyChannelSetting,
+  applyRenderSetting,
+  measureRenderSetting,
+} from "./render-apply";
 
 export interface Stage2Options2 {
   text?: string | undefined;
@@ -611,79 +618,57 @@ for (const [id, op] of GRAPH_SPEC) {
 
 const wordsOrEmpty = (text: string) => words(text);
 
-type Getter = (state: AnimRenderState) => number | string | boolean;
-type Setter = (state: AnimRenderState, value: string | number | boolean) => void;
-
-function renderHandler(label: string, get: Getter, set: Setter, parse: (text: string) => string | number | boolean): Handler {
+/** Render rows measure their own effect: render, write the setting, render again. */
+const renderHandler = (id: string): Handler => {
+  const setting = RENDER_SETTINGS[id];
+  if (!setting) throw new Error(`unknown render setting ${id}`);
+  const [label, read, , value, baseline] = setting;
   return (project) => {
-    const state = renderOf(project);
-    const before = get(state);
-    const after = parse("");
+    const before = read(renderOf(project));
+    const measured = measureRenderSetting(project, id);
+    if (!measured)
+      return {
+        summary: `No 3D geometry to shade: add an object to the 3D scene before applying “${label}”.`,
+        details: [
+          { label: "Setting", value: label },
+          { label: "Pending change", value: `${String(before)} → ${String(value)}` },
+        ],
+        note: "Nothing was written: the preview has no geometry to shade.",
+      };
+    const from = baseline && String(before) === String(value) ? "off" : String(before);
     return {
-      summary: `${label}: ${String(before)} → ${String(after)}.`,
-      details: [{ label: "Setting", value: label }],
-      apply: (fresh) => { const target = renderOf(fresh); set(target, parse("")); },
-      note: "Stored in the project render settings; the raster preview does not shade with it yet.",
+      summary: `${label}: ${from} → ${String(value)} — ${measured.changed} of ${measured.pixels} preview pixel(s) changed, mean luma ${measured.lumaBefore.toFixed(4)} → ${measured.lumaAfter.toFixed(4)}.`,
+      details: [
+        { label: "Setting", value: label },
+        {
+          label: "Preview",
+          value: `${measured.pixels} px · ${measured.terms.length} active render-state effect(s)`,
+        },
+      ],
+      apply: (fresh) => {
+        applyRenderSetting(id, renderOf(fresh));
+      },
+      note: "Measured on the CPU viewport (primary rays plus the render-state post pass); there is no GPU tracer in this build.",
     };
   };
-}
-
-const RENDER_SPEC: Record<string, [string, Getter, Setter, string | number | boolean]> = {
-  S382: ["Cel highlight offset", (r) => r.cel.highlight, (r, v) => { r.cel.highlight = Number(v); }, 60],
-  S383: ["Ink line thickness", (r) => r.ink.thickness, (r, v) => { r.ink.thickness = Number(v); }, 3],
-  S384: ["HDR environment intensity", (r) => r.hdr.intensity, (r, v) => { r.hdr.intensity = Number(v); }, 70],
-  S385: ["Volumetric fog density", (r) => r.fog.density, (r, v) => { r.fog.density = Number(v); }, 30],
-  S386: ["Shader node", (r) => r.shaders.join(", "), (r, v) => { r.shaders = [...r.shaders, String(v)]; }, "cel"],
-  S387: ["Subsurface strength", (r) => r.sss.strength, (r, v) => { r.sss.strength = Number(v); }, 50],
-  S388: ["AOV output", (r) => r.aovs.join(", "), (r, v) => { r.aovs = [...r.aovs, String(v)]; }, "depth"],
-  S390: ["Lens aberration", (r) => r.lens.aberration, (r, v) => { r.lens.aberration = Number(v); }, 20],
-  S392: ["Cel line opacity", (r) => r.ink.opacity, (r, v) => { r.ink.opacity = Number(v); }, 90],
-  S393: ["Ink line colour", (r) => r.ink.color, (r, v) => { r.ink.color = String(v); }, "#222233"],
-  S394: ["HDR sky rotation", (r) => r.hdr.rotation, (r, v) => { r.hdr.rotation = Number(v); }, 45],
-  S395: ["Volumetric haze", (r) => r.fog.haze, (r, v) => { r.fog.haze = Number(v); }, 20],
-  S396: ["Shader graph node", (r) => r.shaders.join(", "), (r, v) => { r.shaders = [...r.shaders, String(v)]; }, "fresnel"],
-  S397: ["Skin scattering depth", (r) => r.sss.depth, (r, v) => { r.sss.depth = Number(v); }, 40],
-  S398: ["Render layer", (r) => r.layers.join(", "), (r, v) => { r.layers = [...r.layers, String(v)]; }, "fx"],
-  S400: ["Depth of field focus", (r) => r.dof.focus, (r, v) => { r.dof.focus = Number(v); }, 60],
-  S402: ["Cel highlight", (r) => r.cel.highlight, (r, v) => { r.cel.highlight = Number(v); }, 55],
-  S403: ["Ink line weight", (r) => r.ink.thickness, (r, v) => { r.ink.thickness = Number(v); }, 4],
-  S404: ["HDR environment map", (r) => r.hdr.tint, (r, v) => { r.hdr.tint = String(v); }, "#ddeeff"],
-  S405: ["Light shaft density", (r) => r.fog.density, (r, v) => { r.fog.density = Number(v); }, 35],
-  S406: ["Texture projection shader", (r) => r.shaders.join(", "), (r, v) => { r.shaders = [...r.shaders, String(v)]; }, "projection"],
-  S407: ["Scattering mesh strength", (r) => r.sss.strength, (r, v) => { r.sss.strength = Number(v); }, 45],
-  S408: ["Render pass", (r) => r.passes.join(", "), (r, v) => { r.passes = [...r.passes, String(v)]; }, "normal"],
-  S409: ["Viewport shading quality", (r) => r.quality, (r, v) => { r.quality = Number(v); }, 90],
-  S410: ["Lens distortion", (r) => r.lens.aberration, (r, v) => { r.lens.aberration = Number(v); }, 15],
-  S412: ["Cel shadow level", (r) => r.cel.shadow, (r, v) => { r.cel.shadow = Number(v); }, 60],
-  S413: ["Ink thickness modulation", (r) => r.ink.thickness, (r, v) => { r.ink.thickness = Number(v); }, 3],
-  S414: ["HDR rotation", (r) => r.hdr.rotation, (r, v) => { r.hdr.rotation = Number(v); }, 90],
-  S416: ["Shader connection", (r) => r.shaders.join(", "), (r, v) => { r.shaders = [...r.shaders, String(v)]; }, "mix"],
-  S417: ["Skin subsurface tint", (r) => r.sss.tint, (r, v) => { r.sss.tint = String(v); }, "#ffc9b0"],
-  S418: ["Composite layer", (r) => r.layers.join(", "), (r, v) => { r.layers = [...r.layers, String(v)]; }, "comp"],
-  S420: ["Bokeh amount", (r) => r.dof.bokeh, (r, v) => { r.dof.bokeh = Number(v); }, 60],
-  S422: ["Highlight offset", (r) => r.cel.highlight, (r, v) => { r.cel.highlight = Number(v); }, 45],
-  S423: ["Ink colour modulation", (r) => r.ink.color, (r, v) => { r.ink.color = String(v); }, "#3b2b4a"],
-  S424: ["HDR intensity", (r) => r.hdr.intensity, (r, v) => { r.hdr.intensity = Number(v); }, 65],
-  S425: ["Haze amount", (r) => r.fog.haze, (r, v) => { r.fog.haze = Number(v); }, 25],
-  S427: ["Scattering depth", (r) => r.sss.depth, (r, v) => { r.sss.depth = Number(v); }, 35],
-  S428: ["Render layer selection", (r) => r.layers.join(", "), (r, v) => { r.layers = [...r.layers, String(v)]; }, "characters"],
-  S430: ["Focal length", (r) => r.lens.focal, (r, v) => { r.lens.focal = Number(v); }, 50],
-  S432: ["Cel palette colour", (r) => r.cel.palette.join(", "), (r, v) => { r.cel.palette = [...r.cel.palette, String(v)]; }, "#88c0d0"],
-  S433: ["Ink anti-aliasing", (r) => r.ink.aa, (r, v) => { r.ink.aa = Number(v); }, 70],
-  S434: ["HDR exposure", (r) => r.hdr.exposure, (r, v) => { r.hdr.exposure = Number(v); }, 0.5],
-  S435: ["Cloud density", (r) => r.fog.clouds, (r, v) => { r.fog.clouds = Number(v); }, 30],
-  S436: ["Shader parameter", (r) => r.shaders.join(", "), (r, v) => { r.shaders = [...r.shaders, String(v)]; }, "param"],
-  S437: ["Skin colour tint", (r) => r.sss.tint, (r, v) => { r.sss.tint = String(v); }, "#ffe0d0"],
-  S440: ["Lens flare", (r) => r.lens.flare, (r, v) => { r.lens.flare = Number(v); }, 25],
-  S442: ["Ink outline", (r) => (r.ink.outline ? "on" : "off"), (r, v) => { r.ink.outline = v === "on" || v === true; }, "on"],
-  S443: ["Ink density", (r) => r.ink.density, (r, v) => { r.ink.density = Number(v); }, 60],
-  S444: ["Sky lighting tint", (r) => r.hdr.tint, (r, v) => { r.hdr.tint = String(v); }, "#bcd8ff"],
 };
 
 const RENDER_HANDLERS: Record<string, Handler> = {};
-for (const [id, [label, get, set, value]] of Object.entries(RENDER_SPEC)) {
-  RENDER_HANDLERS[id] = renderHandler(label, get, set, () => value);
-}
+for (const id of Object.keys(RENDER_SETTINGS)) RENDER_HANDLERS[id] = renderHandler(id);
+
+/** Channel-selection rows: they store the channel set and claim no pixels. */
+const channelHandler = (id: string): Handler => {
+  const [label, read, , value] = RENDER_CHANNEL_SETTINGS[id]!;
+  return (project) => ({
+    summary: `${label}: ${read(renderOf(project))} → ${String(value)} — stores the channel selection; it writes no beauty pixels.`,
+    details: [{ label: "Setting", value: label }],
+    apply: (fresh) => {
+      applyChannelSetting(id, renderOf(fresh));
+    },
+    note: "The selection is saved with the project; the multi-pass export that writes those channels out is not implemented yet.",
+  });
+};
+for (const id of Object.keys(RENDER_CHANNEL_SETTINGS)) RENDER_HANDLERS[id] = channelHandler(id);
 
 RENDER_HANDLERS["S419"] = (project) => {
   const jobs = project.renderQueue ?? [];

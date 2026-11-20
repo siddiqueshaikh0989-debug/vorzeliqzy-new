@@ -275,6 +275,27 @@ The 49 ids are the `RENDER_PARTIAL` list in `vz-stage2/catalog-2.ts`, currently
   refuses cleanly on an empty scene. A setting that only stores a number stays
   partial.
 
+**Done (2026-11-20) — 44 of the 49 rows.** `src/lib/vz-shade/post.ts` is the
+render-state post pass the CPU viewport was missing: focal length, exposure, HDR
+intensity and tint, cel highlight/shadow/palette, subsurface depth/strength/tint,
+fog density/haze/clouds, depth-of-field focus/bokeh, the shader list, lens
+flare/aberration and the quality lock. Every term is a delta from
+`defaultRenderState()` and returns the incoming frame untouched at its default,
+and the harness asserts that neutrality (empty `post` list, 0 changed pixels), so
+existing viewport results did not shift. `src/lib/vz-stage2/render-apply.ts`
+carries one entry per shaded row that writes its value absolutely (shader and
+palette rows insert without duplicating, so repeat applies are stable) and
+renders the project twice — before and after the write — so the run summary
+reports `N of M preview pixel(s) changed, mean luma a → b`. With no 3D geometry
+the row refuses and writes nothing. The five channel/layer/pass rows (S388,
+S398, S408, S418, S428) keep a handler but stay `partial`: they store a channel
+set and write no pixels until the multi-pass export path exists. Harness:
+`scripts/vz-render-check.ts` grew the B1 section (status, measured delta, absolute
+repeat apply, empty-scene refusal, default neutrality, channel rows) and passes
+`521/0`; `scripts/vz-stage2-check.ts` now expects `192 ready / 58 partial`
+(`passed 148, failed 0`). Audit moves to
+`done 1365 · partial 227 · config 102 · blocked 6`.
+
 ### B2 — Shading-core control surface (25 rows: S801–S825) — ✅ IMPLEMENTED
 
 These already render or measure real pixels (see `vz-shade/run.ts`) but drove the

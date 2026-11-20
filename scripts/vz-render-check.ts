@@ -339,6 +339,108 @@ check(
   cel.message,
 );
 
+// 12. B1 — the stored render settings shade the preview and measure themselves.
+const { RENDER_SETTINGS, RENDER_CHANNEL_SETTINGS } =
+  await import("../src/lib/vz-stage2/render-apply");
+const { STAGE2B_FEATURES } = await import("../src/lib/vz-stage2/catalog-2");
+const { renderViewport } = await import("../src/lib/vz-shade/viewport");
+const stage2Rows = new Map(STAGE2B_FEATURES.map((row) => [row.id, row]));
+const shadedIds = Object.keys(RENDER_SETTINGS);
+const channelIds = Object.keys(RENDER_CHANNEL_SETTINGS);
+check("44 render rows shade the preview", shadedIds.length === 44, String(shadedIds.length));
+check(
+  "the five channel rows are handled separately",
+  channelIds.length === 5 && shadedIds.every((id) => !channelIds.includes(id)),
+  channelIds.join(","),
+);
+
+const neutralProject = fixture();
+neutralProject.render = defaultRenderState();
+const neutral = renderViewport(neutralProject);
+check(
+  "the render-state post pass is neutral at the defaults",
+  neutral.post.length === 0 && neutral.postChanged === 0,
+  `${neutral.post.join(",")} · ${neutral.postChanged} px`,
+);
+
+for (const id of shadedIds) {
+  const row = stage2Rows.get(id);
+  check(`${id} is marked ready`, row?.status === "done", row?.status ?? "missing");
+  check(
+    `${id} carries an honest limit note`,
+    /CPU|export|GPU/i.test(row?.note ?? ""),
+    row?.note ?? "no note",
+  );
+
+  const project = fixture();
+  const result = await runAnyFeature(id, project, { text: "" });
+  check(`${id} runs`, result.ok === true, result.message);
+  check(
+    `${id} reports a measured pixel delta`,
+    /[1-9]\d* of \d+ preview pixel\(s\) changed/.test(result.message),
+    result.message,
+  );
+  check(
+    `${id} names the setting it writes`,
+    /→/.test(result.message) && result.message.length > 30,
+    result.message,
+  );
+
+  const setting = RENDER_SETTINGS[id]!;
+  result.apply?.(project);
+  const once = JSON.stringify(project.render ?? null);
+  check(
+    `${id} Apply stores the value the row names`,
+    String(setting[1](project.render ?? defaultRenderState())).includes(String(setting[3])),
+    `${String(setting[1](project.render ?? defaultRenderState()))} vs ${String(setting[3])}`,
+  );
+  result.apply?.(project);
+  check(
+    `${id} Apply is absolute (a second apply lands unchanged)`,
+    JSON.stringify(project.render ?? null) === once,
+    id,
+  );
+}
+
+const emptyRender = createAnimProject("Render settings empty", 24);
+for (const id of shadedIds) {
+  const result = await runAnyFeature(id, emptyRender, { text: "" });
+  check(
+    `${id} asks for geometry instead of inventing a delta`,
+    result.ok === true && result.message.includes("No 3D geometry"),
+    result.message,
+  );
+}
+
+for (const id of channelIds) {
+  const row = stage2Rows.get(id);
+  check(
+    `${id} stays partial until channels are exported`,
+    row?.status === "partial",
+    row?.status ?? "missing",
+  );
+  const project = fixture();
+  const result = await runAnyFeature(id, project, { text: "" });
+  check(
+    `${id} stores its channel selection`,
+    /stores the channel selection/.test(result.message),
+    result.message,
+  );
+  const before = JSON.stringify(project.render ?? null);
+  result.apply?.(project);
+  check(`${id} writes the channel set`, JSON.stringify(project.render ?? null) !== before, id);
+}
+
+// A row's measurement must follow the scene: no geometry, no claimed pixels.
+const s434 = await runAnyFeature("S434", fixture(), { text: "" });
+const s434Changed = numberIn(s434.message, /([\d]+) of \d+ preview pixel/);
+const s440 = await runAnyFeature("S440", fixture(), { text: "" });
+check(
+  "different settings change different amounts of the frame",
+  s434Changed > 0 && s434Changed !== numberIn(s440.message, /([\d]+) of \d+ preview pixel/),
+  `${s434Changed} vs ${numberIn(s440.message, /([\d]+) of \d+ preview pixel/)}`,
+);
+
 const report = {
   generatedAt: new Date().toISOString(),
   ids: CASES.map(([id]) => id),

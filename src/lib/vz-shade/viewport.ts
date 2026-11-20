@@ -4,6 +4,7 @@
  * ink smoothing/texture, lens distortion, shutter) to real pixels.
  */
 import type { AnimProject } from "../animation-studio/types";
+import { defaultRenderState } from "../animation-studio/types";
 import type { Img } from "../vz-batch3/imaging";
 import { makeImage } from "../vz-batch3/imaging";
 import {
@@ -16,6 +17,7 @@ import {
   type ShadeScene,
 } from "./render";
 import { cloudDensity, depthEdges, downsample, fbm, thickenMask } from "./effects";
+import { applyRenderSettings } from "./post";
 import { shadeOf, type ShadeSettings } from "./settings";
 
 export interface ViewportResult {
@@ -28,6 +30,10 @@ export interface ViewportResult {
   hits: number;
   tris: number;
   rays: number;
+  /** Render-state settings that visibly changed the frame (empty at defaults). */
+  post: string[];
+  /** Pixels the render-state post pass changed. */
+  postChanged: number;
 }
 
 const hexRgb = (value: string): [number, number, number] => {
@@ -243,8 +249,19 @@ const applyInk = (
   const w = img.w;
   const h = img.h;
   const base = depthEdges(depth, w, h, Math.max(0.04, scene.radius * 0.05));
-  const smoothed = smoothMask(base, w, h, settings.inkSmooth);
-  const thicker = thickenMask(smoothed, w, h, Math.max(0, scene.render.ink.thickness - 1));
+  // Anti-aliasing and density are deltas from the render-state defaults (50/50),
+  // so an untouched project draws exactly the ink it drew before.
+  const aa = Math.max(0, Math.round((scene.render.ink.aa - 50) / 25));
+  // Density thickens the line mask: extra ink where more density is requested.
+  const densitySteps = Math.max(0, Math.round((scene.render.ink.density - 50) / 10));
+  const outline = scene.render.ink.outline ? 1 : 0;
+  const smoothed = smoothMask(base, w, h, settings.inkSmooth + aa);
+  const thicker = thickenMask(
+    smoothed,
+    w,
+    h,
+    Math.max(0, scene.render.ink.thickness - 1) + densitySteps,
+  );
   const inkRgb = hexRgb(scene.render.ink.color);
   const inkImg = makeImage(w, h, () => [1, 1, 1, 1]);
   const out: Img = { w, h, data: new Float32Array(img.data) };
@@ -262,7 +279,7 @@ const applyInk = (
       inkImg.data[index * 4 + 3] = 1;
       if (!value) continue;
       const o = index * 4;
-      const mix = Math.min(1, scene.render.ink.opacity / 100) * coverage;
+      const mix = Math.min(1, scene.render.ink.opacity / 100) * coverage * outline;
       for (let c = 0; c < 3; c++)
         out.data[o + c] = (out.data[o + c] ?? 0) * (1 - mix) + inkRgb[c]! * mix;
     }
@@ -278,6 +295,8 @@ export function renderViewport(
     settingsOverride ??
     shadeOf(project as unknown as { shade?: Partial<ShadeSettings> | undefined });
   const started = performance.now();
+  // The post pass reads the stored render state, not the camera overrides below.
+  const storedState = project.render ?? defaultRenderState();
   const renderCopy = project.render
     ? {
         ...project.render,
@@ -289,7 +308,10 @@ export function renderViewport(
     : project.render;
   const scene = buildShadeScene({ ...project, render: renderCopy } as AnimProject);
   scene.render.lens.focal = fovToFocal(settings.fov);
-  scene.render.hdr.rotation = settings.hdrRotation;
+  // A stored HDR rotation wins over the shading-workspace rotation; 0 is neutral.
+  const hdrRotation =
+    storedState.hdr.rotation !== 0 ? storedState.hdr.rotation : settings.hdrRotation;
+  scene.render.hdr.rotation = hdrRotation;
   const aspect = 9 / 16;
   const width = Math.max(48, Math.min(320, Math.round(settings.resolution)));
   const height = Math.max(32, Math.round(width * aspect));
@@ -319,7 +341,7 @@ export function renderViewport(
     }
   }
   let img = images.length > 1 ? average(images) : images[0]!;
-  img = applyEnvironment(img, depth, settings.hdrRotation, settings.hdrBalance);
+  img = applyEnvironment(img, depth, hdrRotation, settings.hdrBalance);
   if (settings.skinStrength > 0 && scene.objects.length) {
     const tint = hexRgb(settings.skinColor);
     const tintLuma = Math.max(0.15, 0.2126 * tint[0] + 0.7152 * tint[1] + 0.0722 * tint[2]);
@@ -349,6 +371,8 @@ export function renderViewport(
   if (settings.celBands >= 2) img = applyCel(img, settings.celBands, hexRgb(settings.celHighlight));
   const ink = applyInk(img, depth, settings, scene);
   img = applyDistortion(ink.img, settings.distortion / 100, settings.dispersion);
+  const post = applyRenderSettings(img, depth, storedState);
+  img = post.img;
   return {
     img,
     depth,
@@ -359,6 +383,8 @@ export function renderViewport(
     hits,
     tris: scene.tris.length,
     rays,
+    post: post.terms,
+    postChanged: post.changed,
   };
 }
 

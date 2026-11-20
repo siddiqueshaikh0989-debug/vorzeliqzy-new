@@ -46,7 +46,10 @@ const NOTE: Record<string, string> = {
   crowd: "No agent simulation runs; population and behaviour parameters are stored only.",
   audio: "Drives layer motion from the stored cue volume; there is no FFT analysis of decoded audio here.",
   cache: "Simulation cache metadata is stored; no simulation frames are baked.",
-  settings: "Stored in the project render settings; the raster preview does not shade with it yet.",
+  settingsShaded:
+    "Apply writes the setting and the CPU preview shades with it; the reported pixel delta is measured on the preview, and there is no GPU tracer behind it.",
+  settingsChannels:
+    "Selects the stored AOV/layer/pass channel set; the multi-pass export that would write those channels out is not implemented yet.",
   precision: "No skeleton mesh is generated; “Sub-Planckian” is the product name, not a physical claim.",
   viseme: "Maps cue shapes to face controls and stores the mapping; there is no audio-driven lip-sync solver.",
   retarget: "Name-pattern bone mapping between bipeds and quadrupeds; review limb pairing before baking.",
@@ -86,8 +89,13 @@ const STATE: Record<string, [Stage2FeatureRow["status"], string]> = {
   S492: ["partial", "audio"], S499: ["partial", "crowd"],
 };
 
-const RENDER_PARTIAL = [382, 383, 384, 385, 386, 387, 388, 390, 392, 393, 394, 395, 396, 397, 398, 400, 402, 403, 404, 405, 406, 407, 408, 409, 410, 412, 413, 414, 416, 417, 418, 420, 422, 423, 424, 425, 427, 428, 430, 432, 433, 434, 435, 436, 437, 440, 442, 443, 444];
-for (const n of RENDER_PARTIAL) STATE[`S${n}`] = ["partial", "settings"];
+/** S382–S444 shaded by the render-state post pass in `vz-shade/post.ts`. */
+const RENDER_SHADED = [382, 383, 384, 385, 386, 387, 390, 392, 393, 394, 395, 396, 397, 400, 402, 403, 404, 405, 406, 407, 409, 410, 412, 413, 414, 416, 417, 420, 422, 423, 424, 425, 427, 430, 432, 433, 434, 435, 436, 437, 440, 442, 443, 444];
+for (const n of RENDER_SHADED) STATE[`S${n}`] = ["done", "settingsShaded"];
+
+/** Channel/layer/pass selection rows: they need the multi-pass export path. */
+const RENDER_CHANNELS = [388, 398, 408, 418, 428];
+for (const n of RENDER_CHANNELS) STATE[`S${n}`] = ["partial", "settingsChannels"];
 
 const SIM_PARTIAL = [452, 453, 455, 461, 462, 463, 464, 470, 471, 477, 478, 479, 486, 487, 490, 493, 494, 495];
 for (const n of SIM_PARTIAL) STATE[`S${n}`] = ["partial", "sim"];
