@@ -256,26 +256,6 @@ const runners: Record<string, (project: AnimProject) => SimResult> = {
       },
     };
   },
-  S881: (project) => {
-    const phys = physOfProject(project);
-    const audio = analyzeProjectAudio(project, phys.audio.band);
-    if (!audio) return needsAudio();
-    const rig = boneMap(project);
-    const frame = phys.frame;
-    const value = audioAt(audio, frame, phys.audio.smoothing) * (phys.audio.gain / 100);
-    return {
-      summary: `Audio motion: ${audio.asset} ${fmt(audio.duration, 2)} s @ ${audio.sampleRate} Hz; frame ${frame} ${phys.audio.band}-band envelope ${fmt(value, 3)} drives ${rig?.bones.length ?? 0} bones.`,
-      details: ["Offline WAV analysis — not a live audio input."],
-      apply: (fresh) => {
-        const own = physOf(fresh);
-        const ownAudio = analyzeProjectAudio(fresh, own.audio.band);
-        const rigState = boneMap(fresh);
-        if (!ownAudio || !rigState) return;
-        const drive = audioAt(ownAudio, own.frame, own.audio.smoothing) * (own.audio.gain / 100);
-        for (const bone of rigState.bones) bone.rotation += drive * 12;
-      },
-    };
-  },
   S882: (project) => {
     const vfx = vfxOfProject(project);
     const sim = simulateParticles(project, vfx, 20);

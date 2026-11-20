@@ -2097,6 +2097,11 @@ export interface ShotStage {
   /** Batch 4 (#36): point particle emitters with physics (gravity/wind/bounce). */
   emitters: ParticleEmitter[];
   /**
+   * Group G (S485/S938/S947): audio-driven per-frame stage channels. Optional so
+   * legacy shots keep the static light intensity, emitter rate and focal length.
+   */
+  automation?: StageAutomation;
+  /**
    * AF-193 stage color grade (LUT preset + strength 0-100). Optional so
    * legacy shots load ungraded; null/"none" = no grade applied.
    */
@@ -2225,6 +2230,56 @@ export function defaultLighting(): LightingSetup {
       },
     ],
   };
+}
+
+/**
+ * Group G (S485/S938/S947): one audio-driven stage channel. The rows store one
+ * key per analysed frame and the stage samples the channel at the playhead, so
+ * the light / emitter / lens value moves through the shot instead of holding the
+ * value measured on frame 1.
+ */
+export interface StageChannelKey {
+  /** Seconds inside the shot. */
+  t: number;
+  value: number;
+}
+
+export interface StageChannel {
+  id: string;
+  keys: StageChannelKey[];
+}
+
+export interface StageAutomation {
+  /** S485: stage key light intensity 0-100. */
+  lightIntensity?: StageChannel;
+  /** S938: particle emitter rate 0-100. */
+  emitterRate?: StageChannel;
+  /** S947: shot lens focal length in mm. */
+  lensFocal?: StageChannel;
+}
+
+/** Linear sample of a stage channel at `t`, clamped to its stored keys. */
+export function stageChannelValueAt(
+  channel: StageChannel | undefined,
+  t: number,
+  fallback: number,
+): number {
+  const keys = channel?.keys;
+  if (!keys || keys.length === 0) return fallback;
+  const first = keys[0]!;
+  if (t <= first.t) return first.value;
+  const last = keys[keys.length - 1]!;
+  if (t >= last.t) return last.value;
+  for (let i = 1; i < keys.length; i++) {
+    const b = keys[i]!;
+    if (t <= b.t) {
+      const a = keys[i - 1]!;
+      const span = b.t - a.t;
+      if (span <= 0) return b.value;
+      return a.value + ((b.value - a.value) * (t - a.t)) / span;
+    }
+  }
+  return last.value;
 }
 
 /** A VFX layer on the shot: real per-frame animated values, rendered on stage. */
@@ -3632,6 +3687,20 @@ export function cloneLayer(layer: StageLayer, name: string): StageLayer {
   };
 }
 
+/** Deep-clone the audio-driven stage channels so a duplicate owns its own keys. */
+export function cloneStageAutomation(automation: StageAutomation): StageAutomation {
+  const copy = (channel: StageChannel | undefined): StageChannel | undefined =>
+    channel ? { id: channel.id, keys: channel.keys.map((key) => ({ ...key })) } : undefined;
+  const out: StageAutomation = {};
+  const lightIntensity = copy(automation.lightIntensity);
+  if (lightIntensity) out.lightIntensity = lightIntensity;
+  const emitterRate = copy(automation.emitterRate);
+  if (emitterRate) out.emitterRate = emitterRate;
+  const lensFocal = copy(automation.lensFocal);
+  if (lensFocal) out.lensFocal = lensFocal;
+  return out;
+}
+
 /** Deep-clone a shot with fresh ids (for duplicate / split). */
 export function cloneShot(shot: AnimShot, name: string): AnimShot {
   const rid = (p: string) =>
@@ -3662,6 +3731,9 @@ export function cloneShot(shot: AnimShot, name: string): AnimShot {
         ...e,
         ...(e.followLayerId != null ? { followLayerId: e.followLayerId } : {}),
       })),
+      ...(shot.stage.automation
+        ? { automation: cloneStageAutomation(shot.stage.automation) }
+        : {}),
       vfx: shot.stage.vfx.map((v) => ({
         ...v,
         ...(v.keys ? { keys: v.keys.map((k) => ({ ...k })) } : {}),

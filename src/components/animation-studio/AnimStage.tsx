@@ -34,6 +34,7 @@ import {
   crowdAgentAt,
   layerJiggleAt,
   shotContentTime,
+  stageChannelValueAt,
 } from "@/lib/animation-studio/types";
 import { charSampleAt, mouthAtFrame, solveRig } from "@/lib/animation-studio/rig";
 import {
@@ -227,9 +228,15 @@ function GuideOverlay({ shot }: { shot: AnimShot }) {
 
 /* ═══════════════ Lighting pass (StageLight gradients + atmosphere) ═══════════════ */
 
-function LightingPass({ shot }: { shot: AnimShot }) {
+function LightingPass({ shot, time }: { shot: AnimShot; time: number }) {
   const L = shot.stage.lighting;
   if (!L?.enabled) return null;
+  /* Group G (S485): the audio channel moves the intensity through the shot;
+     a shot without the channel falls back to each light's stored value. */
+  const levels = L.lights.map((light) => ({
+    light,
+    intensity: stageChannelValueAt(shot.stage.automation?.lightIntensity, time, light.intensity),
+  }));
   return (
     <>
       {L.atmosphere > 0 && (
@@ -242,9 +249,9 @@ function LightingPass({ shot }: { shot: AnimShot }) {
           }}
         />
       )}
-      {L.lights
-        .filter((li) => li.visible && li.intensity > 0)
-        .map((li) => (
+      {levels
+        .filter(({ light, intensity }) => light.visible && intensity > 0)
+        .map(({ light: li, intensity }) => (
           <div
             key={li.id}
             className="pointer-events-none absolute"
@@ -255,7 +262,7 @@ function LightingPass({ shot }: { shot: AnimShot }) {
               width: `${li.radius * 2}%`,
               aspectRatio: "1",
               transform: "translate(-50%,-50%)",
-              background: `radial-gradient(circle, color-mix(in oklab, ${li.color} ${Math.round(li.intensity / 2)}%, transparent), transparent 70%)`,
+              background: `radial-gradient(circle, color-mix(in oklab, ${li.color} ${Math.round(intensity / 2)}%, transparent), transparent 70%)`,
               mixBlendMode: "screen",
             }}
           />
@@ -724,7 +731,17 @@ function LayerView({
 
   /* Batch 3 (#30) parallax + (#33) DoF from layer depth */
   const par = parallaxAt(layer, cam);
-  const blur = dofBlurPx(layer, shot.stage.focus, shot.stage.lens);
+  /* Group G (S947): the audio channel moves the focal length per frame. */
+  const focal = stageChannelValueAt(
+    shot.stage.automation?.lensFocal,
+    time,
+    shot.stage.lens.focalLength,
+  );
+  const blur = dofBlurPx(
+    layer,
+    shot.stage.focus,
+    focal === shot.stage.lens.focalLength ? shot.stage.lens : { ...shot.stage.lens, focalLength: focal },
+  );
 
   /* Batch 4 (#36) layer FX + procedural motion (deterministic presets) */
   const fx = layer.fx;
@@ -838,6 +855,8 @@ function EmitterPass({ shot, time, cam }: { shot: AnimShot; time: number; cam: C
           ...e,
           x: origin.x,
           y: origin.y,
+          /* Group G (S938): sampled audio emitter rate per frame. */
+          rate: stageChannelValueAt(shot.stage.automation?.emitterRate, time, e.rate),
         };
         return (
           <div
@@ -1273,7 +1292,7 @@ export function AnimStage({
             <CrowdPass shot={shot} time={contentTime} cam={cam} />
             <EmitterPass shot={shot} time={contentTime} cam={cam} />
             <ImpactPass shot={shot} time={contentTime} cam={cam} />
-            <LightingPass shot={shot} />
+            <LightingPass shot={shot} time={contentTime} />
 
             {/* Blocking markers (shared with the Blocking panel) */}
             {shot.stage.items.map((it) => (

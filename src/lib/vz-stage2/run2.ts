@@ -767,12 +767,6 @@ const SIM_SPEC: Record<string, [string, (state: AnimSimState) => number | string
   S493: ["Re-bake cache version", (s) => s.cache.version, (s, v) => { s.cache.version = Number(v); }, 2],
   S494: ["Physics motion blur", (s) => s.motionBlur, (s, v) => { s.motionBlur = Number(v); }, 35],
   S495: ["Wind turbulence", (s) => s.wind.turbulence, (s, v) => { s.wind.turbulence = Number(v); }, 40],
-  S451: ["Audio gain", (s) => s.audio.gain, (s, v) => { s.audio.gain = Number(v); }, 70],
-  S460: ["Audio band", (s) => s.audio.band, (s, v) => { s.audio.band = Number(v); }, 2],
-  S469: ["Audio motion scale", (s) => s.audio.gain, (s, v) => { s.audio.gain = Number(v); }, 80],
-  S476: ["Audio rotation gain", (s) => s.audio.gain, (s, v) => { s.audio.gain = Number(v); }, 55],
-  S485: ["Audio light gain", (s) => s.audio.gain, (s, v) => { s.audio.gain = Number(v); }, 65],
-  S492: ["Audio colour gain", (s) => s.audio.gain, (s, v) => { s.audio.gain = Number(v); }, 50],
   S499: ["Crowd gait sync", (s) => s.crowd.gait, (s, v) => { s.crowd.gait = Number(v); }, 70],
 };
 

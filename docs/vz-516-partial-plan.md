@@ -552,19 +552,27 @@ handler per id. Everything is CPU and deterministic:
    not speech-to-text.
 3. **Drivers that write stored data.** S451/S881 write transform keys,
    S469/S476/S899 write scale/rotation/motion keys, S890 writes band-driven
-   opacity keys, S460 selects and stores the dominant band, S485 writes the stage
-   light intensity, S492 selects a stored LUT and strength, S931 writes camera
-   keys, S938 the emitter rate, S947 the shot lens focal length, S954 an absolute
-   audio-driven rig pose, and S308/S506/S593/S970 write face controls, a viseme
-   cue track and a per-viseme bone-weight matrix (`CharacterRigState.visemeMap`).
+   opacity keys, S460 selects and stores the dominant band, S492 selects a stored
+   LUT and strength, S931 writes camera keys, S954 an absolute audio-driven rig
+   pose, and S308/S506/S593/S970 write face controls, a viseme cue track and a
+   per-viseme bone-weight matrix (`CharacterRigState.visemeMap`).
+   S485/S938/S947 do not stop at frame 1: they store one key per analysed frame in
+   `ShotStage.automation` (`lightIntensity`, `emitterRate`, `lensFocal`) and the
+   stage samples the channel at the playhead through `stageChannelValueAt` — the
+   light gradient, the emitter particle budget and the depth-of-field blur follow
+   the audio through the whole shot. `cloneShot` deep-copies those channels.
 
 `runStage2`, `runStage3`, `runSimId` and `runSim19Id` check the group before
-their own handlers, so each id has exactly one path. `scripts/vz-audio-check.ts`
-(179 checks) synthesizes a two-tone WAV and asserts the decode, the FFT bin, the
+their own handlers, so each id has exactly one path: the handlers those rows
+replaced are gone (stage-2 S308/S506/S593 including the S593 alias, the sim2
+audio-gain nodes S451/S460/S469/S476/S485/S492, stage-9 S881 and the stage-19
+`audioOf` rows S931/S938/S947/S954/S970), and `hasStage2` knows the group so no id
+depends on a stale map entry. `scripts/vz-audio-check.ts` (193 checks) synthesizes a two-tone WAV and asserts the decode, the FFT bin, the
 band levels, the viseme heuristic, that every row answers through the real
 dispatcher, changes stored data, is stable on a second apply, and refuses without
 writing when the project has no WAV; it also covers `cloneShot`'s deep copy of
-`charTracks`. The audit moves to `done 1456 · partial 136 · config 102 · blocked 6`,
+`charTracks` and of the stage automation, and asserts that S485/S938/S947 write a
+multi-key channel whose values change across the shot. The audit moves to `done 1456 · partial 136 · config 102 · blocked 6`,
 `vz-stage2-check` expects `209 ready / 41 partial`, and `vz-stage3-check`
 expects `16 ready / 9 partial`.
 

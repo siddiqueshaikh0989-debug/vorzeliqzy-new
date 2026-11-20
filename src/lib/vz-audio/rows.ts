@@ -242,17 +242,22 @@ function s476(_project: AnimProject, shot: AnimShot, spectrum: AudioSpectrum): A
 
 function s485(_project: AnimProject, shot: AnimShot, spectrum: AudioSpectrum): AudioRowResult {
   const light = shot.stage.lighting.lights[0];
-  const level = audioValueAt(spectrum, 0, "high", 20);
-  const intensity = Math.round(clamp(35 + level * 65, 0, 100));
+  const keys = Array.from({ length: frameCount(shot, spectrum) }, (_, frame) => ({
+    t: round(frame / spectrum.fps, 3),
+    value: round(clamp(35 + audioValueAt(spectrum, frame, "high", 20) * 65, 0, 100), 2),
+  }));
+  const start = Math.round(keys[0]?.value ?? 0);
+  const floor = Math.min(...keys.map((key) => key.value));
+  const peak = Math.max(...keys.map((key) => key.value));
   return {
-    summary: `Light intensity driver: high band ${fmt(level, 3)} at frame 1 → “${light?.name ?? "key light"}” intensity ${intensity}/100.`,
+    summary: `Light intensity driver: high-band envelope → ${keys.length} keys on “${light?.name ?? "key light"}”, ${start}/100 at frame 1, ${fmt(floor, 0)}–${fmt(peak, 0)} across the shot.`,
     details: light
       ? [`Stored intensity ${light.intensity}/100 before the write`]
       : ["The shot has no stage light; one is created on apply."],
     apply: () => {
       const lights = shot.stage.lighting.lights;
       const target = lights[0];
-      if (target) target.intensity = intensity;
+      if (target) target.intensity = start;
       else
         lights.push({
           id: "light_audio",
@@ -260,12 +265,16 @@ function s485(_project: AnimProject, shot: AnimShot, spectrum: AudioSpectrum): A
           kind: "directional",
           x: 30,
           y: 25,
-          intensity,
+          intensity: start,
           color: "oklch(0.92 0.04 85)",
           radius: 60,
           visible: true,
         });
       shot.stage.lighting.enabled = true;
+      shot.stage.automation = {
+        ...(shot.stage.automation ?? {}),
+        lightIntensity: { id: "aud_S485_light_intensity", keys },
+      };
     },
   };
 }
@@ -404,20 +413,29 @@ function s931(_project: AnimProject, shot: AnimShot, spectrum: AudioSpectrum): A
 /* ── S938 — audio-reactive particle emitter ────────────────────────────── */
 
 function s938(_project: AnimProject, shot: AnimShot, spectrum: AudioSpectrum): AudioRowResult {
-  const level = audioValueAt(spectrum, 0, "rms", 20);
-  const rate = Math.round(clamp(15 + level * 85, 1, 100));
+  const keys = Array.from({ length: frameCount(shot, spectrum) }, (_, frame) => ({
+    t: round(frame / spectrum.fps, 3),
+    value: Math.round(clamp(15 + audioValueAt(spectrum, frame, "rms", 20) * 85, 1, 100)),
+  }));
+  const start = Math.round(keys[0]?.value ?? 0);
+  const floor = Math.min(...keys.map((key) => key.value));
+  const peak = Math.max(...keys.map((key) => key.value));
   const emitter = shot.stage.emitters[0];
   return {
-    summary: `Audio particles: envelope ${fmt(level, 3)} → emission rate ${rate}/100 on “${emitter?.name ?? "new emitter"}”.`,
+    summary: `Audio particles: envelope → ${keys.length} rate keys on “${emitter?.name ?? "new emitter"}”, ${start}/100 at frame 1, ${floor}–${peak} across the shot.`,
     details: [`${shot.stage.emitters.length} emitter(s) in this shot`],
     apply: () => {
       const target = shot.stage.emitters[0];
-      if (target) target.rate = rate;
+      if (target) target.rate = start;
       else {
         const created = defaultEmitter("Audio particles");
-        created.rate = rate;
+        created.rate = start;
         shot.stage.emitters.push(created);
       }
+      shot.stage.automation = {
+        ...(shot.stage.automation ?? {}),
+        emitterRate: { id: "aud_S938_emitter_rate", keys },
+      };
     },
   };
 }
@@ -425,15 +443,24 @@ function s938(_project: AnimProject, shot: AnimShot, spectrum: AudioSpectrum): A
 /* ── S947 — audio-driven focal length ──────────────────────────────────── */
 
 function s947(_project: AnimProject, shot: AnimShot, spectrum: AudioSpectrum): AudioRowResult {
-  const level = audioValueAt(spectrum, 0, "rms", 20);
-  const focal = Math.round(clamp(35 + level * 70, 14, 200));
+  const keys = Array.from({ length: frameCount(shot, spectrum) }, (_, frame) => ({
+    t: round(frame / spectrum.fps, 3),
+    value: Math.round(clamp(35 + audioValueAt(spectrum, frame, "rms", 20) * 70, 14, 200)),
+  }));
+  const start = Math.round(keys[0]?.value ?? 0);
+  const floor = Math.min(...keys.map((key) => key.value));
+  const peak = Math.max(...keys.map((key) => key.value));
   return {
-    summary: `Focal driver: envelope ${fmt(level, 3)} → ${focal} mm on the shot lens (was ${shot.stage.lens.focalLength} mm).`,
+    summary: `Focal driver: envelope → ${keys.length} focal keys, ${start} mm at frame 1, ${floor}–${peak} mm across the shot (was ${shot.stage.lens.focalLength} mm).`,
     details: [
       `f/${fmt(shot.stage.lens.apertureX10 / 10, 1)} · focus ${fmt(shot.stage.lens.focusDistance, 1)} m`,
     ],
     apply: () => {
-      shot.stage.lens.focalLength = focal;
+      shot.stage.lens.focalLength = start;
+      shot.stage.automation = {
+        ...(shot.stage.automation ?? {}),
+        lensFocal: { id: "aud_S947_lens_focal", keys },
+      };
     },
   };
 }
@@ -628,7 +655,7 @@ export const AUDIO_NOTES: Record<string, string> = {
   S460: "FFT band means select the dominant band and store it in the project's audio settings. Offline WAV only.",
   S469: "FFT envelope writes scale keys; offline PCM WAV, no live input.",
   S476: "FFT mid-band envelope writes rotation keys; offline PCM WAV, no live input.",
-  S485: "FFT high-band envelope writes the stage key light's intensity; offline PCM WAV, no live input.",
+  S485: "FFT high-band envelope writes a per-frame key light intensity channel on the shot; the stage samples it at the playhead. Offline PCM WAV, no live input.",
   S492: "Spectral centroid selects a stored LUT preset and the envelope sets its strength; offline PCM WAV, no live input.",
   S506: "FFT bands generate a viseme cue track and map the shapes to face/jaw bones. Heuristic, not phoneme recognition; offline WAV only.",
   S593: "Builds a per-viseme bone-weight matrix from the analysed WAV spectrum. Band heuristic, not phoneme recognition; offline WAV only.",
@@ -636,8 +663,8 @@ export const AUDIO_NOTES: Record<string, string> = {
   S890: "FFT band means pick the dominant band and write its animated opacity keys; offline WAV only.",
   S899: "FFT low-band envelope writes scaled x keys; offline WAV only.",
   S931: "FFT envelope writes real camera keys (x/y/zoom/rotation); offline WAV, no live input.",
-  S938: "FFT envelope writes the stored emitter's rate; offline WAV, no live audio source.",
-  S947: "FFT envelope writes the shot lens focal length; offline WAV only.",
+  S938: "FFT envelope writes a per-frame emitter-rate channel on the shot; the stage samples it at the playhead. Offline WAV, no live audio source.",
+  S947: "FFT envelope writes a per-frame focal-length channel on the shot; depth-of-field blur reads it at the playhead. Offline WAV only.",
   S954: "FFT envelope writes an absolute audio-driven rig pose; offline WAV, no live input.",
   S970: "FFT bands generate a mouth-cue track for lip-sync; band heuristic, no phoneme model and no live input.",
 };

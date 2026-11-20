@@ -29,7 +29,9 @@ const { runAnyFeature } = await import("../src/lib/vz-all");
 const { createAnimProject } = await import("../src/lib/animation-studio/store");
 const { boxMesh, uvSphereMesh, newObject, emptyModel3DScene } =
   await import("../src/lib/animation-studio/model3d");
-const { defaultRigState, defaultFace } = await import("../src/lib/animation-studio/types");
+const { defaultRigState, defaultFace, defaultStageLayer } = await import(
+  "../src/lib/animation-studio/types"
+);
 const { physOf } = await import("../src/lib/vz-phys/settings");
 
 let passed = 0;
@@ -100,7 +102,7 @@ const EVIDENCE: Record<string, RegExp> = {
   S878: /smoke.*fire/i,
   S879: /crowd navigation/i,
   S880: /fracture/i,
-  S881: /audio.*motion|Audio motion/i,
+  S881: /audio-reactive engine/i,
   S882: /cache bake/i,
   S883: /blend matrix/i,
   S884: /weather/i,
@@ -118,7 +120,7 @@ const EVIDENCE: Record<string, RegExp> = {
   S896: /smoke density/i,
   S897: /crowd state machine/i,
   S898: /destruction/i,
-  S899: /audio motion scale/i,
+  S899: /motion scale/i,
   S900: /cache compression/i,
   S901: /cloth thickness/i,
   S902: /surface tension/i,
@@ -179,7 +181,10 @@ const build = () => {
     thumbnail: null,
     rig,
   });
-  (project.scenes[0]!.shots[0] as unknown as { charTracks: unknown }).charTracks = [
+  /* Group G audio rows write layer keys, so the fixture shot needs a layer. */
+  const fixtureShot = project.scenes[0]!.shots[0]!;
+  if (fixtureShot.layers.length === 0) fixtureShot.layers.push(defaultStageLayer("Audio layer"));
+  (fixtureShot as unknown as { charTracks: unknown }).charTracks = [
     {
       id: "track_a",
       characterId: "char_a",

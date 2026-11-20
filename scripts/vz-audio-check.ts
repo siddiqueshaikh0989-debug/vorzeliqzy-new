@@ -31,11 +31,11 @@ const win = {
 (globalThis as unknown as { localStorage: unknown }).localStorage = win.localStorage;
 
 const { ALL_FEATURES, runAnyFeature } = await import("../src/lib/vz-all");
-const { cloneShot, defaultRigState, defaultScene } =
+const { cloneShot, defaultRigState, defaultScene, stageChannelValueAt } =
   await import("../src/lib/animation-studio/types");
 const { saveAnimProject } = await import("../src/lib/animation-studio/store");
 const engine = await import("../src/lib/vz-audio/engine");
-const { AUDIO_ROW_IDS } = await import("../src/lib/vz-audio/rows");
+const { AUDIO_ROW_IDS, runAudioRow } = await import("../src/lib/vz-audio/rows");
 const { runStage2 } = await import("../src/lib/vz-stage2/run");
 const { runSimId } = await import("../src/lib/vz-sim/stage9");
 const { runSim19Id } = await import("../src/lib/vz-sim/stage19");
@@ -380,6 +380,44 @@ copyShot.charTracks[0].keyframes[0].chainBlends.arm = 0.9;
 check(
   "editing a clone's chain blends leaves the original alone",
   sourceShot.charTracks[0]!.keyframes[0]!.chainBlends!["arm"] === 0.4,
+);
+
+/* ── 5. S485/S938/S947 drive the whole shot, not just frame 1 ────────── */
+
+const stageProject = fixture();
+const stageShot = shotOf(stageProject);
+for (const [id, field] of [
+  ["S485", "lightIntensity"],
+  ["S938", "emitterRate"],
+  ["S947", "lensFocal"],
+] as const) {
+  const out = runAudioRow(id, stageProject as never);
+  check(`${id} offers an apply for the stage channel`, !!out?.apply);
+  out?.apply?.(stageProject as never);
+  const automation = stageShot.stage.automation as
+    | Record<string, { keys: Array<{ t: number; value: number }> } | undefined>
+    | undefined;
+  const channel = automation?.[field];
+  check(
+    `${id} writes a ${field} channel for every frame`,
+    (channel?.keys.length ?? 0) > 1,
+    String(channel?.keys.length),
+  );
+  const distinct = new Set(channel?.keys.map((key) => Math.round(key.value)));
+  check(`${id} channel varies across the shot`, distinct.size > 1, String(distinct.size));
+}
+
+const ramp = { id: "t", keys: [{ t: 0, value: 10 }, { t: 1, value: 30 }] };
+check("stage channel sampler interpolates", stageChannelValueAt(ramp, 0.5, 0) === 20);
+check("stage channel sampler clamps before the first key", stageChannelValueAt(ramp, -2, 0) === 10);
+check("stage channel sampler clamps after the last key", stageChannelValueAt(ramp, 9, 0) === 30);
+check("stage channel sampler falls back with no channel", stageChannelValueAt(undefined, 1, 7) === 7);
+
+const automationCopy = cloneShot(stageShot as never, "Copy") as unknown as Record<string, any>;
+check(
+  "cloned shot deep-copies the stage automation",
+  automationCopy.stage.automation?.lightIntensity?.keys[0] !==
+    stageShot.stage.automation?.lightIntensity?.keys[0],
 );
 
 /* ── report ─────────────────────────────────────────────────────────── */

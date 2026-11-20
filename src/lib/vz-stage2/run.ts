@@ -373,35 +373,6 @@ const STAGE3A_HANDLERS: Record<string, Handler> = {
     };
   },
 
-  S506: (project, opts) => {
-    const character = pickCharacter(project, opts.character);
-    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
-    const rig = rigOf(character);
-    const cues = rig.mouthCues ?? [];
-    const jaw = rig.bones.find((bone) => /jaw/i.test(bone.name)) ?? null;
-    const shapes = cues.map((cue) => (cue as unknown as { shape?: string }).shape).filter((shape): shape is string => !!shape);
-    const open: Record<string, number> = { A: 90, E: 55, I: 35, O: 80, U: 45 };
-    const value = open[(shapes[0] ?? "A").toUpperCase()] ?? 60;
-    return {
-      summary: `${cues.length} cue(s), ${new Set(shapes).size} viseme(s) → jaw ${value}${jaw ? ` on ${jaw.name}` : " (adds a jaw bone)"}.`,
-      details: [...new Set(shapes)].slice(0, 8).map((shape) => ({ label: shape, value: String(open[shape.toUpperCase()] ?? 60) })),
-      apply: (fresh) => {
-        const target = pickCharacter(fresh, character.id);
-        if (!target) return;
-        const live = rigOf(target);
-        live.face = { ...live.face, jaw: value, mouthOpen: value };
-        let liveJaw = live.bones.find((bone) => /jaw/i.test(bone.name)) ?? null;
-        if (!liveJaw) {
-          const head = live.bones.find((bone) => /head/i.test(bone.name)) ?? live.bones[0] ?? null;
-          liveJaw = addBone(live, "jaw", head, 0, 0, 0, 12);
-        }
-        liveJaw.rotation = (value - 50) * 0.4;
-        live.boneMap = { ...(live.boneMap ?? {}), "viseme:jaw": liveJaw.id };
-      },
-      note: "Maps stored cue shapes to face controls and the jaw bone; no audio-driven solver.",
-    };
-  },
-
   S507: (project, opts) => {
     const character = pickCharacter(project, opts.character);
     if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
@@ -3507,26 +3478,6 @@ const STAGE2C_HANDLERS: Record<string, Handler> = {
     };
   },
 
-  S308: (project, opts) => {
-    const character = pickCharacter(project, opts.character);
-    if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
-    const rig = rigOf(character);
-    const cues = rig.mouthCues ?? [];
-    const jaw = rig.bones.find((bone) => /jaw/i.test(bone.name)) ?? null;
-    const shapes = cues.map((cue) => (cue as unknown as { shape?: string }).shape).filter((shape): shape is string => !!shape);
-    const open = { A: 90, E: 55, I: 35, O: 80, U: 45 } as Record<string, number>;
-    const value = open[(shapes[0] ?? "A").toUpperCase()] ?? 60;
-    return {
-      summary: `${cues.length} mouth cue(s), ${new Set(shapes).size} distinct viseme(s); drives jaw to ${value}.`,
-      details: [{ label: "Jaw bone", value: jaw?.name ?? "none (face only)" }, { label: "Visemes", value: [...new Set(shapes)].join(", ") || "none" }],
-      apply: () => {
-        rig.face = { ...rig.face, jaw: value, mouthOpen: value };
-        rig.boneMap = { ...(rig.boneMap ?? {}), ...(jaw ? { "viseme:jaw": jaw.id } : {}) };
-      },
-      note: "Maps cue shapes to face controls and stores the mapping; there is no audio-driven lip-sync solver here.",
-    };
-  },
-
   S309: (project, opts) => {
     const character = pickCharacter(project, opts.character);
     if (!character) return opts.character ? badCharacter(opts.character) : noCharacter();
@@ -4304,7 +4255,6 @@ const STAGE3E_HANDLERS: Record<string, Handler> = {
   S590: (project, opts) => STAGE3A_HANDLERS["S503"]!(project, opts),
   S591: (project, opts) => STAGE3A_HANDLERS["S504"]!(project, opts),
   S592: (project, opts) => STAGE3A_HANDLERS["S505"]!(project, opts),
-  S593: (project, opts) => STAGE3A_HANDLERS["S506"]!(project, opts),
   S594: (project, opts) => STAGE3A_HANDLERS["S507"]!(project, opts),
   S595: (project, opts) => STAGE3A_HANDLERS["S508"]!(project, opts),
   S596: (project, opts) => STAGE3A_HANDLERS["S509"]!(project, opts),
@@ -4356,6 +4306,8 @@ export const STAGE2_ALL_HANDLERS: Record<string, Handler> = {
 export const STAGE2_HANDLERS = STAGE2_ALL_HANDLERS;
 
 export function hasStage2(id: string): boolean {
+  /* Group G audio rows own their ids without a legacy entry in the map. */
+  if (hasAudioRow(id)) return true;
   if (Object.prototype.hasOwnProperty.call(STAGE2_HANDLERS, id)) return true;
   const n = Number(id.slice(1));
   return n >= 316 && n <= 500 && hasStage2D(id);

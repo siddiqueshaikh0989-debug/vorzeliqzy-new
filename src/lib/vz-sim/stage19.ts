@@ -70,23 +70,6 @@ const physOfProject = (project: AnimProject) =>
 const simOfProject = (project: AnimProject): Sim19Settings =>
   sim19Of(project as unknown as { physics?: { sim?: Partial<Sim19Settings> } });
 
-const audioOf = (project: AnimProject, kind: Parameters<typeof audioDrive>[1]): SimResult => {
-  const drive = audioDrive(project, kind);
-  if (!drive) {
-    return {
-      summary:
-        "No WAV audio asset in this project: add an audio clip in Animation Studio → Assets to drive this node.",
-      details: [
-        "Offline WAV analysis only — compressed audio and live microphone input are not supported.",
-      ],
-    };
-  }
-  return {
-    summary: `Audio ${kind}: ${drive.asset} · ${drive.band} band · frame ${drive.frame} — envelope ${fmt(drive.envelope, 3)} → ${fmt(drive.value, 3)} ${drive.unit}.`,
-    details: [drive.detail, "Deterministic offline WAV analysis; not a live audio input."],
-  };
-};
-
 const runners: Record<string, (project: AnimProject) => SimResult> = {
   S926: (project) => {
     const fur = furDynamics(project);
@@ -136,7 +119,6 @@ const runners: Record<string, (project: AnimProject) => SimResult> = {
       details: ["Scale changes the fracture piece budget and measured fragment size."],
     };
   },
-  S931: (project) => audioOf(project, "shake"),
   S932: (project) => {
     const speed = cacheSpeed(project);
     if (!speed.frames)
@@ -194,7 +176,6 @@ const runners: Record<string, (project: AnimProject) => SimResult> = {
       ],
     };
   },
-  S938: (project) => audioOf(project, "particles"),
   S939: (project) => {
     const range = cacheRange(project);
     if (!range.total)
@@ -264,7 +245,6 @@ const runners: Record<string, (project: AnimProject) => SimResult> = {
       details: ["Integrated with the same time step as the timeline."],
     };
   },
-  S947: (project) => audioOf(project, "focal"),
   S948: (project) => {
     const index = cacheIndex(project);
     if (!index.entries)
@@ -320,7 +300,6 @@ const runners: Record<string, (project: AnimProject) => SimResult> = {
       details: ["Mass follows fragment vertex counts and the mass control."],
     };
   },
-  S954: (project) => audioOf(project, "rig"),
   S955: (project) => {
     const purge = cachePurge(project);
     return {
@@ -476,7 +455,6 @@ const runners: Record<string, (project: AnimProject) => SimResult> = {
       details: ["Expiry is frame-based against the timeline."],
     };
   },
-  S970: (project) => audioOf(project, "viseme"),
   S971: (project) => {
     const profile = cacheProfile(project);
     return {
