@@ -20,6 +20,7 @@ import {
   RENDER_SETTINGS,
   applyChannelSetting,
   applyRenderSetting,
+  measureChannelExport,
   measureRenderSetting,
 } from "./render-apply";
 
@@ -656,17 +657,39 @@ const renderHandler = (id: string): Handler => {
 const RENDER_HANDLERS: Record<string, Handler> = {};
 for (const id of Object.keys(RENDER_SETTINGS)) RENDER_HANDLERS[id] = renderHandler(id);
 
-/** Channel-selection rows: they store the channel set and claim no pixels. */
+/** Channel rows run the multi-pass export and report the files it wrote. */
 const channelHandler = (id: string): Handler => {
-  const [label, read, , value] = RENDER_CHANNEL_SETTINGS[id]!;
-  return (project) => ({
-    summary: `${label}: ${read(renderOf(project))} → ${String(value)} — stores the channel selection; it writes no beauty pixels.`,
-    details: [{ label: "Setting", value: label }],
-    apply: (fresh) => {
-      applyChannelSetting(id, renderOf(fresh));
-    },
-    note: "The selection is saved with the project; the multi-pass export that writes those channels out is not implemented yet.",
-  });
+  const setting = RENDER_CHANNEL_SETTINGS[id]!;
+  const [label, read, , value] = setting;
+  return (project) => {
+    const before = String(read(renderOf(project)));
+    const measured = measureChannelExport(project, id);
+    if (!measured)
+      return {
+        summary: `No 3D geometry to export: add an object to the 3D scene before applying “${label}”.`,
+        details: [
+          { label: "Setting", value: label },
+          { label: "Pending selection", value: `${before || "none"} → ${String(value)}` },
+        ],
+        note: "Nothing was written: the preview has no geometry, so there are no channels to export.",
+      };
+    const skipped = measured.skipped.length
+      ? ` Unsupported name(s) skipped: ${measured.skipped.join(", ")}.`
+      : "";
+    return {
+      summary: `${label}: ${before || "none"} → ${String(value)} — exported ${measured.files} PNG channel(s) at ${measured.width}×${measured.height} (${measured.exported.join(", ") || "none"}), ${measured.bytes} bytes.${skipped}`,
+      details: [
+        { label: "Setting", value: label },
+        { label: "Channels", value: measured.exported.join(", ") || "none" },
+        { label: "Payload", value: `${measured.files} PNG file(s) · ${measured.bytes} bytes` },
+      ],
+      apply: (fresh) => {
+        applyChannelSetting(id, renderOf(fresh));
+      },
+      files: measured.payload,
+      note: "8-bit PNG channel files from the CPU viewport (geometry, ink, composite, depth, normal, matte); no EXR, deep channels or GPU path.",
+    };
+  };
 };
 for (const id of Object.keys(RENDER_CHANNEL_SETTINGS)) RENDER_HANDLERS[id] = channelHandler(id);
 

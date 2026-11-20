@@ -19,6 +19,8 @@ export interface Stage1Result {
   details: Array<{ label: string; value: string }>;
   apply?: ((project: AnimProject) => void) | undefined;
   note?: string | undefined;
+  /** Real downloadable artifacts this run produced (data URLs or text). */
+  files?: Array<{ name: string; mime: string; body: string }> | undefined;
 }
 
 export type Handler = (project: AnimProject, opts: Stage1Options) => Stage1Result;

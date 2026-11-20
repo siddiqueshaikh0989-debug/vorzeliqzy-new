@@ -6,17 +6,20 @@
  * with the stored state and with the row's value — so the run summary reports a
  * measured pixel delta instead of only "stored".
  *
- * The five channel/layer/pass rows (S388, S398, S408, S418, S428) are not here:
- * their honest output is the exported channel set, which needs the multi-pass
- * export path, so they stay partial.
+ * The five channel/layer/pass rows (S388, S398, S408, S418, S428) live in
+ * `RENDER_CHANNEL_SETTINGS`: they select which buffers the multi-pass export
+ * writes, and `measureChannelExport` runs that export so the summary reports the
+ * real PNG files instead of only a stored name.
  *
  * Honest scope: the measurement comes from the CPU viewport (raster/trace plus
- * the render-state post pass). There is no GPU tracer in this build.
+ * the render-state post pass) and the PNG channels are 8-bit. There is no GPU
+ * tracer and no EXR or deep-channel export in this build.
  */
 import type { AnimProject, AnimRenderState } from "../animation-studio/types";
 import { defaultRenderState } from "../animation-studio/types";
 import { model3dScene } from "../animation-studio/model3d";
 import { meanLuma } from "../vz-shade/render";
+import { exportChannels } from "../vz-shade/multipass";
 import { renderViewport } from "../vz-shade/viewport";
 
 type Value = string | number | boolean;
@@ -394,8 +397,9 @@ export const RENDER_SETTINGS: Record<string, Setting> = {
 };
 
 /**
- * Channel/layer/pass selection rows. They store which channels a render would
- * write; no pixel changes, so they stay partial until the export path exists.
+ * Channel/layer/pass selection rows. Each value names a buffer the multi-pass
+ * exporter really writes (see `vz-shade/multipass.ts`), so selecting it changes
+ * which files come out of the export.
  */
 export const RENDER_CHANNEL_SETTINGS: Record<string, Setting> = {
   S388: [
@@ -412,7 +416,7 @@ export const RENDER_CHANNEL_SETTINGS: Record<string, Setting> = {
     (r, v) => {
       r.layers = unique(r.layers, String(v));
     },
-    "fx",
+    "geometry",
   ],
   S408: [
     "Render pass",
@@ -428,7 +432,7 @@ export const RENDER_CHANNEL_SETTINGS: Record<string, Setting> = {
     (r, v) => {
       r.layers = unique(r.layers, String(v));
     },
-    "comp",
+    "composite",
   ],
   S428: [
     "Render layer selection",
@@ -436,7 +440,7 @@ export const RENDER_CHANNEL_SETTINGS: Record<string, Setting> = {
     (r, v) => {
       r.layers = unique(r.layers, String(v));
     },
-    "characters",
+    "ink",
   ],
 };
 
@@ -491,6 +495,39 @@ export interface RenderMeasure {
   lumaBefore: number;
   lumaAfter: number;
   terms: string[];
+}
+
+export interface ChannelMeasure {
+  files: number;
+  exported: string[];
+  skipped: string[];
+  bytes: number;
+  width: number;
+  height: number;
+  /** The real PNG files, ready for a download link. */
+  payload: Array<{ name: string; mime: string; body: string }>;
+}
+
+/**
+ * Applies the row's channel selection to a replica and runs the multi-pass
+ * export, so the row reports the files it really produced. Returns null when
+ * the preview has no geometry to write channels for.
+ */
+export function measureChannelExport(project: AnimProject, id: string): ChannelMeasure | null {
+  if (!RENDER_CHANNEL_SETTINGS[id]) return null;
+  const clone = replica(project);
+  applyChannelSetting(id, renderStateOf(clone));
+  const out = exportChannels(clone);
+  if (!out) return null;
+  return {
+    files: out.files.length,
+    exported: out.exported,
+    skipped: out.skipped,
+    bytes: out.bytes,
+    width: out.width,
+    height: out.height,
+    payload: out.files.map((file) => ({ name: file.name, mime: file.mime, body: file.body })),
+  };
 }
 
 /**

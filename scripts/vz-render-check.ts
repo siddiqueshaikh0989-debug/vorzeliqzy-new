@@ -414,22 +414,69 @@ for (const id of shadedIds) {
 
 for (const id of channelIds) {
   const row = stage2Rows.get(id);
+  check(`${id} is marked ready`, row?.status === "done", row?.status ?? "missing");
   check(
-    `${id} stays partial until channels are exported`,
-    row?.status === "partial",
-    row?.status ?? "missing",
+    `${id} names the real PNG export`,
+    /PNG/.test(row?.note ?? "") && /EXR|GPU/.test(row?.note ?? ""),
+    row?.note ?? "no note",
   );
   const project = fixture();
   const result = await runAnyFeature(id, project, { text: "" });
   check(
-    `${id} stores its channel selection`,
-    /stores the channel selection/.test(result.message),
+    `${id} exports real channel files`,
+    /exported \d+ PNG channel\(s\)/.test(result.message),
     result.message,
+  );
+  check(
+    `${id} offers the files for download`,
+    (result.files?.length ?? 0) > 0 &&
+      (result.files ?? []).every((file) =>
+        file.body.startsWith("data:image/png;base64,iVBORw0KGgo"),
+      ),
+    `${result.files?.length ?? 0} file(s)`,
   );
   const before = JSON.stringify(project.render ?? null);
   result.apply?.(project);
-  check(`${id} writes the channel set`, JSON.stringify(project.render ?? null) !== before, id);
+  const once = JSON.stringify(project.render ?? null);
+  check(`${id} writes the channel set`, once !== before, id);
+  result.apply?.(project);
+  check(`${id} channel apply is absolute`, JSON.stringify(project.render ?? null) === once, id);
+
+  const empty = await runAnyFeature(id, createAnimProject("Channel export empty", 24), {
+    text: "",
+  });
+  check(
+    `${id} refuses an empty scene`,
+    empty.ok === true && empty.message.includes("No 3D geometry") && !empty.files,
+    empty.message,
+  );
 }
+
+// The export honours the stored selection instead of always writing every buffer.
+const { exportChannels } = await import("../src/lib/vz-shade/multipass");
+const pickProject = fixture();
+pickProject.render = { ...defaultRenderState(), aovs: ["depth"], passes: ["color"], layers: [] };
+const picked = exportChannels(pickProject);
+check(
+  "the export writes exactly the selected channels",
+  picked?.exported.join(",") === "depth,composite" && picked.files.length === 2,
+  picked ? picked.exported.join(",") : "no export",
+);
+check(
+  "channel files are real PNGs at preview resolution",
+  Boolean(picked) && picked!.width > 0 && picked!.files.every((file) => file.bytes > 100),
+  picked ? `${picked.width}×${picked.height} · ${picked.bytes} bytes` : "no export",
+);
+pickProject.render = { ...defaultRenderState(), aovs: [], passes: ["exr-deep"], layers: ["main"] };
+const unsupported = exportChannels(pickProject);
+check(
+  "unsupported channel names are reported, not invented",
+  unsupported?.skipped.includes("exr-deep") === true &&
+    unsupported.exported.join(",") === "geometry",
+  unsupported
+    ? `exported ${unsupported.exported.join(",")} · skipped ${unsupported.skipped.join(",")}`
+    : "no export",
+);
 
 // A row's measurement must follow the scene: no geometry, no claimed pixels.
 const s434 = await runAnyFeature("S434", fixture(), { text: "" });

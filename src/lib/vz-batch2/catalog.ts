@@ -211,14 +211,17 @@ export const DONE_IDS = new Set<string>([
   // Face — blendshape / viseme maths
   "S1251", "S1253", "S1255", "S1259", "S1263", "S1264", "S1265", "S1272", "S1273",
   "S1279", "S1280", "S1285", "S1287", "S1292", "S1293", "S1294", "S1296", "S1300",
+  // Batch C — director plan/storyboard/schedule rows that commit or export
+  "S1154", "S1167", "S1183", "S1184", "S1188", "S1193",
+  // Batch C — motion-capture rows that bake clips or export a real file
+  "S1212", "S1213", "S1226", "S1231", "S1233", "S1237", "S1242", "S1245", "S1247", "S1248", "S1249",
+  // Batch C — facial rows that write rig controls, expressions, cues or files
+  "S1254", "S1256", "S1257", "S1258", "S1262", "S1270", "S1274", "S1281", "S1286", "S1290", "S1291",
+  "S1297", "S1298", "S1299",
 ]);
 
 /** Wired to real data but missing a capability (UI commit, export, library sync). */
-export const PARTIAL_IDS = new Set<string>([
-  "S1154", "S1167", "S1183", "S1184", "S1188", "S1193",
-  "S1212", "S1213", "S1226", "S1231", "S1233", "S1237", "S1242", "S1245", "S1247", "S1248", "S1249",
-  "S1254", "S1256", "S1257", "S1258", "S1262", "S1270", "S1274", "S1281", "S1286", "S1290", "S1291", "S1297", "S1298", "S1299",
-]);
+export const PARTIAL_IDS = new Set<string>([]);
 
 /** Requires an AI provider, capture hardware or an ML model that is not installed. */
 export const CONFIG_IDS = new Set<string>([

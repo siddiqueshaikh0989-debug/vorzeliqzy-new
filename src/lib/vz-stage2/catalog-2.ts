@@ -49,7 +49,7 @@ const NOTE: Record<string, string> = {
   settingsShaded:
     "Apply writes the setting and the CPU preview shades with it; the reported pixel delta is measured on the preview, and there is no GPU tracer behind it.",
   settingsChannels:
-    "Selects the stored AOV/layer/pass channel set; the multi-pass export that would write those channels out is not implemented yet.",
+    "Selects which AOV/layer/pass buffers the multi-pass export writes; the export produces real 8-bit PNG channel files from the CPU viewport, with no EXR, deep channels or GPU path.",
   precision: "No skeleton mesh is generated; “Sub-Planckian” is the product name, not a physical claim.",
   viseme: "Maps cue shapes to face controls and stores the mapping; there is no audio-driven lip-sync solver.",
   retarget: "Name-pattern bone mapping between bipeds and quadrupeds; review limb pairing before baking.",
@@ -93,9 +93,9 @@ const STATE: Record<string, [Stage2FeatureRow["status"], string]> = {
 const RENDER_SHADED = [382, 383, 384, 385, 386, 387, 390, 392, 393, 394, 395, 396, 397, 400, 402, 403, 404, 405, 406, 407, 409, 410, 412, 413, 414, 416, 417, 420, 422, 423, 424, 425, 427, 430, 432, 433, 434, 435, 436, 437, 440, 442, 443, 444];
 for (const n of RENDER_SHADED) STATE[`S${n}`] = ["done", "settingsShaded"];
 
-/** Channel/layer/pass selection rows: they need the multi-pass export path. */
+/** Channel/layer/pass selection rows: exported by `vz-shade/multipass.ts`. */
 const RENDER_CHANNELS = [388, 398, 408, 418, 428];
-for (const n of RENDER_CHANNELS) STATE[`S${n}`] = ["partial", "settingsChannels"];
+for (const n of RENDER_CHANNELS) STATE[`S${n}`] = ["done", "settingsChannels"];
 
 const SIM_PARTIAL = [452, 453, 455, 461, 462, 463, 464, 470, 471, 477, 478, 479, 486, 487, 490, 493, 494, 495];
 for (const n of SIM_PARTIAL) STATE[`S${n}`] = ["partial", "sim"];

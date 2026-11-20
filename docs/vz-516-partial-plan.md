@@ -342,6 +342,44 @@ curves; none writes the result back or exports it.
 - AI rows in this category stay `config`, not `partial`; this group is only the
   deterministic commit/export work.
 
+**Done (2026-11-20) — 36 rows: the 5 channel rows plus 31 director/mocap/face
+rows.** Two halves, one per missing capability:
+
+1. **Multi-pass export (S388, S398, S408, S418, S428)** — `vz-shade/png.ts` is a
+dependency-free PNG encoder (8-bit, stored deflate, no canvas), and
+`vz-shade/multipass.ts` keeps the buffers the CPU preview already computes and
+writes each selected one out: layers `geometry` / `ink` / `composite`, AOVs
+`depth` / `normal` / `alpha` / `luma`, and the `color`, `beauty`, `depth`,
+`normal`, `ink` passes. The stored selection (`render.aovs`, `render.passes`,
+`render.layers`) picks what is written; names this build cannot render are
+listed as skipped rather than invented, and a scene that hits no geometry refuses
+instead of exporting an empty frame. `render-apply.ts` measures the export itself
+(`measureChannelExport`), so each row reports the real file count, resolution and
+byte size, and the run result carries the PNG data URLs for download. Honest
+limit: 8-bit PNG only — no EXR, deep channels or GPU path.
+
+2. **Commit/export for the deterministic batch-2 rows (31)** —
+`vz-batch2/commit.ts` writes computed results into data the studio already
+stores: storyboard scenes and shots (S1154), sequence markers (S1167), shot
+transitions (S1183), stage blocking (S1193), stage-layer keyframes for recorded,
+stabilised, looped, adapted and arc motion (S1212, S1231, S1245, S1248, S1247),
+one layer per motion axis (S1233), a clip classification tag (S1242), face
+controls and saved expressions (S1254, S1256, S1262, S1297), mouth cues
+(S1257, S1258, S1274, S1290), and a baked head-yaw layer (S1286). The plan and
+report rows export real CSV/JSON/Markdown files instead of only printing a
+summary: visual references (S1184), production schedule (S1188), motion library
+(S1213), capture calibration (S1226), take comparison (S1237), motion pipeline
+(S1249), facial animation (S1270), face reference (S1281), facial take
+comparison (S1291), sessions (S1298) and the facial pipeline (S1299). Every
+commit is absolute (a second run lands on the same project state), and a row
+running on the labelled sample set never offers a commit. `Vz2RunResult` carries
+`file`/`apply`, `runAnyFeature` forwards both, and the batch-2 panel has commit
+and download controls. Harness: `vz-batch2-check` (`182/0`, including a
+per-row change/determinism loop over all 31 ids and no-commit-on-sample), the
+`vz-render-check` export block (`544/0`) and `vz-stage2-check` (`147/0`, now
+197 ready / 53 partial). S770 (stroke dash-offset reveal) stays partial: it
+needs the per-segment stroke renderer from group E/F, not a commit path.
+
 ---
 
 ## D. Mesh deformer and vertex-weight subsystem (40 rows)

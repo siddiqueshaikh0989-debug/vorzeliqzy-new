@@ -44,7 +44,7 @@ check("status sets disjoint", overlap.length === 0, overlap.join(",") || "ok");
 
 const counts = vz2StatusCounts(VZ2_FEATURES);
 check("counts total 150", counts.done + counts.partial + counts.config + counts.planned === 150, JSON.stringify(counts));
-check("done count", counts.done === 50, `${counts.done} done`);
+check("done count", counts.done === 86, `${counts.done} done`);
 
 const noRunner = [...DONE_IDS].filter((id) => !hasVz2Runner(id));
 check("every done id has a runner", noRunner.length === 0, noRunner.join(",") || "50/50 wired");
@@ -355,7 +355,7 @@ const badSource = [...DONE_IDS].filter((id) => {
   const out = runVz2(id, PROJECT_CTX);
   return !out || (out.source !== "project" && out.source !== "sample");
 });
-check("every runner declares a data source", badSource.length === 0, badSource.join(",") || "project/sample on all 50");
+check("every runner declares a data source", badSource.length === 0, badSource.join(",") || `project/sample on all ${DONE_IDS.size}`);
 
 /**
  * Regression guard: the fixture below has scenes, two layer clips, a character
@@ -410,6 +410,116 @@ for (const [family, id] of familyCases) {
   const out = runVz2(id, PROJECT_CTX)!;
   check(`${family} wiring (${id})`, out.source === "project", `${out.source} — ${out.summary.slice(0, 90)}`);
 }
+
+// ── Batch C: the director / motion / face rows commit or export ────────────
+const COMMIT_IDS = [
+  "S1154", "S1167", "S1183", "S1184", "S1188", "S1193",
+  "S1212", "S1213", "S1226", "S1231", "S1233", "S1237", "S1242", "S1245", "S1247", "S1248", "S1249",
+  "S1254", "S1256", "S1257", "S1258", "S1262", "S1270", "S1274", "S1281", "S1286", "S1290", "S1291",
+  "S1297", "S1298", "S1299",
+];
+import type { AnimProject } from "../src/lib/animation-studio/types";
+const projectCopy = () => JSON.parse(JSON.stringify(fixture)) as unknown as AnimProject;
+
+let commitRows = 0;
+let exportRows = 0;
+for (const id of COMMIT_IDS) {
+  const out = runVz2(id, PROJECT_CTX)!;
+  check(
+    `${id} offers a commit or an export`,
+    Boolean(out.apply || out.file),
+    out.apply?.label ?? out.file?.name ?? "none",
+  );
+  if (out.file) {
+    exportRows++;
+    check(
+      `${id} exports a real file`,
+      out.file.body.length > 20 && /\.[a-z]+$/.test(out.file.name),
+      `${out.file.name} · ${out.file.body.length} chars`,
+    );
+  }
+  if (out.apply) {
+    commitRows++;
+    const target = projectCopy();
+    const before = JSON.stringify(target);
+    const message = out.apply.run(target);
+    const once = JSON.stringify(target);
+    check(`${id} commit writes project data`, once !== before, message);
+    out.apply.run(target);
+    check(`${id} commit is absolute (a second run lands unchanged)`, JSON.stringify(target) === once, id);
+  }
+}
+check("every Batch C row commits or exports", commitRows + exportRows >= COMMIT_IDS.length, `${commitRows} commit · ${exportRows} export`);
+check("most Batch C rows mutate the project", commitRows >= 18, `${commitRows} commit row(s)`);
+
+const scheduleFile = runVz2("S1188", PROJECT_CTX)!.file!;
+check(
+  "S1188 schedule file is a real CSV",
+  scheduleFile.mime === "text/csv" && scheduleFile.body.startsWith("day,task,hours,day_total"),
+  `${scheduleFile.name} · ${scheduleFile.body.split("\r\n").length} row(s)`,
+);
+const libraryFile = runVz2("S1213", PROJECT_CTX)!.file!;
+check(
+  "S1213 motion library file carries the clips",
+  JSON.parse(libraryFile.body).format === "vz-motion-library/1",
+  libraryFile.name,
+);
+const storyboardFile = runVz2("S1154", PROJECT_CTX)!.file!;
+check(
+  "S1154 storyboard file lists every scene",
+  storyboardFile.body.startsWith("# Storyboard") && storyboardFile.body.includes("Location:"),
+  `${storyboardFile.name} · ${storyboardFile.body.length} chars`,
+);
+
+// The commits must touch the data family each row names, not just any field.
+const sceneCommit = projectCopy();
+runVz2("S1154", PROJECT_CTX)!.apply!.run(sceneCommit);
+check("S1154 adds scenes and shots to the project", sceneCommit.scenes.length > 2, `${sceneCommit.scenes.length} scenes`);
+const transitionCommit = projectCopy();
+runVz2("S1183", PROJECT_CTX)!.apply!.run(transitionCommit);
+check(
+  "S1183 writes shot transitions",
+  JSON.stringify(transitionCommit).includes('"transition"'),
+  "transition written",
+);
+const blockingCommit = projectCopy();
+runVz2("S1193", PROJECT_CTX)!.apply!.run(blockingCommit);
+check(
+  "S1193 places characters on the stage",
+  blockingCommit.scenes.some((scene) => scene.shots.some((shot) => shot.stage.items.length > 0)),
+  "stage items written",
+);
+const motionCommit = projectCopy();
+runVz2("S1212", PROJECT_CTX)!.apply!.run(motionCommit);
+const motionLayer = motionCommit.scenes[0]!.shots[0]!.layers[0]!;
+check(
+  "S1212 records keys onto the clip layer",
+  motionLayer.keyframes.filter((key) => key.prop === "x").length > 3,
+  `${motionLayer.keyframes.length} key(s)`,
+);
+const faceCommit = projectCopy();
+runVz2("S1258", PROJECT_CTX)!.apply!.run(faceCommit);
+check(
+  "S1258 writes lip-sync mouth cues",
+  (faceCommit.characters[0]!.rig.mouthCues ?? []).length > 0,
+  `${(faceCommit.characters[0]!.rig.mouthCues ?? []).length} cue(s)`,
+);
+const expressionCommit = projectCopy();
+runVz2("S1262", PROJECT_CTX)!.apply!.run(expressionCommit);
+check(
+  "S1262 syncs expressions into the rig",
+  expressionCommit.characters[0]!.rig.expressions.length >= 2,
+  `${expressionCommit.characters[0]!.rig.expressions.length} expression(s)`,
+);
+
+// No commit may be offered when the project has no data for that family.
+const bareCtx = contextFromProject({ meta: { id: "p_bare", name: "Bare", fps: 24 }, scenes: [], script: "" } as unknown as Parameters<typeof contextFromProject>[0]);
+const sampleCommits = COMMIT_IDS.filter((id) => runVz2(id, bareCtx)?.apply);
+check(
+  "sample-data rows never offer a commit",
+  sampleCommits.length === 0,
+  sampleCommits.join(",") || "no commit offered on an empty project",
+);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

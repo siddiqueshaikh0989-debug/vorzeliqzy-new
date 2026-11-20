@@ -15,6 +15,7 @@ import {
   allStatusCounts,
   categoryCounts,
   categoryFeatures,
+  fileHref,
   runAnyFeature,
   searchAll,
   type AllFeature,
@@ -220,10 +221,35 @@ export function VzAllFeaturesPanel() {
                       </div>
                       {feature.note && <p className="mt-1 pl-16 text-[11px] text-white/35">{feature.note}</p>}
                       {result && (
-                        <p className={`mt-1 pl-16 text-[11px] ${result.ok ? "text-emerald-300/90" : "text-amber-300/90"}`}>
-                          {result.ok ? "Returned" : "Did not run"}: {result.message}
-                          {result.note ? ` · ${result.note}` : ""}
-                        </p>
+                        <div className="mt-1 pl-16">
+                          <p className={`text-[11px] ${result.ok ? "text-emerald-300/90" : "text-amber-300/90"}`}>
+                            {result.ok ? "Returned" : "Did not run"}: {result.message}
+                            {result.note ? ` · ${result.note}` : ""}
+                          </p>
+                          {result.file && (
+                            <a
+                              href={fileHref(result.file)}
+                              download={result.file.name}
+                              className="mt-1 inline-flex rounded border border-emerald-400/30 bg-emerald-400/10 px-1.5 py-0.5 text-[10px] text-emerald-200"
+                            >
+                              Download {result.file.name}
+                            </a>
+                          )}
+                          {result.files?.length ? (
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {result.files.map((file) => (
+                                <a
+                                  key={file.name}
+                                  href={fileHref(file)}
+                                  download={file.name}
+                                  className="inline-flex rounded border border-emerald-400/30 bg-emerald-400/10 px-1.5 py-0.5 text-[10px] text-emerald-200"
+                                >
+                                  {file.name}
+                                </a>
+                              ))}
+                            </div>
+                          ) : null}
+                        </div>
                       )}
                     </li>
                   );

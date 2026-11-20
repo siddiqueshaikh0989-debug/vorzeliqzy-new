@@ -11,18 +11,52 @@ import * as D from "./director";
 import * as M from "./motion";
 import * as F from "./face";
 import { sampleContext, type Vz2Context, type Vz2Source } from "./project-source";
+import {
+  commit,
+  csvFile,
+  ensureLayer,
+  jsonFile,
+  layerAtPath,
+  markdownFile,
+  rigOf,
+  saveExpression,
+  shotsOf,
+  writeBlocking,
+  writeClipKeys,
+  writeFace,
+  writeMouthCues,
+  writeProp,
+  writeScenes,
+  writeSequenceMarkers,
+  writeTransitions,
+  characterNamed,
+  type Vz2Commit,
+  type Vz2File,
+} from "./commit";
+import { defaultFace } from "../animation-studio/types";
+import type { AnimProject, FaceControls } from "../animation-studio/types";
 
 export interface Vz2RunResult {
   summary: string;
   data?: unknown;
   source: Vz2Source;
   note?: string;
+  /** A real downloadable artifact (CSV / JSON / Markdown). */
+  file?: Vz2File;
+  /** One-click commit of the computed result into project data. */
+  apply?: Vz2Commit;
 }
 
 const SAMPLE = sampleContext();
 const noteIf = (note?: string) => (note ? { note } : {});
 const round = (n: number) => Math.round(n * 1000) / 1000;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+
+/** Viseme → the six mouth shapes the rig stores. */
+const SHAPE_OF: Record<string, string> = {
+  AA: "A", E: "B", I: "C", O: "D", U: "E", MBP: "F", FV: "F",
+  TH: "B", TD: "C", KG: "D", CH: "C", SIL: "closed",
+};
 
 function scenesOf(ctx: Vz2Context) {
   return ctx.scenes.length
@@ -741,16 +775,37 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       ...noteIf(real ? undefined : "No face keyframes — retiming the sample curve"),
     };
   },
-  /* ── Batch 2 gaps: director, motion and face rows that had no runner ── */
+  /* ── Batch C: director, motion and face rows that commit or export ── */
   S1154: (ctx) => {
     const text = textOf(ctx);
     const scenes = D.sceneBreakdown(text.text, 8);
     const panels = scenes.reduce((n, s) => n + Math.max(1, s.beats ?? 1), 0);
+    const storyboard = scenes
+      .map(
+        (scene, index) =>
+          `## ${index + 1}. ${scene.id}${scene.location ? ` — ${scene.location}` : ""}\n\n- Location: ${scene.location || "unspecified"}\n- Beats: ${scene.beats ?? 1}\n- Cast: ${scene.characters.join(", ") || "none"}\n`,
+      )
+      .join("\n");
+    const plans = scenes.map((scene) => ({
+      name: scene.id,
+      location: scene.location,
+      beats: scene.beats ?? 1,
+      characters: scene.characters,
+    }));
     return {
       summary: `Storyboard: ${scenes.length} scene(s) → ${panels} panel(s) from ${text.text.split(/\s+/).filter(Boolean).length} word(s)`,
       data: scenes.map((s) => ({ id: s.id, location: s.location, beats: s.beats ?? 1, characters: s.characters })),
       source: text.source,
       ...noteIf(text.note),
+      file: markdownFile(ctx.projectName, "storyboard", `# Storyboard — ${ctx.projectName}\n\n${storyboard}`),
+      ...(text.source === "project"
+        ? {
+            apply: commit(`Add ${scenes.length} scene(s) and ${panels} shot(s)`, (target) => {
+              const added = writeScenes(target, plans);
+              return `added ${added.scenes} scene(s) and ${added.shots} shot(s) to the project`;
+            }),
+          }
+        : {}),
     };
   },
   S1167: (ctx) => {
@@ -770,6 +825,14 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: sequences,
       source: scenes.source,
       ...noteIf(scenes.note),
+      ...(scenes.source === "project"
+        ? {
+            apply: commit(`Write ${sequences.length} sequence marker(s)`, (target) => {
+              const written = writeSequenceMarkers(target, sequences);
+              return `wrote ${written} sequence marker(s) onto the project timeline`;
+            }),
+          }
+        : {}),
     };
   },
   S1183: (ctx) => {
@@ -781,6 +844,14 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: plan,
       source: scenes.source,
       ...noteIf(scenes.note),
+      ...(scenes.source === "project"
+        ? {
+            apply: commit(`Write ${Math.max(0, plan.length - 1)} shot transition(s)`, (target) => {
+              const written = writeTransitions(target, plan);
+              return `wrote ${written} shot transition(s) (dissolve → crossfade, everything else cut)`;
+            }),
+          }
+        : {}),
     };
   },
   S1184: (ctx) => {
@@ -788,22 +859,40 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
     const locations = new Set(scenes.items.map((s) => s.location).filter(Boolean));
     const cast = new Set(scenes.items.flatMap((s) => s.characters));
     const missing = scenes.items.filter((s) => !s.location || s.characters.length === 0).length;
+    const rows: Array<Array<string | number>> = [["scene", "location", "characters", "missing_reference"]];
+    for (const scene of scenes.items) {
+      rows.push([
+        scene.name || scene.id,
+        scene.location || "",
+        scene.characters.join(" | "),
+        !scene.location || scene.characters.length === 0 ? "yes" : "no",
+      ]);
+    }
     return {
       summary: `${locations.size} location(s), ${cast.size} character reference(s), ${missing} scene(s) missing a reference`,
       data: scenes.items.map((s) => ({ scene: s.name || s.id, location: s.location, characters: s.characters })),
       source: scenes.source,
       ...noteIf(scenes.note),
+      file: csvFile(ctx.projectName, "visual-references", rows),
     };
   },
   S1188: (ctx) => {
     const scenes = scenesOf(ctx);
     const tasks = scenes.items.map((s) => ({ name: s.name || s.id, hours: round(Math.max(1, (s.duration > 0 ? s.duration : s.beats * 2.5) * 0.9)) }));
     const plan = D.buildSchedule(tasks, 6);
+    const rows: Array<Array<string | number>> = [["day", "task", "hours", "day_total"]];
+    for (const day of plan.days) {
+      for (const task of day.tasks) {
+        const hours = tasks.find((entry) => entry.name === task)?.hours ?? 0;
+        rows.push([day.day, task, hours, day.hours]);
+      }
+    }
     return {
       summary: `Task plan: ${tasks.length} scene task(s), ${plan.totalHours}h, ${plan.daysNeeded} working day(s) (6h/day)`,
       data: plan,
       source: scenes.source,
       ...noteIf(scenes.note),
+      file: csvFile(ctx.projectName, "production-schedule", rows),
     };
   },
   S1193: (ctx) => {
@@ -821,6 +910,17 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: layouts,
       source: scenes.source,
       ...noteIf(scenes.note),
+      file: jsonFile(ctx.projectName, "blocking-plan", layouts),
+      ...(scenes.source === "project"
+        ? {
+            apply: commit("Place the characters on the stage", (target) => {
+              const placed = writeBlocking(target, layouts);
+              return placed
+                ? `placed ${placed} character(s) on the shot blocking lists`
+                : "no shot matched the scene names, so nothing was placed";
+            }),
+          }
+        : {}),
     };
   },
   S1212: (ctx) => {
@@ -833,6 +933,16 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: { clip: clip.path, frames: sampled.length, duration },
       source: clips.source,
       ...noteIf(clips.note),
+      ...(clips.source === "project"
+        ? {
+            apply: commit(`Commit ${sampled.length} frame(s) to “${clip.name}”`, (target) => {
+              const hit = layerAtPath(target, clip.path);
+              if (!hit) return "that clip is no longer in the project";
+              const keys = writeClipKeys(hit.layer, sampled);
+              return `wrote ${keys} x-key(s) (plus y and rotation) to “${hit.layer.name}”`;
+            }),
+          }
+        : {}),
     };
   },
   S1213: (ctx) => {
@@ -843,6 +953,7 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: rows,
       source: clips.source,
       ...noteIf(clips.note),
+      file: jsonFile(ctx.projectName, "motion-library", { format: "vz-motion-library/1", clips: clips.items }),
     };
   },
   S1226: (ctx) => {
@@ -850,11 +961,20 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
     const face = faces.items[0]!;
     const scale = round(170 / Math.max(1, face.heightUnits));
     const bones = face.bones.filter((b) => /head|neck|hip|root|spine/i.test(b.name)).length;
+    const anchors = face.bones.filter((b) => /head|neck|hip|root|spine/i.test(b.name));
     return {
       summary: `Capture calibrated for ${face.name}: height ${face.heightUnits} → scale ×${scale}, ${bones} anchor bone(s)`,
-      data: { scale, anchors: face.bones.filter((b) => /head|neck|hip|root|spine/i.test(b.name)) },
+      data: { scale, anchors },
       source: faces.source,
       ...noteIf(faces.note),
+      file: jsonFile(ctx.projectName, "capture-calibration", {
+        format: "vz-capture-calibration/1",
+        character: face.name,
+        heightUnits: face.heightUnits,
+        worldScale: scale,
+        anchors,
+        fps: ctx.fps,
+      }),
     };
   },
   S1231: (ctx) => {
@@ -866,6 +986,16 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: { before: fixed.before, after: fixed.after, keys: fixed.keys.length },
       source: clips.source,
       ...noteIf(clips.note),
+      ...(clips.source === "project"
+        ? {
+            apply: commit("Save the corrected motion", (target) => {
+              const hit = layerAtPath(target, clip.path);
+              if (!hit) return "that clip is no longer in the project";
+              const keys = writeClipKeys(hit.layer, fixed.keys);
+              return `wrote ${keys} corrected key(s) to “${hit.layer.name}”`;
+            }),
+          }
+        : {}),
     };
   },
   S1233: (ctx) => {
@@ -882,6 +1012,29 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: layers,
       source: clips.source,
       ...noteIf(clips.note),
+      ...(clips.source === "project"
+        ? {
+            apply: commit("Add one layer per motion axis", (target) => {
+              const hit = layerAtPath(target, clip.path);
+              if (!hit) return "that clip is no longer in the project";
+              const axis: Array<[string, number[]]> = [
+                ["horizontal", curves.x],
+                ["vertical", curves.y],
+                ["depth", curves.z],
+              ];
+              let written = 0;
+              for (const [name, values] of axis) {
+                const layer = ensureLayer(hit.shot, `${clip.name} · ${name}`, hit.layer.kind, hit.layer.refId);
+                written += writeProp(
+                  layer,
+                  "x",
+                  curves.t.map((t, index) => ({ t, v: values[index] ?? 0 })),
+                );
+              }
+              return `wrote ${written} key(s) across ${axis.length} new motion layer(s)`;
+            }),
+          }
+        : {}),
     };
   },
   S1237: (ctx) => {
@@ -889,11 +1042,20 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
     const a = clips.items[0]!;
     const b = clips.items[1] ?? a;
     const report = M.compareTracks(a.keys, b.keys);
+    const rows: Array<Array<string | number>> = [["sample", "take_a", "take_b", "delta"]];
+    const count = Math.min(a.keys.length, b.keys.length);
+    for (let i = 0; i < count; i++) {
+      const left = a.keys[i]!;
+      const right = b.keys[i]!;
+      const delta = Math.hypot(left.v[0] - right.v[0], left.v[1] - right.v[1], left.v[2] - right.v[2]);
+      rows.push([i, left.v.map((v) => round(v)).join(" "), right.v.map((v) => round(v)).join(" "), round(delta)]);
+    }
     return {
       summary: `Takes compared: RMS ${round(report.rms)} over ${report.samples} sample(s), peak ${round(report.peak)}`,
       data: { a: a.name, b: b.name, ...report },
       source: clips.source,
       ...noteIf(clips.source === "sample" ? clips.note : clips.items.length < 2 ? "Only one clip exists — compared it with itself" : undefined),
+      file: csvFile(ctx.projectName, "take-comparison", rows),
     };
   },
   S1242: (ctx) => {
@@ -908,6 +1070,16 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: { label, speed: round(speed), vertical: round(vertical) },
       source: clips.source,
       ...noteIf(clips.note),
+      ...(clips.source === "project"
+        ? {
+            apply: commit(`Tag the clip as “${label}”`, (target) => {
+              const hit = layerAtPath(target, clip.path);
+              if (!hit) return "that clip is no longer in the project";
+              hit.layer.group = label;
+              return `set the layer group of “${hit.layer.name}” to “${label}”`;
+            }),
+          }
+        : {}),
     };
   },
   S1245: (ctx) => {
@@ -920,6 +1092,16 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: { keys: looped.length, seam: round(seam) },
       source: clips.source,
       ...noteIf(clips.note),
+      ...(clips.source === "project"
+        ? {
+            apply: commit("Save the looped motion", (target) => {
+              const hit = layerAtPath(target, clip.path);
+              if (!hit) return "that clip is no longer in the project";
+              const keys = writeClipKeys(hit.layer, looped);
+              return `wrote ${keys} looped key(s) to “${hit.layer.name}”`;
+            }),
+          }
+        : {}),
     };
   },
   S1247: (ctx) => {
@@ -936,6 +1118,17 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: generated,
       source: "project",
       ...noteIf(),
+      ...(clips.source === "project"
+        ? {
+            apply: commit("Add the reference arc as a layer", (target) => {
+              const hit = layerAtPath(target, clip.path);
+              if (!hit) return "that clip is no longer in the project";
+              const layer = ensureLayer(hit.shot, `${clip.name} · procedural arc`, hit.layer.kind, hit.layer.refId);
+              const keys = writeClipKeys(layer, generated);
+              return `wrote ${keys} key(s) to a new “${layer.name}” layer`;
+            }),
+          }
+        : {}),
     };
   },
   S1248: (ctx) => {
@@ -949,6 +1142,17 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: { scale, keys: adapted },
       source: clips.source,
       ...noteIf(clips.note),
+      file: jsonFile(ctx.projectName, "adapted-motion", { character: faces.items[0]!.name, scale, keys: adapted }),
+      ...(clips.source === "project"
+        ? {
+            apply: commit("Save the adapted motion on the clip layer", (target) => {
+              const hit = layerAtPath(target, clip.path);
+              if (!hit) return "that clip is no longer in the project";
+              const keys = writeClipKeys(hit.layer, adapted);
+              return `wrote ${keys} adapted key(s) to “${hit.layer.name}”`;
+            }),
+          }
+        : {}),
     };
   },
   S1249: (ctx) => {
@@ -966,6 +1170,7 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: stages,
       source: clips.source,
       ...noteIf(clips.note),
+      file: jsonFile(ctx.projectName, "motion-pipeline", { format: "vz-motion-pipeline/1", fps: ctx.fps, stages, clips: clips.items.map((c) => c.path) }),
     };
   },
   S1254: (ctx) => {
@@ -978,6 +1183,17 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: structure,
       source: faces.source,
       ...noteIf(faces.note),
+      ...(faces.source === "project"
+        ? {
+            apply: commit("Commit the face-control set to the rig", (target) => {
+              const character = characterNamed(target, face.name);
+              if (!character) return "that character is no longer in the project";
+              const faceControls = writeFace(character, {});
+              saveExpression(character, `${character.name} face rig`, faceControls);
+              return `ensured ${Object.keys(faceControls).length} face-control channel(s) and saved them as an expression`;
+            }),
+          }
+        : {}),
     };
   },
   S1256: (ctx) => {
@@ -991,6 +1207,22 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: animated,
       source: brow.length ? "project" : "sample",
       ...noteIf(brow.length ? undefined : "This rig has no eyebrow weights — generated a neutral brow pose"),
+      ...(faces.source === "project" && brow.length
+        ? {
+            apply: commit("Save the brow pose on the rig", (target) => {
+              const character = characterNamed(target, face.name);
+              if (!character) return "that character is no longer in the project";
+              const left = Object.entries(animated).find(([name]) => /L/i.test(name))?.[1];
+              const right = Object.entries(animated).find(([name]) => /R/i.test(name))?.[1];
+              const controls = writeFace(character, {
+                ...(left !== undefined ? { browL: left * 100 } : {}),
+                ...(right !== undefined ? { browR: right * 100 } : {}),
+              });
+              saveExpression(character, `${character.name} brow pose`, controls);
+              return `set browL/browR and saved the pose as an expression`;
+            }),
+          }
+        : {}),
     };
   },
   S1257: (ctx) => {
@@ -1003,17 +1235,38 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: { cues: cues.slice(0, 24), controls: Object.fromEntries(jaw) },
       source: faces.source,
       ...noteIf(faces.note),
+      ...(faces.source === "project"
+        ? {
+            apply: commit("Commit the jaw controls and mouth cues", (target) => {
+              const character = characterNamed(target, face.name);
+              if (!character) return "that character is no longer in the project";
+              writeFace(character, { jaw: (jaw.find(([name]) => /jaw/i.test(name))?.[1] ?? 0.5) * 100, mouthOpen: (jaw.find(([name]) => /open/i.test(name))?.[1] ?? 0.5) * 100 });
+              const written = writeMouthCues(character, cues, ctx.fps);
+              return `wrote the jaw controls and ${written} mouth cue(s)`;
+            }),
+          }
+        : {}),
     };
   },
   S1258: (ctx) => {
     const lines = dialogueOf(ctx);
     const line = lines.items[0]!;
     const timeline = F.visemeTimeline(line.text, 2.6);
+    const cues = timeline.map((sample) => ({ start: sample.start, shape: SHAPE_OF[sample.viseme] ?? "closed" }));
     return {
       summary: `Lip-sync: “${line.text.slice(0, 40)}” → ${timeline.length} viseme(s) over ${round(timeline[timeline.length - 1]?.end ?? 0)}s`,
       data: timeline,
       source: lines.source,
       ...noteIf(lines.note),
+      ...(lines.source === "project" && ctx.characterCount > 0
+        ? {
+            apply: commit("Write the lip-sync mouth cues", (target) => {
+              const character = target.characters[0]!;
+              const written = writeMouthCues(character, cues, target.meta.fps || 24);
+              return `wrote ${written} mouth cue(s) on ${character.name}`;
+            }),
+          }
+        : {}),
     };
   },
   S1262: (ctx) => {
@@ -1025,6 +1278,22 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: face.expressions.map((e) => ({ name: e.name, controls: Object.keys(e.weights).length })),
       source: faces.source,
       ...noteIf(faces.note),
+      ...(faces.source === "project" && face.expressions.length
+        ? {
+            apply: commit(`Sync ${face.expressions.length} expression(s) into the rig`, (target) => {
+              const character = characterNamed(target, face.name);
+              if (!character) return "that character is no longer in the project";
+              let added = 0;
+              for (const expression of face.expressions) {
+                const patch: Partial<FaceControls> = {};
+                for (const [name, value] of Object.entries(expression.weights))
+                  if (name in defaultFace()) patch[name as keyof FaceControls] = value * 100;
+                if (saveExpression(character, expression.name, { ...rigOf(character).face, ...patch })) added += 1;
+              }
+              return `synced ${face.expressions.length} expression(s), ${added} new`;
+            }),
+          }
+        : {}),
     };
   },
   S1270: (ctx) => {
@@ -1036,17 +1305,37 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: { controls: Object.keys(face.weights).length, expressions: face.expressions.length, bytes: payload.length },
       source: faces.source,
       ...noteIf(faces.note),
+      file: jsonFile(ctx.projectName, "facial-animation", {
+        format: "vz-facial-animation/1",
+        character: face.name,
+        fps: ctx.fps,
+        weights: face.weights,
+        expressions: face.expressions,
+        curves: face.curves,
+      }),
     };
   },
   S1274: (ctx) => {
     const faces = facesOf(ctx);
     const face = faces.items[0]!;
     const shapes = new Set(face.mouthCues.map((cue) => cue.shape).filter(Boolean));
+    const used = shapes.size ? [...shapes] : [...F.VISEMES].slice(0, 6).map((viseme) => SHAPE_OF[viseme] ?? "closed");
     return {
       summary: `Mouth shapes: ${shapes.size || F.VISEMES.length} available, ${face.mouthCues.length} cue(s) stored`,
       data: { visemes: [...F.VISEMES], used: [...shapes] },
       source: faces.source,
       ...noteIf(faces.note),
+      ...(faces.source === "project"
+        ? {
+            apply: commit(`Write ${used.length} mouth-shape cue(s)`, (target) => {
+              const character = characterNamed(target, face.name);
+              if (!character) return "that character is no longer in the project";
+              const cues = used.map((shape, index) => ({ frame: index * 4, shape }));
+              const written = writeMouthCues(character, cues, target.meta.fps || 24);
+              return `wrote ${written} mouth-shape cue(s) to ${character.name}`;
+            }),
+          }
+        : {}),
     };
   },
   S1281: (ctx) => {
@@ -1054,11 +1343,17 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
     const face = faces.items[0]!;
     const symmetry = F.symmetryReport(face.weights);
     const coverage = face.bones.length ? round((Object.keys(face.weights).length / Math.max(1, face.bones.length)) * 100) : 0;
+    const rows: Array<Array<string | number>> = [["control", "value", "mirrored_partner", "delta"]];
+    for (const [name, value] of Object.entries(face.weights)) {
+      const partner = symmetry.pairs.find((pair) => pair.left === name || pair.right === name);
+      rows.push([name, value, partner ? (partner.left === name ? partner.right : partner.left) : "", partner ? round(Math.abs(partner.delta)) : ""]);
+    }
     return {
       summary: `${face.name} reference: ${Object.keys(face.weights).length} control(s) (${coverage}% of bones), asymmetry ${symmetry.maxDelta}`,
       data: { symmetry, coverage },
       source: faces.source,
       ...noteIf(faces.note),
+      file: csvFile(ctx.projectName, "face-reference", rows),
     };
   },
   S1286: (ctx) => {
@@ -1068,11 +1363,24 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
     if (curve) {
       const last = curve[1][curve[1].length - 1]!;
       const angles = F.gazeAngles([0, 0], [last.v, 0]);
+      const yaw = curve[1].map((point) => ({ t: point.t, v: F.gazeAngles([0, 0], [point.v, 0]).yaw }));
       return {
         summary: `Head pose from ${curve[0]}: ${last.v} → yaw ${angles.yaw}°, pitch ${angles.pitch}°${angles.clamped ? " (clamped)" : ""}`,
         data: angles,
         source: "project",
         ...noteIf(),
+        ...(faces.source === "project"
+          ? {
+              apply: commit(`Bake ${yaw.length} head-yaw key(s) onto the shot`, (target) => {
+                const shot = shotsOf(target)[0]?.shot;
+                const character = characterNamed(target, face.name);
+                if (!shot) return "the project has no shot to bake the pose onto";
+                const layer = ensureLayer(shot, `${face.name} head pose`, "character", character?.id ?? null);
+                const written = writeProp(layer, "rotation", yaw);
+                return `wrote ${written} head-yaw key(s) to “${layer.name}”`;
+              }),
+            }
+          : {}),
       };
     }
     const angles = F.gazeAngles([0, 0], [0.2, 0]);
@@ -1091,6 +1399,21 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: aligned,
       source: lines.source,
       ...noteIf(lines.note),
+      ...(lines.source === "project" && ctx.characterCount > 0
+        ? {
+            apply: commit("Write the aligned dialogue cues", (target) => {
+              const character = target.characters[0]!;
+              const cues = lines.items.flatMap((line) =>
+                F.visemeTimeline(line.text, 2.6).map((sample) => ({
+                  start: line.start + sample.start,
+                  shape: SHAPE_OF[sample.viseme] ?? "closed",
+                })),
+              );
+              const written = writeMouthCues(character, cues, target.meta.fps || 24);
+              return `wrote ${written} mouth cue(s) across ${lines.items.length} line(s) on ${character.name}`;
+            }),
+          }
+        : {}),
     };
   },
   S1291: (ctx) => {
@@ -1102,11 +1425,14 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
     let sum = 0;
     for (const key of keys) sum += ((a[key] ?? 0) - (b[key] ?? 0)) ** 2;
     const rms = round(Math.sqrt(sum / Math.max(1, keys.size)));
+    const rows: Array<Array<string | number>> = [["control", "take_a", "take_b", "delta"]];
+    for (const key of keys) rows.push([key, round(a[key] ?? 0), round(b[key] ?? 0), round(Math.abs((a[key] ?? 0) - (b[key] ?? 0)))]);
     return {
       summary: `Facial takes compared on ${face.name}: ${keys.size} control(s), RMS ${rms}`,
       data: { controls: keys.size, rms },
       source: face.expressions.length >= 2 ? "project" : "sample",
       ...noteIf(face.expressions.length >= 2 ? undefined : "Fewer than two expressions saved — compared the live controls"),
+      file: csvFile(ctx.projectName, "facial-take-comparison", rows),
     };
   },
   S1297: (ctx) => {
@@ -1119,6 +1445,20 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: adapted,
       source: faces.source,
       ...noteIf(faces.note),
+      ...(faces.source === "project"
+        ? {
+            apply: commit("Save the adapted expression", (target) => {
+              const character = characterNamed(target, face.name);
+              if (!character) return "that character is no longer in the project";
+              const patch: Partial<FaceControls> = {};
+              for (const [name, value] of Object.entries(adapted))
+                if (name in defaultFace()) patch[name as keyof FaceControls] = value * 100;
+              const faceControls = writeFace(character, patch);
+              saveExpression(character, `${character.name} adapted smile`, faceControls);
+              return `saved “${character.name} adapted smile” with ${Object.keys(adapted).length} mapped control(s)`;
+            }),
+          }
+        : {}),
     };
   },
   S1298: (ctx) => {
@@ -1134,6 +1474,7 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: sessions,
       source: faces.source,
       ...noteIf(faces.note),
+      file: jsonFile(ctx.projectName, "facial-sessions", { format: "vz-facial-sessions/1", sessions }),
     };
   },
   S1299: (ctx) => {
@@ -1151,6 +1492,7 @@ export const RUNNERS: Record<string, (ctx: Vz2Context) => Vz2RunResult> = {
       data: stages,
       source: faces.source,
       ...noteIf(faces.note),
+      file: jsonFile(ctx.projectName, "facial-pipeline", { format: "vz-facial-pipeline/1", fps: ctx.fps, stages, character: face.name }),
     };
   },
   S1300: (ctx) => {

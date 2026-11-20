@@ -14,7 +14,12 @@ import {
 import { runVz2, type Vz2RunResult } from "@/lib/vz-batch2/run";
 import { contextFromProject, sampleContext, type Vz2Context } from "@/lib/vz-batch2/project-source";
 import { getAllAnimProjects, getAnimProject } from "@/lib/animation-studio/store";
+import { readProject, writeProject } from "@/lib/vz-batch4/context";
 import { usePersistedState } from "@/lib/persist";
+
+/** Download href for a tool artifact (data URLs pass through unchanged). */
+const fileHref = (file: { mime: string; body: string }) =>
+  file.body.startsWith("data:") ? file.body : `data:${file.mime};charset=utf-8,${encodeURIComponent(file.body)}`;
 
 type ProjectOption = { id: string; name: string; updatedAt: number };
 
@@ -37,6 +42,7 @@ export function VzBatch2Panel() {
   const [status, setStatus] = useState<"all" | Vz2Status>("all");
   const [selectedId, setSelectedId] = useState<string | null>("S1152");
   const [results, setResults] = useState<Record<string, Vz2RunResult>>({});
+  const [commitNotes, setCommitNotes] = useState<Record<string, string>>({});
   const [projectId, setProjectId] = usePersistedState<string>("vz.batch2.project", "");
   const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [ctx, setCtx] = useState<Vz2Context>(() => sampleContext("Loading project…"));
@@ -98,6 +104,27 @@ export function VzBatch2Panel() {
     if (!out) return;
     setResults((prev) => ({ ...prev, [feature.id]: out }));
     setSelectedId(feature.id);
+  };
+
+  /** Commits the measured result into the project and saves it. */
+  const commitResult = (feature: Vz2Feature, out: Vz2RunResult) => {
+    if (!out.apply || !ctx.projectId) return;
+    const fresh = readProject(ctx.projectId);
+    if (!fresh) {
+      setCommitNotes((prev) => ({ ...prev, [feature.id]: "That project could not be loaded." }));
+      return;
+    }
+    try {
+      const message = out.apply.run(fresh);
+      writeProject(fresh);
+      setCtx(contextFromProject(fresh));
+      setCommitNotes((prev) => ({ ...prev, [feature.id]: `Saved: ${message}.` }));
+    } catch (error) {
+      setCommitNotes((prev) => ({
+        ...prev,
+        [feature.id]: `Could not save: ${error instanceof Error ? error.message : String(error)}`,
+      }));
+    }
   };
 
   return (
@@ -316,6 +343,12 @@ export function VzBatch2Panel() {
                     path.
                   </p>
                 )}
+                {vz2Status(selected.id) === "done" && (
+                  <p className="rounded-lg border border-emerald-400/20 bg-emerald-400/[0.06] p-2.5 text-[11px] leading-relaxed text-emerald-200/90">
+                    Runs on this project's own scenes, clips and rigs. Commit writes the result into the project;
+                    export rows produce a real CSV, JSON or Markdown file.
+                  </p>
+                )}
 
                 {result ? (
                   <div
@@ -345,6 +378,29 @@ export function VzBatch2Panel() {
                       <pre className="mt-2 max-h-44 overflow-auto rounded bg-black/30 p-2 text-[10px] leading-relaxed text-white/55">
                         {JSON.stringify(result.data, null, 2)}
                       </pre>
+                    )}
+                    {result.file && (
+                      <a
+                        href={fileHref(result.file)}
+                        download={result.file.name}
+                        className="mt-2 inline-flex items-center rounded border border-emerald-400/40 bg-emerald-400/10 px-2 py-1 text-[10px] text-emerald-200"
+                      >
+                        Download {result.file.name}
+                      </a>
+                    )}
+                    {result.apply && (
+                      <button
+                        type="button"
+                        disabled={!ctx.projectId}
+                        onClick={() => commitResult(selected, result)}
+                        title={ctx.projectId ? "Write the result into this project and save it" : "Open a project first"}
+                        className="mt-2 block w-full rounded border border-violet-400/40 bg-violet-500/20 px-2 py-1 text-[10px] text-violet-100 disabled:border-white/10 disabled:bg-white/[0.03] disabled:text-white/25"
+                      >
+                        {result.apply.label}
+                      </button>
+                    )}
+                    {commitNotes[selected.id] && (
+                      <p className="mt-1 text-[10px] leading-relaxed text-emerald-200/90">{commitNotes[selected.id]}</p>
                     )}
                   </div>
                 ) : (

@@ -474,6 +474,16 @@ export interface AnyRun {
   source: "engine" | "project" | "sample" | "none";
   /** Stage 1 mutations: apply to the project and save it. */
   apply?: ((project: AnimProject) => void) | undefined;
+  /** A downloadable artifact a tool produced (CSV / JSON / PNG data URL). */
+  file?: { name: string; mime: string; body: string } | undefined;
+  /** Several artifacts, e.g. one PNG per exported render channel. */
+  files?: Array<{ name: string; mime: string; body: string }> | undefined;
+}
+
+/** Download href for a tool artifact, whether it is text or a data URL. */
+export function fileHref(file: { mime: string; body: string }): string {
+  if (file.body.startsWith("data:")) return file.body;
+  return `data:${file.mime};charset=utf-8,${encodeURIComponent(file.body)}`;
 }
 
 const missing = (id: string): AnyRun => ({
@@ -543,6 +553,7 @@ export async function runAnyFeature(
         ...(out.note ? { note: out.note } : {}),
         source: "project",
         ...(out.apply ? { apply: out.apply } : {}),
+        ...(out.files?.length ? { files: out.files } : {}),
       };
     }
     if (n >= 751 && n <= 800) {
@@ -702,6 +713,10 @@ export async function runAnyFeature(
         message: out.summary,
         ...(out.note ? { note: out.note } : {}),
         source: out.source,
+        ...(out.apply ? { apply: (fresh: AnimProject) => void out.apply!.run(fresh) } : {}),
+        ...(out.file
+          ? { file: { name: out.file.name, mime: out.file.mime, body: out.file.body } }
+          : {}),
       };
     }
     if (n <= 1450) {
