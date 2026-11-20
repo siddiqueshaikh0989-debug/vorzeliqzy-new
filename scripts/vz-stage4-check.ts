@@ -401,7 +401,10 @@ check(
   ),
 );
 run(tl, "S644", "0.5");
-check("S644 creates a vector inbetween", layerOf(tl).paths.length === 3);
+check(
+  "S644 paints the frame's vector brush stroke",
+  ((layerOf(tl) as unknown as { vecFrames?: unknown[] }).vecFrames ?? []).length === 1,
+);
 
 /* ── persistence and dispatch ──────────────────────────────────────── */
 

@@ -8,7 +8,7 @@
  * reported as partial instead of pretending.
  */
 import type {
-  AnimProject, AnimShot, StageLayer, LayerProp, LayerEase, XSheetCell, MotionPath, VecShape,
+  AnimProject, AnimShot, StageLayer, LayerProp, LayerEase, XSheetCell, MotionPath,
 } from "../animation-studio/types";
 import { defaultStageLayer } from "../animation-studio/types";
 import { pickCharacter, rigOf } from "../vz-stage1/run";
@@ -583,27 +583,6 @@ function poseTransferOp(project: AnimProject, opts: TimelineOptions): Stage1Resu
   });
 }
 
-function vectorInbetweenOp(project: AnimProject, opts: TimelineOptions): Stage1Result {
-  return op(project, opts, (p) => {
-    const layer = layerOf(p, shotOf(p));
-    const shapes = layer.paths;
-    if (shapes.length < 2) return { summary: "Need at least two vector shapes to inbetween.", details: [], note: "Raster drawing frames cannot be inbetweened." };
-    const t = clamp(num(tokens(opts.text)[0], 0.5), 0, 1);
-    const a = shapes[shapes.length - 2] as unknown as { points?: Array<{ x: number; y: number }> };
-    const b = shapes[shapes.length - 1] as unknown as { points?: Array<{ x: number; y: number }> };
-    const pa = a.points ?? [];
-    const pb = b.points ?? [];
-    const count = Math.min(pa.length, pb.length);
-    if (!count) return { summary: "Those shapes have no comparable points.", details: [] };
-    const merged = Array.from({ length: count }, (_, index) => ({
-      x: (pa[index]!.x + (pb[index]!.x - pa[index]!.x) * t),
-      y: (pa[index]!.y + (pb[index]!.y - pa[index]!.y) * t),
-    }));
-    layer.paths = [...shapes, { ...(shapes[shapes.length - 1] as object), id: `shape_${Date.now().toString(36)}`, points: merged } as unknown as VecShape];
-    return { summary: `Created an inbetween shape at ${Math.round(t * 100)}% (${count} point(s)).`, details: [{ label: "Blend", value: `${Math.round(t * 100)}%` }], note: "Vector shape inbetweening only; raster frames are not traced." };
-  });
-}
-
 /* ── read-only inspection ──────────────────────────────────────────── */
 
 function motionGraphOp(project: AnimProject, opts: TimelineOptions): Stage1Result {
@@ -670,7 +649,6 @@ const K = {
   poseDiff: poseCompareOp,
   poseMorph: poseMorphOp,
   poseTransfer: poseTransferOp,
-  inbetween: vectorInbetweenOp,
   graph: motionGraphOp,
 } satisfies Record<string, Handler>;
 
@@ -680,13 +658,13 @@ const HANDLER_IDS: Record<string, TimelineOp> = {
   S626: "graph", S627: "tangent", S628: "dope", S629: "xsList", S630: "sub",
   S631: "onionTint", S632: "retime", S633: "blend", S634: "pathPoint", S635: "mocapSmooth",
   S636: "poseTransfer", S637: "walk", S640: "sub",
-  S641: "tangent", S642: "group", S643: "xsCell", S644: "inbetween", S645: "onion",
+  S641: "tangent", S642: "group", S643: "xsCell", S645: "onion",
   S646: "retime", S647: "opacity", S648: "trail", S649: "mocapNoise", S650: "poseTransfer",
   S651: "walk", S654: "quant", S655: "xsTiming",
   S656: "ease", S657: "tangent", S658: "filter", S659: "xsSync", S660: "sub",
   S661: "onion", S662: "retime", S663: "opacity", S664: "trail", S665: "mocapRetarget",
   S666: "poseMorph", S667: "run", S670: "sub",
-  S671: "tangent", S672: "prune", S673: "xsHold", S674: "inbetween", S675: "onionTint",
+  S671: "tangent", S672: "prune", S673: "xsHold", S675: "onionTint",
   S676: "retime", S677: "blend", S678: "pathTarget", S679: "mocapNoise", S680: "poseTransfer",
   S681: "action", S684: "quant", S685: "tangent",
   S686: "group", S687: "xsSync", S688: "sub", S689: "onion", S690: "retime",
