@@ -566,6 +566,7 @@ export async function runAnyFeature(
         ...(out.note ? { note: out.note } : {}),
         source: "project",
         ...(out.apply ? { apply: out.apply } : {}),
+        ...(out.files?.length ? { files: out.files } : {}),
       };
     }
     if (n >= 26 && n <= 250) {

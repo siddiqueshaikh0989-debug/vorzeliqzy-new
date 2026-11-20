@@ -11,6 +11,7 @@
 import type { Clip, Track, Marker, ClipKeyframe } from "@/components/editor/editor-types";
 import { createProject, getAllProjects, getProject, saveProject } from "@/lib/project-store";
 import type { AnimAudioCue, AnimProject, AnimShot } from "./types";
+import { evaluateCel } from "../vz-cel/engine";
 
 function defaultTransform() {
   return {
@@ -615,9 +616,12 @@ export function shotStillSource(
   const scene = project.scenes.find((s) => s.id === sceneId);
   const shot = scene?.shots.find((sh) => sh.id === shotId);
   if (!scene || !shot) return null;
-  const cel = [...shot.drawing.frames]
+  const newest = [...shot.drawing.frames]
     .filter((f) => typeof f.dataUrl === "string" && f.dataUrl.startsWith("data:image/"))
     .sort((a, b) => b.frame - a.frame)[0];
+  /* The handoff still is the evaluated cel (mask channels + puppet pins), the
+     same pixels the stage shows and the render/export records. */
+  const cel = newest ? (evaluateCel(shot.drawing, newest.frame) ?? newest) : null;
   if (cel) return { src: cel.dataUrl, label: `${shot.name} cel f${cel.frame}` };
   for (const layer of shot.layers) {
     const asset = layer.refId ? project.assets.find((a) => a.id === layer.refId) : undefined;

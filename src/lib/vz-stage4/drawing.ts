@@ -4,15 +4,17 @@
  * Every operation reads and writes the open shot's real data: StageLayer
  * vector paths, keyframes, DrawingDoc cels and onion settings, perspective
  * guides, multiplane depth layers, camera keys, X-sheet exposure and the
- * character palette. Anything that would need a raster paint or mesh solver is
- * reported as partial instead of pretending.
+ * character palette. The raster paint / cel canvas rows (S753, S758, S763,
+ * S771) are served by the `vz-cel` engine; anything that would still need a
+ * mesh solver is reported as partial instead of pretending.
  */
 import type {
-  AnimProject, AnimShot, CameraKeyPosition, DrawingFrame, MultiplaneLayer, PathPoint,
+  AnimProject, AnimShot, CameraKeyPosition, MultiplaneLayer, PathPoint,
   StageLayer, VecShape, XSheetCell,
 } from "../animation-studio/types";
 import { defaultStageLayer, layerValueAt } from "../animation-studio/types";
 import type { Stage1Result } from "../vz-stage1/run";
+import { CEL_HANDLERS } from "../vz-cel/rows";
 
 export interface DrawingOptions { text?: string | undefined; character?: string | undefined }
 type Info = { summary: string; details: Array<{ label: string; value: string }>; note?: string | undefined };
@@ -25,9 +27,6 @@ const tokens = (text?: string) => (text ?? "").trim().split(/[\s,]+/).filter(Boo
 const uid = (prefix: string) => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 const pt = (x: number, y: number): PathPoint => ({ id: uid("pp"), x: round(x, 2), y: round(y, 2) });
 const fpsOf = (project: AnimProject) => (project.meta.fps > 0 ? project.meta.fps : 24);
-
-/** 1×1 transparent PNG — the honest blank cel when no artwork exists yet. */
-const BLANK_CEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 
 function allShots(project: AnimProject): AnimShot[] {
   return project.scenes.flatMap((scene) => scene.shots);
@@ -160,33 +159,6 @@ const s752: Handler = (project, opts) => op(project, (p) => {
   };
 });
 
-/* ── S753 · raster cels ─────────────────────────────────────────────── */
-
-const s753: Handler = (project, opts) => op(project, (p) => {
-  const shot = shotOf(p);
-  if (!shot.drawing) shot.drawing = { frames: [], onion: { enabled: false, range: 2, opacity: 40 }, stabilization: 0 };
-  const wanted = Math.round(clamp(num(tokens(opts.text)[0], 12), 1, 240));
-  const frames: DrawingFrame[] = [...(shot.drawing.frames ?? [])];
-  const have = new Set(frames.map((frame) => frame.frame));
-  const source = frames[0]?.dataUrl;
-  let added = 0;
-  for (let f = 0; f < wanted; f += 1) {
-    if (have.has(f)) continue;
-    frames.push({ frame: f, dataUrl: source ?? BLANK_CEL, createdAt: Date.now() });
-    added += 1;
-  }
-  frames.sort((a, b) => a.frame - b.frame);
-  shot.drawing.frames = frames;
-  return {
-    summary: `Raster timeline on “${shot.name}”: ${added} cel(s) added, ${frames.length} total over ${round(frames.length / fpsOf(p), 2)}s at ${fpsOf(p)} fps.`,
-    details: [
-      { label: "Cels", value: String(frames.length) },
-      { label: "Added", value: String(added) },
-      { label: "Blank cels", value: String(frames.filter((frame) => frame.dataUrl === BLANK_CEL || frame.dataUrl === source).length) },
-    ],
-  };
-});
-
 /* ── S754 · multiplane ─────────────────────────────────────────────── */
 
 const PLANES: Array<{ depth: MultiplaneLayer["depth"]; name: string; z: number; parallax: number }> = [
@@ -297,40 +269,6 @@ const s757: Handler = (project, opts) => op(project, (p) => {
   };
 });
 
-/* ── S758 · inbetween ──────────────────────────────────────────────── */
-
-const s758: Handler = (project, opts) => op(project, (p) => {
-  const shot = shotOf(p);
-  const layer = layerOf(shot);
-  const shapes = shapesOf(layer).filter((shape) => shape.points.length >= 2);
-  if (shapes.length < 2) throw new Error("Need two vector drawings on one layer to build an inbetween.");
-  const a = shapes[0]!;
-  const b = shapes[1]!;
-  const count = Math.max(1, Math.min(a.points.length, b.points.length));
-  const steps = Math.round(clamp(num(tokens(opts.text)[0], 3), 1, 12));
-  const made: VecShape[] = [];
-  for (let step = 1; step <= steps; step += 1) {
-    const u = step / (steps + 1);
-    const points: PathPoint[] = [];
-    for (let i = 0; i < count; i += 1) {
-      const pa = a.points[i]!;
-      const pb = b.points[i]!;
-      points.push(pt(pa.x + (pb.x - pa.x) * u, pa.y + (pb.y - pa.y) * u));
-    }
-    made.push({ id: uid("shape"), kind: a.kind, points, closed: a.closed, color: a.color, strokeWidth: a.strokeWidth, filled: a.filled });
-  }
-  layer.paths = [...layer.paths, ...made];
-  return {
-    summary: `Generated ${made.length} inbetween drawing(s) between “${a.kind}” and “${b.kind}” on ${layer.name}.`,
-    details: [
-      { label: "Steps", value: String(made.length) },
-      { label: "Anchors each", value: String(count) },
-      { label: "Shapes on layer", value: String(layer.paths.length) },
-    ],
-    note: "Anchors are interpolated between the two vector drawings; raster cels are not generated.",
-  };
-});
-
 /* ── S759 · turnaround ─────────────────────────────────────────────── */
 
 const s759: Handler = (project, opts) => op(project, (p) => {
@@ -436,35 +374,6 @@ const s762: Handler = (project, opts) => op(project, (p) => {
       { label: "Anchors removed", value: String(removed) },
       { label: "Tolerance", value: `${round(tolerance, 2)} stage-%` },
     ],
-  };
-});
-
-/* ── S763 · color regions ──────────────────────────────────────────── */
-
-const s763: Handler = (project) => op(project, (p) => {
-  const shot = shotOf(p);
-  const palette = p.characters[0]?.palette ?? [];
-  if (palette.length === 0) throw new Error("This character has no palette: extract or add colours first.");
-  const layers = drawingLayers(shot);
-  if (layers.length === 0) throw new Error("No drawing layers to colour.");
-  let filled = 0;
-  let index = 0;
-  for (const layer of layers) {
-    for (const shape of shapesOf(layer)) {
-      if (!shape.closed) continue;
-      if (!shape.filled) { shape.filled = true; filled += 1; }
-      shape.color = palette[index % palette.length]!;
-      index += 1;
-    }
-  }
-  return {
-    summary: `Detected ${index} closed region(s); filled ${filled} and applied ${palette.length} palette colour(s).`,
-    details: [
-      { label: "Regions", value: String(index) },
-      { label: "Newly filled", value: String(filled) },
-      { label: "Palette", value: String(palette.length) },
-    ],
-    note: "Regions come from closed vector shapes; raster cels are not scanned.",
   };
 });
 
@@ -670,44 +579,6 @@ const s770: Handler = (project, opts) => op(project, (p) => {
   };
 });
 
-/* ── S771 · 2D puppet ─────────────────────────────────────────────── */
-
-const s771: Handler = (project, opts) => op(project, (p) => {
-  const shot = shotOf(p);
-  const layer = layerOf(shot);
-  const shapes = shapesOf(layer);
-  if (shapes.length === 0) throw new Error(`“${layer.name}” has no vector drawing to puppet.`);
-  const t = tokens(opts.text);
-  const angle = (clamp(num(t[0], 15), -180, 180) * Math.PI) / 180;
-  const radius = clamp(num(t[1], 25), 1, 100);
-  const anchor = shapes[0]!.points[0];
-  if (!anchor) throw new Error("The puppet pivot cannot be read from an empty shape.");
-  const pivot = { x: anchor.x, y: anchor.y };
-  let moved = 0;
-  for (const shape of shapes) {
-    for (const point of shape.points) {
-      const distance = Math.hypot(point.x - pivot.x, point.y - pivot.y);
-      const falloff = clamp(1 - distance / radius, 0, 1);
-      const dx = point.x - pivot.x;
-      const dy = point.y - pivot.y;
-      const cos = Math.cos(angle * falloff);
-      const sin = Math.sin(angle * falloff);
-      point.x = round(pivot.x + dx * cos - dy * sin, 2);
-      point.y = round(pivot.y + dx * sin + dy * cos, 2);
-      moved += 1;
-    }
-  }
-  return {
-    summary: `2D puppet: rotated ${moved} anchor(s) up to ${round((angle * 180) / Math.PI)}° with a ${round(radius)}% falloff radius.`,
-    details: [
-      { label: "Anchors moved", value: String(moved) },
-      { label: "Pivot", value: `${round(pivot.x)}%, ${round(pivot.y)}%` },
-      { label: "Falloff", value: `${round(radius)}%` },
-    ],
-    note: "Vector anchors deform; raster cels have no puppet pins.",
-  };
-});
-
 /* ── S772 · cutout ─────────────────────────────────────────────────── */
 
 const s772: Handler = (project) => op(project, (p) => {
@@ -799,17 +670,16 @@ const s775: Handler = (project) => op(project, (p) => {
 const HANDLERS: Record<string, Handler> = {
   S751: s751,
   S752: s752,
-  S753: s753,
+  /* S753, S758, S763, S771 live in `../vz-cel/rows` — the raster paint/cel
+     canvas engine — so there is exactly one implementation per row. */
   S754: s754,
   S755: s755,
   S756: s756,
   S757: s757,
-  S758: s758,
   S759: s759,
   S760: s760,
   S761: s761,
   S762: s762,
-  S763: s763,
   S764: s764,
   S765: s765,
   S766: s766,
@@ -817,11 +687,11 @@ const HANDLERS: Record<string, Handler> = {
   S768: s768,
   S769: s769,
   S770: s770,
-  S771: s771,
   S772: s772,
   S773: s773,
   S774: s774,
   S775: s775,
+  ...CEL_HANDLERS,
 };
 
 export const DRAWING_IDS = Object.keys(HANDLERS);

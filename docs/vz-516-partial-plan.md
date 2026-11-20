@@ -485,6 +485,53 @@ engine, region fill, mask channel or puppet-pin warp on pixels.
 - Done when: a stroke/fill/warp changes the stored cel and the change survives
   reload; an empty document refuses rather than fabricating pixels.
 
+**Done (2026-11-20) — 14 rows.** `src/lib/vz-cel/engine.ts` is the raster layer
+those rows were missing, and `src/lib/vz-cel/rows.ts` carries one handler per id.
+Five pieces, all pure and deterministic:
+
+1. **A PNG decoder.** The repo only had an encoder, so a stored cel could not be
+   read back. The engine implements zlib **inflate** (stored, fixed and dynamic
+   Huffman blocks) and the five PNG row filters, then expands 8/16-bit grey, RGB,
+   palette, grey+alpha and RGBA to the studio's RGBA float image. It runs in the
+   browser and in Node, and returns null (never throws) for a file it cannot read.
+2. **A brush that writes cel pixels.** `paintStroke` reuses the project's single
+   stroke sampler (`vz/engine/brush`: `sampleStroke` + `rasterizeStamps`) and
+   composites the returned coverage into the cel, with erase and per-pixel mask
+   multiply. S335/S644 paint a stroke and store it as the frame's vector drawing,
+   S660 paints/erases along a segment, S351 renders the layer's frames into cels.
+3. **Mask channels.** `CelMask` holds an 8-bit channel per frame plus invert and
+   feather; rect/ellipse painting, silhouette derivation, feathering and
+   add/subtract/intersect combination are real buffer maths. S663 writes and
+   clips one, S705 blends two.
+4. **Puppet pins.** `CelPin` stores stage-% pins per frame; `warpByPins` builds a
+   normalised smooth-falloff displacement field and samples the source bilinearly.
+   S771 stores pins and reports the warped area and maximum shift.
+5. **Raster bridges.** `traceInk` walks the cel's pixel boundaries and simplifies
+   them with RDP (S674 traces two cels and blends the contours), `blendCels`
+   cross-dissolves two aligned cels (S758), and `findRegions` scans 4-connected
+   colour regions for real fills (S763).
+
+`evaluateCel` is the one place a cel is read for display: it applies the frame's
+pins and masks to the stored pixels and returns the result, and `AnimStage`'s
+cel lookup, the Video-Studio still/thumbnail bridge and every row share it — so
+the stage, the thumbnails and the export show the same pixels while the stored
+cel stays untouched. `scripts/vz-cel-check.ts` (145 checks) asserts the inflate
+and encode/decode round trips, the brush/fill/mask/warp/trace maths, every one
+of the 14 ids through `runAnyFeature` with a decodable PNG, apply changing
+stored data (and being stable on a second apply where the operation is
+absolute), and every row refusing an empty project without writing. The audit
+moves to `done 1439 · partial 153 · config 102 · blocked 6`, `vz-stage2-check`
+expects `202 ready / 48 partial`, and `vz-stage4b-check` expects `23 ready / 2
+partial`.
+
+Honest scope: painting, warps, tracing and region scans all run on the CPU when
+a tool runs — there is no GPU paint path, no real-time playback loop and no
+separate undo stack. The tracer walks pixel edges (not curve fitting or an "AI"
+vectoriser), the inbetweens are aligned cross-dissolves rather than optical
+flow, and the region scan is colour similarity, not a semantic (skin/hair)
+classifier. Cels written by the tools are 640×360 stored-deflate PNGs, which is
+valid but larger than a canvas-encoded cel.
+
 ---
 
 ## G. Audio analysis, FFT, viseme and live input (20 rows)

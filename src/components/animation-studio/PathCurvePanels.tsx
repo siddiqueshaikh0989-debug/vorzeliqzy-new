@@ -48,6 +48,7 @@ import {
   type VecGradient,
   type VecShapeUpdates,
 } from "@/lib/animation-studio/types";
+import { layerShapesAt } from "@/lib/vz-shapekey/engine";
 
 /* ═══════════════ #6/#7 — Vector & Bézier path editor ═══════════════ */
 
@@ -97,6 +98,10 @@ export function VectorPanel({ sceneId, shotId }: { sceneId: string; shotId: stri
   const layers = shot?.layers ?? [];
   const selLayer = layers.find((l) => l.id === selected?.layerId) ?? null;
   const selShape = selLayer?.paths.find((v) => v.id === selected?.shapeId) ?? null;
+  /* The surface draws the evaluated geometry — stored vector frame → shape keys
+     → deformer stack — exactly what AnimStage paints, so the panel and the
+     stage never disagree. Anchor/handle editing still writes the base paths. */
+  const shownShapes = selLayer ? layerShapesAt(selLayer, 0) : [];
 
   const toLocal = (e: React.PointerEvent): PathPoint => {
     const rect = svgRef.current?.getBoundingClientRect();
@@ -154,16 +159,14 @@ export function VectorPanel({ sceneId, shotId }: { sceneId: string; shotId: stri
     }
     if (tool === "bucket") {
       // AF-170: tap-to-fill the topmost closed shape under the cursor
-      const hit = [...selLayer.paths]
-        .reverse()
-        .find((v) => v.closed && pointInShape(raw.x, raw.y, v));
+      const hit = [...shownShapes].reverse().find((v) => v.closed && pointInShape(raw.x, raw.y, v));
       if (!hit) return;
       updateVecShape(sceneId, shotId, selLayer.id, hit.id, { filled: true, color: bucketColor });
       return;
     }
     if (tool === "select") {
       // AF-181: toggle shapes under the cursor in/out of the selection set
-      const hit = [...selLayer.paths].reverse().filter((v) => pointInShape(raw.x, raw.y, v));
+      const hit = [...shownShapes].reverse().filter((v) => pointInShape(raw.x, raw.y, v));
       setSelSet((prev) => {
         const next = new Set(prev);
         if (hit.length === 0) {
@@ -240,7 +243,7 @@ export function VectorPanel({ sceneId, shotId }: { sceneId: string; shotId: stri
     };
     setSelSet(
       new Set(
-        selLayer.paths
+        shownShapes
           .filter((v) => v.points.length > 0 && inside(v.points[0]!.x, v.points[0]!.y))
           .map((v) => v.id),
       ),
@@ -436,7 +439,7 @@ export function VectorPanel({ sceneId, shotId }: { sceneId: string; shotId: stri
           onPointerLeave={surfaceUp}
         >
           <defs>
-            {(selLayer?.paths ?? [])
+            {shownShapes
               .filter((v) => v.filled && v.gradient)
               .map((v) =>
                 v.gradient!.kind === "linear" ? (
@@ -495,7 +498,7 @@ export function VectorPanel({ sceneId, shotId }: { sceneId: string; shotId: stri
               className="pointer-events-none"
             />
           )}
-          {selLayer?.paths.map((v) => (
+          {shownShapes.map((v) => (
             <g key={v.id}>
               {v.kind === "line" &&
               v.points.length >= 2 &&
@@ -504,7 +507,7 @@ export function VectorPanel({ sceneId, shotId }: { sceneId: string; shotId: stri
                   d={lineTaperD(v.points[0]!, v.points[1]!, v.strokeWidth)}
                   fill={v.color}
                   stroke="none"
-                  onClick={() => setSelected({ layerId: selLayer.id, shapeId: v.id })}
+                  onClick={() => setSelected({ layerId: selLayer?.id ?? "", shapeId: v.id })}
                   style={{ cursor: "pointer" }}
                 />
               ) : null}
@@ -515,7 +518,7 @@ export function VectorPanel({ sceneId, shotId }: { sceneId: string; shotId: stri
                 stroke={v.color}
                 strokeWidth={v.strokeWidth / 10}
                 vectorEffect="non-scaling-stroke"
-                onClick={() => setSelected({ layerId: selLayer.id, shapeId: v.id })}
+                onClick={() => setSelected({ layerId: selLayer?.id ?? "", shapeId: v.id })}
                 style={{ cursor: "pointer" }}
               />
               {selSet.has(v.id) && (
@@ -529,7 +532,7 @@ export function VectorPanel({ sceneId, shotId }: { sceneId: string; shotId: stri
                 />
               )}
               {selected?.shapeId === v.id &&
-                v.points.map((pt, i) => (
+                (selShape?.id === v.id ? selShape.points : []).map((pt, i) => (
                   <g key={pt.id}>
                     <circle
                       cx={pt.x}

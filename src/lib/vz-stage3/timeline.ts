@@ -13,6 +13,7 @@ import type {
 import { defaultStageLayer } from "../animation-studio/types";
 import { pickCharacter, rigOf } from "../vz-stage1/run";
 import { hasShapeRow, runShapeRow } from "../vz-shapekey/rows";
+import { hasCelRow, runCelRow } from "../vz-cel/rows";
 import type { Stage1Result } from "../vz-stage1/run";
 
 export interface TimelineOptions { text?: string | undefined; character?: string | undefined }
@@ -701,12 +702,16 @@ const HANDLER_IDS: Record<string, TimelineOp> = {
 };
 
 export function hasTimelineFeature(id: string): boolean {
-  return hasShapeRow(id) || Object.prototype.hasOwnProperty.call(HANDLER_IDS, id);
+  return (
+    hasShapeRow(id) || hasCelRow(id) || Object.prototype.hasOwnProperty.call(HANDLER_IDS, id)
+  );
 }
 
 export function runTimelineFeature(id: string, project: AnimProject, opts: TimelineOptions = {}): Stage1Result | null {
   /* Group E — vector shape keys, deformation and vector frames. */
   if (hasShapeRow(id)) return runShapeRow(id, project, opts);
+  /* Group F — raster paint / cel canvas rows. */
+  if (hasCelRow(id)) return runCelRow(id, project, opts);
   const key = HANDLER_IDS[id];
   if (!key) return null;
   return K[key](project, opts);

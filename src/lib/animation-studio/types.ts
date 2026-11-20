@@ -1376,9 +1376,46 @@ export interface DrawingFrame {
   createdAt: number;
 }
 
+/**
+ * One 8-bit mask channel for a cel (Group F). Stored per frame and evaluated
+ * where the cel is drawn, so the stored pixels are never cut destructively.
+ */
+export interface CelMask {
+  frame: number;
+  /** Mask resolution; it must match the cel it clips. */
+  w: number;
+  h: number;
+  /** Base64 of the row-major alpha channel (one byte per pixel). */
+  alpha: string;
+  /** Clip everything the mask covers instead of keeping it. */
+  inverted?: boolean;
+  /** Blur radius in pixels applied to the channel when the cel is evaluated. */
+  feather?: number;
+}
+
+/**
+ * One puppet pin for a raster cel (Group F). Positions are stage-% of the cel,
+ * `tx`/`ty` the target offset; the warp is evaluated by `evaluateCel`.
+ */
+export interface CelPin {
+  id: string;
+  frame: number;
+  x: number;
+  y: number;
+  tx: number;
+  ty: number;
+  /** Influence radius as a percentage of the cel's shorter side. */
+  radius: number;
+  strength?: number;
+}
+
 /** Per-shot drawing workspace state: cels + onion skin + stabilization. */
 export interface DrawingDoc {
   frames: DrawingFrame[];
+  /** Group F: mask channels per frame (optional so older projects load unkeyed). */
+  masks?: CelMask[];
+  /** Group F: raster puppet pins per frame. */
+  pins?: CelPin[];
   onion: {
     enabled: boolean;
     range: number;

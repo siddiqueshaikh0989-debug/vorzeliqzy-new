@@ -153,4 +153,26 @@ for (const feature of STAGE3E_FEATURES) {
   }
 }
 
+/**
+ * Group F — the raster paint / cel canvas rows implemented in `src/lib/vz-cel/`:
+ * real cel pixels (brush, paint, flood/region fill), per-frame 8-bit mask
+ * channels, puppet pins and vector frames, all rasterised on the CPU.
+ */
+const CEL_FRAME_NOTES: Record<string, string> = {
+  S630: "Stores the layer's drawings as vector frames and rasterises the sequence on demand with the CPU rasteriser; there is no real-time vector playback loop.",
+  S644: "Paints a vector brush stroke on a chosen frame and bakes that frame to a cel; the stroke stays vector and the cel is its CPU raster.",
+  S660: "Paints, erases and reports real pixels in the shot's raster cels through the project's brush sampler with size, opacity and pressure; each run adds a stroke, and there is no GPU paint path or separate undo stack.",
+  S663: "Writes an 8-bit mask channel per cel (rect/ellipse, feather, invert) and clips the cel where it is drawn, so stored pixels are not cut destructively.",
+  S674: "Traces the cels' ink into vector contours (pixel boundaries simplified with RDP) and blends them into an inbetween frame; it is a real raster→vector trace, not curve fitting or a semantic vectoriser.",
+  S688: "Copies the evaluated drawing onto another vector frame and rasterises it, leaving the source frame untouched.",
+  S705: "Blends two mask channels (add/subtract/intersect) with feathering and clips the cel at draw time, deriving the base channel from the ink bounds when none was stored.",
+  S744: "Renders a vector frame to a cel so the timeline and the export show exactly what the vector frame draws.",
+};
+for (const feature of STAGE3E_FEATURES) {
+  const note = CEL_FRAME_NOTES[feature.id];
+  if (!note) continue;
+  feature.status = "done";
+  feature.note = note;
+}
+
 export const STAGE3E_BY_ID = new Map(STAGE3E_FEATURES.map((feature) => [feature.id, feature]));

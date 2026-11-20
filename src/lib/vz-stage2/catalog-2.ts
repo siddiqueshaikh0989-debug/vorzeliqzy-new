@@ -28,6 +28,10 @@ const NOTE: Record<string, string> = {
   cage: "Needs a persisted deformation-cage or lattice model; the project stores bones only.",
   deform: "Needs a bound mesh with vertices; this build has no mesh deformer.",
   raster: "The raster drawing document is read, but there is no raster paint engine behind this tool.",
+  vectorBrush:
+    "Paints a real brush stroke into the shot's raster cel through the project's stroke sampler, keeps the stroke as that frame's vector drawing and reports the measured pixel change; the rasteriser is CPU-only.",
+  rasterCel:
+    "Renders the layer's frame drawings into real raster cels on the shot timeline with the CPU rasteriser; there is no GPU paint path and no real-time playback loop.",
   rt: "No ray tracer exists in this build: the preview is a 2D raster stage.",
   gi: "Global illumination needs a ray-traced renderer, which this build does not have.",
   volume: "Volumetric rendering is not implemented; the parameters are stored only.",
@@ -67,8 +71,8 @@ const STATE: Record<string, [Stage2FeatureRow["status"], string]> = {
   S311: ["partial", "retarget"], S312: ["partial", "linkage"], S314: ["partial", "cpu"],
 
   S320: ["done", "vectorFrames"],
-  S335: ["partial", "raster"],
-  S351: ["partial", "raster"],
+  S335: ["done", "vectorBrush"],
+  S351: ["done", "rasterCel"],
   S365: ["done", "vectorInbetween"],
   S379: ["done", "vectorFrames"],
 

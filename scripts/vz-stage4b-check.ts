@@ -407,7 +407,7 @@ check(
   String(counts.naming),
 );
 const partialCount = STAGE4A_FEATURES.filter((f) => f.status === "partial").length;
-check("partial rows are the documented ones", partialCount === 6, String(partialCount));
+check("partial rows are the documented ones", partialCount === 2, String(partialCount));
 
 console.log(
   "batch 4 stage 1: 25 features ·",

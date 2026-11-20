@@ -48,6 +48,7 @@ import {
 import { FaceSvg } from "./CharacterPanels";
 import { impactEnvelope, vfxOriginAt, vfxSampleAt } from "@/lib/animation-studio/vfx-engine";
 import { layerShapesAt } from "@/lib/vz-shapekey/engine";
+import { evaluateCel } from "@/lib/vz-cel/engine";
 
 /* ─── Types ─── */
 
@@ -1170,9 +1171,12 @@ export function AnimStage({
 
   /* ── Layers bottom→top + drawing cel lookup ── */
   const layers = shot.layers.filter((l) => l.visible);
+  /* Group F: the cel the stage shows is the one the export and the thumbnails
+     use — stored pixels with this frame's mask channels and puppet pins
+     evaluated. Without pins/masks it is the stored cel, untouched. */
   const celAt = useCallback<CelLookup>(
-    (f) => shot.drawing.frames.find((c) => c.frame === f) ?? null,
-    [shot.drawing.frames],
+    (f) => (shot.drawing ? evaluateCel(shot.drawing, f) : null),
+    [shot.drawing],
   );
 
   /* Cinematic framing mask from the lens simulator */

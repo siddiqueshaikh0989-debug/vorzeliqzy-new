@@ -86,6 +86,29 @@ scene.shots[0]!.layers = [
     locked: false,
   },
 ];
+/* Group F needs real cel pixels: two painted 160×90 cels so the raster paint,
+   mask, trace, inbetween and puppet rows read an actual drawing. */
+const { pngDataUrl } = await import("../src/lib/vz-shade/png");
+const auditCel = (y: number) => {
+  const w = 160;
+  const h = 90;
+  const data = new Float32Array(w * h * 4);
+  for (let py = 0; py < h; py += 1) {
+    for (let px = 0; px < w; px += 1) {
+      const ink = px > 24 && px < 136 && Math.abs(py - (h * y + Math.sin(px / 12) * 6)) < 5;
+      const at = (py * w + px) * 4;
+      data[at] = 0.91;
+      data[at + 1] = 0.75;
+      data[at + 2] = 0.39;
+      data[at + 3] = ink ? 1 : 0;
+    }
+  }
+  return { w, h, data };
+};
+scene.shots[0]!.drawing.frames = [
+  { frame: 0, dataUrl: pngDataUrl(auditCel(0.55)), createdAt: 1 },
+  { frame: 1, dataUrl: pngDataUrl(auditCel(0.45)), createdAt: 2 },
+];
 const rich = {
   meta: { id: "proj_audit_rich", name: "Audit Rich", createdAt: 1, updatedAt: 2, fps: 24, aspect: "16:9", favorite: false, archived: false, thumbnail: null },
   scenes: [scene],
