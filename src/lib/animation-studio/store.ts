@@ -334,12 +334,17 @@ export function migrateProject(p: AnimProject): AnimProject {
             dRec == null
               ? defaultDrawingDoc()
               : {
+                  /* Carry every other doc field (masks, pins, symmetry, color
+                     key, selection) through the repair instead of dropping it. */
+                  ...dRec,
                   frames: Array.isArray(dRec.frames) ? dRec.frames : [],
                   onion:
                     dRec.onion && typeof dRec.onion.enabled === "boolean"
                       ? dRec.onion
                       : defaultDrawingDoc().onion,
                   stabilization: typeof dRec.stabilization === "number" ? dRec.stabilization : 45,
+                  ...(Array.isArray(dRec.masks) ? { masks: dRec.masks } : {}),
+                  ...(Array.isArray(dRec.pins) ? { pins: dRec.pins } : {}),
                 };
           // Onion-skin unification: `drawing.onion` is the source of truth.
           // Legacy shots without a drawing doc carry their stage boolean into
@@ -401,13 +406,18 @@ export function migrateProject(p: AnimProject): AnimProject {
       selTouched = true;
       sceneTouched = true;
       // Rebuild the doc explicitly (exactOptionalPropertyTypes-safe): a
-      // stripped selection is simply absent from the object literal.
+      // stripped selection is simply absent from the object literal, while
+      // every other doc field (masks, pins, symmetry, color key) is kept.
+      const { selection: _dropped, ...docRest } = d;
       return {
         ...sh,
         drawing: {
+          ...docRest,
           frames: Array.isArray(d.frames) ? d.frames : [],
           onion: d.onion ?? defaultDrawingDoc().onion,
           stabilization: typeof d.stabilization === "number" ? d.stabilization : 45,
+          ...(Array.isArray(d.masks) ? { masks: d.masks } : {}),
+          ...(Array.isArray(d.pins) ? { pins: d.pins } : {}),
           ...(sel ? { selection: sel } : {}),
         },
       };

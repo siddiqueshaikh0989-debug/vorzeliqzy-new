@@ -3533,27 +3533,79 @@ export function generateEnvPreset(
   };
 }
 
-/** Deep-clone a stage layer with fresh ids — fx/motion carried over, no shared mutable state (Drawing chunk AF-200). */
+type FreshId = (prefix: string) => string;
+
+function clonePoint(point: PathPoint): PathPoint {
+  return {
+    ...point,
+    ...(point.h1 ? { h1: { ...point.h1 } } : {}),
+    ...(point.h2 ? { h2: { ...point.h2 } } : {}),
+  };
+}
+
+function cloneShape(shape: VecShape, rid: FreshId): VecShape {
+  return {
+    ...shape,
+    id: rid("vec"),
+    points: shape.points.map((pt) => ({ ...clonePoint(pt), id: rid("pp") })),
+  };
+}
+
+/** Group E: shape keys are per-anchor alternates, so their points copy too. */
+function cloneShapeKeys(keys: VecShapeKey[], rid: FreshId): VecShapeKey[] {
+  return keys.map((key) => ({
+    ...key,
+    id: rid("sk"),
+    points: key.points.map((pt) => ({ ...clonePoint(pt), id: rid("pp") })),
+  }));
+}
+
+/** Group E: a deformer's control lattice is a mutable offset grid. */
+function cloneDeformers(list: VecDeformer[], rid: FreshId): VecDeformer[] {
+  return list.map((deformer) => ({
+    ...deformer,
+    id: rid("dfm"),
+    ...(deformer.lattice
+      ? {
+          lattice: {
+            ...deformer.lattice,
+            offsets: deformer.lattice.offsets.map((offset) => ({ ...offset })),
+          },
+        }
+      : {}),
+  }));
+}
+
+/** Group E: per-frame vector drawings, each holding its own shapes. */
+function cloneVecFrames(frames: VecFrame[], rid: FreshId): VecFrame[] {
+  return frames.map((frame) => ({
+    frame: frame.frame,
+    shapes: frame.shapes.map((shape) => cloneShape(shape, rid)),
+  }));
+}
+
+/**
+ * Deep-clone a stage layer with fresh ids — fx/motion carried over, no shared
+ * mutable state (Drawing chunk AF-200). Every per-frame field is copied, not
+ * referenced: duplicating a layer must never leave two layers pointing at the
+ * same shape keys, deformers or vector frames.
+ */
 export function cloneLayer(layer: StageLayer, name: string): StageLayer {
-  const rid = (p: string) =>
+  const rid: FreshId = (p) =>
     `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
   return {
     ...layer,
     id: rid("layer"),
     name,
     keyframes: layer.keyframes.map((k) => ({ ...k, id: rid("kf") })),
-    paths: layer.paths.map((p) => ({
-      ...p,
-      id: rid("vec"),
-      points: p.points.map((pt) => ({
-        ...pt,
-        id: rid("pp"),
-        ...(pt.h1 ? { h1: { ...pt.h1 } } : {}),
-        ...(pt.h2 ? { h2: { ...pt.h2 } } : {}),
-      })),
-    })),
+    paths: layer.paths.map((shape) => cloneShape(shape, rid)),
+    ...(layer.shapeKeys ? { shapeKeys: cloneShapeKeys(layer.shapeKeys, rid) } : {}),
+    ...(layer.deformers ? { deformers: cloneDeformers(layer.deformers, rid) } : {}),
+    ...(layer.vecFrames ? { vecFrames: cloneVecFrames(layer.vecFrames, rid) } : {}),
     ...(layer.fx ? { fx: { ...layer.fx } } : {}),
     ...(layer.motion ? { motion: { ...layer.motion, seed: Math.random() } } : {}),
+    ...(layer.jiggle ? { jiggle: { ...layer.jiggle } } : {}),
+    ...(layer.lockedProps ? { lockedProps: [...layer.lockedProps] } : {}),
   };
 }
 
@@ -3600,26 +3652,17 @@ export function cloneShot(shot: AnimShot, name: string): AnimShot {
         },
       })),
     },
-    layers: shot.layers.map((l) => ({
-      ...l,
-      id: rid("layer"),
-      ...(l.fx ? { fx: { ...l.fx } } : {}),
-      ...(l.motion ? { motion: { ...l.motion } } : {}),
-      keyframes: l.keyframes.map((k) => ({ ...k, id: rid("kf") })),
-      paths: l.paths.map((p) => ({
-        ...p,
-        id: rid("vec"),
-        points: p.points.map((pt) => ({
-          ...pt,
-          id: rid("pp"),
-          ...(pt.h1 ? { h1: { ...pt.h1 } } : {}),
-          ...(pt.h2 ? { h2: { ...pt.h2 } } : {}),
-        })),
-      })),
-    })),
+    layers: shot.layers.map((layer) => cloneLayer(layer, layer.name)),
     drawing: {
       ...shot.drawing,
       frames: shot.drawing.frames.map((f) => ({ ...f })),
+      ...(shot.drawing.masks ? { masks: shot.drawing.masks.map((m) => ({ ...m })) } : {}),
+      ...(shot.drawing.pins
+        ? { pins: shot.drawing.pins.map((p) => ({ ...p, id: rid("pin") })) }
+        : {}),
+      ...(shot.drawing.selection
+        ? { selection: { ...shot.drawing.selection, indices: [...shot.drawing.selection.indices] } }
+        : {}),
       onion: { ...shot.drawing.onion },
     },
     motionPath: {

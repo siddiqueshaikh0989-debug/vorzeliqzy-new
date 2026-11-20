@@ -32,8 +32,10 @@ const win = {
 (globalThis as unknown as { localStorage: unknown }).localStorage = win.localStorage;
 
 const { runAnyFeature } = await import("../src/lib/vz-all");
-const { defaultRigState, defaultScene } = await import("../src/lib/animation-studio/types");
-const { saveAnimProject } = await import("../src/lib/animation-studio/store");
+const { cloneLayer, cloneShot, defaultRigState, defaultScene } = await import(
+  "../src/lib/animation-studio/types"
+);
+const { getAnimProject, saveAnimProject } = await import("../src/lib/animation-studio/store");
 const { STAGE2B_FEATURES } = await import("../src/lib/vz-stage2/catalog-2");
 const { STAGE3E_FEATURES } = await import("../src/lib/vz-stage3/catalog-5");
 const { STAGE4A_FEATURES } = await import("../src/lib/vz-stage4/catalog-1");
@@ -433,8 +435,6 @@ check(
   encodeCel(mid) !== encodeCel(a) && encodeCel(mid) !== encodeCel(b),
 );
 check("blend returns a new image", mid !== a && mid !== b && mid.w === a.w && mid.h === a.h);
-const thumb = engine.celThumbnail(mid, 40, 24);
-check("thumbnail keeps the aspect", thumb.w === 40 && thumb.h === 24);
 check("ink centroid is inside the cel", !!inkCentroid(a));
 check(
   "baking a vector layer produces ink",
@@ -545,7 +545,94 @@ check(
   `${workspaceCels}`,
 );
 
-/* ── 5. refusals ──────────────────────────────────────────────────── */
+/* ── 4b. duplication and reload keep every per-frame field ─────────── */
+
+const source = fixture();
+const srcShot = shotOf(source) as never as {
+  layers: Array<Record<string, unknown>>;
+  drawing: Record<string, unknown>;
+};
+const srcLayer = srcShot.layers[0] as unknown as Record<string, any>;
+const srcPaths = srcLayer.paths as Array<Record<string, any>>;
+srcLayer.shapeKeys = [
+  {
+    id: "sk_src",
+    name: "Open mouth",
+    points: srcPaths[0]!.points.map((p: Record<string, number>) => ({ ...p, y: p.y - 5 })),
+    weight: 0.6,
+  },
+];
+srcLayer.deformers = [
+  {
+    id: "dfm_src",
+    kind: "bend",
+    amount: 25,
+    lattice: {
+      cols: 1,
+      rows: 1,
+      offsets: [
+        { x: 0, y: 0 },
+        { x: 2, y: 1 },
+        { x: -1, y: 3 },
+        { x: 0, y: 0 },
+      ],
+    },
+  },
+];
+srcLayer.vecFrames = [{ frame: 0, shapes: [{ ...srcPaths[0]!, id: "vf_shape" }] }];
+const srcDoc = srcShot.drawing as Record<string, any>;
+srcDoc.masks = [{ frame: 0, w: 8, h: 8, alpha: maskToBase64(blankMask(8, 8, 1)), feather: 2 }];
+srcDoc.pins = [{ id: "pin_src", frame: 0, x: 40, y: 50, tx: 44, ty: 48, radius: 20 }];
+
+const copyLayer = cloneLayer(srcLayer as never, "Copy") as unknown as Record<string, any>;
+check("cloned layer keeps its shape keys", copyLayer.shapeKeys?.length === 1);
+check("cloned layer keeps its deformers", copyLayer.deformers?.length === 1);
+check("cloned layer keeps its vector frames", copyLayer.vecFrames?.length === 1);
+check("cloned shape key gets a fresh id", copyLayer.shapeKeys[0].id !== "sk_src");
+check(
+  "cloned deformer lattice is not shared",
+  copyLayer.deformers[0].lattice.offsets[1] !== srcLayer.deformers[0].lattice.offsets[1],
+);
+check(
+  "cloned vector frame gets fresh shape ids",
+  copyLayer.vecFrames[0].shapes[0].id !== "vf_shape",
+);
+copyLayer.vecFrames[0].shapes[0].points[0].x = 99;
+check(
+  "editing a clone's vector frame leaves the original alone",
+  srcLayer.vecFrames[0].shapes[0].points[0].x === 25,
+  String(srcLayer.vecFrames[0].shapes[0].points[0].x),
+);
+copyLayer.shapeKeys[0].points[0].x = 88;
+check(
+  "editing a clone's shape key leaves the original alone",
+  srcLayer.shapeKeys[0].points[0].x === 25,
+);
+
+const copyShot = cloneShot(srcShot as never, "Copy") as unknown as Record<string, any>;
+check("cloned shot keeps masks", copyShot.drawing.masks?.length === 1);
+check("cloned shot keeps pins", copyShot.drawing.pins?.length === 1);
+check("cloned shot gives pins fresh ids", copyShot.drawing.pins[0].id !== "pin_src");
+check("cloned shot keeps layer shape keys", copyShot.layers[0].shapeKeys?.length === 1);
+check(
+  "cloned shot deep-copies layer vector frames",
+  copyShot.layers[0].vecFrames[0].shapes[0].id !== "vf_shape",
+);
+copyShot.drawing.masks[0].alpha = "changed";
+check("editing a clone's mask leaves the original alone", srcDoc.masks[0].alpha !== "changed");
+
+/* A save → reopen round trip must not drop the group F fields either. */
+saveAnimProject(source as never);
+const reopened = getAnimProject((source as { meta: { id: string } }).meta.id)!;
+const reopenedDoc = reopened.scenes[0]!.shots[0]!.drawing;
+check("masks survive a reopen", reopenedDoc.masks?.[0]?.feather === 2);
+check("pins survive a reopen", reopenedDoc.pins?.[0]?.id === "pin_src");
+check(
+  "layer vector frames survive a reopen",
+  (reopened.scenes[0]!.shots[0]!.layers[0]!.vecFrames ?? []).length === 1,
+);
+
+/* ── 5. refusals ─────────────────────────────────────────────────── */
 
 /* A project with no scene at all: every row must refuse and write nothing. */
 for (const id of CEL_ROW_IDS) {

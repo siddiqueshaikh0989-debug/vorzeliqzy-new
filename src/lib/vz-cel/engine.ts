@@ -520,45 +520,6 @@ export function inkCentroid(img: Img, threshold = 1 / 255): Pt | null {
   return count ? { x: sumX / count, y: sumY / count } : null;
 }
 
-/** Box-filtered downsample — the thumbnail the export hands around. */
-export function celThumbnail(img: Img, width: number, height: number): Img {
-  const w = Math.max(1, Math.round(width));
-  const h = Math.max(1, Math.round(height));
-  const out = blankImage(w, h);
-  const sx = img.w / w;
-  const sy = img.h / h;
-  for (let y = 0; y < h; y += 1) {
-    const y0 = Math.floor(y * sy);
-    const y1 = Math.max(y0 + 1, Math.floor((y + 1) * sy));
-    for (let x = 0; x < w; x += 1) {
-      const x0 = Math.floor(x * sx);
-      const x1 = Math.max(x0 + 1, Math.floor((x + 1) * sx));
-      let r = 0;
-      let g = 0;
-      let b = 0;
-      let a = 0;
-      let n = 0;
-      for (let py = y0; py < Math.min(img.h, y1); py += 1) {
-        for (let px = x0; px < Math.min(img.w, x1); px += 1) {
-          const at = (py * img.w + px) * 4;
-          r += img.data[at] ?? 0;
-          g += img.data[at + 1] ?? 0;
-          b += img.data[at + 2] ?? 0;
-          a += img.data[at + 3] ?? 0;
-          n += 1;
-        }
-      }
-      const target = (y * w + x) * 4;
-      if (!n) continue;
-      out.data[target] = r / n;
-      out.data[target + 1] = g / n;
-      out.data[target + 2] = b / n;
-      out.data[target + 3] = a / n;
-    }
-  }
-  return out;
-}
-
 /* ── compositing ────────────────────────────────────────────────────── */
 
 function blendPixel(
