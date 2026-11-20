@@ -47,6 +47,7 @@ import {
 } from "@/lib/animation-studio/scene-craft";
 import { FaceSvg } from "./CharacterPanels";
 import { impactEnvelope, vfxOriginAt, vfxSampleAt } from "@/lib/animation-studio/vfx-engine";
+import { layerShapesAt } from "@/lib/vz-shapekey/engine";
 
 /* ─── Types ─── */
 
@@ -625,16 +626,19 @@ function LayerContent({
   }
 
   /* Prop / background — vector shapes, or a color plate for backgrounds */
+  /* Group E: draw the evaluated geometry — stored vector frame, blended shape
+     keys, then the deformer stack — instead of the raw stored anchors. */
+  const paths = layerShapesAt(layer, frame);
   return (
     <div className="relative">
-      {layer.paths.length > 0 && (
+      {paths.length > 0 && (
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           className="block h-24 w-40 overflow-visible"
         >
           <defs>
-            {layer.paths
+            {paths
               .filter((v) => v.filled && v.gradient)
               .map((v) =>
                 v.gradient!.kind === "linear" ? (
@@ -657,7 +661,7 @@ function LayerContent({
                 ),
               )}
           </defs>
-          {layer.paths.map((v) => (
+          {paths.map((v) => (
             <g key={v.id}>
               {v.kind === "line" &&
               v.points.length >= 2 &&
@@ -676,7 +680,7 @@ function LayerContent({
           ))}
         </svg>
       )}
-      {layer.paths.length === 0 && layer.kind === "background" && (
+      {paths.length === 0 && layer.kind === "background" && (
         <div
           className="h-16 w-28 rounded-md border border-border/30"
           style={{ background: `color-mix(in oklab, ${layer.color} 22%, transparent)` }}

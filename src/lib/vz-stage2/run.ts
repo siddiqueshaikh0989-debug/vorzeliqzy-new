@@ -23,6 +23,7 @@ import type {
 import { solveFK, chainBones, solveIKCCD } from "../animation-studio/rig";
 import { hasStage2D, runStage2D } from "./run2";
 import { DEFORM_HANDLERS } from "../vz-deform/stage";
+import { SHAPE_HANDLERS } from "../vz-shapekey/rows";
 import {
   pickCharacter, rigOf, parts, findBone, newBoneId, tree, pose, computeWeights, isDescendant,
   normalize, ensureChain, solveTwoBonePole, round, noCharacter, badCharacter,
@@ -4345,6 +4346,8 @@ export const STAGE2_ALL_HANDLERS: Record<string, Handler> = {
   ...STAGE3C_HANDLERS,
   ...STAGE3E_HANDLERS,
   ...DEFORM_HANDLERS,
+  /* Group E — vector shape keys, deformation and vector frames. */
+  ...SHAPE_HANDLERS,
 };
 export const STAGE2_HANDLERS = STAGE2_ALL_HANDLERS;
 

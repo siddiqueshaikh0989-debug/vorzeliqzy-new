@@ -45,7 +45,7 @@ export const STAGE3D_FEATURES: Stage3Feature[] = [
   { id: "S616", original: "Facial Bone Sculpting Tool", professional: "Facial Bone Rig Sculpting System", easy: "Face Bone Sculptor", status: "partial", note: "Face bones and controls; no mesh sculpting." },
   { id: "S617", original: "Jaw Constraint Tool", professional: "Jaw Rig Constraint System", easy: "Jaw Controls", status: "done" },
   { id: "S618", original: "Eyebrow Deformation Suite", professional: "Eyebrow Rig Deformation Toolkit", easy: "Eyebrow Tools", status: "partial", note: "Brow controls/bone only; no sub-surface mesh." },
-  { id: "S619", original: "Viseme Vector Editor", professional: "Facial Viseme Vector Editor", easy: "Mouth Shape Editor", status: "partial", note: "Mouth cues and face values; no shape keys." },
+  { id: "S619", original: "Viseme Vector Editor", professional: "Facial Viseme Vector Editor", easy: "Mouth Shape Editor", status: "done", note: "Blends a stored viseme shape key onto the mouth path and draws the result; the mouth controls stay with S532 and there is no audio solver." },
   { id: "S620", original: "Rig Shape Generator", professional: "Rig Controller Shape Generator", easy: "Rig Shape Maker", status: "partial", note: "Stores control shapes; viewport does not draw them." },
   { id: "S621", original: "Rig Constraint Suite", professional: "Integrated Rig Constraint Toolkit", easy: "Rig Constraints", status: "done" },
   { id: "S622", original: "Aim Tracking Constraint Engine", professional: "Aim and Target Tracking System", easy: "Aim Tracker", status: "done" },

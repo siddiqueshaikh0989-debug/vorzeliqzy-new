@@ -428,6 +428,47 @@ model, no raster-to-vector bridge, and no frame canvas that renders the result.
 - Done when: two drawings produce an inspectable inbetween and the deformed path
   is what the canvas draws.
 
+**Done (2026-11-20) — 24 rows.** `src/lib/vz-shapekey/engine.ts` is the 2D vector
+model the drawing canvas was missing, and `src/lib/vz-shapekey/rows.ts` carries
+one handler per id. Four pieces, all pure and deterministic:
+
+1. **Shape keys** (`StageLayer.shapeKeys`) hold an alternate drawing plus a
+   weight. Two drawings are made correspondent by arc-length resampling, so a
+   key drawn with a different anchor count still blends anchor-for-anchor;
+   `blendShapes` produces the inbetween and `applyShapeKeys` is what the canvas
+   evaluates. S365 stores the inbetween as a key, S702 writes a series of
+   inbetween vector frames, S730 blends position, pressure and stroke width.
+2. **A deformer stack** (`StageLayer.deformers`) with bend, twist, stretch,
+   taper, flare, inflate, wave warp and bilinear/smooth control lattices. It is
+   evaluated where the layer is drawn (`layerShapesAt`), so applying a row
+   never rewrites anchors: S638/S652/S668/S696/S710/S724/S738 build, sculpt and
+   apply cages and lattices, S639/S653/S669/S683/S697/S725/S739 stack the
+   parametric deformers, S682 and S711 warp and inflate. Every write is absolute
+   (one entry per kind), so a second apply lands on the same state.
+3. **Vector frames** (`StageLayer.vecFrames`) hold one drawing per frame: S379
+   stores the current drawing on a frame, S320 renders a frame sequence.
+4. **A CPU rasteriser** draws the evaluated geometry (anti-aliased strokes,
+   even-odd fill, hex/rgb/oklch colours) and encodes it as an 8-bit PNG, so each
+   run reports measured ink and returns the frame as a downloadable file.
+
+`AnimStage` now draws `layerShapesAt(layer, frame)` instead of the raw anchors,
+which is what makes the deformed, keyed and per-frame drawings visible in the
+editor. `scripts/vz-shapekey-check.ts` (203 checks) asserts the catalogue status,
+that all 24 rows answer through `runAnyFeature` with a decodable 640×360 PNG,
+that apply changes stored data and is stable on a second apply, that the base
+drawing is never rewritten, that an empty layer refuses without writing, and
+that the maths are right (resampling, blend endpoints, shape-key weights, bend,
+stretch, twist, lattice offsets, colour parsing). The audit moves to
+`done 1425 · partial 167 · config 102 · blocked 6`, and `vz-stage2-check` now
+expects `200 ready / 50 partial`.
+
+Honest scope: this is 2D vector geometry — anchors, handles, control lattices —
+not a 3D surface-mesh deformer, and the "mesh" in several titles is the product
+name. The rasteriser runs on the CPU when a tool is run; there is no GPU path and
+no real-time playback loop, and no viseme row claims a phoneme model or audio
+analysis. The three rows in this group that need a 3D bound mesh stay partial
+elsewhere (group D); the raster/cel canvas rows are group F.
+
 ---
 
 ## F. Raster paint / cel canvas engine (14 rows)

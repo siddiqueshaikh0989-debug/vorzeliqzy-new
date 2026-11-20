@@ -6,6 +6,7 @@
 import type { AnimProject } from "../animation-studio/types";
 import { runStage2 } from "../vz-stage2/run";
 import { hasTimelineFeature, runTimelineFeature } from "./timeline";
+import { hasShapeRow } from "../vz-shapekey/rows";
 import type { Stage2Result } from "../vz-stage2/run";
 
 export interface Stage3Options {
@@ -17,6 +18,8 @@ export const STAGE3_RANGE: [number, number] = [501, 625];
 export const TIMELINE_RANGE: [number, number] = [626, 750];
 
 export function hasStage3(id: string): boolean {
+  /* Group E rows run through the vector shape-key engine in ./rows. */
+  if (hasShapeRow(id)) return true;
   const number = Number(id.slice(1));
   return (number >= STAGE3_RANGE[0] && number <= STAGE3_RANGE[1]) || hasTimelineFeature(id);
 }

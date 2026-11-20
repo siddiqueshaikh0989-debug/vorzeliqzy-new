@@ -36,6 +36,56 @@ const scene = defaultScene("Audit");
 scene.shots = [defaultShot("Shot 1", 2), defaultShot("Shot 2", 3)];
 scene.shots[0]!.characterIds = ["char_1"];
 scene.shots[0]!.environment = "asset_sky";
+/* A vector drawing so the drawing, frame and shape-key rows have real geometry
+   to work on instead of refusing on this fixture. */
+scene.shots[0]!.layers = [
+  {
+    id: "layer_audit_vector",
+    kind: "prop",
+    name: "Audit prop",
+    refId: null,
+    x: 50,
+    y: 50,
+    rotation: 0,
+    scale: 1,
+    opacity: 100,
+    blendMode: "normal",
+    color: "oklch(0.82 0.16 72)",
+    text: "",
+    keyframes: [],
+    paths: [
+      {
+        id: "vec_audit_mouth",
+        kind: "freeform",
+        closed: true,
+        color: "oklch(0.82 0.16 72)",
+        strokeWidth: 3,
+        filled: false,
+        points: [
+          { id: "pp_a1", x: 40, y: 45 },
+          { id: "pp_a2", x: 50, y: 40 },
+          { id: "pp_a3", x: 60, y: 45 },
+          { id: "pp_a4", x: 50, y: 52 },
+        ],
+      },
+      {
+        id: "vec_audit_line",
+        kind: "freeform",
+        closed: false,
+        color: "oklch(0.7 0.1 200)",
+        strokeWidth: 2,
+        filled: false,
+        points: [
+          { id: "pp_b1", x: 30, y: 70 },
+          { id: "pp_b2", x: 45, y: 58 },
+          { id: "pp_b3", x: 70, y: 66 },
+        ],
+      },
+    ],
+    visible: true,
+    locked: false,
+  },
+];
 const rich = {
   meta: { id: "proj_audit_rich", name: "Audit Rich", createdAt: 1, updatedAt: 2, fps: 24, aspect: "16:9", favorite: false, archived: false, thumbnail: null },
   scenes: [scene],

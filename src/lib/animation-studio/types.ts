@@ -980,6 +980,12 @@ export interface StageLayer extends StageLayerDepthFields {
   keyframes: LayerKeyframe[];
   /** Editable vector shapes drawn on this layer (Batch 1 #6/#7) */
   paths: VecShape[];
+  /** Group E: shape keys blended onto `paths` when the canvas draws the layer. */
+  shapeKeys?: VecShapeKey[];
+  /** Group E: non-destructive 2D deformers evaluated at draw time. */
+  deformers?: VecDeformer[];
+  /** Group E: per-frame vector drawings written by the frame-by-frame engine. */
+  vecFrames?: VecFrame[];
   /** Batch 4 (#36): per-layer effect stack (glow/bloom + motion blur). */
   fx?: LayerFx;
   /** Batch 4 (#36): procedural motion preset driving the layer transform. */
@@ -1300,6 +1306,65 @@ export function defaultVecShape(kind: VecShapeKind): VecShapeSpec {
         filled: false,
       };
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Group E — 2D vector shape keys, deformation and vector frames
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/**
+ * One alternate drawing of a path, blended onto that path by `weight`.
+ * Points are resampled to the base path's anchor count at evaluation time, so a
+ * key may be drawn with a different number of anchors than the base. The base
+ * `paths` entry is never edited: the canvas blends it with the keys.
+ */
+export interface VecShapeKey {
+  id: string;
+  name: string;
+  /** Target anchors in stage-% (0–100 on both axes). */
+  points: PathPoint[];
+  /** Blend weight 0–1 against the base path. */
+  weight: number;
+}
+
+/** Control lattice for free-form, cage and grid deformation. */
+export interface VecLattice {
+  cols: number;
+  rows: number;
+  /** (cols+1)×(rows+1) control offsets in stage-%, row-major from the top-left. */
+  offsets: Array<{ x: number; y: number }>;
+}
+
+export type VecDeformKind =
+  | "warp"
+  | "bend"
+  | "twist"
+  | "stretch"
+  | "taper"
+  | "flare"
+  | "inflate"
+  | "lattice"
+  | "grid"
+  | "cage"
+  | "ffd";
+
+/**
+ * One deformer in a layer's 2D stack. Deformers are evaluated where the canvas
+ * draws the layer, so re-applying or removing one never rewrites the drawing.
+ */
+export interface VecDeformer {
+  id: string;
+  kind: VecDeformKind;
+  /** Strength in percent; negative values invert the deformation. */
+  amount: number;
+  /** Control lattice for `lattice` / `grid` / `cage` / `ffd` (optional). */
+  lattice?: VecLattice;
+}
+
+/** One frame of vector drawings held by the frame-by-frame vector engine. */
+export interface VecFrame {
+  frame: number;
+  shapes: VecShape[];
 }
 
 /** One saved cel of frame-by-frame raster drawing (Batch 1 #1). */

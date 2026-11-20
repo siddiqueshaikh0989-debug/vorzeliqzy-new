@@ -129,4 +129,28 @@ export const STAGE3E_FEATURES: Stage3Feature[] = [
   { id: "S750", original: "Pose Library Comparison Tool", professional: "Character Pose Comparison System", easy: "Compare Poses", status: "done" },
 ];
 
+/**
+ * Group E — the vector rows implemented in `src/lib/vz-shapekey/`: the deformer
+ * stack edits the layer's anchors through stored lattice/parametric deformers,
+ * and the inbetween engine blends two drawings into stored vector frames.
+ */
+const VECTOR_DEFORM_IDS = [
+  "S638", "S639", "S652", "S653", "S668", "S669", "S682", "S683",
+  "S696", "S697", "S710", "S711", "S724", "S725", "S738", "S739",
+];
+const VECTOR_INBETWEEN_IDS = ["S702", "S716", "S730"];
+const DEFORM_NOTE =
+  "Deforms the layer's vector anchors through a stored deformer/lattice stack evaluated when the canvas draws; this is 2D vector geometry, not a 3D surface mesh.";
+const INBETWEEN_NOTE =
+  "Blends the layer's two vector drawings into stored inbetweens and vector frames; raster cels are not traced.";
+for (const feature of STAGE3E_FEATURES) {
+  if (VECTOR_DEFORM_IDS.includes(feature.id)) {
+    feature.status = "done";
+    feature.note = DEFORM_NOTE;
+  } else if (VECTOR_INBETWEEN_IDS.includes(feature.id)) {
+    feature.status = "done";
+    feature.note = INBETWEEN_NOTE;
+  }
+}
+
 export const STAGE3E_BY_ID = new Map(STAGE3E_FEATURES.map((feature) => [feature.id, feature]));

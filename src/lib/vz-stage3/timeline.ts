@@ -12,6 +12,7 @@ import type {
 } from "../animation-studio/types";
 import { defaultStageLayer } from "../animation-studio/types";
 import { pickCharacter, rigOf } from "../vz-stage1/run";
+import { hasShapeRow, runShapeRow } from "../vz-shapekey/rows";
 import type { Stage1Result } from "../vz-stage1/run";
 
 export interface TimelineOptions { text?: string | undefined; character?: string | undefined }
@@ -581,43 +582,6 @@ function poseTransferOp(project: AnimProject, opts: TimelineOptions): Stage1Resu
   });
 }
 
-/** S682/S683/S696/S697/S710/S711/S724/S725 — warp vector paths on the layer. */
-function deformOp(project: AnimProject, opts: TimelineOptions, kind: "warp" | "bend" | "twist" | "stretch" | "taper" | "flare" | "lattice" | "grid"): Stage1Result {
-  return op(project, opts, (p) => {
-    const layer = layerOf(p, shotOf(p));
-    const amount = clamp(num(tokens(opts.text)[0], 20), -100, 100);
-    const shapes: VecShape[] = layer.paths;
-    let points = 0;
-    for (const shape of shapes) {
-      const vectors = (shape as unknown as { points?: Array<{ x: number; y: number }> }).points ?? [];
-      for (const point of vectors) {
-        const nx = (point.x - 50) / 50;
-        const ny = (point.y - 50) / 50;
-        if (kind === "bend") point.x += Math.sin(ny * Math.PI) * (amount / 10);
-        else if (kind === "twist") {
-          const angle = (ny * amount * Math.PI) / 180;
-          point.x = 50 + nx * Math.cos(angle) * 50 - ny * Math.sin(angle) * 50;
-          point.y = 50 + nx * Math.sin(angle) * 50 + ny * Math.cos(angle) * 50;
-        } else if (kind === "stretch") point.y = 50 + ny * (1 + amount / 100) * 50;
-        else if (kind === "taper") point.x = 50 + nx * (1 + (ny * amount) / 200) * 50;
-        else if (kind === "flare") point.y = 50 + ny * (1 + (Math.abs(nx) * amount) / 200) * 50;
-        else if (kind === "grid" || kind === "lattice") {
-          point.x += Math.sin((ny + 1) * Math.PI) * (amount / 12);
-          point.y += Math.sin((nx + 1) * Math.PI) * (amount / 12);
-        } else point.y += Math.sin(nx * Math.PI * 2) * (amount / 10);
-        points += 1;
-      }
-    }
-    return {
-      summary: shapes.length
-        ? `${kind} deformation applied to ${shapes.length} path(s), ${points} point(s), amount ${round(amount, 0)}.`
-        : `${layer.name} has no vector paths to deform; add a drawn path first.`,
-      details: [{ label: "Paths", value: String(shapes.length) }, { label: "Points", value: String(points) }],
-      note: shapes.length ? "Vector-path deformation; there is no raster/mesh lattice solver." : "No vector geometry on this layer.",
-    };
-  });
-}
-
 function vectorInbetweenOp(project: AnimProject, opts: TimelineOptions): Stage1Result {
   return op(project, opts, (p) => {
     const layer = layerOf(p, shotOf(p));
@@ -705,14 +669,6 @@ const K = {
   poseDiff: poseCompareOp,
   poseMorph: poseMorphOp,
   poseTransfer: poseTransferOp,
-  warp: (p: AnimProject, o: TimelineOptions) => deformOp(p, o, "warp"),
-  bend: (p: AnimProject, o: TimelineOptions) => deformOp(p, o, "bend"),
-  twist: (p: AnimProject, o: TimelineOptions) => deformOp(p, o, "twist"),
-  stretch: (p: AnimProject, o: TimelineOptions) => deformOp(p, o, "stretch"),
-  taper: (p: AnimProject, o: TimelineOptions) => deformOp(p, o, "taper"),
-  flare: (p: AnimProject, o: TimelineOptions) => deformOp(p, o, "flare"),
-  lattice: (p: AnimProject, o: TimelineOptions) => deformOp(p, o, "lattice"),
-  grid: (p: AnimProject, o: TimelineOptions) => deformOp(p, o, "grid"),
   inbetween: vectorInbetweenOp,
   graph: motionGraphOp,
 } satisfies Record<string, Handler>;
@@ -722,36 +678,35 @@ export type TimelineOp = keyof typeof K;
 const HANDLER_IDS: Record<string, TimelineOp> = {
   S626: "graph", S627: "tangent", S628: "dope", S629: "xsList", S630: "sub",
   S631: "onionTint", S632: "retime", S633: "blend", S634: "pathPoint", S635: "mocapSmooth",
-  S636: "poseTransfer", S637: "walk", S638: "warp", S639: "bend", S640: "sub",
+  S636: "poseTransfer", S637: "walk", S640: "sub",
   S641: "tangent", S642: "group", S643: "xsCell", S644: "inbetween", S645: "onion",
   S646: "retime", S647: "opacity", S648: "trail", S649: "mocapNoise", S650: "poseTransfer",
-  S651: "walk", S652: "lattice", S653: "bend", S654: "quant", S655: "xsTiming",
+  S651: "walk", S654: "quant", S655: "xsTiming",
   S656: "ease", S657: "tangent", S658: "filter", S659: "xsSync", S660: "sub",
   S661: "onion", S662: "retime", S663: "opacity", S664: "trail", S665: "mocapRetarget",
-  S666: "poseMorph", S667: "run", S668: "grid", S669: "twist", S670: "sub",
+  S666: "poseMorph", S667: "run", S670: "sub",
   S671: "tangent", S672: "prune", S673: "xsHold", S674: "inbetween", S675: "onionTint",
   S676: "retime", S677: "blend", S678: "pathTarget", S679: "mocapNoise", S680: "poseTransfer",
-  S681: "action", S682: "warp", S683: "stretch", S684: "quant", S685: "tangent",
+  S681: "action", S684: "quant", S685: "tangent",
   S686: "group", S687: "xsSync", S688: "sub", S689: "onion", S690: "retime",
-  S691: "opacity", S692: "trail", S693: "mocapImport", S694: "poseDiff", S695: "combat",
-  S696: "lattice", S697: "taper", S698: "sub", S699: "tangent", S700: "filter",
-  S701: "xsTiming", S702: "inbetween", S703: "onionRange", S704: "retime", S705: "opacity",
-  S706: "pathTarget", S707: "mocapRetarget", S708: "poseMorph", S709: "gait", S710: "grid",
-  S711: "twist", S712: "shift", S713: "smooth", S714: "marker", S715: "xsSync",
-  S716: "inbetween", S717: "onionOpacity", S718: "retime", S719: "group", S720: "trail",
-  S721: "mocapSmooth", S722: "poseTransfer", S723: "dance", S724: "lattice", S725: "twist",
-  S726: "sub", S727: "tangent", S728: "prune", S729: "xsHold", S730: "inbetween",
+  S691: "opacity", S692: "trail", S693: "mocapImport", S694: "poseDiff", S695: "combat", S698: "sub", S699: "tangent", S700: "filter",
+  S701: "xsTiming", S703: "onionRange", S704: "retime", S705: "opacity",
+  S706: "pathTarget", S707: "mocapRetarget", S708: "poseMorph", S709: "gait", S712: "shift", S713: "smooth", S714: "marker", S715: "xsSync", S717: "onionOpacity", S718: "retime", S719: "group", S720: "trail",
+  S721: "mocapSmooth", S722: "poseTransfer", S723: "dance",
+  S726: "sub", S727: "tangent", S728: "prune", S729: "xsHold",
   S731: "onionTint", S732: "retime", S733: "blend", S734: "pathPoint", S735: "mocapNoise",
-  S736: "poseTransfer", S737: "action", S738: "warp", S739: "stretch", S740: "quant",
+  S736: "poseTransfer", S737: "action", S740: "quant",
   S741: "tangent", S742: "group", S743: "xsSync", S744: "sub", S745: "onion",
   S746: "retime", S747: "opacity", S748: "trail", S749: "mocapImport", S750: "poseDiff",
 };
 
 export function hasTimelineFeature(id: string): boolean {
-  return Object.prototype.hasOwnProperty.call(HANDLER_IDS, id);
+  return hasShapeRow(id) || Object.prototype.hasOwnProperty.call(HANDLER_IDS, id);
 }
 
 export function runTimelineFeature(id: string, project: AnimProject, opts: TimelineOptions = {}): Stage1Result | null {
+  /* Group E — vector shape keys, deformation and vector frames. */
+  if (hasShapeRow(id)) return runShapeRow(id, project, opts);
   const key = HANDLER_IDS[id];
   if (!key) return null;
   return K[key](project, opts);

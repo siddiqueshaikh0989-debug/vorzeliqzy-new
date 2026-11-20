@@ -21,6 +21,10 @@ export interface Stage2FeatureRow {
 const NOTE: Record<string, string> = {
   mesh: "The project stores a bone rig, not a bound mesh, so this runs on rig and bone data only.",
   vector: "Frame drawing data is read, but there is no stroke inbetweening engine in this build.",
+  vectorFrames:
+    "Stores and evaluates the layer's vector drawings per frame and renders them in CPU; there is no raster cel engine and no GPU playback loop.",
+  vectorInbetween:
+    "Blends the layer's two vector drawings into a stored shape key and draws the result; raster cels are not traced.",
   cage: "Needs a persisted deformation-cage or lattice model; the project stores bones only.",
   deform: "Needs a bound mesh with vertices; this build has no mesh deformer.",
   raster: "The raster drawing document is read, but there is no raster paint engine behind this tool.",
@@ -62,11 +66,11 @@ const STATE: Record<string, [Stage2FeatureRow["status"], string]> = {
   S303: ["partial", "precision"], S305: ["partial", "mesh"], S308: ["partial", "viseme"],
   S311: ["partial", "retarget"], S312: ["partial", "linkage"], S314: ["partial", "cpu"],
 
-  S320: ["partial", "vector"],
+  S320: ["done", "vectorFrames"],
   S335: ["partial", "raster"],
   S351: ["partial", "raster"],
-  S365: ["partial", "vector"],
-  S379: ["partial", "vector"],
+  S365: ["done", "vectorInbetween"],
+  S379: ["done", "vectorFrames"],
 
   S381: ["done", "cpuRay"], S389: ["done", "cpuRay"], S391: ["done", "cpuRay"],
   S399: ["done", "cpuRay"], S401: ["done", "cpuRay"], S411: ["done", "cpuRay"],
