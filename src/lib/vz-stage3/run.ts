@@ -10,6 +10,7 @@ import { hasShapeRow } from "../vz-shapekey/rows";
 import { hasAudioRow, runAudioRow } from "../vz-audio/rows";
 import { hasSkinRow, runSkinRow } from "../vz-skin/rows";
 import { hasMocapRow, runMocapRow } from "../vz-mocap/rows";
+import { hasOverlayRow, runOverlayRow } from "../vz-overlay/rows";
 import type { Stage2Result } from "../vz-stage2/run";
 
 export interface Stage3Options {
@@ -21,6 +22,8 @@ export const STAGE3_RANGE: [number, number] = [501, 625];
 export const TIMELINE_RANGE: [number, number] = [626, 750];
 
 export function hasStage3(id: string): boolean {
+  /* Group K viewport-overlay and profiler rows own their ids. */
+  if (hasOverlayRow(id)) return true;
   /* Group D skinned-mesh rows own their ids. */
   if (hasSkinRow(id)) return true;
   /* Group J motion-capture rows own their ids. */
@@ -39,6 +42,18 @@ export function runStage3(
   opts: Stage3Options = {},
 ): Stage2Result | null {
   if (!hasStage3(id)) return null;
+  /* Group K — viewport overlays, sub-frame sampling and the CPU profiler. */
+  if (hasOverlayRow(id)) {
+    const overlay = runOverlayRow(id, project, opts.text, opts.character);
+    if (overlay) {
+      return {
+        summary: overlay.summary,
+        details: overlay.details,
+        ...(overlay.apply ? { apply: overlay.apply } : {}),
+        ...(overlay.note ? { note: overlay.note } : {}),
+      };
+    }
+  }
   /* Group J — capture import, cleanup, mapping and retargeting. */
   if (hasMocapRow(id)) {
     const mocap = runMocapRow(id, project, opts.text, opts.character);

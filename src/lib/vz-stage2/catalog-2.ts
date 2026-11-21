@@ -61,7 +61,10 @@ const NOTE: Record<string, string> = {
     "Apply writes the setting and the CPU preview shades with it; the reported pixel delta is measured on the preview, and there is no GPU tracer behind it.",
   settingsChannels:
     "Selects which AOV/layer/pass buffers the multi-pass export writes; the export produces real 8-bit PNG channel files from the CPU viewport, with no EXR, deep channels or GPU path.",
-  precision: "No skeleton mesh is generated; “Sub-Planckian” is the product name, not a physical claim.",
+  skeletonMesh:
+    "Generates real octahedral skeleton geometry from the bone rest transforms at 1e-4 precision and stores it as a mesh object; “Sub-Planckian” is the product name, not a physical claim.",
+  cpuSuite:
+    "Reports per-stage CPU rig evaluation timings, shares and the frame budget; viewport draw, GPU time and memory are not measured.",
   viseme: "Maps cue shapes to face controls; the audio-driven viseme rows analyse a local WAV spectrum, not speech.",
   audioFft: "Real FFT per frame over the project's local PCM WAV: band energy, centroid, onset flux and a band-heuristic viseme. No live microphone input.",
   retarget: "Name-pattern bone mapping between bipeds and quadrupeds; review limb pairing before baking.",
@@ -71,8 +74,8 @@ const NOTE: Record<string, string> = {
 
 /** Status + reason for every id that is not ready. Everything else is done. */
 const STATE: Record<string, [Stage2FeatureRow["status"], string]> = {
-  S303: ["partial", "precision"], S305: ["done", "meshSkin"], S308: ["done", "audioFft"],
-  S311: ["done", "mocapRetarget"], S312: ["partial", "linkage"], S314: ["partial", "cpu"],
+  S303: ["done", "skeletonMesh"], S305: ["done", "meshSkin"], S308: ["done", "audioFft"],
+  S311: ["done", "mocapRetarget"], S312: ["partial", "linkage"], S314: ["done", "cpuSuite"],
 
   S320: ["done", "vectorFrames"],
   S335: ["done", "vectorBrush"],

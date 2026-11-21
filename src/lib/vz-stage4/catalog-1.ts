@@ -34,7 +34,7 @@ export const STAGE4A_FEATURES: Stage4Feature[] = [
   { id: "S771", original: "2D Character Deformation Puppet Tool", professional: "2D Puppet Deformation System", easy: "2D Puppet", status: "done", note: "Stores puppet pins on the cel and evaluates a bilinear pin warp where it is drawn, so stored pixels are never moved destructively; vector drawings rotate their anchors when the shot has no painted cel." },
   { id: "S772", original: "Multi-Layer Character Cutout Animator", professional: "2D Cutout Character Animation System", easy: "Cutout Animator", status: "done" },
   { id: "S773", original: "Drawing Reference Opacity Controller", professional: "Reference Image Opacity Management", easy: "Reference Opacity", status: "done" },
-  { id: "S774", original: "2D Animation Playback Performance Monitor", professional: "2D Playback Performance Analyzer", easy: "Playback Monitor", status: "partial", note: "Measures CPU sampling of the project's layer keyframes per frame; viewport draw and GPU time are not measured." },
+  { id: "S774", original: "2D Animation Playback Performance Monitor", professional: "2D Playback Performance Analyzer", easy: "Playback Monitor", status: "partial", note: "Measures CPU keyframe sampling against the frame budget; viewport draw and GPU time are not measured." },
   { id: "S775", original: "2D Scene Assembly and Preview System", professional: "2D Scene Assembly Workspace", easy: "2D Scene Builder", status: "done" },
 ];
 

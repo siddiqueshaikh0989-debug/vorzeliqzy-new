@@ -19,7 +19,7 @@ export const STAGE3C_FEATURES: Stage3Feature[] = [
   { id: "S563", original: "Universal MoCap Bone Mapping Interface", professional: "Motion Capture Bone Mapping System", easy: "MoCap Bone Mapper", status: "done", note: "Auto-maps imported capture joints (BVH/JSON/CSV) onto the rig and reports unmapped channels; FBX is not parsed." },
   { id: "S564", original: "Retargeting Velocity Matcher", professional: "Animation Retargeting Velocity Matcher", easy: "Motion Speed Matcher", status: "done" },
   { id: "S565", original: "Rig Pose Interpolation Engine", professional: "Rig Pose Interpolation System", easy: "Pose Interpolator", status: "done" },
-  { id: "S566", original: "Custom Rig Widget UI Designer", professional: "Custom Rig Controller Interface Designer", easy: "Rig UI Designer", status: "partial", note: "Stores widget shape/colour per bone in the rig; the viewport does not render custom widgets." },
+  { id: "S566", original: "Custom Rig Widget UI Designer", professional: "Custom Rig Controller Interface Designer", easy: "Rig UI Designer", status: "done", note: "Stores widget shape, colour and size per bone and the 3D viewport draws the widget outlines." },
   { id: "S567", original: "Spatial Parent Constraint System", professional: "Spatial Parent Constraint Manager", easy: "Parent Constraint", status: "done" },
   { id: "S568", original: "Orientation Lock Constraint Engine", professional: "Orientation Lock Constraint System", easy: "Orientation Lock", status: "done" },
   { id: "S569", original: "Point Position Constraint Tool", professional: "Point Position Constraint System", easy: "Point Constraint", status: "done" },

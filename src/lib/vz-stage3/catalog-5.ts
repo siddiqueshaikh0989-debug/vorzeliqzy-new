@@ -2,7 +2,7 @@
 import type { Stage3Feature } from "./catalog";
 
 export const STAGE3E_FEATURES: Stage3Feature[] = [
-  { id: "S626", original: "1000 FPS Sub-Frame Motion Graph Editor", professional: "High-Precision Sub-Frame Motion Graph Editor", easy: "Motion Graph Editor", status: "partial", note: "Sub-frame key times are stored exactly, but the viewport still renders whole frames at project fps." },
+  { id: "S626", original: "1000 FPS Sub-Frame Motion Graph Editor", professional: "High-Precision Sub-Frame Motion Graph Editor", easy: "Motion Graph Editor", status: "done", note: "Sub-frame keys are stored exactly and the stage steps and samples at up to 1,000 fps; the curve editor draws at screen resolution." },
   { id: "S627", original: "Non-Linear Bezier Tangent Curve Sculptor", professional: "Advanced Bézier Tangent Curve Editor", easy: "Curve Sculptor", status: "done" },
   { id: "S628", original: "Multi-Channel Animation Dope Sheet", professional: "Multi-Channel Animation Dope Sheet Editor", easy: "Dope Sheet", status: "done" },
   { id: "S629", original: "Authentic Anime Exposure Sheet Manager", professional: "Anime Exposure Sheet Timing Manager", easy: "Anime X-Sheet", status: "done" },
@@ -10,7 +10,7 @@ export const STAGE3E_FEATURES: Stage3Feature[] = [
   { id: "S631", original: "Multi-Frame Color-Coded Onion Skins", professional: "Color-Coded Multi-Frame Onion Skin System", easy: "Onion Skin Colors", status: "done" },
   { id: "S632", original: "Sub-Frame Motion Retiming & Time-Warp Mesh", professional: "Sub-Frame Motion Retiming System", easy: "Motion Time Warp", status: "done", note: "Retimes sub-frame keys; there is no mesh warp." },
   { id: "S633", original: "Layered Animation Blending Core", professional: "Layered Animation Blend Engine", easy: "Animation Layer Mixer", status: "done" },
-  { id: "S634", original: "Viewport 3D Motion Path Manipulator", professional: "3D Viewport Motion Path Editor", easy: "3D Motion Paths", status: "partial", note: "Stage motion paths are 2D only." },
+  { id: "S634", original: "Viewport 3D Motion Path Manipulator", professional: "3D Viewport Motion Path Editor", easy: "3D Motion Paths", status: "done", note: "Anchors carry a depth and the 3D viewport draws the lifted path; the 2D stage keeps its own guide." },
   { id: "S635", original: "Multi-Format MoCap Cleanup & Retargeter", professional: "Multi-Format Motion Capture Cleanup and Retargeting", easy: "MoCap Cleaner", status: "done", note: "Parses BVH/JSON/CSV, removes capture gaps and spikes, retargets the clip and bakes bone keys; FBX is not parsed." },
   { id: "S636", original: "Cross-Rig Animation Pose Transmuter", professional: "Cross-Rig Animation Pose Transfer System", easy: "Cross-Rig Pose Transfer", status: "done", note: "Transfers a saved pose between rigs with a rest-relative world solve and per-bone mapping review." },
   { id: "S637", original: "Automated Walk/Run Cycle Sculptor", professional: "Procedural Walk and Run Cycle Editor", easy: "Walk & Run Builder", status: "done" },

@@ -26,6 +26,7 @@ import { hasAudioRow, runAudioRow } from "../vz-audio/rows";
 import { hasSkinRow, runSkinRow } from "../vz-skin/rows";
 import { hasSim3Row, runSim3Row } from "../vz-sim3/rows";
 import { hasMocapRow, runMocapRow } from "../vz-mocap/rows";
+import { hasOverlayRow, runOverlayRow } from "../vz-overlay/rows";
 import { DEFORM_HANDLERS } from "../vz-deform/stage";
 import { SHAPE_HANDLERS } from "../vz-shapekey/rows";
 import { CEL_HANDLERS } from "../vz-cel/rows";
@@ -4309,6 +4310,8 @@ export const STAGE2_ALL_HANDLERS: Record<string, Handler> = {
 export const STAGE2_HANDLERS = STAGE2_ALL_HANDLERS;
 
 export function hasStage2(id: string): boolean {
+  /* Group K viewport-overlay and profiler rows own their ids. */
+  if (hasOverlayRow(id)) return true;
   /* Group D skinned-mesh rows own their ids. */
   if (hasSkinRow(id)) return true;
   /* Group J motion-capture rows own their ids. */
@@ -4321,6 +4324,18 @@ export function hasStage2(id: string): boolean {
 }
 
 export function runStage2(id: string, project: AnimProject, opts: Stage2Options = {}): Stage2Result | null {
+  /* Group K — viewport overlays, sub-frame sampling and the CPU profiler. */
+  if (hasOverlayRow(id)) {
+    const overlay = runOverlayRow(id, project, opts.text, opts.character);
+    if (overlay) {
+      return {
+        summary: overlay.summary,
+        details: overlay.details,
+        ...(overlay.apply ? { apply: overlay.apply } : {}),
+        ...(overlay.note ? { note: overlay.note } : {}),
+      };
+    }
+  }
   /* Group J — capture import, cleanup, mapping and retargeting. */
   if (hasMocapRow(id)) {
     const mocap = runMocapRow(id, project, opts.text, opts.character);

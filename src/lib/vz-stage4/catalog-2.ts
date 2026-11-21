@@ -25,7 +25,7 @@ export const STAGE4B_FEATURES: Stage3Feature[] = [
   { id: "S789", original: "Boolean Mesh Operation Manager", professional: "Boolean Mesh Modeling System", easy: "Boolean Tool", status: "done", note: "Triangle BSP CSG for union, difference and intersection on two closed meshes." },
   { id: "S790", original: "Mesh Normal Correction Engine", professional: "Mesh Normal Validation and Correction", easy: "Normal Fixer", status: "done" },
   { id: "S791", original: "Object Pivot and Origin Editor", professional: "Object Pivot and Origin Management", easy: "Pivot Editor", status: "done" },
-  { id: "S792", original: "3D Transform Gizmo Customizer", professional: "3D Transform Control Customization", easy: "Transform Controls", status: "partial", note: "Stores grid size, snap step and world/local space and applies the snap to transform tools; no on-canvas gizmo widget is drawn." },
+  { id: "S792", original: "3D Transform Gizmo Customizer", professional: "3D Transform Control Customization", easy: "Transform Controls", status: "done", note: "Stores mode, grid and snap; the 3D viewport draws the translate/rotate/scale handles and the transform tools use the same snap step." },
   { id: "S793", original: "Hierarchical Scene Collection Manager", professional: "Scene Collection and Hierarchy System", easy: "Scene Collections", status: "done" },
   { id: "S794", original: "Modular Environment Asset Assembler", professional: "Modular Environment Assembly System", easy: "Environment Builder", status: "done" },
   { id: "S795", original: "Procedural Terrain Surface Generator", professional: "Procedural Terrain Generation System", easy: "Terrain Maker", status: "done" },

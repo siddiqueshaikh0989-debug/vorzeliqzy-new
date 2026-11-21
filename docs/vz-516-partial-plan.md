@@ -40,10 +40,11 @@ A "focused session" means one implementation pass with its own check script and
 regression run, not a calendar day. The LOC bands are rough sizing, not targets;
 several groups are dominated by UI wiring rather than engine code.
 
-**Status after group J (2026-11-21):** `done 1553 · partial 39 · config 102 ·
-blocked 6`. Groups A1–A4, B1, B2, C, D, E, F, G, H and J are implemented; the 39
-rows still in this list are K (16), I (8), L (6), the five rows set
-back after review (S085, S093, S094, S108, S130), S770 and S906/S915/S922.
+**Status after group K (2026-11-21):** `done 1563 · partial 29 · config 102 ·
+blocked 6`. Groups A1–A4, B1, B2, C, D, E, F, G, H, J and K are implemented; the
+29 rows still in this list are K's six GPU-claiming profilers (S263, S512, S550,
+S582, S599, S774), I (8), L (6), the five rows set back after review (S085,
+S093, S094, S108, S130), S770 and S906/S915/S922.
 
 The important correction this grouping exposes: **225 of the 516 rows are not
 missing an engine at all.** S026–S250 already run real CPU maths over the open
@@ -812,6 +813,26 @@ timings.
   partial unless the product owner accepts the narrowed claim.
 - Estimate: 4 sessions, 800–1,200 LOC.
 
+**Done (2026-11-21) — 10 rows.** `src/lib/vz-overlay/` builds real drawable
+overlay data and the 3D viewport draws it: per-vertex weight colours for any
+weighted bone (S521, S608), controller/widget outlines from the rig's
+`ctrl:` assignments and bone roles (S533, S566, S620), translate/rotate/scale
+gizmo handles with the same snap step the transform tools use (S792), a 3D
+motion path lifted by anchor depth and layer depth (S634), octahedral skeleton
+geometry at 1e-4 precision (S303), a 1,000 fps sub-frame sampler with real
+stage stepping controls (S626) and a per-stage CPU rig profiler (S314).
+`buildViewportOverlay` feeds `VzModel3DView`, and the stage's transport grows
+sub-frame step buttons once S626 has stored a rate.
+
+The six profiler rows that name a viewport or telemetry claim (S263, S512, S550,
+S582, S599, S774) stay `partial`: they now report per-stage CPU timings, shares
+and the frame budget, and each note lists the unmeasured work (viewport draw,
+GPU time, draw calls, memory). That matches the plan's rule above — no GPU
+backend exists, so the claim is not narrowed just to make the row green.
+`scripts/vz-overlay-check.ts` covers 83 checks across the engine, the row
+handlers and the status split. The audit now runs every id against a fresh copy
+of the fixture, so a mutating tool cannot make a later row see a changed project.
+
 ---
 
 ## L. Claims this build cannot honestly satisfy (6 rows)
@@ -839,17 +860,17 @@ would genuinely supply the missing capability.
 | Keyframes & deformation (S066–S130)      |           65 | A2 65                                             |
 | Cameras, lighting, rendering (S131–S195) |           65 | A3 65                                             |
 | Procedural & simulation (S196–S250)      |           55 | A4 55                                             |
-| Neural hands-on rigging (S251–S315)      |           20 | D 7 · G 1 · H 1 · I 7 · K 3 · L 1                 |
+| Neural hands-on rigging (S251–S315)      |           18 | D 7 · G 1 · H 1 · I 7 · K 1 · L 1                 |
 | Graph editing (S316–S380)                |            5 | E 3 · F 2                                         |
 | Photonic rendering (S381–S445)           |           49 | B1 49                                             |
 | Real-time simulation (S446–S500)         |           26 | G 6 · H 20                                        |
-| Batch 3 (S501–S750)                     |           66 | D 24 · E 21 · F 8 · G 2 · K 11                    |
-| Batch 4 (S751–S1000)                     |           69 | B2 25 · C 1 · D 4 · F 4 · G 11 · H 18 · K 2 · L 4 |
+| Batch 3 (S501–S750)                     |           59 | D 24 · E 21 · F 8 · G 2 · K 4                     |
+| Batch 4 (S751–S1000)                    |           68 | B2 25 · C 1 · D 4 · F 4 · G 11 · H 18 · K 1 · L 4 |
 | 2D drawing (S1001–S1050)                 |            1 | L 1                                               |
 | AI director (S1151–S1200)                |            6 | C 6                                               |
 | Motion capture (S1201–S1250)             |           11 | C 11                                              |
 | Facial animation (S1251–S1300)           |           14 | C 14                                              |
-| **Total**                                |      **498** |                                                   |
+| **Total**                                |      **488** |                                                   |
 
 ---
 

@@ -91,7 +91,7 @@ const counts = {
   partial: STAGE2_FEATURES.filter((feature) => feature.status === "partial").length,
   planned: STAGE2_FEATURES.filter((feature) => feature.status === "planned").length,
 };
-check("status split 239 ready / 11 partial / 0 planned", counts.done === 239 && counts.partial === 11 && counts.planned === 0, JSON.stringify(counts));
+check("status split 241 ready / 9 partial / 0 planned", counts.done === 241 && counts.partial === 9 && counts.planned === 0, JSON.stringify(counts));
 check("non-ready rows carry a reason", STAGE2_FEATURES.filter((feature) => feature.status !== "done").every((feature) => (feature.note ?? "").length > 30));
 
 /* ── auto-rig and skeleton authoring ───────────────────────────────── */
@@ -193,7 +193,7 @@ check("S262 links the chain", hair.slice(1).every((bone, index) => bone.parentId
 const p9 = freshProject();
 run(p9, "S251");
 const s263 = run(p9, "S263");
-check("S263 measures real solve time", /ms\/eval/.test(s263.summary) && !s263.apply, s263.summary);
+check("S263 measures real CPU stage time", /CPU per evaluation/.test(s263.summary) && !s263.apply, s263.summary);
 const s264 = run(p9, "S264");
 check("S264 builds and stores controller shapes", /controller shapes/i.test(s264.summary) && (/circle/.test(s264.summary)), s264.summary);
 check("S264 stores controllers on the rig", (rigOf(p9).controllers ?? []).length > 0, String((rigOf(p9).controllers ?? []).length));

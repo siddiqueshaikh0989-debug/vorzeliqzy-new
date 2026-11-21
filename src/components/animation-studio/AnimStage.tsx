@@ -1104,6 +1104,8 @@ export function AnimStage({
     [shot.stage.timing, time, duration],
   );
   const frame = Math.floor(contentTime * fps);
+  /* Group K (S626): an opt-in sub-frame step, written by the 1000 fps row. */
+  const subframeRate = Math.max(0, Math.round(project?.viewport?.subframe?.rate ?? 0));
 
   const step = useCallback(
     (now: number) => {
@@ -1343,6 +1345,29 @@ export function AnimStage({
 
       {/* ── Transport bar ── */}
       <div className="flex shrink-0 items-center gap-1.5 border-t border-border/20 bg-[oklch(0.075_0.01_265)] px-3 py-1.5">
+        {/* Group K (S626): sub-frame stepping once a rate is configured. */}
+        {subframeRate > 0 && (
+          <>
+            <button
+              type="button"
+              onClick={() => { setPlaying(false); setTime((t) => Math.max(0, t - 1 / subframeRate)); }}
+              className="grid size-6 place-items-center rounded font-mono text-[9px] text-muted-foreground/70 hover:text-gold"
+              aria-label={`Step one sub-frame back (1/${subframeRate}s)`}
+              title={`Step one sub-frame back (1/${subframeRate}s)`}
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              onClick={() => { setPlaying(false); setTime((t) => Math.min(duration, t + 1 / subframeRate)); }}
+              className="grid size-6 place-items-center rounded font-mono text-[9px] text-muted-foreground/70 hover:text-gold"
+              aria-label={`Step one sub-frame forward (1/${subframeRate}s)`}
+              title={`Step one sub-frame forward (1/${subframeRate}s)`}
+            >
+              ›
+            </button>
+          </>
+        )}
         <button
           type="button"
           onClick={() => setTime(0)}

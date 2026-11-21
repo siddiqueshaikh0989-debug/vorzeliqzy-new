@@ -157,8 +157,8 @@ const counts = {
   planned: STAGE3_FEATURES.filter((feature) => feature.status === "planned").length,
 };
 check(
-  "status split 23 ready / 2 partial / 0 planned",
-  counts.done === 23 && counts.partial === 2 && counts.planned === 0,
+  "status split 24 ready / 1 partial / 0 planned",
+  counts.done === 24 && counts.partial === 1 && counts.planned === 0,
   JSON.stringify(counts),
 );
 check(
@@ -298,7 +298,7 @@ const p512 = humanoid(freshProject());
 const s512 = run(p512, "S512");
 check(
   "S512 reports CPU evaluation cost",
-  /ms\/eval/.test(s512.summary) && !s512.apply,
+  /CPU per evaluation/.test(s512.summary) && !s512.apply,
   s512.summary,
 );
 
@@ -384,10 +384,17 @@ check(
 
 const p521 = humanoid(freshProject());
 run(p521, "S518");
+/* Group K colours the bound mesh, so bind the fixture body first. */
+const { bindMesh } = await import("../src/lib/vz-skin/engine");
+bindMesh(
+  (p521 as unknown as { models3d: { objects: Array<Parameters<typeof bindMesh>[0]> } }).models3d.objects[0]!,
+  rigOf(p521),
+  "char_1",
+);
 const s521 = run(p521, "S521");
 check(
-  "S521 ranks bone influence",
-  /strongest influence/.test(s521.summary) && s521.details.length > 0,
+  "S521 colours the bound mesh",
+  /vertices weighted/.test(s521.summary) && s521.details.length > 0,
   s521.summary,
 );
 

@@ -31,6 +31,7 @@ const win = {
 const { ALL_FEATURES, ALL_CATEGORIES, allStatusCounts, runAnyFeature } = await import("../src/lib/vz-all");
 const { defaultScene, defaultShot, defaultRigState, defaultFace } = await import("../src/lib/animation-studio/types");
 const { parseBvh, clipToPayload } = await import("../src/lib/vz-mocap/engine");
+const { bindMesh } = await import("../src/lib/vz-skin/engine");
 const { newObject, boxMesh, uvSphereMesh } = await import("../src/lib/animation-studio/model3d");
 const { saveAnimProject } = await import("../src/lib/animation-studio/store");
 
@@ -86,8 +87,21 @@ scene.shots[0]!.layers = [
     ],
     visible: true,
     locked: false,
+    /* Group K: depth plus 3D path anchors so S634 has a real path to lift. */
+    z: -20,
   },
 ];
+scene.shots[0]!.motionPath = {
+  enabled: true,
+  points: [
+    { id: "mp_a1", x: 20, y: 60 },
+    { id: "mp_a2", x: 50, y: 45, z: -24 },
+    { id: "mp_a3", x: 78, y: 55 },
+  ],
+  attachedLayerId: "layer_audit_vector",
+  orient: false,
+  keys: [],
+};
 /* Group F needs real cel pixels: two painted 160×90 cels so the raster paint,
    mask, trace, inbetween and puppet rows read an actual drawing. */
 const { pngDataUrl } = await import("../src/lib/vz-shade/png");
@@ -155,6 +169,8 @@ Frame Time: 0.0416667
 0 0 0 0 8 10 14
 0.4 0.1 25 10 20 18 26`);
 const auditBody = newObject("Audit body", uvSphereMesh(0.9, 14, 10));
+/* Group K: a real bind table so the weight-heatmap rows have vertices to colour. */
+bindMesh(auditBody, auditRig, "char_1");
 const auditCutter = newObject("Audit cutter", boxMesh(1.2));
 auditCutter.position = { x: 0.4, y: 0, z: 0 };
 const auditScene = {
@@ -230,8 +246,10 @@ type Row = {
 
 const rows: Row[] = [];
 for (const feature of ALL_FEATURES) {
-  const a = await runAnyFeature(feature.id, rich);
-  const b = await runAnyFeature(feature.id, empty);
+  /* Every id runs on its own copy: a tool that mutates the project cannot make a
+     later row see a different fixture and report a false refusal. */
+  const a = await runAnyFeature(feature.id, structuredClone(rich));
+  const b = await runAnyFeature(feature.id, structuredClone(empty));
   // A refusal that names a missing prerequisite is not a defect: the tool
   // validates and tells the user what to create first.
   const prerequisite = /could not run/i.test(a.message) && /run “|has no |Need |first\.|yet\./i.test(a.message);

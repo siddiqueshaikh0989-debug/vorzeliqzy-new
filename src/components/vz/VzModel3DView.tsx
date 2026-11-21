@@ -62,12 +62,20 @@ function worldPosition(object: Model3DObject, point: Vec3): Vec3 {
   return { x: local.x + object.position.x, y: local.y + object.position.y, z: local.z + object.position.z };
 }
 
+export type ViewportOverlayInput = {
+  lines: Array<{ colour: string; closed: boolean; points: Vec3[] }>;
+  labels?: Array<{ text: string; colour: string; at: Vec3 }> | undefined;
+};
+
 export function VzModel3DView({
   objects,
   rig,
+  overlay,
 }: {
   objects: Model3DObject[];
   rig?: CharacterRigState | undefined;
+  /** Group K: controller widgets, gizmo and motion path drawn over the mesh. */
+  overlay?: ViewportOverlayInput | undefined;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const holderRef = useRef<HTMLDivElement | null>(null);
@@ -152,7 +160,8 @@ export function VzModel3DView({
       const entry = meshes[index]!;
       const points = world[index]!;
       const projected = points.map(project);
-      const [r, g, b] = hexRgb(entry.object.material.color);
+      const base = hexRgb(entry.object.material.color);
+      const heat = entry.object.colors;
       const indices = entry.mesh.indices;
       for (let i = 0; i + 2 < indices.length; i += 3) {
         if (drawn >= MAX_DRAW_TRIS) break;
@@ -172,7 +181,15 @@ export function VzModel3DView({
         const lambert = Math.abs((nx * light.x + ny * light.y + nz * light.z) / length);
         // Simple depth cue so far geometry reads darker.
         const depthFade = Math.max(0.35, Math.min(1, 1.25 - (qa.depth + qb.depth + qc.depth) / (3 * distance)));
-        const shade = (0.35 + lambert * 0.65) * depthFade;
+        const ia = indices[i] ?? 0, ib = indices[i + 1] ?? 0, ic = indices[i + 2] ?? 0;
+        const ca = heat?.[ia], cb = heat?.[ib], cc = heat?.[ic];
+        let r = base[0], g = base[1], b = base[2];
+        if (ca || cb || cc) {
+          r = ((ca?.x ?? 0.5) + (cb?.x ?? 0.5) + (cc?.x ?? 0.5)) / 3 * 255;
+          g = ((ca?.y ?? 0.5) + (cb?.y ?? 0.5) + (cc?.y ?? 0.5)) / 3 * 255;
+          b = ((ca?.z ?? 0.5) + (cb?.z ?? 0.5) + (cc?.z ?? 0.5)) / 3 * 255;
+        }
+        const shade = heat ? 0.62 + lambert * 0.38 : (0.35 + lambert * 0.65) * depthFade;
         faces.push({
           points: [qa, qb, qc],
           depth: (qa.depth + qb.depth + qc.depth) / 3,
@@ -198,6 +215,35 @@ export function VzModel3DView({
       }
     }
 
+    // Group K overlay: controller widgets, transform gizmo and 3D motion path.
+    if (overlay) {
+      ctx.lineWidth = 1.6;
+      for (const line of overlay.lines) {
+        const projected = line.points.map(project);
+        if (projected.some((point) => !point)) continue;
+        ctx.strokeStyle = line.colour;
+        ctx.globalAlpha = 0.92;
+        ctx.beginPath();
+        projected.forEach((point, index) => {
+          if (!point) return;
+          if (index === 0) ctx.moveTo(point.x, point.y);
+          else ctx.lineTo(point.x, point.y);
+        });
+        if (line.closed && projected[0]) ctx.lineTo(projected[0].x, projected[0].y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      if (overlay.labels?.length) {
+        ctx.font = "9px ui-monospace, monospace";
+        for (const label of overlay.labels) {
+          const at = project(label.at);
+          if (!at) continue;
+          ctx.fillStyle = label.colour;
+          ctx.fillText(label.text, at.x + 4, at.y - 4);
+        }
+      }
+    }
+
     // Origin marker.
     const origin = project({ x: 0, y: 0, z: 0 });
     if (origin) {
@@ -206,7 +252,7 @@ export function VzModel3DView({
       ctx.arc(origin.x, origin.y, 2, 0, Math.PI * 2);
       ctx.fill();
     }
-  }, [objects, rig, size, yaw, pitch, zoom]);
+  }, [objects, rig, overlay, size, yaw, pitch, zoom]);
 
   const onPointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     drag.current = { x: event.clientX, y: event.clientY, yaw, pitch };

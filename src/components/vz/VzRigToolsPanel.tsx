@@ -24,6 +24,7 @@ import { STAGE4A_FEATURES } from "@/lib/vz-stage4/catalog-1";
 import { STAGE4B_FEATURES } from "@/lib/vz-stage4/catalog-2";
 import { runStage4 } from "@/lib/vz-stage4/run";
 import { VzModel3DView } from "./VzModel3DView";
+import { buildViewportOverlay } from "@/lib/vz-overlay/engine";
 import { VzShadeStudio } from "./VzShadeStudio";
 import { STAGE5_FEATURES } from "@/lib/vz-shade/catalog2";
 import { STAGE6_FEATURES } from "@/lib/vz-light/catalog3";
@@ -506,7 +507,11 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
 
       {stage === 14 && (
         <div className="shrink-0 px-3 pt-3">
-          <VzModel3DView objects={project?.models3d?.objects ?? []} rig={character?.rig} />
+          <VzModel3DView
+            objects={project?.models3d?.objects ?? []}
+            rig={character?.rig}
+            overlay={buildViewportOverlay(project, character?.rig)}
+          />
         </div>
       )}
 

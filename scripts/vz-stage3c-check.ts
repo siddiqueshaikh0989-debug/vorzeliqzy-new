@@ -160,8 +160,8 @@ const split = {
   planned: STAGE3C_FEATURES.filter((feature) => feature.status === "planned").length,
 };
 check(
-  "status split 24 ready / 1 partial / 0 planned",
-  split.done === 24 && split.partial === 1 && split.planned === 0,
+  "status split 25 ready / 0 partial / 0 planned",
+  split.done === 25 && split.partial === 0 && split.planned === 0,
   JSON.stringify(split),
 );
 check(

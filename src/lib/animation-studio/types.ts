@@ -1233,6 +1233,8 @@ export interface PathPoint {
   h1?: { x: number; y: number };
   /** Optional Bézier handle into this anchor (from previous segment). */
   h2?: { x: number; y: number };
+  /** Group K: depth for this anchor in the 3D motion path (undefined = layer depth). */
+  z?: number;
 }
 
 export type VecShapeKind = "rect" | "ellipse" | "line" | "polygon" | "freeform" | "bezier";
@@ -3219,6 +3221,21 @@ export interface AnimProject {
   vfx?: Partial<import("../vz-vfx/settings").VfxSettings> | undefined;
   /** Batch 4 stage 7 (S901–S925): advanced physics, constraints and caches. */
   physics?: Partial<import("../vz-phys/settings").PhysSettings> | undefined;
+  /** Group K: viewport overlay state (heatmap, widgets, gizmo, 3D path, sub-frames). */
+  viewport?: ViewportOverlayState | undefined;
+}
+
+/**
+ * Group K: what the 3D viewport draws over the mesh. Every field is optional so
+ * legacy projects load with no overlay, and the rows that write it are the same
+ * rows the viewport reads.
+ */
+export interface ViewportOverlayState {
+  heatmap?: { objectId: string | null; boneId: string | null; visible: boolean } | undefined;
+  widgets?: { visible: boolean; radius: number } | undefined;
+  gizmo?: { mode: "translate" | "rotate" | "scale"; visible: boolean } | undefined;
+  motionPath3d?: { visible: boolean; span: number } | undefined;
+  subframe?: { rate: number } | undefined;
 }
 
 /** Batch 4 editorial marker (a labelled time on the project timeline). */
