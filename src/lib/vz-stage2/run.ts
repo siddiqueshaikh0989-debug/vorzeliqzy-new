@@ -24,6 +24,7 @@ import { solveFK, chainBones, solveIKCCD } from "../animation-studio/rig";
 import { hasStage2D, runStage2D } from "./run2";
 import { hasAudioRow, runAudioRow } from "../vz-audio/rows";
 import { hasSkinRow, runSkinRow } from "../vz-skin/rows";
+import { hasSim3Row, runSim3Row } from "../vz-sim3/rows";
 import { DEFORM_HANDLERS } from "../vz-deform/stage";
 import { SHAPE_HANDLERS } from "../vz-shapekey/rows";
 import { CEL_HANDLERS } from "../vz-cel/rows";
@@ -4328,6 +4329,16 @@ export function runStage2(id: string, project: AnimProject, opts: Stage2Options 
         ...(skin.note ? { note: skin.note } : {}),
       };
     }
+  }
+  /* Group H — simulation upgrades (3D grids, Voronoi, SPH, fur, crowd). */
+  if (hasSim3Row(id)) {
+    const sim = runSim3Row(id, project, opts.text);
+    return {
+      summary: sim.summary,
+      details: sim.details,
+      ...(sim.apply ? { apply: sim.apply } : {}),
+      ...(sim.note ? { note: sim.note } : {}),
+    };
   }
   /* Group G — audio analysis and viseme rows own their ids. */
   if (hasAudioRow(id)) {

@@ -48,6 +48,7 @@ const NOTE: Record<string, string> = {
   cpuFluid: "CPU velocity diffusion, viscosity and boundary handling; no pressure projection or GPU solver.",
   cpuFire: "CPU particle integrator with buoyancy and cooling; there is no volumetric fire renderer.",
   cpuFlame: "Blackbody colour ramp from the simulated particle temperature; no volumetric shading.",
+  sim3: "Runs the real CPU solver in the group H engine and reports the measured field, cache or constraint result; no GPU path.",
 
   gpu: "Physics needs a solver and GPU pipeline this build does not have; settings are stored only.",
   sim: "Simulation parameters are stored on the project; no solver runs them yet.",
@@ -106,8 +107,9 @@ for (const n of RENDER_SHADED) STATE[`S${n}`] = ["done", "settingsShaded"];
 const RENDER_CHANNELS = [388, 398, 408, 418, 428];
 for (const n of RENDER_CHANNELS) STATE[`S${n}`] = ["done", "settingsChannels"];
 
-const SIM_PARTIAL = [452, 453, 455, 461, 462, 463, 464, 470, 471, 477, 478, 479, 486, 487, 490, 493, 494, 495];
-for (const n of SIM_PARTIAL) STATE[`S${n}`] = ["partial", "sim"];
+/** Group H: these simulation ids now run real CPU solvers from `vz-sim3`. */
+const SIM3_DONE = [312, 452, 453, 454, 455, 461, 462, 463, 464, 470, 471, 477, 478, 479, 486, 487, 490, 493, 494, 495, 499];
+for (const n of SIM3_DONE) STATE[`S${n}`] = ["done", "sim3"];
 
 const rows: Stage2FeatureRow[] = [];
 for (const row of CATALOGUE_A) {
@@ -117,7 +119,7 @@ for (const row of CATALOGUE_A) {
   rows.push({
     id: row.id,
     original: row.original,
-    professional: row.professional,
+    professional: row.id === "S455" ? "CPU Cloth Collision System" : row.professional,
     easy: row.easy,
     status: state ? state[0] : "done",
     ...(state ? { note: NOTE[state[1]] ?? "Stored project data only; no solver runs it." } : {}),

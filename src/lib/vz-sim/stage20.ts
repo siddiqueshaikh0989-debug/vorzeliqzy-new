@@ -7,6 +7,7 @@
  * absent on purpose, so orchestration can never rewrite the project silently.
  */
 import type { AnimProject } from "../animation-studio/types";
+import { hasSim3Row, runSim3Row } from "../vz-sim3/rows";
 import { physOf } from "../vz-phys/settings";
 import { objectsOf } from "../vz-phys/sim5";
 import { vfxOf } from "../vz-vfx/settings";
@@ -308,6 +309,10 @@ const runners: Record<string, (project: AnimProject) => SimResult> = {
 };
 
 export function runSim20Id(id: string, project: AnimProject): SimResult | null {
+  if (hasSim3Row(id)) {
+    const sim = runSim3Row(id, project);
+    return { summary: sim.summary, details: sim.details.map((d) => `${d.label}: ${d.value}`), ...(sim.apply ? { apply: sim.apply } : {}) };
+  }
   return runners[id]?.(project) ?? null;
 }
 

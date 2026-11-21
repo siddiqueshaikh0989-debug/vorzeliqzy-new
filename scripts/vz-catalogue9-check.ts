@@ -98,8 +98,8 @@ const AUTHORITATIVE: Array<[string, string]> = [
 /** Each id must report a measurement from the engine its name advertises. */
 const EVIDENCE: Record<string, RegExp> = {
   S876: /cloth.*fur|fur.*cloth/i,
-  S877: /fluid.*ocean/i,
-  S878: /smoke.*fire/i,
+  S877: /Eulerian grid.*ocean/i,
+  S878: /Combustion.*mesh/i,
   S879: /crowd navigation/i,
   S880: /fracture/i,
   S881: /audio-reactive engine/i,
@@ -110,20 +110,20 @@ const EVIDENCE: Record<string, RegExp> = {
   S886: /velocity field/i,
   S887: /combustion/i,
   S888: /pathfinding/i,
-  S889: /fracture/i,
+  S889: /Voronoi cells/i,
   S890: /frequency driver/i,
   S891: /cache allocator/i,
   S892: /blend slider/i,
   S893: /wind field/i,
   S894: /pins & tears|pins/i,
   S895: /water mesh/i,
-  S896: /smoke density/i,
+  S896: /Volumetric density/i,
   S897: /crowd state machine/i,
   S898: /destruction/i,
   S899: /motion scale/i,
   S900: /cache compression/i,
   S901: /cloth thickness/i,
-  S902: /surface tension/i,
+  S902: /Two-phase 3D/i,
   S903: /sparks/i,
   S904: /crowd avoidance/i,
   S905: /debris emitter/i,
@@ -131,7 +131,7 @@ const EVIDENCE: Record<string, RegExp> = {
   S907: /cache playback/i,
   S908: /weight blender/i,
   S909: /weather velocity/i,
-  S910: /hair strands/i,
+  S910: /strand hair/i,
   S911: /fluid drag/i,
   S912: /smoke dissipation/i,
   S913: /crowd seeking/i,
@@ -290,9 +290,9 @@ check(
   CORRECTED_ROWS.every((row) => row.professional.length > 3 && row.easy.length > 1),
 );
 check(
-  "GPU titles are marked partial and never claim GPU",
+  "GPU titles run a CPU solver and never claim GPU",
   CORRECTED_ROWS.filter((row) => /GPU/.test(row.original)).every(
-    (row) => row.status === "partial" && !/GPU/.test(row.professional),
+    (row) => (row.status === "done" || row.status === "partial") && !/GPU/.test(row.professional),
   ),
 );
 check(

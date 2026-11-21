@@ -95,7 +95,7 @@ const AUTHORITATIVE: Array<[string, string]> = [
 const EVIDENCE: Record<string, RegExp> = {
   S926: /fur dynamics/i,
   S927: /fluid boundaries/i,
-  S928: /fire colours/i,
+  S928: /Heat LUT/i,
   S929: /crowd gait/i,
   S930: /debris scale/i,
   S931: /camera shake/i,
@@ -109,9 +109,9 @@ const EVIDENCE: Record<string, RegExp> = {
   S939: /cache range/i,
   S940: /sub-steps/i,
   S941: /rain density/i,
-  S942: /cloth self-collision/i,
+  S942: /Self-collision/i,
   S943: /fluid pressure/i,
-  S944: /fire temperature/i,
+  S944: /Temperature shader/i,
   S945: /crowd waypoints/i,
   S946: /debris gravity/i,
   S947: /focal driver/i,
@@ -125,7 +125,7 @@ const EVIDENCE: Record<string, RegExp> = {
   S955: /cache purge/i,
   S956: /gravity/i,
   S957: /wind vector/i,
-  S958: /fur collisions/i,
+  S958: /Fur strands/i,
   S959: /splash/i,
   S960: /smoke dissipation/i,
   S961: /crowd velocity/i,
@@ -141,7 +141,7 @@ const EVIDENCE: Record<string, RegExp> = {
   S971: /cache profiler/i,
   S972: /rig collision mesh/i,
   S973: /snow density/i,
-  S974: /cloth pins/i,
+  S974: /corner pins/i,
   S975: /fluid viscosity/i,
 };
 
@@ -254,9 +254,9 @@ check(
   SIM19_ROWS.every((row) => row.professional.length > 4 && row.easy.length > 1),
 );
 check(
-  "GPU titles are marked partial and say CPU",
+  "GPU titles run a CPU solver and say CPU",
   SIM19_ROWS.filter((row) => /GPU/.test(row.original)).every(
-    (row) => row.status === "partial" && /CPU/.test(row.professional),
+    (row) => (row.status === "done" || row.status === "partial") && /CPU/.test(row.professional),
   ),
 );
 check(

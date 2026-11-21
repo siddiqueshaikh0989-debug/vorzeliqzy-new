@@ -40,9 +40,9 @@ A "focused session" means one implementation pass with its own check script and
 regression run, not a calendar day. The LOC bands are rough sizing, not targets;
 several groups are dominated by UI wiring rather than engine code.
 
-**Status after group D (2026-11-20):** `done 1496 · partial 96 · config 102 ·
-blocked 6`. Groups A1–A4, B1, B2, C, E, F, G and D are implemented; the 96 rows
-still in this list are H (39), J (18), K (16), I (8), L (6), the five rows set
+**Status after group H (2026-11-21):** `done 1535 · partial 57 · config 102 ·
+blocked 6`. Groups A1–A4, B1, B2, C, D, E, F, G and H are implemented; the 57
+rows still in this list are J (18), K (16), I (8), L (6), the five rows set
 back after review (S085, S093, S094, S108, S130), S770 and S906/S915/S922.
 
 The important correction this grouping exposes: **225 of the 516 rows are not
@@ -683,6 +683,60 @@ cells are claimed, no SPH/MPM, no fur shading.
   fake "GPU" label.
 - Estimate: 15–20 sessions, 4,000–6,000 LOC. This is the most expensive group and
   should come after the wiring groups.
+
+**Done (2026-11-21) — 39 rows.** `src/lib/vz-sim3/` adds the solvers the group
+was missing; every one of the 39 ids answers from `rows.ts` and is dispatched
+ahead of the old settings-only handlers in the stage-2 runner and in the
+S826–S1000 runners:
+
+1. **3D Eulerian grid.** `createGrid3D`/`simulateGrid3D` advect velocity,
+   density and temperature with semi-Lagrangian sampling, add buoyancy and
+   cooling, then run a Jacobi pressure projection and report the divergence
+   before/after. This is the third axis the old 2D rows claimed.
+2. **Combustion and the physics mesh.** `combustion3D` burns a fuel field into
+   heat and smoke; `densityMesh` emits the boundary faces of the simulated
+   density as a real triangle mesh, which the mesh rows write into the project's
+   scene (S878, S992).
+3. **Two-phase surface tension.** `twoPhase3D` applies a Laplace force from the
+   density Laplacian, then counts interface cells and connected droplet clusters
+   (S902).
+4. **Exact Voronoi.** `voronoiCells` clips the bounding rectangle with every
+   bisector half-plane (Sutherland–Hodgman), so cells tile the bounds exactly and
+   never overlap; `voronoiFracture` gives each cell mass, inertia and debris
+   velocity (S889, S985).
+5. **SPH particles.** `sphFluid3D` is a density/pressure/viscosity/cohesion
+   solver with a spatial hash, a floor contact and stability reporting.
+6. **Hair, fur and cloth.** `strandHair3D` runs Verlet strands against a sphere
+   collider; `furShading` evaluates Kajiya–Kay shell highlights and occlusion;
+   `clothGrid` adds pins, tearing, thickness, friction and stiffness;
+   `clothSelfCollision` resolves spatial-hash pairs.
+7. **Cache, weather, blur, piston, blend.** Bake/compress/playback (delta + RLE,
+   checksum), allocator and export rows, rain/snow/wind particles with a gusting
+   wind field, shutter-sample motion blur, exact crank–slider kinematics and the
+   physics/kinematic blend matrix (S452, S461, S470, S477, S486, S493, S494,
+   S453, S462, S478, S312, S454, S463, S479, S495).
+8. **Crowd.** `crowdSim3D` adds separation/alignment/goal steering and stride
+   phase coupling, with path length, separation and gait spread measured (S490,
+   S499).
+
+The GPU-labelled rows (S455, S885, S942, S958, S974, S990 and the GPU clauses in
+S876/S910) run the CPU solvers and are renamed in their professional names; each
+note says plainly that no GPU execution exists. S928/S944 evaluate a blackbody
+ramp and store the gradient, but no shader is compiled.
+
+`scripts/vz-sim3-check.ts` covers the 39 catalogue statuses, a dispatcher run for
+every id, the measured output pattern, and the maths directly: divergence falls
+after projection, density mass is positive, Voronoi cells tile the bounds exactly,
+SPH stays stable, cloth tears at a low strain limit, self-collision resolves
+contacts, cache bakes are deterministic and playback is exact, blend endpoints
+recover exactly, the piston stroke is 2r, and crowd sync reduces gait spread.
+The audit moves to `done 1535 · partial 57 · config 102 · blocked 6` with 0 done
+rows failing either fixture.
+
+Honest scope: the grid is CPU and single-phase except the two-phase row, the
+density mesh is blocky (no isosurface smoothing), SPH is a discrete particle
+solver rather than a production MPM/FLIP pipeline, fur is shells rather than
+fibres, and the cache is quantised to 8 bits.
 
 ---
 

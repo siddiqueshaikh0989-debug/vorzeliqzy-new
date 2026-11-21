@@ -91,7 +91,7 @@ const counts = {
   partial: STAGE2_FEATURES.filter((feature) => feature.status === "partial").length,
   planned: STAGE2_FEATURES.filter((feature) => feature.status === "planned").length,
 };
-check("status split 216 ready / 34 partial / 0 planned", counts.done === 216 && counts.partial === 34 && counts.planned === 0, JSON.stringify(counts));
+check("status split 237 ready / 13 partial / 0 planned", counts.done === 237 && counts.partial === 13 && counts.planned === 0, JSON.stringify(counts));
 check("non-ready rows carry a reason", STAGE2_FEATURES.filter((feature) => feature.status !== "done").every((feature) => (feature.note ?? "").length > 30));
 
 /* ── auto-rig and skeleton authoring ───────────────────────────────── */
@@ -554,7 +554,7 @@ check("S429 locks the frame rate", p34.meta.fps === 30 && p34.render?.fps === 30
 const s439 = run(p34, "S439", "0,0,640,360");
 check("S439 stores a render region", p34.render?.region?.w === 640, s439.summary);
 const s452 = run(p34, "S452");
-check("S452 stores cache frames", p34.sim?.cache.frames === 240, s452.summary);
+check("S452 bakes cache frames", /Baked \d+ frames/.test(s452.summary), s452.summary);
 const s500 = run(p34, "S500");
 check("S500 audits the workspace", /Workspace audit/.test(s500.summary), s500.summary);
 const s381 = runStage2("S381", p34, {});
@@ -573,7 +573,7 @@ check("sim row runs a real solver", plannedSim.ok && /Cloth .*max stretch/i.test
 saveAnimProject(p34 as never);
 const reopened34 = getAnimProject(p34.meta.id)!;
 check("render settings survive reopening", reopened34.render?.region?.w === 640 && reopened34.render?.aovs.includes("depth"));
-check("simulation settings survive reopening", reopened34.sim?.cache.frames === 240);
+check("simulation settings survive reopening", reopened34.vfx?.smoke?.resolution === 10);
 
 /* ── persistence ───────────────────────────────────────────────────── */
 

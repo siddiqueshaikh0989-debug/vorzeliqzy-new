@@ -11,6 +11,7 @@
  */
 import type { AnimProject } from "../animation-studio/types";
 import { hasAudioRow, runAudioRow } from "../vz-audio/rows";
+import { hasSim3Row, runSim3Row } from "../vz-sim3/rows";
 import { model3dScene, type Model3DObject } from "../animation-studio/model3d";
 import { lightOf } from "../vz-light/settings";
 import {
@@ -846,6 +847,10 @@ export function runSimId(id: string, project: AnimProject): SimResult | null {
         ...(audio.apply ? { apply: audio.apply } : {}),
       };
     }
+  }
+  if (hasSim3Row(id)) {
+    const sim = runSim3Row(id, project);
+    return { summary: sim.summary, details: sim.details.map((d) => `${d.label}: ${d.value}`), ...(sim.apply ? { apply: sim.apply } : {}) };
   }
   return runners[id]?.(project) ?? null;
 }
