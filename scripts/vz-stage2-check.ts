@@ -91,7 +91,7 @@ const counts = {
   partial: STAGE2_FEATURES.filter((feature) => feature.status === "partial").length,
   planned: STAGE2_FEATURES.filter((feature) => feature.status === "planned").length,
 };
-check("status split 237 ready / 13 partial / 0 planned", counts.done === 237 && counts.partial === 13 && counts.planned === 0, JSON.stringify(counts));
+check("status split 239 ready / 11 partial / 0 planned", counts.done === 239 && counts.partial === 11 && counts.planned === 0, JSON.stringify(counts));
 check("non-ready rows carry a reason", STAGE2_FEATURES.filter((feature) => feature.status !== "done").every((feature) => (feature.note ?? "").length > 30));
 
 /* ── auto-rig and skeleton authoring ───────────────────────────────── */

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-21T01:03:20.249Z",
+  "generatedAt": "2026-11-21T09:38:31.061Z",
   "totals": {
-    "done": 1535,
-    "partial": 57,
+    "done": 1553,
+    "partial": 39,
     "config": 102,
     "blocked": 6,
     "planned": 0,
@@ -789,7 +789,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Modular rig templates: 0 stored template(s) available to instantiate. Apply: save the current rig as a reusable template.",
+      "rich": "Modular rig templates: 1 stored template(s) available to instantiate. Apply: save the current rig as a reusable template.",
       "empty": "Modular rig templates: 0 stored template(s) available to instantiate.",
       "crash": false,
       "kind": "works"
@@ -910,7 +910,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rig history: no templates stored yet, so 5 bone(s) have no diff baseline. Apply: store a rig baseline for future diffs.",
+      "rich": "Rig diff against “MoCap — Audit walk”: 5 bone(s) now vs 0 in the template. Apply: store a rig baseline for future diffs.",
       "empty": "No character rig exists yet: rig a character first.",
       "crash": false,
       "kind": "works"
@@ -921,7 +921,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Pose library: 0 pose(s), 0 carrying a full rig snapshot. Apply: save the current rig state into the pose library.",
+      "rich": "Pose library: 1 pose(s), 1 carrying a full rig snapshot. Apply: save the current rig state into the pose library.",
       "empty": "Pose library: 0 pose(s), 0 carrying a full rig snapshot.",
       "crash": false,
       "kind": "works"
@@ -965,7 +965,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rigging studio: 1 rigged character(s), 5 bone(s), 0 pose(s), 0 template(s). Apply: enable the rig and expose any missing controllers.",
+      "rich": "Rigging studio: 1 rigged character(s), 5 bone(s), 1 pose(s), 1 template(s). Apply: enable the rig and expose any missing controllers.",
       "empty": "Rigging studio: 0 rigged character(s), 0 bone(s), 0 pose(s), 0 template(s).",
       "crash": false,
       "kind": "works"
@@ -1317,7 +1317,7 @@
       "category": "anim",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Motion clip vault: 0 clip(s), 0 captured keyframe(s), 0 stored pose(s). Apply: store the first animation clip in the motion vault.",
+      "rich": "Motion clip vault: 0 clip(s), 0 captured keyframe(s), 1 stored pose(s). Apply: store the first animation clip in the motion vault.",
       "empty": "Motion clip vault: 0 clip(s), 0 captured keyframe(s), 0 stored pose(s).",
       "crash": false,
       "kind": "works"
@@ -1548,7 +1548,7 @@
       "category": "anim",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Pose library holds 0 pose(s) in 0 categories. Apply: save the first track key into the pose library.",
+      "rich": "Pose library holds 1 pose(s) in 1 category; largest is “custom” with 1. Apply: save the first track key into the pose library.",
       "empty": "Pose library holds 0 pose(s) in 0 categories.",
       "crash": false,
       "kind": "works"
@@ -3143,7 +3143,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig solved 200× in 0.27ms (0.001ms/eval).",
+      "rich": "5-bone rig solved 200× in 0.31ms (0.002ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3187,7 +3187,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "0 saved rig pose(s) for Ren.",
+      "rich": "1 saved rig pose(s) for Ren: Audit pose.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3304,11 +3304,11 @@
     },
     {
       "id": "S278",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "0 external bone name(s) mapped; 5 rig bone(s) still unmapped.",
+      "rich": "5 of 5 capture joint(s) mapped; 0 unmapped, 1 to review.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3330,7 +3330,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No saved rig poses to interpolate between.",
+      "rich": "Interpolate between two saved rig poses (1 available).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3517,7 +3517,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone FK: 0.001ms/eval · weights: 0.013ms/pass · 2 chain(s) resolved in 0.007ms.",
+      "rich": "5-bone FK: 0.002ms/eval · weights: 0.013ms/pass · 2 chain(s) resolved in 0.008ms.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3667,11 +3667,11 @@
     },
     {
       "id": "S311",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Retarget 5 bone rotation(s) from Ren (biped) to Ren.",
+      "rich": "Retarget 5 bone rotation(s) from “BVH capture” to Ren; baked 2 frame(s) into the shot track.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3704,7 +3704,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rig suite: FK 0.002ms/eval · weights 0.015ms/pass · 5 bone(s), 2 chain(s).",
+      "rich": "Rig suite: FK 0.004ms/eval · weights 0.087ms/pass · 5 bone(s), 2 chain(s).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -4177,7 +4177,7 @@
       "category": "graph",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No saved rig poses yet.",
+      "rich": "Choose two saved poses to morph between.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -4529,7 +4529,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport ray-trace preview: 2352 rays in 8.0 ms (294,777 rays/s) at 56×42, 348 hit pixel(s), mean luma 0.385.",
+      "rich": "Viewport ray-trace preview: 2352 rays in 8.0 ms (295,427 rays/s) at 56×42, 348 hit pixel(s), mean luma 0.385.",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -4991,7 +4991,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Progressive viewport trace: 4 pass(es), 21504 ray(s) (7.0 samples/pixel), convergence 0.0022 (first pass 0.5561), mean luma 0.387, 67.3 ms of CPU time.",
+      "rich": "Progressive viewport trace: 4 pass(es), 21504 ray(s) (7.0 samples/pixel), convergence 0.0022 (first pass 0.5561), mean luma 0.387, 67.7 ms of CPU time.",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -5845,11 +5845,11 @@
     },
     {
       "id": "S509",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Retarget 5 bone rotation(s) from Ren to Ren.",
+      "rich": "Retarget 5 bone rotation(s) from “BVH capture” to Ren; baked 2 frame(s) into the shot track.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -5882,7 +5882,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig: 0.79ms for 200 solves (0.004ms/eval).",
+      "rich": "5-bone rig: 0.86ms for 200 solves (0.004ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -5915,7 +5915,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "0 rig pose(s) stored for Ren.",
+      "rich": "1 rig pose(s) stored for Ren.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6300,7 +6300,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6 bones · FK 0.345ms/eval · IK 0.005ms/eval · 0 constraints.",
+      "rich": "6 bones · FK 0.007ms/eval · IK 0.003ms/eval · 0 constraints.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6322,7 +6322,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "0 rig pose(s) stored for Ren.",
+      "rich": "1 rig pose(s) stored for Ren.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6355,7 +6355,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rigging workspace: 6 bones · 0 chains · 0 constraints · 0 weight rows · 1 limits · 0 poses.",
+      "rich": "Rigging workspace: 6 bones · 0 chains · 0 constraints · 0 weight rows · 1 limits · 1 poses.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6439,11 +6439,11 @@
     },
     {
       "id": "S563",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Pass mappings as source=bone, e.g. hips=hips|head=head.",
+      "rich": "0 of 5 capture joint(s) mapped; 5 unmapped.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6454,7 +6454,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Save a rig pose first (S515/S552), then match velocity.",
+      "rich": "0 bone(s) retimed ×0.5 from “Audit pose”.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6465,7 +6465,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Need two saved rig poses; 0 stored.",
+      "rich": "Need two saved rig poses; 1 stored.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6652,7 +6652,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6 bones · FK 0.005ms/eval · IK 0ms/eval · 0 constraints.",
+      "rich": "6 bones · FK 0.012ms/eval · IK 0ms/eval · 0 constraints.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6674,7 +6674,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "0 rig pose(s) stored for Ren.",
+      "rich": "1 rig pose(s) stored for Ren.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6707,7 +6707,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rigging workspace: 6 bones · 0 chains · 0 constraints · 0 weight rows · 1 limits · 0 poses.",
+      "rich": "Rigging workspace: 6 bones · 0 chains · 0 constraints · 0 weight rows · 1 limits · 1 poses.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6802,11 +6802,11 @@
     },
     {
       "id": "S596",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Retarget 6 bone rotation(s) from Ren to Ren.",
+      "rich": "No capture joint in “BVH capture” matches a bone in Ren; map it first.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6839,7 +6839,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6-bone rig: 0.89ms for 200 solves (0.004ms/eval).",
+      "rich": "6-bone rig: 0.96ms for 200 solves (0.005ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6872,7 +6872,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "0 rig pose(s) stored for Ren.",
+      "rich": "1 rig pose(s) stored for Ren.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -7231,22 +7231,22 @@
     },
     {
       "id": "S635",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Need at least two motion keys to clean.",
-      "empty": "Need at least two motion keys to clean.",
+      "rich": "“BVH capture” has no joint that matches Ren; map it first.",
+      "empty": "Import a BVH, JSON or CSV clip first; this row cleans and retargets a real capture.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S636",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Save a pose first, then transfer it.",
+      "rich": "Transferred “Audit pose” from Ren to Ren: 17 bone(s) aligned.",
       "empty": "No character for pose transfer.",
       "crash": false,
       "kind": "works"
@@ -7385,22 +7385,22 @@
     },
     {
       "id": "S649",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Need at least two motion keys to clean.",
+      "rich": "Cleaned “BVH capture”: 0 gap value(s) filled, 0 spike(s) removed, 10 rotation sample(s) smoothed.",
       "empty": "Need at least two motion keys to clean.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S650",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Save a pose first, then transfer it.",
+      "rich": "Transferred “Audit pose” from Ren to Ren: 17 bone(s) aligned.",
       "empty": "No character for pose transfer.",
       "crash": false,
       "kind": "works"
@@ -7489,7 +7489,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "0 channel key(s) across 1 layer(s).",
-      "empty": "0 channel key(s) across 0 layer(s).",
+      "empty": "0 channel key(s) across 1 layer(s).",
       "crash": false,
       "kind": "works"
     },
@@ -7511,7 +7511,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Raster paint on frame 0: 1312 px painted between 20%,25% and 80%,75%; cel ink 1110 → 2088 px.",
-      "empty": "S660 could not run: This project has no shot to paint on: create a scene and shot first.",
+      "empty": "Raster paint on frame 0: 3965 px painted between 20%,25% and 80%,75%; cel ink 0 → 3965 px.",
       "crash": false,
       "kind": "works"
     },
@@ -7544,7 +7544,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Mask channel on frame 0: a rect covering 4455 px cuts the cel's ink 1110 → 810 px.",
-      "empty": "S663 could not run: This project has no shot to paint on: create a scene and shot first.",
+      "empty": "S663 could not run: Frame 0 has no cel to mask: paint or bake one first.",
       "crash": false,
       "kind": "works"
     },
@@ -7561,12 +7561,12 @@
     },
     {
       "id": "S665",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No layer keys to retarget.",
-      "empty": "No character to retarget the motion onto.",
+      "rich": "No capture joint in “BVH capture” matches a bone in Ren; map it first.",
+      "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
     },
@@ -7576,7 +7576,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Need two poses for Ren; 0 stored.",
+      "rich": "Need two poses for Ren; 1 stored.",
       "empty": "No character for pose morphing.",
       "crash": false,
       "kind": "works"
@@ -7665,7 +7665,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Traced 1 + 1 ink contour(s) into vectors and inbetweened 1 pair(s) at 50% onto frame 2 (32 anchors each, 140 px rendered).",
-      "empty": "S674 could not run: This project has no shot to paint on: create a scene and shot first.",
+      "empty": "S674 could not run: Need two cels with ink to trace and inbetween; paint a second frame first.",
       "crash": false,
       "kind": "works"
     },
@@ -7715,22 +7715,22 @@
     },
     {
       "id": "S679",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Need at least two motion keys to clean.",
+      "rich": "Cleaned “BVH capture”: 0 gap value(s) filled, 0 spike(s) removed, 10 rotation sample(s) smoothed.",
       "empty": "Need at least two motion keys to clean.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S680",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Save a pose first, then transfer it.",
+      "rich": "Transferred “Audit pose” from Ren to Ren: 17 bone(s) aligned.",
       "empty": "No character for pose transfer.",
       "crash": false,
       "kind": "works"
@@ -7819,7 +7819,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Vector frame 1 drawn from frame 0: 2 drawing(s), 7 anchors, 172 px of ink rendered.",
-      "empty": "S688 could not run: This project has no shot to paint on: create a scene and shot first.",
+      "empty": "S688 could not run: Frame 0 has no drawing to copy onto frame 1.",
       "crash": false,
       "kind": "works"
     },
@@ -7869,12 +7869,12 @@
     },
     {
       "id": "S693",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Pass at least two motion samples: import/t,value…",
-      "empty": "Pass at least two motion samples: import/t,value…",
+      "rich": "Stored capture “BVH capture”: 5 joints, 2 frames, 0.083s at 24 fps.",
+      "empty": "No capture clip yet: paste BVH, JSON or CSV text (or `sample`) to import one.",
       "crash": false,
       "kind": "works"
     },
@@ -7884,7 +7884,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Need two saved rig poses; 0 stored.",
+      "rich": "Need two saved rig poses; 1 stored.",
       "empty": "Need two saved rig poses; 0 stored.",
       "crash": false,
       "kind": "works"
@@ -7951,7 +7951,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "0 channel key(s) across 1 layer(s).",
-      "empty": "0 channel key(s) across 0 layer(s).",
+      "empty": "0 channel key(s) across 1 layer(s).",
       "crash": false,
       "kind": "works"
     },
@@ -7973,7 +7973,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Built 5 inbetween line drawing(s) from 0 on “Audit prop”; 4 anchors matched per stroke.",
-      "empty": "This project has no vector drawing to work on.",
+      "empty": "“Body” has 0 vector drawing(s); line inbetweening needs two.",
       "crash": false,
       "kind": "works"
     },
@@ -8006,7 +8006,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Mask blend (intersect): an ink-derived channel combined with the cel silhouette, 1110 px of mask coverage, feathered 2 px; ink 1110 → 1110 px.",
-      "empty": "S705 could not run: This project has no shot to paint on: create a scene and shot first.",
+      "empty": "S705 could not run: Frame 0 has no cel whose layers could be masked.",
       "crash": false,
       "kind": "works"
     },
@@ -8023,12 +8023,12 @@
     },
     {
       "id": "S707",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No layer keys to retarget.",
-      "empty": "No character to retarget the motion onto.",
+      "rich": "No joint in “BVH capture” matches Ren.",
+      "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
     },
@@ -8038,7 +8038,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Need two poses for Ren; 0 stored.",
+      "rich": "Need two poses for Ren; 1 stored.",
       "empty": "No character for pose morphing.",
       "crash": false,
       "kind": "works"
@@ -8127,7 +8127,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Vector brush drew a 24-anchor stroke on “Audit prop” (55.7% long, pressure 1 → 0.25).",
-      "empty": "This project has no vector drawing to work on.",
+      "empty": "Vector brush drew a 24-anchor stroke on “Body” (95.6% long, pressure 1 → 0.25).",
       "crash": false,
       "kind": "works"
     },
@@ -8177,11 +8177,11 @@
     },
     {
       "id": "S721",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Need at least two motion keys to clean.",
+      "rich": "Cleaned “BVH capture”: 0 gap value(s) filled, 0 spike(s) removed, 10 rotation sample(s) smoothed.",
       "empty": "Need at least two motion keys to clean.",
       "crash": false,
       "kind": "works"
@@ -8192,7 +8192,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Save a pose first, then transfer it.",
+      "rich": "Transferred “Audit pose” onto Ren: 0 bone(s).",
       "empty": "No character for pose transfer.",
       "crash": false,
       "kind": "works"
@@ -8215,7 +8215,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Lattice deformer (5×4) deformed 3 path(s) on “Audit prop”: 2.94% mean anchor shift, 230400 px of ink.",
-      "empty": "This project has no vector drawing to work on.",
+      "empty": "Lattice deformer (5×4) deformed 1 path(s) on “Body”: 0.37% mean anchor shift, 230400 px of ink.",
       "crash": false,
       "kind": "works"
     },
@@ -8226,7 +8226,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Twist deformed 3 path(s) on “Audit prop”: 4.47% mean anchor shift, 230400 px of ink.",
-      "empty": "This project has no vector drawing to work on.",
+      "empty": "Twist deformed 1 path(s) on “Body”: 7.69% mean anchor shift, 230400 px of ink.",
       "crash": false,
       "kind": "works"
     },
@@ -8281,7 +8281,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Stroke inbetween at 50% stored on frame 0 of “Audit prop”: 4 anchors, width 2.5.",
-      "empty": "This project has no vector drawing to work on.",
+      "empty": "“Body” has 1 vector drawing(s); stroke inbetweening needs two.",
       "crash": false,
       "kind": "works"
     },
@@ -8331,22 +8331,22 @@
     },
     {
       "id": "S735",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Need at least two motion keys to clean.",
+      "rich": "Cleaned “BVH capture”: 0 gap value(s) filled, 0 spike(s) removed, 10 rotation sample(s) smoothed.",
       "empty": "Need at least two motion keys to clean.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S736",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Save a pose first, then transfer it.",
+      "rich": "Transferred “Audit pose” from Ren to Ren: 17 bone(s) aligned.",
       "empty": "No character for pose transfer.",
       "crash": false,
       "kind": "works"
@@ -8369,7 +8369,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Grid warp (4×4) deformed 3 path(s) on “Audit prop”: 1.1% mean anchor shift, 230400 px of ink.",
-      "empty": "This project has no vector drawing to work on.",
+      "empty": "Grid warp (4×4) deformed 1 path(s) on “Body”: 0.39% mean anchor shift, 230400 px of ink.",
       "crash": false,
       "kind": "works"
     },
@@ -8380,7 +8380,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Stretch + taper deformed 3 path(s) on “Audit prop”: 1.25% mean anchor shift, 230400 px of ink.",
-      "empty": "This project has no vector drawing to work on.",
+      "empty": "Stretch + taper deformed 1 path(s) on “Body”: 1.8% mean anchor shift, 230400 px of ink.",
       "crash": false,
       "kind": "works"
     },
@@ -8435,7 +8435,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Vector frame core: frame 0 rendered to a 160×90 cel — 156 px of ink; the frame store holds 5 frame(s).",
-      "empty": "S744 could not run: This project has no shot to paint on: create a scene and shot first.",
+      "empty": "Vector frame core: frame 0 rendered to a 640×360 cel — 3051 px of ink; the frame store holds 1 frame(s).",
       "crash": false,
       "kind": "works"
     },
@@ -8485,12 +8485,12 @@
     },
     {
       "id": "S749",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Pass at least two motion samples: import/t,value…",
-      "empty": "Pass at least two motion samples: import/t,value…",
+      "rich": "Stored capture “BVH capture”: 5 joints, 2 frames, 0.083s at 24 fps.",
+      "empty": "No capture clip yet: paste BVH, JSON or CSV text (or `sample`) to import one.",
       "crash": false,
       "kind": "works"
     },
@@ -8500,7 +8500,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Need two saved rig poses; 0 stored.",
+      "rich": "Need two saved rig poses; 1 stored.",
       "empty": "Need two saved rig poses; 0 stored.",
       "crash": false,
       "kind": "works"
@@ -8512,7 +8512,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "2D workspace ready on “Shot 1”: 1 drawing layer(s), 2 shape(s), 2 cel(s), 0 key(s).",
-      "empty": "2D workspace ready on “Shot 1”: 1 drawing layer(s), 2 shape(s), 0 cel(s), 0 key(s).",
+      "empty": "2D workspace ready on “Shot 1”: 1 drawing layer(s), 1 shape(s), 0 cel(s), 0 key(s).",
       "crash": false,
       "kind": "works"
     },
@@ -8534,7 +8534,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Raster frame workspace: 8 cel(s) across frames 0–7 (6 new), 1270 px of ink, frame 0 baked from “Audit prop” (156 px).",
-      "empty": "S753 could not run: This project has no shot to paint on: create a scene and shot first.",
+      "empty": "Raster frame workspace: 8 cel(s) across frames 0–7 (8 new), 2380 px of ink, frame 0 baked from “Body” (2358 px).",
       "crash": false,
       "kind": "works"
     },
@@ -8578,7 +8578,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Smoothed 4 anchors on “Audit prop” — total movement 7.63 stage-%.",
-      "empty": "S757 could not run: No stroke with 3+ anchors exists on “Shot 1” yet.",
+      "empty": "Smoothed 24 anchors on “Body” — total movement 4.71 stage-%.",
       "crash": false,
       "kind": "works"
     },
@@ -8589,7 +8589,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Raster inbetween on frame 2: cels 0 and 1 aligned by 0,-9 px and cross-dissolved at 50% → 2220 px of ink.",
-      "empty": "S758 could not run: This project has no shot to paint on: create a scene and shot first.",
+      "empty": "S758 could not run: Need two painted cels or two vector drawings to build an inbetween.",
       "crash": false,
       "kind": "works"
     },
@@ -8611,7 +8611,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "S760 could not run: This shot has no drawing layers to manage.",
-      "empty": "S760 could not run: This shot has no drawing layers to manage.",
+      "empty": "Grouped 1 drawing layer(s) under “Drawings”.",
       "crash": false,
       "kind": "works"
     },
@@ -8633,7 +8633,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Cleanup on “Audit prop”: removed 0 duplicate anchor(s) within 0.6% on 0 shape(s).",
-      "empty": "Cleanup on “Character”: removed 0 duplicate anchor(s) within 0.6% on 0 shape(s).",
+      "empty": "Cleanup on “Body”: removed 0 duplicate anchor(s) within 0.6% on 0 shape(s).",
       "crash": false,
       "kind": "works"
     },
@@ -8644,7 +8644,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Detected 1 colour region(s) on frame 0 and filled 1110 px: largest is 1110 px at 52,39 (2-colour character palette).",
-      "empty": "S763 could not run: This project has no shot to paint on: create a scene and shot first.",
+      "empty": "S763 could not run: This character has no palette: add colours, or paint a cel to scan.",
       "crash": false,
       "kind": "works"
     },
@@ -8699,7 +8699,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Registered “Audit prop” to 50%, 50% (moved 10, 5).",
-      "empty": "S768 could not run: “Character” has no drawing to register.",
+      "empty": "Registered “Body” to 50%, 50% (moved 30, -30).",
       "crash": false,
       "kind": "works"
     },
@@ -8721,7 +8721,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Draw-on: 6 staged stroke lengths plus a 0→100% opacity reveal over 2s.",
-      "empty": "S770 could not run: “Character” needs a stroke to animate.",
+      "empty": "Draw-on: 6 staged stroke lengths plus a 0→100% opacity reveal over 2s.",
       "crash": false,
       "kind": "works"
     },
@@ -8732,7 +8732,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Puppet pin on frame 0: pulled the cel 15%,0% with a 40% radius — 4060 px warped (max 24 px), ink 1110 → 1086 px.",
-      "empty": "S771 could not run: This project has no shot to paint on: create a scene and shot first.",
+      "empty": "2D puppet (vector fallback: the shot has no painted cel): rotated 24 anchor(s) up to 15° with a 25% falloff radius.",
       "crash": false,
       "kind": "works"
     },
@@ -8743,7 +8743,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Cutout: split “Audit prop” into 3 animatable part layer(s); the source is hidden.",
-      "empty": "S772 could not run: “Character” has no shapes to cut out.",
+      "empty": "Cutout: split “Body” into 1 animatable part layer(s); the source is hidden.",
       "crash": false,
       "kind": "works"
     },
@@ -8765,7 +8765,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Playback monitor: 48 frames × 1 layers sampled in 0ms (0ms/frame).",
-      "empty": "S774 could not run: No layers on this shot to sample.",
+      "empty": "Playback monitor: 48 frames × 1 layers sampled in 0ms (0ms/frame).",
       "crash": false,
       "kind": "works"
     },
@@ -8776,7 +8776,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Scene assembled: 2 layer(s) ordered for “Shot 1”, scene runs 5s over 2 shot(s).",
-      "empty": "Scene assembled: 1 layer(s) ordered for “Shot 1”, scene runs 2s over 1 shot(s).",
+      "empty": "Scene assembled: 2 layer(s) ordered for “Shot 1”, scene runs 2s over 1 shot(s).",
       "crash": false,
       "kind": "works"
     },
@@ -9259,7 +9259,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Shading profile: raster 0.24 ms for 3072 px, ray 24.34 ms for 2304 ray(s). Apply sets shading quality 80 → 90.",
+      "rich": "Shading profile: raster 0.29 ms for 3072 px, ray 18.48 ms for 2304 ray(s). Apply sets shading quality 80 → 90.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets shading quality 80 → 90.",
       "crash": false,
       "kind": "works"
@@ -9369,8 +9369,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 11.4 ms.",
-      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 16.6 ms.",
+      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.9 ms.",
+      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 8.1 ms.",
       "crash": false,
       "kind": "works"
     },
@@ -9479,8 +9479,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Live shading preview 160×90 px in 9.1 ms, mean luma 0.3714, 278 triangle(s), 2948 shaded sample(s).",
-      "empty": "Live shading preview 160×90 px in 7.3 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "rich": "Live shading preview 160×90 px in 8.5 ms, mean luma 0.3714, 278 triangle(s), 2948 shaded sample(s).",
+      "empty": "Live shading preview 160×90 px in 10.2 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
       "crash": false,
       "kind": "works"
     },
@@ -9501,7 +9501,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Wavefront render: geometry pass 0.2 ms, shading pass 0.7 ms over 3072 primary sample(s).",
+      "rich": "Wavefront render: geometry pass 0.2 ms, shading pass 0.6 ms over 3072 primary sample(s).",
       "empty": "Wavefront render: geometry pass 0.1 ms, shading pass 0.1 ms over 3072 primary sample(s).",
       "crash": false,
       "kind": "works"
@@ -9589,7 +9589,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport benchmark: raster 96×72 0.27 ms (3 runs), ray 48×36 22.81 ms (2 runs) over 278 triangle(s).",
+      "rich": "Viewport benchmark: raster 96×72 0.27 ms (3 runs), ray 48×36 41.57 ms (2 runs) over 278 triangle(s).",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
       "crash": false,
       "kind": "works"
@@ -9644,7 +9644,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Reflection probe captured 6 directions at 12² in 15.5 ms and changes 1204 reflected pixel(s); face means 0.28 / 0.28 / 0.70 / 0.28 / 0.43 / 0.28.",
+      "rich": "Reflection probe captured 6 directions at 12² in 13.5 ms and changes 1204 reflected pixel(s); face means 0.28 / 0.28 / 0.70 / 0.28 / 0.43 / 0.28.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9942,7 +9942,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
-      "empty": "This project has no shot with stage layers: add a scene and a shot first.",
+      "empty": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
       "crash": false,
       "kind": "works"
     },
@@ -10041,7 +10041,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
-      "empty": "This project has no shot with stage layers: add a scene and a shot first.",
+      "empty": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
       "crash": false,
       "kind": "works"
     },
@@ -10140,7 +10140,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
-      "empty": "This project has no shot with stage layers: add a scene and a shot first.",
+      "empty": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
       "crash": false,
       "kind": "works"
     },
@@ -10492,7 +10492,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
-      "empty": "This project has no shot with stage layers: add a scene and a shot first.",
+      "empty": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
       "crash": false,
       "kind": "works"
     },
@@ -10569,7 +10569,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
-      "empty": "This project has no shot with stage layers: add a scene and a shot first.",
+      "empty": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
       "crash": false,
       "kind": "works"
     },
@@ -10668,7 +10668,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
-      "empty": "This project has no shot with stage layers: add a scene and a shot first.",
+      "empty": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
       "crash": false,
       "kind": "works"
     },
@@ -10745,7 +10745,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
-      "empty": "This project has no shot with stage layers: add a scene and a shot first.",
+      "empty": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
       "crash": false,
       "kind": "works"
     },
@@ -10921,7 +10921,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
-      "empty": "This project has no shot with stage layers: add a scene and a shot first.",
+      "empty": "No local PCM WAV audio asset: add a .wav clip in Animation Studio → Assets, then run this node.",
       "crash": false,
       "kind": "works"
     },
@@ -11030,8 +11030,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache benchmark: 24 frames × 3 runs, best 0.1134 ms (0.0047 ms/frame), mean 0.1272 ms, 576 bytes, checksums stable.",
-      "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0041 ms (0.0041 ms/frame), mean 0.0077 ms, 0 bytes, checksums differ.",
+      "rich": "Cache benchmark: 24 frames × 3 runs, best 0.1113 ms (0.0046 ms/frame), mean 0.1333 ms, 576 bytes, checksums stable.",
+      "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0038 ms (0.0038 ms/frame), mean 0.0076 ms, 0 bytes, checksums differ.",
       "crash": false,
       "kind": "works"
     },
@@ -11239,8 +11239,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Simulation hub: 12/12 systems ran in 59.0 ms over 20 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
-      "empty": "Simulation hub: 12/12 systems ran in 57.6 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "rich": "Simulation hub: 12/12 systems ran in 70.1 ms over 20 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "empty": "Simulation hub: 12/12 systems ran in 62.8 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
       "crash": false,
       "kind": "works"
     },
@@ -12923,7 +12923,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 sentences, 0 scene headings, dominant mood: neutral",
-      "empty": "18 sentences, 3 scene headings, dominant mood: sorrow",
+      "empty": "0 sentences, 0 scene headings, dominant mood: neutral",
       "crash": false,
       "kind": "works"
     },
@@ -12934,7 +12934,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 scene(s) in Audit Rich; script breaks into 1 slug-line scene(s)",
-      "empty": "3 scene(s) in Audit Empty; script breaks into 3 slug-line scene(s)",
+      "empty": "1 scene(s) in Audit Empty; script breaks into 0 slug-line scene(s)",
       "crash": false,
       "kind": "works"
     },
@@ -12945,7 +12945,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Storyboard: 1 scene(s) → 1 panel(s) from 6 word(s)",
-      "empty": "Storyboard: 3 scene(s) → 18 panel(s) from 124 word(s)",
+      "empty": "Storyboard: 0 scene(s) → 0 panel(s) from 0 word(s)",
       "crash": false,
       "kind": "works"
     },
@@ -12956,7 +12956,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 character(s) across scenes; recurring: none",
-      "empty": "2 character(s) across scenes; recurring: Ren×3, Kira×2",
+      "empty": "0 character(s) across scenes; recurring: none",
       "crash": false,
       "kind": "works"
     },
@@ -12989,7 +12989,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Continuity score 100/100 — 0 issue(s) across 1 location(s)",
-      "empty": "Continuity score 100/100 — 0 issue(s) across 3 location(s)",
+      "empty": "Continuity score 84/100 — 2 issue(s) across 1 location(s)",
       "crash": false,
       "kind": "works"
     },
@@ -13011,7 +13011,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Average 5s per scene (σ 0) — Scenes run short — let key beats breathe",
-      "empty": "Average 6.33s per scene (σ 1.25) — Pacing is consistent with the target",
+      "empty": "Average 2s per scene (σ 0) — Scenes run short — let key beats breathe",
       "crash": false,
       "kind": "works"
     },
@@ -13022,7 +13022,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 dialogue line(s) aligned to 1 scene(s)",
-      "empty": "2 dialogue line(s) aligned to 1 scene(s)",
+      "empty": "2 dialogue line(s) aligned to 1 scene(s) · 2 beyond the timeline",
       "crash": false,
       "kind": "works"
     },
@@ -13066,7 +13066,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 working day(s) for 4h across 1 scene task(s)",
-      "empty": "3 working day(s) for 15.2h across 3 scene task(s)",
+      "empty": "1 working day(s) for 1.6h across 1 scene task(s)",
       "crash": false,
       "kind": "works"
     },
@@ -13088,7 +13088,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 scene(s) organised into 1 sequence(s) of up to 4",
-      "empty": "3 scene(s) organised into 1 sequence(s) of up to 4",
+      "empty": "1 scene(s) organised into 1 sequence(s) of up to 4",
       "crash": false,
       "kind": "works"
     },
@@ -13176,7 +13176,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "No mood cues found in the text",
-      "empty": "Mood cues: sorrow, calm",
+      "empty": "No mood cues found in the text",
       "crash": false,
       "kind": "works"
     },
@@ -13242,7 +13242,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "0 conflict beat(s), 0 resolution beat(s)",
-      "empty": "1 conflict beat(s), 2 resolution beat(s)",
+      "empty": "0 conflict beat(s), 0 resolution beat(s)",
       "crash": false,
       "kind": "works"
     },
@@ -13253,7 +13253,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Allocated 5s across 1 scene(s)",
-      "empty": "Allocated 19s across 3 scene(s)",
+      "empty": "Allocated 2s across 1 scene(s)",
       "crash": false,
       "kind": "works"
     },
@@ -13264,7 +13264,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "0 transition(s): 0 cut, 0 dissolve",
-      "empty": "2 transition(s): 2 cut, 0 dissolve",
+      "empty": "0 transition(s): 0 cut, 0 dissolve",
       "crash": false,
       "kind": "works"
     },
@@ -13275,7 +13275,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 location(s), 1 character reference(s), 0 scene(s) missing a reference",
-      "empty": "3 location(s), 2 character reference(s), 0 scene(s) missing a reference",
+      "empty": "1 location(s), 0 character reference(s), 1 scene(s) missing a reference",
       "crash": false,
       "kind": "works"
     },
@@ -13307,8 +13307,8 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "scene_1795222988911_mufsm7:28 low",
-      "empty": "SC001:52 medium · SC002:47 medium · SC003:35 low",
+      "rich": "scene_1795253896594_mu0q0z:28 low",
+      "empty": "scene_shot_mwq7tjfd:12 low",
       "crash": false,
       "kind": "works"
     },
@@ -13319,7 +13319,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Task plan: 1 scene task(s), 4.5h, 1 working day(s) (6h/day)",
-      "empty": "Task plan: 3 scene task(s), 17.1h, 3 working day(s) (6h/day)",
+      "empty": "Task plan: 1 scene task(s), 1.8h, 1 working day(s) (6h/day)",
       "crash": false,
       "kind": "works"
     },
@@ -13340,8 +13340,8 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Quality scene_1795222988911_mufsm7 60/100",
-      "empty": "Quality SC001 100/100, SC002 100/100, SC003 100/100",
+      "rich": "Quality scene_1795253896594_mu0q0z 60/100",
+      "empty": "Quality scene_shot_mwq7tjfd 35/100",
       "crash": false,
       "kind": "works"
     },
@@ -13374,7 +13374,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Rebuilt blocking for 1 scene(s): 1 character placement(s)",
-      "empty": "Rebuilt blocking for 3 scene(s): 5 character placement(s)",
+      "empty": "Rebuilt blocking for 1 scene(s): 0 character placement(s)",
       "crash": false,
       "kind": "works"
     },
@@ -13418,7 +13418,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "0.98h animation, 86 inbetween frames, 1 reviewer(s) for 2 shot(s)",
-      "empty": "1.72h animation, 130 inbetween frames, 1 reviewer(s) for 3 shot(s)",
+      "empty": "0.41h animation, 43 inbetween frames, 1 reviewer(s) for 1 shot(s)",
       "crash": false,
       "kind": "works"
     },
@@ -13429,7 +13429,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Visual consistency 100/100 across 1 location(s), 1 character(s)",
-      "empty": "Visual consistency 100/100 across 3 location(s), 2 character(s)",
+      "empty": "Visual consistency 84/100 across 1 location(s), 0 character(s)",
       "crash": false,
       "kind": "works"
     },
@@ -13440,7 +13440,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 scene(s) in assembly order — 0 dissolve(s)",
-      "empty": "3 scene(s) in assembly order — 0 dissolve(s)",
+      "empty": "1 scene(s) in assembly order — 0 dissolve(s)",
       "crash": false,
       "kind": "works"
     },
@@ -13770,7 +13770,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "“Sample walk cycle” rescaled ×5.217 to fit 5s scene: 0.958s → 5s",
-      "empty": "“Sample walk cycle” rescaled ×8.348 to fit 8s scene: 0.958s → 8s",
+      "empty": "“Sample walk cycle” rescaled ×2.087 to fit 2s scene: 0.958s → 2s",
       "crash": false,
       "kind": "works"
     },
@@ -13990,7 +13990,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Motion pipeline: 1 clip(s) · 1 character(s) · 1 line(s) · 2 shot(s) @ 24 fps",
-      "empty": "Motion pipeline: 1 clip(s) · 1 character(s) · 2 line(s) · 0 shot(s) @ 24 fps",
+      "empty": "Motion pipeline: 1 clip(s) · 1 character(s) · 2 line(s) · 1 shot(s) @ 24 fps",
       "crash": false,
       "kind": "works"
     },
@@ -14935,8 +14935,8 @@
       "category": "comp",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Preview 16×9 in 0 ms (64×36 source)",
-      "empty": "Preview 16×9 in 1 ms (64×36 source)",
+      "rich": "Preview 16×9 in 1 ms (64×36 source)",
+      "empty": "Preview 16×9 in 0 ms (64×36 source)",
       "crash": false,
       "kind": "works"
     },
@@ -15057,7 +15057,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Cache key 64x36:9216: first pass 0 ms, cached-identity pass 0 ms",
-      "empty": "Cache key 64x36:9216: first pass 1 ms, cached-identity pass 0 ms",
+      "empty": "Cache key 64x36:9216: first pass 5 ms, cached-identity pass 0 ms",
       "crash": false,
       "kind": "works"
     },
@@ -15761,7 +15761,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Sound effects synthesised at 22 kHz — impact + whoosh, 1 scene(s) available",
-      "empty": "Sound effects synthesised at 22 kHz — impact + whoosh, 0 scene(s) available",
+      "empty": "Sound effects synthesised at 22 kHz — impact + whoosh, 1 scene(s) available",
       "crash": false,
       "kind": "works"
     },
@@ -16091,7 +16091,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Music cues mapped across 1 scene(s) of Audit Rich",
-      "empty": "Music cues mapped across 0 scene(s) of Audit Empty",
+      "empty": "Music cues mapped across 1 scene(s) of Audit Empty",
       "crash": false,
       "kind": "works"
     },
@@ -16212,7 +16212,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Assembled 1 scene(s), 2 shot(s), 0:05.00 total.",
-      "empty": "This project has no scenes to assemble.",
+      "empty": "Assembled 1 scene(s), 1 shot(s), 0:02.00 total.",
       "crash": false,
       "kind": "works"
     },
@@ -16223,7 +16223,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "2 video clip(s), 1 audio clip(s), 1 shot(s) carry layers.",
-      "empty": "This project has no shots, so there is nothing to lay out on tracks.",
+      "empty": "1 video clip(s), 0 audio clip(s), 1 shot(s) carry layers.",
       "crash": false,
       "kind": "works"
     },
@@ -16234,7 +16234,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Detected 2 scene boundaries across 1 scene(s).",
-      "empty": "No shots to analyse.",
+      "empty": "Detected 1 scene boundary across 1 scene(s).",
       "crash": false,
       "kind": "works"
     },
@@ -16256,7 +16256,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Average shot 2.50s. 0 long shot(s), 0 very short shot(s).",
-      "empty": "No shots to measure pacing on.",
+      "empty": "Average shot 2.00s. 0 long shot(s), 0 very short shot(s).",
       "crash": false,
       "kind": "works"
     },
@@ -16311,7 +16311,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "2 continuity issue(s) found.",
-      "empty": "No continuity issues found in the shot data.",
+      "empty": "1 continuity issue(s) found.",
       "crash": false,
       "kind": "works"
     },
@@ -16322,7 +16322,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "2 shot(s), 0 with a non-cut transition.",
-      "empty": "0 shot(s), 0 with a non-cut transition.",
+      "empty": "1 shot(s), 0 with a non-cut transition.",
       "crash": false,
       "kind": "works"
     },
@@ -16344,7 +16344,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "2 clips; 0 run slower than the project average.",
-      "empty": "0 clips; 0 run slower than the project average.",
+      "empty": "1 clips; 0 run slower than the project average.",
       "crash": false,
       "kind": "works"
     },
@@ -16355,7 +16355,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 sequence(s) in this project.",
-      "empty": "0 sequence(s) in this project.",
+      "empty": "1 sequence(s) in this project.",
       "crash": false,
       "kind": "works"
     },
@@ -16410,7 +16410,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "0 shot(s) sit outside the 1.25–4.00s band around the 2.50s average.",
-      "empty": "No shots to optimise.",
+      "empty": "0 shot(s) sit outside the 1.00–3.20s band around the 2.00s average.",
       "crash": false,
       "kind": "works"
     },
@@ -16421,7 +16421,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Every image asset is already used by a shot.",
-      "empty": "Add shots before placing B-roll.",
+      "empty": "Every image asset is already used by a shot.",
       "crash": false,
       "kind": "works"
     },
@@ -16432,7 +16432,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Title layer prepared for \"Shot 1\" using the project name.",
-      "empty": "Add a shot before adding titles.",
+      "empty": "Title layer prepared for \"Shot 1\" using the project name.",
       "crash": false,
       "kind": "works"
     },
@@ -16454,7 +16454,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "\"Audit\" can be nested: 2 shots, 5.00s.",
-      "empty": "No scene to nest.",
+      "empty": "\"Scene 1\" can be nested: 1 shots, 2.00s.",
       "crash": false,
       "kind": "works"
     },
@@ -16497,8 +16497,8 @@
       "category": "edit",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Project payload 256.1 KB · 0 keyframes.",
-      "empty": "Project payload 72.5 KB · 0 keyframes.",
+      "rich": "Project payload 257.6 KB · 0 keyframes.",
+      "empty": "Project payload 77.6 KB · 0 keyframes.",
       "crash": false,
       "kind": "works"
     },
@@ -16542,7 +16542,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "\"Shot 2\" has no image to freeze.",
-      "empty": "No shots to freeze.",
+      "empty": "\"Shot 1\" has no image to freeze.",
       "crash": false,
       "kind": "works"
     },
@@ -16575,7 +16575,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 layer(s) across 1 kind(s).",
-      "empty": "0 layer(s) across 0 kind(s).",
+      "empty": "1 layer(s) across 1 kind(s).",
       "crash": false,
       "kind": "works"
     },
@@ -16586,7 +16586,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Preview is available: 1 scene(s), 2 shot(s), longest 3.00s.",
-      "empty": "Preview is available: 0 scene(s), 0 shot(s), longest 0.00s.",
+      "empty": "Preview is available: 1 scene(s), 1 shot(s), longest 2.00s.",
       "crash": false,
       "kind": "works"
     },
@@ -16597,7 +16597,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "0 cut(s) deviate more than 50% from the 2.50s average.",
-      "empty": "No shots to suggest cuts on.",
+      "empty": "0 cut(s) deviate more than 50% from the 2.00s average.",
       "crash": false,
       "kind": "works"
     },
@@ -16608,7 +16608,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 scene(s) ready to queue at 1280×720.",
-      "empty": "Nothing to queue.",
+      "empty": "1 scene(s) ready to queue at 1280×720.",
       "crash": false,
       "kind": "works"
     },
@@ -16630,7 +16630,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "0 unknown character ref(s), 0 empty scene(s), 2 shot(s) without a description.",
-      "empty": "0 unknown character ref(s), 0 empty scene(s), 0 shot(s) without a description.",
+      "empty": "0 unknown character ref(s), 0 empty scene(s), 1 shot(s) without a description.",
       "crash": false,
       "kind": "works"
     },
@@ -16652,7 +16652,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Target scene length 5.00s; 0 scene(s) differ by more than 40%.",
-      "empty": "No scenes to balance.",
+      "empty": "Target scene length 2.00s; 0 scene(s) differ by more than 40%.",
       "crash": false,
       "kind": "works"
     },
@@ -16674,7 +16674,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "This edit: 2.50s average, 24.0 cuts/min. Reference profile: 3s, 20 cuts/min.",
-      "empty": "No shots to compare.",
+      "empty": "This edit: 2.00s average, 30.0 cuts/min. Reference profile: 3s, 20 cuts/min.",
       "crash": false,
       "kind": "works"
     },
@@ -16696,7 +16696,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "EDL with 2 event(s), 00:00:05:00 total.",
-      "empty": "No shots to write an EDL from.",
+      "empty": "EDL with 1 event(s), 00:00:02:00 total.",
       "crash": false,
       "kind": "works"
     },
@@ -16740,7 +16740,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Pipeline ran on 2 shot(s): all stages clean.",
-      "empty": "Pipeline ran on 0 shot(s): all stages clean.",
+      "empty": "Pipeline ran on 1 shot(s): all stages clean.",
       "crash": false,
       "kind": "works"
     },
@@ -16751,7 +16751,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Film editing workspace: 1 sequence(s), 2 shot(s), 0:05.00, 1 audio cue(s).",
-      "empty": "Film editing workspace: 0 sequence(s), 0 shot(s), 0:00.00, 0 audio cue(s).",
+      "empty": "Film editing workspace: 1 sequence(s), 1 shot(s), 0:02.00, 0 audio cue(s).",
       "crash": false,
       "kind": "works"
     },
@@ -16894,7 +16894,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 scene(s), 5.00s total → about 0:05.75.",
-      "empty": "0 scene(s), 0.00s total → about 0:00.00.",
+      "empty": "1 scene(s), 2.00s total → about 0:02.30.",
       "crash": false,
       "kind": "works"
     },
@@ -17015,7 +17015,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Estimated 0:05.75 to render 5.00s of footage locally.",
-      "empty": "Estimated 0:00.00 to render 0.00s of footage locally.",
+      "empty": "Estimated 0:02.30 to render 2.00s of footage locally.",
       "crash": false,
       "kind": "works"
     },
@@ -17224,7 +17224,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Preview job for \"Audit\" at 540p (5.00s).",
-      "empty": "No scene to preview-render.",
+      "empty": "Preview job for \"Scene 1\" at 540p (2.00s).",
       "crash": false,
       "kind": "works"
     },
@@ -17301,7 +17301,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Render workspace: 0 job(s), 0 finished, 1 scene(s) available.",
-      "empty": "Render workspace: 0 job(s), 0 finished, 0 scene(s) available.",
+      "empty": "Render workspace: 0 job(s), 0 finished, 1 scene(s) available.",
       "crash": false,
       "kind": "works"
     },
@@ -17356,7 +17356,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Exported 0 keyframe(s) across 1 scene(s).",
-      "empty": "Exported 0 keyframe(s) across 0 scene(s).",
+      "empty": "Exported 0 keyframe(s) across 1 scene(s).",
       "crash": false,
       "kind": "works"
     },
@@ -17389,7 +17389,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 scene → 2 shot → 1 layer node(s).",
-      "empty": "0 scene → 0 shot → 0 layer node(s).",
+      "empty": "1 scene → 1 shot → 1 layer node(s).",
       "crash": false,
       "kind": "works"
     },
@@ -17422,7 +17422,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Timeline exported: 2 clip(s), 1 audio cue(s).",
-      "empty": "Timeline exported: 0 clip(s), 0 audio cue(s).",
+      "empty": "Timeline exported: 1 clip(s), 0 audio cue(s).",
       "crash": false,
       "kind": "works"
     },
@@ -17477,7 +17477,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Exported 2 shot node(s) as glTF 2.0 JSON.",
-      "empty": "No scene to describe as glTF.",
+      "empty": "Exported 1 shot node(s) as glTF 2.0 JSON.",
       "crash": false,
       "kind": "works"
     },
@@ -17708,7 +17708,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "4 node(s), 3 edge(s), 2 asset(s) available.",
-      "empty": "0 node(s), 0 edge(s), 0 asset(s) available.",
+      "empty": "2 node(s), 1 edge(s), 0 asset(s) available.",
       "crash": false,
       "kind": "works"
     },
@@ -17729,7 +17729,7 @@
       "category": "pipe",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Local project checksum db9f37111c80ba93163bcf41…",
+      "rich": "Local project checksum 3cd99072a96827bb3873318e…",
       "empty": "Local project checksum 1048c090ad4887337a8dd3d2…",
       "crash": false,
       "kind": "works"
@@ -17763,7 +17763,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "All pipeline checks passed.",
-      "empty": "4 pipeline check(s) failed.",
+      "empty": "2 pipeline check(s) failed.",
       "crash": false,
       "kind": "works"
     },
@@ -17785,7 +17785,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Manifest for 1 scene(s), 2 shot(s), 2 asset(s).",
-      "empty": "Manifest for 0 scene(s), 0 shot(s), 0 asset(s).",
+      "empty": "Manifest for 1 scene(s), 1 shot(s), 0 asset(s).",
       "crash": false,
       "kind": "works"
     },
@@ -17829,7 +17829,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Delivery package requirements satisfied.",
-      "empty": "Delivery blocked by 5 check(s).",
+      "empty": "Delivery blocked by 3 check(s).",
       "crash": false,
       "kind": "works"
     },
@@ -17851,7 +17851,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Pipeline workspace: 2 asset(s), 1 scene(s), 2 shot(s).",
-      "empty": "Pipeline workspace: 0 asset(s), 0 scene(s), 0 shot(s).",
+      "empty": "Pipeline workspace: 0 asset(s), 1 scene(s), 1 shot(s).",
       "crash": false,
       "kind": "works"
     },
@@ -17906,7 +17906,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Share the timeline cursor at Audit · Shot 1 (0.00s).",
-      "empty": "This project has no shots, so there is no timeline position to share.",
+      "empty": "Share the timeline cursor at Scene 1 · Shot 1 (0.00s).",
       "crash": false,
       "kind": "works"
     },
@@ -17917,7 +17917,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "No edits supplied. The project has 2 shot(s) that can be edited concurrently.",
-      "empty": "No edits supplied. The project has 0 shot(s) that can be edited concurrently.",
+      "empty": "No edits supplied. The project has 1 shot(s) that can be edited concurrently.",
       "crash": false,
       "kind": "works"
     },
@@ -17950,7 +17950,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Approve \"Audit\".",
-      "empty": "This project has no scenes to approve.",
+      "empty": "Approve \"Scene 1\".",
       "crash": false,
       "kind": "works"
     },
@@ -17961,7 +17961,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Snapshot \"Snapshot 1 · 1 scenes · 2 shots\" will store 1 scene(s), 2 shot(s), 5.00s.",
-      "empty": "Snapshot \"Snapshot 1 · 0 scenes · 0 shots\" will store 0 scene(s), 0 shot(s), 0.00s.",
+      "empty": "Snapshot \"Snapshot 1 · 1 scenes · 1 shots\" will store 1 scene(s), 1 shot(s), 2.00s.",
       "crash": false,
       "kind": "works"
     },
@@ -18026,8 +18026,8 @@
       "category": "collab",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Handoff package built: project.json + handoff.json (360.9 KB).",
-      "empty": "Handoff package built: project.json + handoff.json (122.8 KB).",
+      "rich": "Handoff package built: project.json + handoff.json (363.1 KB).",
+      "empty": "Handoff package built: project.json + handoff.json (138.2 KB).",
       "crash": false,
       "kind": "works"
     },
@@ -18071,7 +18071,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Project bundle for another device: 1 scene(s), 2 asset(s).",
-      "empty": "Project bundle for another device: 0 scene(s), 0 asset(s).",
+      "empty": "Project bundle for another device: 1 scene(s), 0 asset(s).",
       "crash": false,
       "kind": "works"
     },
@@ -18125,8 +18125,8 @@
       "category": "collab",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Backup ready: 256.6 KB · 0 existing backup(s).",
-      "empty": "Backup ready: 73.0 KB · 0 existing backup(s).",
+      "rich": "Backup ready: 258.2 KB · 0 existing backup(s).",
+      "empty": "Backup ready: 78.2 KB · 0 existing backup(s).",
       "crash": false,
       "kind": "works"
     },
@@ -18170,7 +18170,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Audit / Shot 1 → You (assigned).",
-      "empty": "This project has no shots to assign.",
+      "empty": "Scene 1 / Shot 1 → You (assigned).",
       "crash": false,
       "kind": "works"
     },
@@ -18181,7 +18181,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Task \"Finish Shot 1\" with no dependency.",
-      "empty": "Task \"Finish shot\" with no dependency.",
+      "empty": "Task \"Finish Shot 1\" with no dependency.",
       "crash": false,
       "kind": "works"
     },
@@ -18247,7 +18247,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "0/2 shot(s) complete · 0 in progress · 0 render(s) done · 0 open comment(s).",
-      "empty": "0/0 shot(s) complete · 0 in progress · 0 render(s) done · 0 open comment(s).",
+      "empty": "0/1 shot(s) complete · 0 in progress · 0 render(s) done · 0 open comment(s).",
       "crash": false,
       "kind": "works"
     },
@@ -18412,7 +18412,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "No findings from the data this check inspected. Score 100/100.",
-      "empty": "1 finding(s): 1 error(s), 0 warning(s). Score 88/100.",
+      "empty": "No findings from the data this check inspected. Score 100/100.",
       "crash": false,
       "kind": "works"
     },
@@ -18522,7 +18522,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 finding(s): 0 error(s), 0 warning(s). Score 99/100.",
-      "empty": "No findings from the data this check inspected. Score 100/100.",
+      "empty": "1 finding(s): 0 error(s), 0 warning(s). Score 99/100.",
       "crash": false,
       "kind": "works"
     },
@@ -18687,7 +18687,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Quality score 87/100 from 2 finding(s): 1 error(s), 0 warning(s), 1 info.",
-      "empty": "Quality score 88/100 from 1 finding(s): 1 error(s), 0 warning(s), 0 info.",
+      "empty": "Quality score 99/100 from 1 finding(s): 0 error(s), 0 warning(s), 1 info.",
       "crash": false,
       "kind": "works"
     },
@@ -18709,7 +18709,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "2 finding(s), worse first: Image data URL is truncated · Colour \"oklch(0.82 0.16 72)\" is not a hex value.",
-      "empty": "1 finding(s), worse first: Project has no scenes.",
+      "empty": "1 finding(s), worse first: Colour \"oklch(0.79 0.13 190)\" is not a hex value.",
       "crash": false,
       "kind": "works"
     },
@@ -18753,7 +18753,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Checked 1 scene(s): 0 finding(s).",
-      "empty": "Checked 0 scene(s): 0 finding(s).",
+      "empty": "Checked 1 scene(s): 0 finding(s).",
       "crash": false,
       "kind": "works"
     },
@@ -18775,7 +18775,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "1 material finding(s) across 1 layer(s).",
-      "empty": "0 material finding(s) across 0 layer(s).",
+      "empty": "1 material finding(s) across 1 layer(s).",
       "crash": false,
       "kind": "works"
     },
@@ -18786,7 +18786,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "2/2 shot(s) define lighting; 0 note(s).",
-      "empty": "0/0 shot(s) define lighting; 0 note(s).",
+      "empty": "0/1 shot(s) define lighting; 0 note(s).",
       "crash": false,
       "kind": "works"
     },
@@ -18884,7 +18884,7 @@
       "category": "qa",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Save integrity: project re-read from storage (169.7 KB).",
+      "rich": "Save integrity: project re-read from storage (171.3 KB).",
       "empty": "Save integrity: project missing from storage.",
       "crash": false,
       "kind": "works"
@@ -18918,7 +18918,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "First monitor run: quality 87/100.",
-      "empty": "First monitor run: quality 88/100.",
+      "empty": "First monitor run: quality 99/100.",
       "crash": false,
       "kind": "works"
     },
@@ -18929,7 +18929,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Not ready to render: 1 error(s).",
-      "empty": "Not ready to render: 1 error(s).",
+      "empty": "Ready to render: no errors in 1 finding(s).",
       "crash": false,
       "kind": "works"
     },
@@ -18940,7 +18940,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Delivery blocked: 1 error(s) in the checks.",
-      "empty": "Delivery blocked: 1 error(s) in the checks.",
+      "empty": "Delivery checks ran: 2 finding(s), 0 stored render(s).",
       "crash": false,
       "kind": "works"
     },

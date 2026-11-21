@@ -16,7 +16,7 @@ export const STAGE3C_FEATURES: Stage3Feature[] = [
   { id: "S560", original: "Real-Time Weight Paint Brush Array", professional: "Multi-Brush Weight Painting System", easy: "Weight Paint Brushes", status: "done", note: "Multi-brush weight painting across several bone columns." },
   { id: "S561", original: "Bone Weight Symmetry Enforcer", professional: "Symmetrical Bone Weight Correction System", easy: "Weight Symmetry", status: "done" },
   { id: "S562", original: "Dynamic Rig Constraint Matrix", professional: "Dynamic Rig Constraint Manager", easy: "Constraint Matrix", status: "done" },
-  { id: "S563", original: "Universal MoCap Bone Mapping Interface", professional: "Motion Capture Bone Mapping System", easy: "MoCap Bone Mapper", status: "partial", note: "Stores and reports a real source→bone mapping; no BVH/FBX parser exists in this build." },
+  { id: "S563", original: "Universal MoCap Bone Mapping Interface", professional: "Motion Capture Bone Mapping System", easy: "MoCap Bone Mapper", status: "done", note: "Auto-maps imported capture joints (BVH/JSON/CSV) onto the rig and reports unmapped channels; FBX is not parsed." },
   { id: "S564", original: "Retargeting Velocity Matcher", professional: "Animation Retargeting Velocity Matcher", easy: "Motion Speed Matcher", status: "done" },
   { id: "S565", original: "Rig Pose Interpolation Engine", professional: "Rig Pose Interpolation System", easy: "Pose Interpolator", status: "done" },
   { id: "S566", original: "Custom Rig Widget UI Designer", professional: "Custom Rig Controller Interface Designer", easy: "Rig UI Designer", status: "partial", note: "Stores widget shape/colour per bone in the rig; the viewport does not render custom widgets." },

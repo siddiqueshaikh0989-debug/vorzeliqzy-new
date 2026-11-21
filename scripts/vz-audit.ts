@@ -29,7 +29,8 @@ const win = {
 (globalThis as unknown as { localStorage: unknown }).localStorage = win.localStorage;
 
 const { ALL_FEATURES, ALL_CATEGORIES, allStatusCounts, runAnyFeature } = await import("../src/lib/vz-all");
-const { defaultScene, defaultShot, defaultRigState } = await import("../src/lib/animation-studio/types");
+const { defaultScene, defaultShot, defaultRigState, defaultFace } = await import("../src/lib/animation-studio/types");
+const { parseBvh, clipToPayload } = await import("../src/lib/vz-mocap/engine");
 const { newObject, boxMesh, uvSphereMesh } = await import("../src/lib/animation-studio/model3d");
 const { saveAnimProject } = await import("../src/lib/animation-studio/store");
 
@@ -120,6 +121,39 @@ auditRig.bones = [
   { id: "bone_arm_l", name: "arm.L", parentId: "bone_spine", x: -0.3, y: 1.2, rotation: -70, length: 0.9 },
   { id: "bone_arm_r", name: "arm.R", parentId: "bone_spine", x: 0.3, y: 1.2, rotation: 70, length: 0.9 },
 ];
+/* Group J needs a real capture clip and a saved pose: the BVH below is parsed
+   by the capture engine at fixture time, and the pose feeds pose transfer. */
+const auditClip = parseBvh(`HIERARCHY
+ROOT Hips
+{
+  OFFSET 0 0 0
+  CHANNELS 3 Xposition Yposition Zrotation
+  JOINT Spine
+  {
+    OFFSET 0 1.2 0
+    CHANNELS 1 Zrotation
+    JOINT Head
+    {
+      OFFSET 0 1.4 0
+      CHANNELS 1 Zrotation
+    }
+  }
+  JOINT Arm.L
+  {
+    OFFSET -0.3 1.2 0
+    CHANNELS 1 Zrotation
+  }
+  JOINT Arm.R
+  {
+    OFFSET 0.3 1.2 0
+    CHANNELS 1 Zrotation
+  }
+}
+MOTION
+Frames: 2
+Frame Time: 0.0416667
+0 0 0 0 8 10 14
+0.4 0.1 25 10 20 18 26`);
 const auditBody = newObject("Audit body", uvSphereMesh(0.9, 14, 10));
 const auditCutter = newObject("Audit cutter", boxMesh(1.2));
 auditCutter.position = { x: 0.4, y: 0, z: 0 };
@@ -133,7 +167,30 @@ const rich = {
   scenes: [scene],
   models3d: auditScene,
   characters: [{ id: "char_1", name: "Ren", views: { front: "data:image/png;base64,AAA" }, heightUnits: 170, measurements: [], palette: ["#ff0000", "#00ff00"], tags: [], notes: "", thumbnail: null, rig: auditRig }],
-  poses: [], templates: [],
+  poses: [
+    {
+      id: "pose_audit",
+      characterId: "char_1",
+      name: "Audit pose",
+      view: "front",
+      imageUrl: null,
+      category: "custom",
+      tags: [],
+      favorite: false,
+      createdAt: 3,
+      rigPose: {
+        bones: {
+          bone_root: { x: 0, y: 0, rotation: 0 },
+          bone_spine: { x: 0, y: 1.2, rotation: 0 },
+          bone_head: { x: 0, y: 1.4, rotation: 0 },
+          bone_arm_l: { x: -0.3, y: 1.2, rotation: -40 },
+          bone_arm_r: { x: 0.3, y: 1.2, rotation: 40 },
+        },
+        face: defaultFace(),
+      },
+    },
+  ],
+  templates: [{ id: "tmpl_audit_mocap", name: "MoCap — Audit walk", payload: clipToPayload(auditClip), createdAt: 3 }],
   assets: [
     { id: "asset_sky", kind: "background", name: "sky.png", data: "data:image/png;base64,iVBORw0KGgo=", tags: [], createdAt: 1 },
     { id: "asset_wav", kind: "audio", name: "tone.wav", data: "data:audio/wav;base64,AAAA", tags: [], createdAt: 2 },

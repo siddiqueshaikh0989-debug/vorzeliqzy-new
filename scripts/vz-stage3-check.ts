@@ -157,8 +157,8 @@ const counts = {
   planned: STAGE3_FEATURES.filter((feature) => feature.status === "planned").length,
 };
 check(
-  "status split 22 ready / 3 partial / 0 planned",
-  counts.done === 22 && counts.partial === 3 && counts.planned === 0,
+  "status split 23 ready / 2 partial / 0 planned",
+  counts.done === 23 && counts.partial === 2 && counts.planned === 0,
   JSON.stringify(counts),
 );
 check(

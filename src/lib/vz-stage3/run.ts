@@ -9,6 +9,7 @@ import { hasTimelineFeature, runTimelineFeature } from "./timeline";
 import { hasShapeRow } from "../vz-shapekey/rows";
 import { hasAudioRow, runAudioRow } from "../vz-audio/rows";
 import { hasSkinRow, runSkinRow } from "../vz-skin/rows";
+import { hasMocapRow, runMocapRow } from "../vz-mocap/rows";
 import type { Stage2Result } from "../vz-stage2/run";
 
 export interface Stage3Options {
@@ -22,6 +23,8 @@ export const TIMELINE_RANGE: [number, number] = [626, 750];
 export function hasStage3(id: string): boolean {
   /* Group D skinned-mesh rows own their ids. */
   if (hasSkinRow(id)) return true;
+  /* Group J motion-capture rows own their ids. */
+  if (hasMocapRow(id)) return true;
   /* Group E rows run through the vector shape-key engine in ./rows. */
   if (hasShapeRow(id)) return true;
   /* Group G audio rows own their ids across the batch-2/3 ranges. */
@@ -36,6 +39,18 @@ export function runStage3(
   opts: Stage3Options = {},
 ): Stage2Result | null {
   if (!hasStage3(id)) return null;
+  /* Group J — capture import, cleanup, mapping and retargeting. */
+  if (hasMocapRow(id)) {
+    const mocap = runMocapRow(id, project, opts.text, opts.character);
+    if (mocap) {
+      return {
+        summary: mocap.summary,
+        details: mocap.details,
+        ...(mocap.apply ? { apply: mocap.apply } : {}),
+        ...(mocap.note ? { note: mocap.note } : {}),
+      };
+    }
+  }
   /* Group D — mesh deformer and vertex-weight rows. */
   if (hasSkinRow(id)) {
     const skin = runSkinRow(id, project, opts.text, opts.character);

@@ -40,9 +40,9 @@ A "focused session" means one implementation pass with its own check script and
 regression run, not a calendar day. The LOC bands are rough sizing, not targets;
 several groups are dominated by UI wiring rather than engine code.
 
-**Status after group H (2026-11-21):** `done 1535 · partial 57 · config 102 ·
-blocked 6`. Groups A1–A4, B1, B2, C, D, E, F, G and H are implemented; the 57
-rows still in this list are J (18), K (16), I (8), L (6), the five rows set
+**Status after group J (2026-11-21):** `done 1553 · partial 39 · config 102 ·
+blocked 6`. Groups A1–A4, B1, B2, C, D, E, F, G, H and J are implemented; the 39
+rows still in this list are K (16), I (8), L (6), the five rows set
 back after review (S085, S093, S094, S108, S130), S770 and S906/S915/S922.
 
 The important correction this grouping exposes: **225 of the 516 rows are not
@@ -772,6 +772,26 @@ The notes say "no BVH/FBX parser", "no capture-file importer", "same-rig only" o
 - Do not report a file import as done on a hand-typed sample when the row claims
   a BVH/FBX file.
 
+**Done (2026-11-21) — 18 rows.** `src/lib/vz-mocap/` parses real BVH text
+(ROOT/JOINT/End Site hierarchy, OFFSET, CHANNELS, Frames/Frame Time, exact
+value-count validation), JSON clips (joints plus typed frames or value arrays)
+and CSV (`time,joint,channel,value[,parent]`), and stores the parsed clip on the
+project. `autoMapClip` matches joints to bones by explicit map, normalised name,
+role (hips/spine/chest/head/arm/forearm/hand/thigh/shin/foot/toe), side and
+front/back limb, with a confidence and a review list. Retargeting solves a
+rest-relative world rotation per mapped joint, lets unmapped bones inherit their
+parent's delta, scales root translation by the height ratio, and bakes one
+character keyframe per sampled capture frame into the shot's track. Cleanup
+fills gaps, removes spikes and smooths rotation channels. Pose transfer uses a
+saved pose as the reference (or the current local rotations when none was saved)
+and lists low-confidence pairs. FBX is not parsed — it is binary and no
+maintained parser is bundled — and every affected note says so.
+`scripts/vz-mocap-check.ts` covers 72 checks: parser edge cases, cleanup,
+mapping, the retarget maths and every row; the batch-2/3 harnesses and the audit
+stay green. Honest scope: the rig is 2D, so the Z rotation channel drives it
+while X/Y channels are parsed and reported but not applied; a bake overwrites
+the character track's keys.
+
 ---
 
 ## K. Viewport overlays and performance UX (16 rows)
@@ -819,17 +839,17 @@ would genuinely supply the missing capability.
 | Keyframes & deformation (S066–S130)      |           65 | A2 65                                             |
 | Cameras, lighting, rendering (S131–S195) |           65 | A3 65                                             |
 | Procedural & simulation (S196–S250)      |           55 | A4 55                                             |
-| Neural hands-on rigging (S251–S315)      |           22 | D 7 · G 1 · H 1 · I 7 · J 2 · K 3 · L 1           |
+| Neural hands-on rigging (S251–S315)      |           20 | D 7 · G 1 · H 1 · I 7 · K 3 · L 1                 |
 | Graph editing (S316–S380)                |            5 | E 3 · F 2                                         |
 | Photonic rendering (S381–S445)           |           49 | B1 49                                             |
 | Real-time simulation (S446–S500)         |           26 | G 6 · H 20                                        |
-| Batch 3 (S501–S750)                      |           82 | D 24 · E 21 · F 8 · G 2 · J 16 · K 11             |
+| Batch 3 (S501–S750)                     |           66 | D 24 · E 21 · F 8 · G 2 · K 11                    |
 | Batch 4 (S751–S1000)                     |           69 | B2 25 · C 1 · D 4 · F 4 · G 11 · H 18 · K 2 · L 4 |
 | 2D drawing (S1001–S1050)                 |            1 | L 1                                               |
 | AI director (S1151–S1200)                |            6 | C 6                                               |
 | Motion capture (S1201–S1250)             |           11 | C 11                                              |
 | Facial animation (S1251–S1300)           |           14 | C 14                                              |
-| **Total**                                |      **516** |                                                   |
+| **Total**                                |      **498** |                                                   |
 
 ---
 

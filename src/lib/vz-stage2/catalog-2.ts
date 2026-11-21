@@ -49,6 +49,8 @@ const NOTE: Record<string, string> = {
   cpuFire: "CPU particle integrator with buoyancy and cooling; there is no volumetric fire renderer.",
   cpuFlame: "Blackbody colour ramp from the simulated particle temperature; no volumetric shading.",
   sim3: "Runs the real CPU solver in the group H engine and reports the measured field, cache or constraint result; no GPU path.",
+  mocapRetarget:
+    "World-relative retarget from a biped capture or pose onto the quadruped rig, with limb pairs listed for review; the 2D rig applies the Z rotation projection and FBX is not parsed.",
 
   gpu: "Physics needs a solver and GPU pipeline this build does not have; settings are stored only.",
   sim: "Simulation parameters are stored on the project; no solver runs them yet.",
@@ -70,7 +72,7 @@ const NOTE: Record<string, string> = {
 /** Status + reason for every id that is not ready. Everything else is done. */
 const STATE: Record<string, [Stage2FeatureRow["status"], string]> = {
   S303: ["partial", "precision"], S305: ["done", "meshSkin"], S308: ["done", "audioFft"],
-  S311: ["partial", "retarget"], S312: ["partial", "linkage"], S314: ["partial", "cpu"],
+  S311: ["done", "mocapRetarget"], S312: ["partial", "linkage"], S314: ["partial", "cpu"],
 
   S320: ["done", "vectorFrames"],
   S335: ["done", "vectorBrush"],
