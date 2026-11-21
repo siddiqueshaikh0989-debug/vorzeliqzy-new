@@ -456,7 +456,9 @@ function mocapOp(project: AnimProject, opts: TimelineOptions, mode: "import" | "
       const keys = layerKeys(layer, "x");
       if (!keys.length) return { summary: "No layer keys to retarget.", details: [] };
       const rotation = keys[keys.length - 1]!.value;
-      const bone = rig.bones.find((entry) => /upperarm|thigh|spine/i.test(entry.name));
+      const bone = rig.bones.find(
+        (entry) => /upperarm|thigh|spine/i.test(entry.name) && !rig.locks?.[entry.id],
+      );
       if (bone) bone.rotation = clamp(rotation, -120, 120);
       return { summary: `Retargeted the last motion sample (${round(rotation, 1)}) onto ${bone?.name ?? "no bone"}.`, details: [{ label: "Bone", value: bone?.name ?? "none" }] };
     }
@@ -553,6 +555,7 @@ function poseMorphOp(project: AnimProject, opts: TimelineOptions): Stage1Result 
     const to = poses[poses.length - 1]!.rigPose!;
     let blended = 0;
     for (const bone of rig.bones) {
+      if (rig.locks?.[bone.id]) continue; // S300: locked bones refuse edits
       const a = from.bones[bone.id];
       const b = to.bones[bone.id];
       if (!a || !b) continue;
@@ -574,6 +577,7 @@ function poseTransferOp(project: AnimProject, opts: TimelineOptions): Stage1Resu
     if (!pose?.rigPose) return { summary: "Save a pose first, then transfer it.", details: [] };
     let copied = 0;
     for (const bone of rig.bones) {
+      if (rig.locks?.[bone.id]) continue; // S300: locked bones refuse edits
       const saved = pose.rigPose.bones[bone.id];
       if (!saved) continue;
       bone.rotation = saved.rotation;

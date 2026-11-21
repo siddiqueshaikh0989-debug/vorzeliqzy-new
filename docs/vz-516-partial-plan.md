@@ -40,10 +40,10 @@ A "focused session" means one implementation pass with its own check script and
 regression run, not a calendar day. The LOC bands are rough sizing, not targets;
 several groups are dominated by UI wiring rather than engine code.
 
-**Status after group K (2026-11-21):** `done 1563 · partial 29 · config 102 ·
-blocked 6`. Groups A1–A4, B1, B2, C, D, E, F, G, H, J and K are implemented; the
-29 rows still in this list are K's six GPU-claiming profilers (S263, S512, S550,
-S582, S599, S774), I (8), L (6), the five rows set back after review (S085,
+**Status after group I (2026-11-21):** `done 1571 · partial 21 · config 102 ·
+blocked 6`. Groups A1–A4, B1, B2, C, D, E, F, G, H, I, J and K are implemented;
+the 21 rows still in this list are K's six GPU-claiming profilers (S263, S512,
+S550, S582, S599, S774), L (6), the five rows set back after review (S085,
 S093, S094, S108, S130), S770 and S906/S915/S922.
 
 The important correction this grouping exposes: **225 of the 516 rows are not
@@ -748,6 +748,28 @@ Rows: S007, S254, S277, S282, S283, S284, S285, S300.
 Constraints, limits and locks are stored and solved by the tool, but timeline
 playback does not evaluate them; locks are also not enforced by other editors.
 
+**Done (2026-11-21) — 8 rows.** `solvePlaybackPose` in
+`src/lib/animation-studio/rig.ts` now runs every scrubbed or keyed pose through
+the stored rig data: joint limits clamp each bone's local rotation, orient
+constraints align world rotation to the target at the stored weight, point
+constraints move the bone origin toward the target origin, parent constraints are
+applied structurally by the bound hierarchy, and scale constraints drive a new
+per-frame `length` channel that FK resolves. Two deterministic passes let a
+constrained parent carry its children; bones whose rotation hit a limit are
+reported in `clamped`, applied constraints in `applied`, and an unbound parent
+constraint is reported in `skipped` rather than faked. The stage (`AnimStage` →
+`CharacterLayerView`) and the rig panel (`useRigPose`) both use this path, so
+scrubbing changes the pose according to the constraint. Locks (S300) refuse
+transform edits through `applyBoneEdit`, which the store's `updateRigBone` uses,
+and the timeline pose morph/transfer/retarget ops skip locked bones; the rig
+panel disables the transform sliders and labels the bone locked.
+`scripts/vz-playback-check.ts` covers 35 checks: default FK equivalence, limit
+clamps, interpolated keys clamped on scrubbing, orient/point/scale/structural
+parent maths, unbound-constraint reporting, lock refusals, every row handler and
+the status split. Honest scope: the rig has no full scale channel (length only),
+limits win over a conflicting orientation constraint, and locks protect edits
+while locked bones still animate.
+
 - Work: evaluate constraints/limits/locks in the playback pose solver, add scale
   channels where a constraint drives length, and make editors refuse locked bones.
 - Estimate: 2 sessions, 300–500 LOC. Small, high-value, no new subsystem.
@@ -856,11 +878,11 @@ would genuinely supply the missing capability.
 
 | Category                                 | Partial rows | Split across groups                               |
 | ---------------------------------------- | -----------: | ------------------------------------------------- |
-| Rigging & IK (S001–S065)                 |           46 | A1 40 · D 5 · I 1                                 |
+| Rigging & IK (S001–S065)                 |           45 | A1 40 · D 5                                       |
 | Keyframes & deformation (S066–S130)      |           65 | A2 65                                             |
 | Cameras, lighting, rendering (S131–S195) |           65 | A3 65                                             |
 | Procedural & simulation (S196–S250)      |           55 | A4 55                                             |
-| Neural hands-on rigging (S251–S315)      |           18 | D 7 · G 1 · H 1 · I 7 · K 1 · L 1                 |
+| Neural hands-on rigging (S251–S315)      |           11 | D 7 · G 1 · H 1 · K 1 · L 1                       |
 | Graph editing (S316–S380)                |            5 | E 3 · F 2                                         |
 | Photonic rendering (S381–S445)           |           49 | B1 49                                             |
 | Real-time simulation (S446–S500)         |           26 | G 6 · H 20                                        |
@@ -870,7 +892,7 @@ would genuinely supply the missing capability.
 | AI director (S1151–S1200)                |            6 | C 6                                               |
 | Motion capture (S1201–S1250)             |           11 | C 11                                              |
 | Facial animation (S1251–S1300)           |           14 | C 14                                              |
-| **Total**                                |      **488** |                                                   |
+| **Total**                                |      **480** |                                                   |
 
 ---
 

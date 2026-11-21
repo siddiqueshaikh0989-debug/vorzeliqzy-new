@@ -17,6 +17,7 @@ import {
   type ReactNode,
 } from "react";
 import type { AnimProjectMeta } from "./types";
+import { applyBoneEdit } from "./rig";
 import {
   clampKeyTime,
   defaultRigState,
@@ -1504,10 +1505,13 @@ export function AnimStudioProvider({ children }: { children: ReactNode }) {
 
   const updateRigBone = useCallback(
     (characterId: string, boneId: string, updates: Partial<RigBone>) => {
-      patchRig(characterId, (r) => ({
-        ...r,
-        bones: r.bones.map((b) => (b.id === boneId ? { ...b, ...updates } : b)),
-      }));
+      patchRig(characterId, (r) => {
+        if (!r.bones.some((b) => b.id === boneId)) return r;
+        // S300: a locked bone refuses transform edits from any rig editor.
+        const bones = r.bones.map((b) => (b.id === boneId ? { ...b } : b));
+        if (!applyBoneEdit({ ...r, bones }, boneId, updates)) return r;
+        return { ...r, bones };
+      });
     },
     [patchRig],
   );

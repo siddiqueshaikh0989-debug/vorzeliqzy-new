@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-21T10:51:34.250Z",
+  "generatedAt": "2026-11-21T11:33:20.992Z",
   "totals": {
-    "done": 1563,
-    "partial": 29,
+    "done": 1571,
+    "partial": 21,
     "config": 102,
     "blocked": 6,
     "planned": 0,
@@ -323,7 +323,7 @@
     },
     {
       "id": "S007",
-      "status": "partial",
+      "status": "done",
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
@@ -3040,7 +3040,7 @@
     },
     {
       "id": "S254",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
@@ -3143,7 +3143,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig: 0.0047ms CPU per evaluation across 3 stage(s); frame budget 41.667ms at 24 fps.",
+      "rich": "5-bone rig: 0.0094ms CPU per evaluation across 3 stage(s); frame budget 41.667ms at 24 fps.",
       "empty": "No character selected. Pick a character first.",
       "crash": false,
       "kind": "works"
@@ -3293,7 +3293,7 @@
     },
     {
       "id": "S277",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
@@ -3348,7 +3348,7 @@
     },
     {
       "id": "S282",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
@@ -3359,7 +3359,7 @@
     },
     {
       "id": "S283",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
@@ -3370,7 +3370,7 @@
     },
     {
       "id": "S284",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
@@ -3381,7 +3381,7 @@
     },
     {
       "id": "S285",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
@@ -3517,7 +3517,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone FK: 0.001ms/eval · weights: 0.03ms/pass · 0 chain(s) resolved in 0.002ms.",
+      "rich": "5-bone FK: 0.004ms/eval · weights: 0.013ms/pass · 0 chain(s) resolved in 0.002ms.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3546,7 +3546,7 @@
     },
     {
       "id": "S300",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
@@ -3704,7 +3704,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rig suite: FK solve 0.0026ms · Constraints 0.0002ms · Weight pass 0.0002ms; slowest FK solve at 86.7% of CPU time.",
+      "rich": "Rig suite: FK solve 0.0014ms · Constraints 0.0003ms · Weight pass 0.0002ms; slowest FK solve at 73.7% of CPU time.",
       "empty": "No character selected. Pick a character first.",
       "crash": false,
       "kind": "works"
@@ -4529,7 +4529,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport ray-trace preview: 2352 rays in 26.5 ms (88,635 rays/s) at 56×42, 348 hit pixel(s), mean luma 0.385.",
+      "rich": "Viewport ray-trace preview: 2352 rays in 20.8 ms (113,040 rays/s) at 56×42, 348 hit pixel(s), mean luma 0.385.",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -4991,7 +4991,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Progressive viewport trace: 4 pass(es), 21504 ray(s) (7.0 samples/pixel), convergence 0.0022 (first pass 0.5561), mean luma 0.387, 126.8 ms of CPU time.",
+      "rich": "Progressive viewport trace: 4 pass(es), 21504 ray(s) (7.0 samples/pixel), convergence 0.0022 (first pass 0.5561), mean luma 0.387, 150.6 ms of CPU time.",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -5882,7 +5882,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig: 0.0048ms CPU per evaluation across 3 stage(s); frame budget 41.667ms at 24 fps.",
+      "rich": "5-bone rig: 0.0045ms CPU per evaluation across 3 stage(s); frame budget 41.667ms at 24 fps.",
       "empty": "No character selected. Pick a character first.",
       "crash": false,
       "kind": "works"
@@ -6300,7 +6300,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig: 0.0066ms CPU per evaluation across 3 stage(s); frame budget 41.667ms at 24 fps.",
+      "rich": "5-bone rig: 0.0047ms CPU per evaluation across 3 stage(s); frame budget 41.667ms at 24 fps.",
       "empty": "No character selected. Pick a character first.",
       "crash": false,
       "kind": "works"
@@ -6652,7 +6652,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig: 0.0061ms CPU per evaluation across 3 stage(s); frame budget 41.667ms at 24 fps.",
+      "rich": "5-bone rig: 0.0052ms CPU per evaluation across 3 stage(s); frame budget 41.667ms at 24 fps.",
       "empty": "No character selected. Pick a character first.",
       "crash": false,
       "kind": "works"
@@ -6839,7 +6839,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig: 0.0062ms CPU per evaluation across 3 stage(s); frame budget 41.667ms at 24 fps.",
+      "rich": "5-bone rig: 0.0043ms CPU per evaluation across 3 stage(s); frame budget 41.667ms at 24 fps.",
       "empty": "No character selected. Pick a character first.",
       "crash": false,
       "kind": "works"
@@ -8764,7 +8764,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Playback monitor: 48 frame(s) × 1 layer(s) sampled in 0.1ms (0.002ms/frame, budget 41.67ms).",
+      "rich": "Playback monitor: 48 frame(s) × 1 layer(s) sampled in 0.09ms (0.002ms/frame, budget 41.67ms).",
       "empty": "No layers on this shot to sample.",
       "crash": false,
       "kind": "works"
@@ -9259,7 +9259,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Shading profile: raster 0.27 ms for 3072 px, ray 15.80 ms for 2304 ray(s). Apply sets shading quality 80 → 90.",
+      "rich": "Shading profile: raster 0.28 ms for 3072 px, ray 22.21 ms for 2304 ray(s). Apply sets shading quality 80 → 90.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets shading quality 80 → 90.",
       "crash": false,
       "kind": "works"
@@ -9369,8 +9369,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.0 ms.",
-      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 16.7 ms.",
+      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 8.4 ms.",
+      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 7.1 ms.",
       "crash": false,
       "kind": "works"
     },
@@ -9479,8 +9479,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Live shading preview 160×90 px in 9.9 ms, mean luma 0.3714, 278 triangle(s), 2948 shaded sample(s).",
-      "empty": "Live shading preview 160×90 px in 9.2 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "rich": "Live shading preview 160×90 px in 8.3 ms, mean luma 0.3714, 278 triangle(s), 2948 shaded sample(s).",
+      "empty": "Live shading preview 160×90 px in 7.8 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
       "crash": false,
       "kind": "works"
     },
@@ -9501,7 +9501,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Wavefront render: geometry pass 0.3 ms, shading pass 1.1 ms over 3072 primary sample(s).",
+      "rich": "Wavefront render: geometry pass 0.2 ms, shading pass 0.7 ms over 3072 primary sample(s).",
       "empty": "Wavefront render: geometry pass 0.1 ms, shading pass 0.1 ms over 3072 primary sample(s).",
       "crash": false,
       "kind": "works"
@@ -9589,7 +9589,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport benchmark: raster 96×72 0.34 ms (3 runs), ray 48×36 70.43 ms (2 runs) over 278 triangle(s).",
+      "rich": "Viewport benchmark: raster 96×72 0.30 ms (3 runs), ray 48×36 65.28 ms (2 runs) over 278 triangle(s).",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
       "crash": false,
       "kind": "works"
@@ -9644,7 +9644,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Reflection probe captured 6 directions at 12² in 39.9 ms and changes 1204 reflected pixel(s); face means 0.28 / 0.28 / 0.70 / 0.28 / 0.43 / 0.28.",
+      "rich": "Reflection probe captured 6 directions at 12² in 23.3 ms and changes 1204 reflected pixel(s); face means 0.28 / 0.28 / 0.70 / 0.28 / 0.43 / 0.28.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -11030,8 +11030,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache benchmark: 24 frames × 3 runs, best 0.1297 ms (0.0054 ms/frame), mean 0.1416 ms, 576 bytes, checksums stable.",
-      "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0046 ms (0.0046 ms/frame), mean 0.0086 ms, 0 bytes, checksums differ.",
+      "rich": "Cache benchmark: 24 frames × 3 runs, best 0.1108 ms (0.0046 ms/frame), mean 0.1301 ms, 576 bytes, checksums stable.",
+      "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0043 ms (0.0043 ms/frame), mean 0.0083 ms, 0 bytes, checksums differ.",
       "crash": false,
       "kind": "works"
     },
@@ -11140,8 +11140,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "CPU cloth + fur frame: 100 nodes and 12 strands in 3 ms, highlight 0.116.",
-      "empty": "CPU cloth + fur frame: 100 nodes and 12 strands in 2 ms, highlight 0.116.",
+      "rich": "CPU cloth + fur frame: 100 nodes and 12 strands in 1 ms, highlight 0.116.",
+      "empty": "CPU cloth + fur frame: 100 nodes and 12 strands in 1 ms, highlight 0.116.",
       "crash": false,
       "kind": "works"
     },
@@ -11239,8 +11239,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Simulation hub: 12/12 systems ran in 62.7 ms over 20 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
-      "empty": "Simulation hub: 12/12 systems ran in 61.4 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "rich": "Simulation hub: 12/12 systems ran in 61.8 ms over 20 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "empty": "Simulation hub: 12/12 systems ran in 58.3 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
       "crash": false,
       "kind": "works"
     },
@@ -13307,7 +13307,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "scene_1795258279796_r0gp8e:28 low",
+      "rich": "scene_1795260786460_25241j:28 low",
       "empty": "SC001:52 medium · SC002:47 medium · SC003:35 low",
       "crash": false,
       "kind": "works"
@@ -13340,7 +13340,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Quality scene_1795258279796_r0gp8e 60/100",
+      "rich": "Quality scene_1795260786460_25241j 60/100",
       "empty": "Quality SC001 100/100, SC002 100/100, SC003 100/100",
       "crash": false,
       "kind": "works"
@@ -15057,7 +15057,7 @@
       "okRich": true,
       "okEmpty": true,
       "rich": "Cache key 64x36:9216: first pass 1 ms, cached-identity pass 0 ms",
-      "empty": "Cache key 64x36:9216: first pass 0 ms, cached-identity pass 0 ms",
+      "empty": "Cache key 64x36:9216: first pass 2 ms, cached-identity pass 1 ms",
       "crash": false,
       "kind": "works"
     },
@@ -17729,7 +17729,7 @@
       "category": "pipe",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Local project checksum 499d789acf20e070847a7808…",
+      "rich": "Local project checksum 2351a50246409da9ff32f49a…",
       "empty": "Local project checksum 1048c090ad4887337a8dd3d2…",
       "crash": false,
       "kind": "works"

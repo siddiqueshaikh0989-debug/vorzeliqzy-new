@@ -21,7 +21,7 @@ export const STAGE1_FEATURES: Stage1Feature[] = [
   { id: "S004", original: "Bone Hierarchy Manager", professional: "Hierarchical Skeleton Management", easy: "Manage Bone Structure", status: "done" },
   { id: "S005", original: "Automatic Bone Naming", professional: "Automated Bone Naming System", easy: "Auto-Name Bones", status: "done" },
   { id: "S006", original: "Joint Placement Assistant", professional: "Intelligent Joint Placement Assistant", easy: "Place Joints", status: "done" },
-  { id: "S007", original: "Joint Constraint Editor", professional: "Joint Constraint Configuration Editor", easy: "Set Joint Limits", status: "partial", note: "Limits are stored per bone and enforced when you clamp; the playback solver does not read them yet." },
+  { id: "S007", original: "Joint Constraint Editor", professional: "Joint Constraint Configuration Editor", easy: "Set Joint Limits", status: "done", note: "Limits are stored per bone, clamp authoring edits and clamp every scrubbed playback pose." },
   { id: "S008", original: "Bone Parenting System", professional: "Hierarchical Bone Parenting System", easy: "Connect Bones", status: "done" },
   { id: "S009", original: "Bone Weight Painting", professional: "Interactive Bone Weight Painting", easy: "Paint Bone Weights", status: "done", note: "Paints real per-vertex bone weights with a spherical brush and renormalises each row." },
   { id: "S010", original: "Automatic Skin Weighting", professional: "Automated Skin Weight Assignment", easy: "Auto-Weight Skin", status: "done", note: "Deterministic distance-to-bone skin weighting on real mesh vertices; the “Neural” wording is the product name, no model runs." },

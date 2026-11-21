@@ -59,7 +59,7 @@ import {
   captureRigPose,
   poseToOverrides,
   solveFK,
-  solveRig,
+  solvePlaybackPose,
   analyzeAudioEnergy,
   type BoneOverrides,
 } from "@/lib/animation-studio/rig";
@@ -148,7 +148,8 @@ function useRigPose(
       return new Map<string, ReturnType<typeof solveFK> extends Map<string, infer V> ? V : never>();
     const rig = ch.rig ?? defaultRigState();
     if (!rig.rigEnabled || rig.bones.length === 0) return new Map();
-    return solveRig(rig.bones, rig.chains, overrides, chainBlends);
+    // Group I: scrubbed/keyed poses run through limits and stored constraints.
+    return solvePlaybackPose(rig, overrides, chainBlends).poses;
   }, [ch, overrides, chainBlends]);
 }
 
@@ -197,6 +198,7 @@ function RigInner({ sceneId, shotId }: { sceneId: string | null; shotId: string 
   const keyedBlend = track?.keyframes.find((k) => k.frame === blendFrame)?.chainBlends ?? null;
   const poses = useRigPose(ch, rig.rigEnabled ? pose : null, keyedBlend);
   const selected = rig.bones.find((b) => b.id === selBone) ?? null;
+  const selectedLocked = !!selected && rig.locks?.[selected.id] === true;
   const selChain = rig.chains.find((c) => c.endBoneId === selBone) ?? null;
   const fps = project?.meta.fps ?? 24;
 
@@ -426,6 +428,14 @@ function RigInner({ sceneId, shotId }: { sceneId: string | null; shotId: string 
                 <span className="text-[9px] font-bold uppercase tracking-wider text-gold/80">
                   Bone
                 </span>
+                {selectedLocked && (
+                  <span
+                    className="rounded bg-amber-400/15 px-1 py-0.5 text-[8px] font-bold text-amber-300"
+                    title="Locked in S300 — unlock with the rig lock tool"
+                  >
+                    locked
+                  </span>
+                )}
                 <input
                   value={selected.name}
                   onChange={(e) => updateRigBone(ch.id, selected.id, { name: e.target.value })}
@@ -450,10 +460,11 @@ function RigInner({ sceneId, shotId }: { sceneId: string | null; shotId: string 
                       max={max}
                       step={prop === "rotation" ? 1 : 0.5}
                       value={selected[prop]}
+                      disabled={selectedLocked}
                       onChange={(e) =>
                         updateRigBone(ch.id, selected.id, { [prop]: Number(e.target.value) })
                       }
-                      className="mt-0.5 w-full accent-gold"
+                      className="mt-0.5 w-full accent-gold disabled:opacity-40"
                     />
                   </label>
                 ))}

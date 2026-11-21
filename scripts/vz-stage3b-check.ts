@@ -196,8 +196,8 @@ const split = {
   planned: STAGE3B_FEATURES.filter((feature) => feature.status === "planned").length,
 };
 check(
-  "status split 23 ready / 2 partial / 0 planned",
-  split.done === 23 && split.partial === 2 && split.planned === 0,
+  "status split 24 ready / 1 partial / 0 planned",
+  split.done === 24 && split.partial === 1 && split.planned === 0,
   JSON.stringify(split),
 );
 check(
@@ -448,10 +448,11 @@ const p550 = humanoid(freshProject());
 runB2(p550, "S504", "hand.L,3");
 const s550 = run(p550, "S550");
 check(
-  "S550 measures FK and IK cost",
-  /FK .*ms\/eval/.test(s550.summary) && /IK .*ms\/eval/.test(s550.summary),
+  "S550 measures per-stage CPU cost",
+  /CPU per evaluation/.test(s550.summary) && /frame budget/.test(s550.summary),
   s550.summary,
 );
+check("S550 stays honest about GPU time", /GPU/.test(s550.note ?? ""), s550.note ?? "");
 check("S550 is read-only", !s550.apply);
 
 /* ── persistence and dispatcher ────────────────────────────────────── */

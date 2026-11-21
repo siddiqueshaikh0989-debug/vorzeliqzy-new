@@ -429,7 +429,7 @@ export const STAGE1_HANDLERS: Record<string, Handler> = {
         rig.limits[bone.id] = { min, max };
         bone.rotation = clamped;
       },
-      note: "Limits are enforced when clamping; the playback solver does not read them yet.",
+      note: "Limits clamp authoring edits and every scrubbed playback pose.",
     };
   },
 

@@ -36,7 +36,7 @@ import {
   shotContentTime,
   stageChannelValueAt,
 } from "@/lib/animation-studio/types";
-import { charSampleAt, mouthAtFrame, solveRig } from "@/lib/animation-studio/rig";
+import { charSampleAt, mouthAtFrame, solvePlaybackPose } from "@/lib/animation-studio/rig";
 import {
   activeCameraPath,
   cameraAt,
@@ -498,7 +498,7 @@ function CharacterLayerView({
   const poses = useMemo(
     () =>
       rig && rig.rigEnabled && rig.bones.length > 0
-        ? solveRig(rig.bones, rig.chains, manualPose, sampled?.chainBlends ?? null)
+        ? solvePlaybackPose(rig, manualPose, sampled?.chainBlends ?? null).poses
         : null,
     [rig, manualPose, sampled],
   );

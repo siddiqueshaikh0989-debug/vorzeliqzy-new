@@ -1645,7 +1645,7 @@ const STAGE2A_HANDLERS: Record<string, Handler> = {
         const target = rig.bones.find((entry) => entry.id === bone.id);
         if (target) target.rotation = clamp(target.rotation, min, max);
       },
-      note: "Limits are stored and enforced while authoring; playback does not read them yet.",
+      note: "Limits are stored, enforced while authoring and clamped again on every playback pose.",
     };
   },
 
@@ -2553,7 +2553,7 @@ const STAGE2B_HANDLERS: Record<string, Handler> = {
         summary: `Add ${kind} constraint: ${bone.name} → ${target.name} at ${Math.round(weight * 100)}%.`,
         details: [{ label: "Stored constraints", value: `${existing} ${kind}` }, { label: "Total", value: String(stored.length + (stored.some((entry) => entry.kind === kind && entry.boneId === bone.id && entry.targetId === target.id) ? 0 : 1)) }],
         apply: () => { upsertConstraint(rig, kind, bone, target, weight); solveConstraints(rig); },
-        note: "Constraints are stored on the rig and solved by the rig tools; timeline playback does not evaluate them yet.",
+        note: "Constraints are stored on the rig and evaluated by the timeline playback solver.",
       };
     }
     const byId = new Map(rig.bones.map((bone) => [bone.id, bone]));
@@ -2746,7 +2746,7 @@ const STAGE2B_HANDLERS: Record<string, Handler> = {
         upsertConstraint(rig, "parent", bone, target, 1);
         solveConstraints(rig);
       },
-      note: "Constraint is stored and solved by this tool; playback does not evaluate it yet.",
+      note: "Parent constraint binds the hierarchy; playback follows it and reports it as applied.",
     };
   },
 
@@ -2770,7 +2770,7 @@ const STAGE2B_HANDLERS: Record<string, Handler> = {
         upsertConstraint(rig, "orient", bone, target, weight);
         solveConstraints(rig);
       },
-      note: "Stored orientation constraint, solved by this tool; playback does not evaluate constraints yet.",
+      note: "Orientation constraint is evaluated on every playback frame at its stored weight.",
     };
   },
 
@@ -2794,7 +2794,7 @@ const STAGE2B_HANDLERS: Record<string, Handler> = {
         upsertConstraint(rig, "point", bone, target, weight);
         solveConstraints(rig);
       },
-      note: "Stored point constraint, solved by this tool; playback does not evaluate constraints yet.",
+      note: "Point constraint is evaluated on every playback frame at its stored weight.",
     };
   },
 
@@ -2815,7 +2815,7 @@ const STAGE2B_HANDLERS: Record<string, Handler> = {
         upsertConstraint(rig, "scale", bone, target, factor);
         solveConstraints(rig);
       },
-      note: "The rig has no scale channels; this constraint drives bone length. Playback does not evaluate constraints yet.",
+      note: "The rig has no full scale channel; this constraint drives bone length, which playback evaluates per frame.",
     };
   },
 
@@ -3289,7 +3289,7 @@ const STAGE2B_HANDLERS: Record<string, Handler> = {
         summary: `${command === "lock" ? "Locked" : "Unlocked"} ${chosen.length} bone(s).`,
         details: chosen.slice(0, 12).map((bone) => ({ label: bone.name, value: command })),
         apply: () => { rig.locks = locks; },
-        note: "Lock state is stored on the rig and reported here; other editors do not refuse edits yet.",
+        note: "Locked bones refuse transform edits in the rig editor, the timeline pose tools and the rig updater.",
       };
     }
     const locked = Object.keys(locks).filter((id) => locks[id]);

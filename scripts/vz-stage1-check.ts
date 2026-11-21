@@ -86,7 +86,7 @@ const originals = [
 ];
 check("original names preserved verbatim", STAGE1_FEATURES.every((feature, index) => feature.original === originals[index]), STAGE1_FEATURES.filter((feature, index) => feature.original !== originals[index]).map((feature) => feature.id).join(","));
 const counts = { done: STAGE1_FEATURES.filter((feature) => feature.status === "done").length, partial: STAGE1_FEATURES.filter((feature) => feature.status === "partial").length };
-check("status split 24 ready / 1 partial", counts.done === 24 && counts.partial === 1, JSON.stringify(counts));
+check("status split 25 ready / 0 partial", counts.done === 25 && counts.partial === 0, JSON.stringify(counts));
 check("partials carry a reason", STAGE1_FEATURES.filter((feature) => feature.status === "partial").every((feature) => (feature.note ?? "").length > 20));
 
 /* ── skeleton authoring ────────────────────────────────────────────── */
