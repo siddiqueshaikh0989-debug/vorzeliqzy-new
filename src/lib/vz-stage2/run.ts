@@ -23,6 +23,7 @@ import type {
 import { solveFK, chainBones, solveIKCCD } from "../animation-studio/rig";
 import { hasStage2D, runStage2D } from "./run2";
 import { hasAudioRow, runAudioRow } from "../vz-audio/rows";
+import { hasSkinRow, runSkinRow } from "../vz-skin/rows";
 import { DEFORM_HANDLERS } from "../vz-deform/stage";
 import { SHAPE_HANDLERS } from "../vz-shapekey/rows";
 import { CEL_HANDLERS } from "../vz-cel/rows";
@@ -4306,6 +4307,8 @@ export const STAGE2_ALL_HANDLERS: Record<string, Handler> = {
 export const STAGE2_HANDLERS = STAGE2_ALL_HANDLERS;
 
 export function hasStage2(id: string): boolean {
+  /* Group D skinned-mesh rows own their ids. */
+  if (hasSkinRow(id)) return true;
   /* Group G audio rows own their ids without a legacy entry in the map. */
   if (hasAudioRow(id)) return true;
   if (Object.prototype.hasOwnProperty.call(STAGE2_HANDLERS, id)) return true;
@@ -4314,6 +4317,18 @@ export function hasStage2(id: string): boolean {
 }
 
 export function runStage2(id: string, project: AnimProject, opts: Stage2Options = {}): Stage2Result | null {
+  /* Group D — mesh deformer and vertex-weight rows own their ids. */
+  if (hasSkinRow(id)) {
+    const skin = runSkinRow(id, project, opts.text, opts.character);
+    if (skin) {
+      return {
+        summary: skin.summary,
+        details: skin.details,
+        ...(skin.apply ? { apply: skin.apply } : {}),
+        ...(skin.note ? { note: skin.note } : {}),
+      };
+    }
+  }
   /* Group G — audio analysis and viseme rows own their ids. */
   if (hasAudioRow(id)) {
     const audio = runAudioRow(id, project);

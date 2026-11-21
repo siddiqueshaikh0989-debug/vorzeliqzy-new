@@ -7,8 +7,10 @@
  * under a triangle cap, so a subdivision preview cannot freeze the panel.
  */
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import type { CharacterRigState } from "@/lib/animation-studio/types";
 import type { Model3DObject } from "@/lib/animation-studio/model3d";
 import { evaluatedMesh, objectMesh } from "@/lib/animation-studio/model3d";
+import { skinPositions } from "@/lib/vz-skin/engine";
 import type { Mesh, Vec3 } from "@/lib/vz/engine/mesh";
 
 const MAX_PREVIEW_TRIS = 24000;
@@ -23,8 +25,13 @@ function hexRgb(color: string): [number, number, number] {
   return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 }
 
-function previewMesh(object: Model3DObject): Mesh {
+function previewMesh(object: Model3DObject, rig?: CharacterRigState): Mesh {
   const base = objectMesh(object);
+  /* A bound mesh is drawn from the live skin evaluation; modifiers would change
+     the vertex count the weight table refers to, so they stay out of preview. */
+  if (object.skin && rig) {
+    return { positions: skinPositions(object, rig), indices: object.indices };
+  }
   if (object.modifiers.length === 0) return base;
   const estimate = base.indices.length * 4 ** Math.min(3, object.modifiers.filter((m) => m.kind === "subdivision").length + 1);
   if (estimate / 3 > MAX_PREVIEW_TRIS) return base;
@@ -55,7 +62,13 @@ function worldPosition(object: Model3DObject, point: Vec3): Vec3 {
   return { x: local.x + object.position.x, y: local.y + object.position.y, z: local.z + object.position.z };
 }
 
-export function VzModel3DView({ objects }: { objects: Model3DObject[] }) {
+export function VzModel3DView({
+  objects,
+  rig,
+}: {
+  objects: Model3DObject[];
+  rig?: CharacterRigState | undefined;
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const holderRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -90,7 +103,7 @@ export function VzModel3DView({ objects }: { objects: Model3DObject[] }) {
     ctx.fillRect(0, 0, size.width, size.height);
 
     const visible = objects.filter((object) => object.visible);
-    const meshes = visible.map((object) => ({ object, mesh: previewMesh(object) }));
+    const meshes = visible.map((object) => ({ object, mesh: previewMesh(object, rig) }));
     const world = meshes.map(({ object, mesh }) => mesh.positions.map((point) => worldPosition(object, point)));
 
     let radius = 2;
@@ -193,7 +206,7 @@ export function VzModel3DView({ objects }: { objects: Model3DObject[] }) {
       ctx.arc(origin.x, origin.y, 2, 0, Math.PI * 2);
       ctx.fill();
     }
-  }, [objects, size, yaw, pitch, zoom]);
+  }, [objects, rig, size, yaw, pitch, zoom]);
 
   const onPointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     drag.current = { x: event.clientX, y: event.clientY, yaw, pitch };
@@ -210,7 +223,7 @@ export function VzModel3DView({ objects }: { objects: Model3DObject[] }) {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
 
-  const triangles = objects.filter((object) => object.visible).reduce((sum, object) => sum + previewMesh(object).indices.length / 3, 0);
+  const triangles = objects.filter((object) => object.visible).reduce((sum, object) => sum + previewMesh(object, rig).indices.length / 3, 0);
 
   return (
     <div className="overflow-hidden rounded-xl border border-white/10 bg-black/40">

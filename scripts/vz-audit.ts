@@ -30,6 +30,7 @@ const win = {
 
 const { ALL_FEATURES, ALL_CATEGORIES, allStatusCounts, runAnyFeature } = await import("../src/lib/vz-all");
 const { defaultScene, defaultShot, defaultRigState } = await import("../src/lib/animation-studio/types");
+const { newObject, boxMesh, uvSphereMesh } = await import("../src/lib/animation-studio/model3d");
 const { saveAnimProject } = await import("../src/lib/animation-studio/store");
 
 const scene = defaultScene("Audit");
@@ -109,10 +110,29 @@ scene.shots[0]!.drawing.frames = [
   { frame: 0, dataUrl: pngDataUrl(auditCel(0.55)), createdAt: 1 },
   { frame: 1, dataUrl: pngDataUrl(auditCel(0.45)), createdAt: 2 },
 ];
+/* Group D needs a rig with bones and a real 3D mesh: skinning rows bind these
+   vertices, so the audit fixture carries both instead of refusing. */
+const auditRig = defaultRigState();
+auditRig.bones = [
+  { id: "bone_root", name: "root", parentId: null, x: 0, y: 0, rotation: 0, length: 1.2 },
+  { id: "bone_spine", name: "spine", parentId: "bone_root", x: 0, y: 1.2, rotation: 0, length: 1.4 },
+  { id: "bone_head", name: "head", parentId: "bone_spine", x: 0, y: 1.4, rotation: 0, length: 0.8 },
+  { id: "bone_arm_l", name: "arm.L", parentId: "bone_spine", x: -0.3, y: 1.2, rotation: -70, length: 0.9 },
+  { id: "bone_arm_r", name: "arm.R", parentId: "bone_spine", x: 0.3, y: 1.2, rotation: 70, length: 0.9 },
+];
+const auditBody = newObject("Audit body", uvSphereMesh(0.9, 14, 10));
+const auditCutter = newObject("Audit cutter", boxMesh(1.2));
+auditCutter.position = { x: 0.4, y: 0, z: 0 };
+const auditScene = {
+  objects: [auditBody, auditCutter],
+  grid: { size: 10, snap: 1, space: "world" as const },
+  budget: 20000,
+};
 const rich = {
   meta: { id: "proj_audit_rich", name: "Audit Rich", createdAt: 1, updatedAt: 2, fps: 24, aspect: "16:9", favorite: false, archived: false, thumbnail: null },
   scenes: [scene],
-  characters: [{ id: "char_1", name: "Ren", views: { front: "data:image/png;base64,AAA" }, heightUnits: 170, measurements: [], palette: ["#ff0000", "#00ff00"], tags: [], notes: "", thumbnail: null, rig: defaultRigState() }],
+  models3d: auditScene,
+  characters: [{ id: "char_1", name: "Ren", views: { front: "data:image/png;base64,AAA" }, heightUnits: 170, measurements: [], palette: ["#ff0000", "#00ff00"], tags: [], notes: "", thumbnail: null, rig: auditRig }],
   poses: [], templates: [],
   assets: [
     { id: "asset_sky", kind: "background", name: "sky.png", data: "data:image/png;base64,iVBORw0KGgo=", tags: [], createdAt: 1 },

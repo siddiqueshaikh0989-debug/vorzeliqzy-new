@@ -506,7 +506,7 @@ export function VzRigToolsPanel({ projectId }: { projectId?: string | undefined 
 
       {stage === 14 && (
         <div className="shrink-0 px-3 pt-3">
-          <VzModel3DView objects={project?.models3d?.objects ?? []} />
+          <VzModel3DView objects={project?.models3d?.objects ?? []} rig={character?.rig} />
         </div>
       )}
 

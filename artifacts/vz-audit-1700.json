@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-20T19:43:48.420Z",
+  "generatedAt": "2026-11-20T23:56:40.566Z",
   "totals": {
-    "done": 1456,
-    "partial": 136,
+    "done": 1496,
+    "partial": 96,
     "config": 102,
     "blocked": 6,
     "planned": 0,
@@ -261,19 +261,19 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Ren: created a 5-bone starter skeleton (root, spine, head, two arms).",
+      "rich": "Ren: 5 bone(s) in the 2D skeleton, 0 IK chain(s).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S002",
-      "status": "partial",
+      "status": "done",
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Ren: 3D skeleton editing is limited to the XY rig plane.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Bound “Audit body” to 5 bone(s) of char_1: 154/154 vertices carry 258 weighted influences (max 3 per vertex).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -316,7 +316,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "2 joint(s) are detached from their parent's tail on Ren.",
+      "rich": "4 joint(s) are detached from their parent's tail on Ren.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -345,34 +345,34 @@
     },
     {
       "id": "S009",
-      "status": "partial",
+      "status": "done",
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Paint root influence over 5 joint(s) within 160u on Ren.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Painted 42 vertex weight(s) toward “bone_root” in a 0.77u brush.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S010",
-      "status": "partial",
+      "status": "done",
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Auto-weight 5 bone(s) over 5 joint(s) on Ren.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Auto-weighted “Audit body”: 154 vertices against 5 bones, 258 influences (mean 1.68).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S011",
-      "status": "partial",
+      "status": "done",
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Ren: 0 bone weight row(s) stored.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Vertex 0 on “Audit body” set to 1 on “root”; the row now holds 1 influence(s).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -400,12 +400,12 @@
     },
     {
       "id": "S014",
-      "status": "partial",
+      "status": "done",
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "0 joint(s) move in the preview.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Deformation preview: rotating “root” by 35° moved 154/154 vertices (max 0.541u).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -437,7 +437,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "IK chain on arm.R: target 27,115 · reached.",
+      "rich": "IK chain on arm.R: target -0.5,5.3 · reached.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -448,7 +448,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Two-bone IK to 47,135: reached.",
+      "rich": "Two-bone IK to 19.5,25.3: 26.8u off.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -459,7 +459,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "3-bone IK to 57,145: reached.",
+      "rich": "3-bone IK to 29.5,35.3: 40.1u off.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -470,7 +470,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "chain_bone_5: IK → FK.",
+      "rich": "chain_bone_arm_r: IK → FK.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -481,7 +481,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "chain_bone_5: IK/FK blend 1 → 0.5.",
+      "rich": "chain_bone_arm_r: IK/FK blend 1 → 0.5.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -492,7 +492,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Pole solve: elbow at 5.9,117.6 · tail error 0.38u.",
+      "rich": "Pole solve: elbow at 0.6,5 · tail error 26.79u.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -503,7 +503,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "arm.R locked to ground 27,0 · reached.",
+      "rich": "arm.R locked to ground -0.5,0 · reached.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -514,7 +514,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "arm.L targeted at -27,115 · reached.",
+      "rich": "arm.L targeted at 0.5,5.3 · reached.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -679,7 +679,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Controller shapes: 5 drawn handle(s), mean length 48 units. Apply: size circle controllers from bone length.",
+      "rich": "Controller shapes: 5 drawn handle(s), mean length 1.04 units. Apply: size circle controllers from bone length.",
       "empty": "No character rig exists yet: rig a character first.",
       "crash": false,
       "kind": "works"
@@ -712,7 +712,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Aim constraint points head at arm.R: 180° in world space. Apply: aim the head at the last bone.",
+      "rich": "Aim constraint points head at arm.R: -33.69° in world space. Apply: aim the head at the last bone.",
       "empty": "No character rig exists yet: rig a character first.",
       "crash": false,
       "kind": "works"
@@ -734,7 +734,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Point constraint anchors bone_5 at (-18, 115). Apply: anchor each IK chain end with a point constraint.",
+      "rich": "Point constraint anchors bone_arm_r at (0.3, 5). Apply: anchor each IK chain end with a point constraint.",
       "empty": "No character rig exists yet: rig a character first.",
       "crash": false,
       "kind": "works"
@@ -745,7 +745,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Scale lock keeps bone lengths locked: current spread 1.71× between shortest and longest. Apply: add a scale constraint from the root to the last bone.",
+      "rich": "Scale lock keeps bone lengths locked: current spread 1.75× between shortest and longest. Apply: add a scale constraint from the root to the last bone.",
       "empty": "No character rig exists yet: rig a character first.",
       "crash": false,
       "kind": "works"
@@ -822,7 +822,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Multi-limb detection: 5 numbered limb bone(s) beyond the standard biped set. Apply: add a third limb pair for a multi-limb creature.",
+      "rich": "Multi-limb detection: 0 numbered limb bone(s) beyond the standard biped set. Apply: add a third limb pair for a multi-limb creature.",
       "empty": "No character rig exists yet: rig a character first.",
       "crash": false,
       "kind": "works"
@@ -954,7 +954,7 @@
       "category": "rig",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rig export: 5 bone(s), 2 chain(s), 0 mapped name(s), 0.77 KB JSON. Apply: write the bone name map for export.",
+      "rich": "Rig export: 5 bone(s), 2 chain(s), 0 mapped name(s), 0.84 KB JSON. Apply: write the bone name map for export.",
       "empty": "No character rig exists yet: rig a character first.",
       "crash": false,
       "kind": "works"
@@ -1273,7 +1273,7 @@
       "category": "anim",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport draws 1 of 1 layer(s) at frame 0 with 0 3D object(s) in scene.",
+      "rich": "Viewport draws 1 of 1 layer(s) at frame 0 with 2 3D object(s) in scene.",
       "empty": "Viewport draws 0 of 0 layer(s) at frame 0 with 0 3D object(s) in scene.",
       "crash": false,
       "kind": "works"
@@ -1603,7 +1603,7 @@
       "category": "anim",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Deformation cage needs a 3D object: add one in the 3D scene first. Apply: bake the deformation cage into the mesh.",
+      "rich": "Cage deformation displaces Audit body by 3.97 units on average. Apply: bake the deformation cage into the mesh.",
       "empty": "Deformation cage needs a 3D object: add one in the 3D scene first.",
       "crash": false,
       "kind": "works"
@@ -1614,7 +1614,7 @@
       "category": "anim",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Lattice deformation needs a 3D object: add one in the 3D scene first. Apply: bake the multi-axis lattice into the mesh.",
+      "rich": "Lattice warp on 154 vertices spans 16.45 × 16.45 units. Apply: bake the multi-axis lattice into the mesh.",
       "empty": "Lattice deformation needs a 3D object: add one in the 3D scene first.",
       "crash": false,
       "kind": "works"
@@ -1625,7 +1625,7 @@
       "category": "anim",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Mesh warp needs a 3D object: add one in the 3D scene first. Apply: bake a free-form radial warp into the mesh.",
+      "rich": "Free-form warp moves Audit body by up to 7.98 units (154 vertices). Apply: bake a free-form radial warp into the mesh.",
       "empty": "Mesh warp needs a 3D object: add one in the 3D scene first.",
       "crash": false,
       "kind": "works"
@@ -1636,7 +1636,7 @@
       "category": "anim",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Bend/twist deformers need a 3D object: add one in the 3D scene first. Apply: bake a 30° bend plus 45° twist.",
+      "rich": "Bend 30° then twist 45° on Audit body: mean displacement 0.1 units. Apply: bake a 30° bend plus 45° twist.",
       "empty": "Bend/twist deformers need a 3D object: add one in the 3D scene first.",
       "crash": false,
       "kind": "works"
@@ -1647,7 +1647,7 @@
       "category": "anim",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Taper/stretch needs a 3D object: add one in the 3D scene first. Apply: bake the 0.5 taper into the mesh.",
+      "rich": "Taper to 0.5 narrows Audit body from 1.8 to 1.42 units. Apply: bake the 0.5 taper into the mesh.",
       "empty": "Taper/stretch needs a 3D object: add one in the 3D scene first.",
       "crash": false,
       "kind": "works"
@@ -1658,7 +1658,7 @@
       "category": "anim",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Blendshapes need a 3D object: add one in the 3D scene first. Apply: bake two blendshape targets at 0.5 and 0.25.",
+      "rich": "Blendshape animator mixes 2 target(s) at 0.5 / 0.25: 0.04 units of movement. Apply: bake two blendshape targets at 0.5 and 0.25.",
       "empty": "Blendshapes need a 3D object: add one in the 3D scene first.",
       "crash": false,
       "kind": "works"
@@ -1856,7 +1856,7 @@
       "category": "camera",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Camera path needs 3D geometry: add an object to the 3D scene first. Apply: dive the camera along the 3D scene's depth.",
+      "rich": "3D camera path through 6 point(s) is 0 units long. Apply: dive the camera along the 3D scene's depth.",
       "empty": "Camera path needs 3D geometry: add an object to the 3D scene first. Apply: dive the camera along the 3D scene's depth.",
       "crash": false,
       "kind": "works"
@@ -2054,7 +2054,7 @@
       "category": "camera",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Shadow preview covers 0 object(s) at 480×270 proxy resolution. Apply: write the viewport shadow preview.",
+      "rich": "Shadow preview covers 2 object(s) at 480×270 proxy resolution. Apply: write the viewport shadow preview.",
       "empty": "Shadow preview covers 0 object(s) at 480×270 proxy resolution. Apply: write the viewport shadow preview.",
       "crash": false,
       "kind": "works"
@@ -2076,7 +2076,7 @@
       "category": "camera",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Ray-traced reflections need geometry: add an object to the 3D scene first. Apply: write the reflection pass.",
+      "rich": "Specular reflection at Audit body reflects (0, -0.9, 0) over 16 sample(s). Apply: write the reflection pass.",
       "empty": "Ray-traced reflections need geometry: add an object to the 3D scene first. Apply: write the reflection pass.",
       "crash": false,
       "kind": "works"
@@ -2087,7 +2087,7 @@
       "category": "camera",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Ambient occlusion needs geometry: add an object to the 3D scene first. Apply: write the ambient occlusion pass.",
+      "rich": "AO pass samples 154 height texel(s), mean occlusion 0.5 at 16 spp. Apply: write the ambient occlusion pass.",
       "empty": "Ambient occlusion needs geometry: add an object to the 3D scene first. Apply: write the ambient occlusion pass.",
       "crash": false,
       "kind": "works"
@@ -2175,7 +2175,7 @@
       "category": "camera",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Edge renderer has no geometry yet: it needs a 3D object for 2 px ink lines. Apply: write the edge and ink renderer.",
+      "rich": "Edge renderer detects 280 triangle edge(s) on Audit body at 2 px ink width. Apply: write the edge and ink renderer.",
       "empty": "Edge renderer has no geometry yet: it needs a 3D object for 2 px ink lines. Apply: write the edge and ink renderer.",
       "crash": false,
       "kind": "works"
@@ -2241,7 +2241,7 @@
       "category": "camera",
       "okRich": true,
       "okEmpty": true,
-      "rich": "UV projection needs a 3D object with geometry. Apply: project planar UVs onto the first object.",
+      "rich": "UV projection maps 0 texcoord(s) onto Audit body across its 154 vertices. Apply: project planar UVs onto the first object.",
       "empty": "UV projection needs a 3D object with geometry. Apply: project planar UVs onto the first object.",
       "crash": false,
       "kind": "works"
@@ -2252,7 +2252,7 @@
       "category": "camera",
       "okRich": true,
       "okEmpty": true,
-      "rich": "UV unwrapping needs a 3D object: add one in the 3D scene first. Apply: unwrap the first object into an atlas.",
+      "rich": "UV unwrap places 0 texcoord(s) into 0 occupied cell(s) on Audit body. Apply: unwrap the first object into an atlas.",
       "empty": "UV unwrapping needs a 3D object: add one in the 3D scene first. Apply: unwrap the first object into an atlas.",
       "crash": false,
       "kind": "works"
@@ -2263,7 +2263,7 @@
       "category": "camera",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Normal map baking needs a 3D object: add one in the 3D scene first. Apply: write the tangent-space normal map.",
+      "rich": "Tangent-space normals encoded from 154 height sample(s); tangent slope 0, 0, 0. Apply: write the tangent-space normal map.",
       "empty": "Normal map baking needs a 3D object: add one in the 3D scene first. Apply: write the tangent-space normal map.",
       "crash": false,
       "kind": "works"
@@ -2351,7 +2351,7 @@
       "category": "camera",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport ray budget 33177600 primary ray(s) at 80% quality (0 object(s) in the BVH). Apply: write the viewport ray budget.",
+      "rich": "Viewport ray budget 33177600 primary ray(s) at 80% quality (2 object(s) in the BVH). Apply: write the viewport ray budget.",
       "empty": "Viewport ray budget 33177600 primary ray(s) at 80% quality (0 object(s) in the BVH). Apply: write the viewport ray budget.",
       "crash": false,
       "kind": "works"
@@ -2472,7 +2472,7 @@
       "category": "proc",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Collision mesh needs a 3D object: add one in the 3D scene first. Apply: author a box collision shape from the first 3D object.",
+      "rich": "0 of 24 test particle(s) start inside the collision box of the first object. Apply: author a box collision shape from the first 3D object.",
       "empty": "Collision mesh needs a 3D object: add one in the 3D scene first. Apply: author a box collision shape from the first 3D object.",
       "crash": false,
       "kind": "works"
@@ -2659,7 +2659,7 @@
       "category": "proc",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Particle collisions need a 3D object: add one in the 3D scene first. Apply: bake the particle–geometry collision response.",
+      "rich": "6 of 20 particle(s) intersect the object's height band for collision response. Apply: bake the particle–geometry collision response.",
       "empty": "Particle collisions need a 3D object: add one in the 3D scene first. Apply: bake the particle–geometry collision response.",
       "crash": false,
       "kind": "works"
@@ -2681,7 +2681,7 @@
       "category": "proc",
       "okRich": true,
       "okEmpty": true,
-      "rich": "20 instance(s) × 0 vertex(es) = 0 rendered vertices (gait 50). Apply: author the instanced particle emitter.",
+      "rich": "20 instance(s) × 154 vertex(es) = 3080 rendered vertices (gait 50). Apply: author the instanced particle emitter.",
       "empty": "20 instance(s) × 0 vertex(es) = 0 rendered vertices (gait 50). Apply: author the instanced particle emitter.",
       "crash": false,
       "kind": "works"
@@ -2802,7 +2802,7 @@
       "category": "proc",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Procedural world: 1 scene(s), wind 30, crowd 20 agent(s), 0 3D object(s). Apply: animate the world environment from the stored scene.",
+      "rich": "Procedural world: 1 scene(s), wind 30, crowd 20 agent(s), 2 3D object(s). Apply: animate the world environment from the stored scene.",
       "empty": "Procedural world: 0 scene(s), wind 30, crowd 20 agent(s), 0 3D object(s). Apply: animate the world environment from the stored scene.",
       "crash": false,
       "kind": "works"
@@ -3000,7 +3000,7 @@
       "category": "proc",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Animation studio: 1 scene(s), 2 shot(s), 1 layer(s), 0 rig clip(s), 0 3D object(s). Apply: initialise every workspace store the studio reads.",
+      "rich": "Animation studio: 1 scene(s), 2 shot(s), 1 layer(s), 0 rig clip(s), 2 3D object(s). Apply: initialise every workspace store the studio reads.",
       "empty": "Animation studio: 0 scene(s), 0 shot(s), 0 layer(s), 0 rig clip(s), 0 3D object(s). Apply: initialise every workspace store the studio reads.",
       "crash": false,
       "kind": "works"
@@ -3018,23 +3018,23 @@
     },
     {
       "id": "S252",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "arm.R: length 45u → 51.7u (volume proxy ×1.52).",
-      "empty": "This project has no characters to rig.",
+      "rich": "Muscle squash: 154 vertices bulged around “root”, max 0.157u, volume 2.88 → 2.878 (-0.06%).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S253",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Smoothed joint weights over 3 pass(es); 75 weight value(s) changed.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Smoothed weights on “Audit body” over 2 Laplacian pass(es); 154 vertices remain weighted.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -3055,7 +3055,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Pole solve on spine → arm.R: elbow -3.2,117.8 · tail error 0.21u.",
+      "rich": "Pole solve on spine → arm.R: elbow 1.5,4.6 · tail error 13.19u.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3088,7 +3088,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rig exported: 851 chars, 5 bone(s), 2 chain(s).",
+      "rich": "Rig exported: 946 chars, 5 bone(s), 2 chain(s).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3143,7 +3143,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig solved 200× in 1.83ms (0.009ms/eval).",
+      "rich": "5-bone rig solved 200× in 0.31ms (0.002ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3176,7 +3176,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rig check passed: no hierarchy, transform or chain issues.",
+      "rich": "Found 3 rig issue(s); each one has an automatic fix.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3194,12 +3194,12 @@
     },
     {
       "id": "S268",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rotating arm.R by 30° moves joints up to 23.3u (arm.R).",
-      "empty": "This project has no characters to rig.",
+      "rich": "Rig deformation preview: rotating “root” by 20° moved 154/154 vertices (max 0.313u).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -3227,12 +3227,12 @@
     },
     {
       "id": "S271",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No loose bones within 120u of another joint.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Synthesised joint bindings for “Audit body”: 5 bones, 154 weighted vertices, mean 1.31 influences.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -3249,12 +3249,12 @@
     },
     {
       "id": "S273",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Highest joint strain: arm.L at 50% of a half turn (4 joint(s) sampled).",
-      "empty": "This project has no characters to rig.",
+      "rich": "Skin tension after 30° on “root”: max stretch 0%, max compression 0%, 154 vertices moved.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -3271,12 +3271,12 @@
     },
     {
       "id": "S275",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "4-brush array painted 20 joint weight(s) at 1.35× strength.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Weight brush array painted 3 bone column(s) in one pass, 126 vertex touches total.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -3341,7 +3341,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Laid out 5 rig widgets (21–36px) with 4px overlap clearance.",
+      "rich": "Laid out 5 rig widgets (12–12px) with 4px overlap clearance.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3352,7 +3352,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Parent constraint: arm.R follows root (116.4u apart).",
+      "rich": "Parent constraint: arm.R follows root (5u apart).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3363,7 +3363,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "arm.R: world rotation -90° → 0° (root orientation, 100%).",
+      "rich": "arm.R: world rotation 70° → 0° (root orientation, 100%).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3374,7 +3374,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "arm.R: head snaps toward root, closing 116.4u (100%).",
+      "rich": "arm.R: head snaps toward root, closing 5u (100%).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3385,7 +3385,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "arm.R: length 45u → 60u (root × 1).",
+      "rich": "arm.R: length 0.9u → 1.2u (root × 1).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3484,7 +3484,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Ren: 5 bone(s), 2 chain(s) — health 84/100 with 2 finding(s).",
+      "rich": "Ren: 5 bone(s), 2 chain(s) — health 60/100 with 5 finding(s).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3517,7 +3517,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone FK: 0.001ms/eval · weights: 0.013ms/pass · 2 chain(s) resolved in 0.007ms.",
+      "rich": "5-bone FK: 0.001ms/eval · weights: 0.013ms/pass · 2 chain(s) resolved in 0.009ms.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3561,7 +3561,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Export 5 bone(s), 2 chain(s) as  (863 chars).",
+      "rich": "Export 5 bone(s), 2 chain(s) as  (958 chars).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3601,12 +3601,12 @@
     },
     {
       "id": "S305",
-      "status": "partial",
+      "status": "done",
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Bulge arm.R: length 45u → 54u with neighbouring bones at 1.12×.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Volumetric muscle deformation: 154 vertices bulged around “root”, max 0.157u, volume 2.88 → 2.878 (-0.06%).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -3616,7 +3616,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "CCD solve on root → spine → arm.R: target reached with 3 rotation(s).",
+      "rich": "CCD solve on root → spine → arm.R: closest reach with 3 rotation(s).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3704,7 +3704,7 @@
       "category": "rig2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rig suite: FK 0.007ms/eval · weights 0.018ms/pass · 5 bone(s), 2 chain(s).",
+      "rich": "Rig suite: FK 0.001ms/eval · weights 0.014ms/pass · 5 bone(s), 2 chain(s).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -3858,7 +3858,7 @@
       "category": "graph",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "rich": "Non-Euclidean cage: 154/154 vertices moved on “Audit body”, max 0.17 units.",
       "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
       "kind": "works"
@@ -3869,7 +3869,7 @@
       "category": "graph",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "rich": "Volume bend/twist/taper/stretch: 140/154 vertices moved on “Audit body”, max 0.36 units.",
       "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
       "kind": "works"
@@ -4023,7 +4023,7 @@
       "category": "graph",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "rich": "Deformation lattice: 154/154 vertices moved on “Audit body”, max 0.06 units.",
       "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
       "kind": "works"
@@ -4034,7 +4034,7 @@
       "category": "graph",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "rich": "Volumetric deformer: 154/154 vertices moved on “Audit body”, max 0.11 units.",
       "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
       "kind": "works"
@@ -4199,7 +4199,7 @@
       "category": "graph",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "rich": "Cage sculptor: 154/154 vertices moved on “Audit body”, max 0.21 units.",
       "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
       "kind": "works"
@@ -4210,7 +4210,7 @@
       "category": "graph",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "rich": "Bend & twist: 112/154 vertices moved on “Audit body”, max 0.23 units.",
       "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
       "kind": "works"
@@ -4353,7 +4353,7 @@
       "category": "graph",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "rich": "Mesh warp: 154/154 vertices moved on “Audit body”, max 0.17 units.",
       "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
       "kind": "works"
@@ -4364,7 +4364,7 @@
       "category": "graph",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before deforming.",
+      "rich": "Stretch & taper: 112/154 vertices moved on “Audit body”, max 0.12 units.",
       "empty": "Add a mesh object in the 3D workspace before deforming.",
       "crash": false,
       "kind": "works"
@@ -4441,7 +4441,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before rendering it.",
+      "rich": "High-precision viewport trace: 12288 float64 primary rays (4 per pixel) over 278 triangles, 470 hit pixel(s), mean luma 0.387, deepest hit 5.16 units.",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -4452,7 +4452,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Cel highlight offset”.",
+      "rich": "Cel highlight offset: 50 → 60 — 2040 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3759.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Cel highlight offset”.",
       "crash": false,
       "kind": "works"
@@ -4463,7 +4463,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink line thickness”.",
+      "rich": "Ink line thickness: 2 → 3 — 359 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3590.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink line thickness”.",
       "crash": false,
       "kind": "works"
@@ -4474,7 +4474,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “HDR environment intensity”.",
+      "rich": "HDR environment intensity: 60 → 70 — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3869.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “HDR environment intensity”.",
       "crash": false,
       "kind": "works"
@@ -4485,7 +4485,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Volumetric fog density”.",
+      "rich": "Volumetric fog density: 20 → 30 — 14400 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.4759.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Volumetric fog density”.",
       "crash": false,
       "kind": "works"
@@ -4496,7 +4496,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Shader node”.",
+      "rich": "Shader node: toon → cel — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3801.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Shader node”.",
       "crash": false,
       "kind": "works"
@@ -4507,7 +4507,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Subsurface strength”.",
+      "rich": "Subsurface strength: 40 → 50 — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3937.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Subsurface strength”.",
       "crash": false,
       "kind": "works"
@@ -4518,7 +4518,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to export: add an object to the 3D scene before applying “AOV output”.",
+      "rich": "AOV output: beauty → depth — exported 3 PNG channel(s) at 160×90 (geometry, composite, depth), 130074 bytes.",
       "empty": "No 3D geometry to export: add an object to the 3D scene before applying “AOV output”.",
       "crash": false,
       "kind": "works"
@@ -4529,7 +4529,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before rendering it.",
+      "rich": "Viewport ray-trace preview: 2352 rays in 7.8 ms (301,618 rays/s) at 56×42, 348 hit pixel(s), mean luma 0.385.",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -4540,7 +4540,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Lens aberration”.",
+      "rich": "Lens aberration: 0 → 20 — 6932 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3715.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Lens aberration”.",
       "crash": false,
       "kind": "works"
@@ -4551,7 +4551,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before rendering it.",
+      "rich": "Ray-traced viewport shading: 444/3072 pixels shaded from 278 triangles, 3 cel band(s) over 3 palette colour(s), 1 colour(s) used, mean luma 0.919.",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -4562,7 +4562,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Cel line opacity”.",
+      "rich": "Cel line opacity: 100 → 90 — 723 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3744.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Cel line opacity”.",
       "crash": false,
       "kind": "works"
@@ -4573,7 +4573,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink line colour”.",
+      "rich": "Ink line colour: #101014 → #222233 — 723 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3752.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink line colour”.",
       "crash": false,
       "kind": "works"
@@ -4584,7 +4584,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “HDR sky rotation”.",
+      "rich": "HDR sky rotation: 0 → 45 — 2102 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3706.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “HDR sky rotation”.",
       "crash": false,
       "kind": "works"
@@ -4595,7 +4595,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Volumetric haze”.",
+      "rich": "Volumetric haze: 10 → 20 — 14400 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3924.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Volumetric haze”.",
       "crash": false,
       "kind": "works"
@@ -4606,7 +4606,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Shader graph node”.",
+      "rich": "Shader graph node: toon → fresnel — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3801.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Shader graph node”.",
       "crash": false,
       "kind": "works"
@@ -4617,7 +4617,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Skin scattering depth”.",
+      "rich": "Skin scattering depth: 30 → 40 — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3844.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Skin scattering depth”.",
       "crash": false,
       "kind": "works"
@@ -4628,7 +4628,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to export: add an object to the 3D scene before applying “Render layer”.",
+      "rich": "Render layer: main → geometry — exported 2 PNG channel(s) at 160×90 (geometry, composite), 115516 bytes.",
       "empty": "No 3D geometry to export: add an object to the 3D scene before applying “Render layer”.",
       "crash": false,
       "kind": "works"
@@ -4639,7 +4639,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before rendering it.",
+      "rich": "Preview comparison at 56×42: raster 387 pixel(s) vs traced 1042 hit(s) of 7056 rays, PSNR 12.25 dB, mean luma 0.389.",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -4650,7 +4650,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Depth of field focus”.",
+      "rich": "Depth of field focus: 50 → 60 — 2944 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3715.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Depth of field focus”.",
       "crash": false,
       "kind": "works"
@@ -4661,7 +4661,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before rendering it.",
+      "rich": "Light wave pass: 5 coherent source(s) superposed over 64×48 samples, 423 fringe crossing(s), mean intensity 0.267, wavelength 0.825 units.",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -4672,7 +4672,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Cel highlight”.",
+      "rich": "Cel highlight: 50 → 55 — 2040 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3737.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Cel highlight”.",
       "crash": false,
       "kind": "works"
@@ -4683,7 +4683,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink line weight”.",
+      "rich": "Ink line weight: 2 → 4 — 713 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3470.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink line weight”.",
       "crash": false,
       "kind": "works"
@@ -4694,7 +4694,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “HDR environment map”.",
+      "rich": "HDR environment map: #ffffff → #ddeeff — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3692.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “HDR environment map”.",
       "crash": false,
       "kind": "works"
@@ -4705,7 +4705,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Light shaft density”.",
+      "rich": "Light shaft density: 20 → 35 — 14400 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.5175.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Light shaft density”.",
       "crash": false,
       "kind": "works"
@@ -4716,7 +4716,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Texture projection shader”.",
+      "rich": "Texture projection shader: toon → projection — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3801.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Texture projection shader”.",
       "crash": false,
       "kind": "works"
@@ -4727,7 +4727,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Scattering mesh strength”.",
+      "rich": "Scattering mesh strength: 40 → 45 — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3826.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Scattering mesh strength”.",
       "crash": false,
       "kind": "works"
@@ -4738,7 +4738,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to export: add an object to the 3D scene before applying “Render pass”.",
+      "rich": "Render pass: color → normal — exported 3 PNG channel(s) at 160×90 (geometry, composite, normal), 173274 bytes.",
       "empty": "No 3D geometry to export: add an object to the 3D scene before applying “Render pass”.",
       "crash": false,
       "kind": "works"
@@ -4749,7 +4749,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Viewport shading quality”.",
+      "rich": "Viewport shading quality: 80 → 90 — 2603 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3714.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Viewport shading quality”.",
       "crash": false,
       "kind": "works"
@@ -4760,7 +4760,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Lens distortion”.",
+      "rich": "Lens distortion: 0 → 15 — 4092 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3715.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Lens distortion”.",
       "crash": false,
       "kind": "works"
@@ -4771,7 +4771,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before rendering it.",
+      "rich": "Ray-traced shadows: 489 shadow ray(s) over 163 sun-facing pixel(s) (281 back-lit skipped), 163 in shadow (100.0%), 163 fully occluded, soft coverage 1.000.",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -4782,7 +4782,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Cel shadow level”.",
+      "rich": "Cel shadow level: 50 → 60 — 11621 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3726.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Cel shadow level”.",
       "crash": false,
       "kind": "works"
@@ -4793,7 +4793,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink thickness modulation”.",
+      "rich": "Ink thickness modulation: 2 → 3 — 359 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3590.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink thickness modulation”.",
       "crash": false,
       "kind": "works"
@@ -4804,7 +4804,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “HDR rotation”.",
+      "rich": "HDR rotation: 0 → 90 — 2119 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3698.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “HDR rotation”.",
       "crash": false,
       "kind": "works"
@@ -4815,7 +4815,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before rendering it.",
+      "rich": "Smoke and dust volume: 24 march step(s) per ray over 3072 ray(s), mean optical depth 22.078, mean transmittance 0.000, 100.0% of pixels occluded, peak density 18.350.",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -4826,7 +4826,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Shader connection”.",
+      "rich": "Shader connection: toon → mix — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3801.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Shader connection”.",
       "crash": false,
       "kind": "works"
@@ -4837,7 +4837,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Skin subsurface tint”.",
+      "rich": "Skin subsurface tint: #ffd9c8 → #ffc9b0 — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3694.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Skin subsurface tint”.",
       "crash": false,
       "kind": "works"
@@ -4848,7 +4848,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to export: add an object to the 3D scene before applying “Composite layer”.",
+      "rich": "Composite layer: main → composite — exported 2 PNG channel(s) at 160×90 (geometry, composite), 115516 bytes.",
       "empty": "No 3D geometry to export: add an object to the 3D scene before applying “Composite layer”.",
       "crash": false,
       "kind": "works"
@@ -4870,7 +4870,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Bokeh amount”.",
+      "rich": "Bokeh amount: 50 → 60 — 3632 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3715.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Bokeh amount”.",
       "crash": false,
       "kind": "works"
@@ -4881,7 +4881,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before rendering it.",
+      "rich": "Light scattering: 20 march step(s) per ray, 3072 ray(s), mean optical depth 0.789, in-scattered energy 759.04, sun elevation 51.3°.",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -4892,7 +4892,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Highlight offset”.",
+      "rich": "Highlight offset: 50 → 45 — 2040 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3692.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Highlight offset”.",
       "crash": false,
       "kind": "works"
@@ -4903,7 +4903,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink colour modulation”.",
+      "rich": "Ink colour modulation: #101014 → #3b2b4a — 723 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3778.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink colour modulation”.",
       "crash": false,
       "kind": "works"
@@ -4914,7 +4914,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “HDR intensity”.",
+      "rich": "HDR intensity: 60 → 65 — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3792.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “HDR intensity”.",
       "crash": false,
       "kind": "works"
@@ -4925,7 +4925,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Haze amount”.",
+      "rich": "Haze amount: 10 → 25 — 14400 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.4028.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Haze amount”.",
       "crash": false,
       "kind": "works"
@@ -4936,7 +4936,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before rendering it.",
+      "rich": "Material compiler: 1 node(s) → 4 instruction(s), shaded 444 pixel(s), mean 0.133, peak 0.895 (lambert 0.13).",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -4947,7 +4947,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Scattering depth”.",
+      "rich": "Scattering depth: 30 → 35 — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3779.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Scattering depth”.",
       "crash": false,
       "kind": "works"
@@ -4958,7 +4958,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to export: add an object to the 3D scene before applying “Render layer selection”.",
+      "rich": "Render layer selection: main → ink — exported 3 PNG channel(s) at 160×90 (geometry, ink, composite), 173274 bytes.",
       "empty": "No 3D geometry to export: add an object to the 3D scene before applying “Render layer selection”.",
       "crash": false,
       "kind": "works"
@@ -4980,7 +4980,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Focal length”.",
+      "rich": "Focal length: 35 → 50 — 13996 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.4391.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Focal length”.",
       "crash": false,
       "kind": "works"
@@ -4991,7 +4991,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before rendering it.",
+      "rich": "Progressive viewport trace: 4 pass(es), 21504 ray(s) (7.0 samples/pixel), convergence 0.0022 (first pass 0.5561), mean luma 0.387, 76.3 ms of CPU time.",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -5002,7 +5002,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Cel palette colour”.",
+      "rich": "Cel palette colour: #f8e8d8, #d8554f, #2f3b6b → #88c0d0 — 14400 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3318.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Cel palette colour”.",
       "crash": false,
       "kind": "works"
@@ -5013,7 +5013,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink anti-aliasing”.",
+      "rich": "Ink anti-aliasing: 50 → 70 — 80 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3688.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink anti-aliasing”.",
       "crash": false,
       "kind": "works"
@@ -5024,7 +5024,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “HDR exposure”.",
+      "rich": "HDR exposure: 0 → 0.5 — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.5030.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “HDR exposure”.",
       "crash": false,
       "kind": "works"
@@ -5035,7 +5035,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Cloud density”.",
+      "rich": "Cloud density: 20 → 30 — 4539 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3744.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Cloud density”.",
       "crash": false,
       "kind": "works"
@@ -5046,7 +5046,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Shader parameter”.",
+      "rich": "Shader parameter: toon → param — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3801.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Shader parameter”.",
       "crash": false,
       "kind": "works"
@@ -5057,7 +5057,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Skin colour tint”.",
+      "rich": "Skin colour tint: #ffd9c8 → #ffe0d0 — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3710.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Skin colour tint”.",
       "crash": false,
       "kind": "works"
@@ -5090,7 +5090,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Lens flare”.",
+      "rich": "Lens flare: 0 → 25 — 10561 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3817.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Lens flare”.",
       "crash": false,
       "kind": "works"
@@ -5101,7 +5101,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before rendering it.",
+      "rich": "One-bounce global illumination: 1776 gather ray(s) over 444 hit pixel(s), 399 sky hit(s) and 1377 surface bounce(s), indirect 0.385 vs direct 0.133 (289.9%).",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -5112,7 +5112,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink outline”.",
+      "rich": "Ink outline: off → on — 723 of 14400 preview pixel(s) changed, mean luma 0.4014 → 0.3714.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink outline”.",
       "crash": false,
       "kind": "works"
@@ -5123,7 +5123,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink density”.",
+      "rich": "Ink density: 50 → 60 — 359 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3590.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Ink density”.",
       "crash": false,
       "kind": "works"
@@ -5134,7 +5134,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry to shade: add an object to the 3D scene before applying “Sky lighting tint”.",
+      "rich": "Sky lighting tint: #ffffff → #bcd8ff — 13661 of 14400 preview pixel(s) changed, mean luma 0.3714 → 0.3619.",
       "empty": "No 3D geometry to shade: add an object to the 3D scene before applying “Sky lighting tint”.",
       "crash": false,
       "kind": "works"
@@ -5145,7 +5145,7 @@
       "category": "render2",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before rendering it.",
+      "rich": "Fire and spark volume: 28 march step(s), heat 60%, 17416 hot sample(s), peak density 0.900, emitted energy 7937.98, mean transmittance 0.262.",
       "empty": "No 3D geometry yet: add an object to the scene before rendering it.",
       "crash": false,
       "kind": "works"
@@ -5757,12 +5757,12 @@
     },
     {
       "id": "S501",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Bind 5 joint(s) to arm.R: 25 matrix cell(s), total influence 0.995.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Binding matrix for “Audit body”: 154×5 cells, 258 non-zero (33.51% dense).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -5779,12 +5779,12 @@
     },
     {
       "id": "S503",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "arm.R: 45u → 54u, 0 child bone(s) bulge ×1.1.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Volumetric muscle deformer: 154 vertices bulged around “root”, max 0.157u, volume 2.88 → 2.878 (-0.06%).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -5794,19 +5794,19 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "3-bone CCD solve on arm.R: target reached.",
+      "rich": "3-bone CCD solve on arm.R: closest reach, 18.8u error.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S505",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Smoothed 5 weight row(s); 5 of 5 column(s) rebalanced.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Smoothed weights on “Audit body” over 3 Laplacian pass(es); 154 vertices remain weighted.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -5882,7 +5882,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5-bone rig: 1.36ms for 200 solves (0.007ms/eval).",
+      "rich": "5-bone rig: 0.8ms for 200 solves (0.004ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -5922,12 +5922,12 @@
     },
     {
       "id": "S516",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rotating arm.R 30° moves joints up to 23.3u (arm.R).",
-      "empty": "This project has no characters to rig.",
+      "rich": "Surface deformation preview: rotating “root” by 45° moved 154/154 vertices (max 0.689u).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -5966,12 +5966,12 @@
     },
     {
       "id": "S520",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No hand bone found.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Finger joint sculptor: 8 new bone(s) (finger1.L, finger1.L.tip, finger2.L, finger2.L.tip, finger3.L, finger3.L.tip, finger4.L, finger4.L.tip), mesh rebound to 13 bones over 154 vertices.",
+      "empty": "This project has no rigged character yet: add bones before adding this chain.",
       "crash": false,
       "kind": "works"
     },
@@ -5981,19 +5981,19 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "5 joint row(s); strongest influence head at 1.03.",
+      "rich": "5 joint row(s); strongest influence head at 1.05.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S522",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Balanced 5 joint column(s); 0 needed scaling to 1.0.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Normalised 1 vertex row(s) on “Audit body” to sum 1.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -6003,7 +6003,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "arm.R: chain chain_bone_5 at 50% IK / 50% FK.",
+      "rich": "arm.R: chain chain_bone_arm_r at 50% IK / 50% FK.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6025,7 +6025,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "arm.R locks to root, closing 116.4u.",
+      "rich": "arm.R locks to root, closing 5u.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6054,23 +6054,23 @@
     },
     {
       "id": "S528",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "0 toe bone(s) (0 new); weights recomputed for 9 joint(s).",
-      "empty": "This project has no characters to rig.",
+      "rich": "Toe rig and weight balancer: 8 new bone(s) (toe.L, toe1.L, toe2.L, toe3.L, toe.R, toe1.R, toe2.R, toe3.R), mesh rebound to 17 bones over 154 vertices.",
+      "empty": "This project has no rigged character yet: add bones before adding this chain.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S529",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Face bone set: 7 bone(s) under the head; brows at 60.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Facial bone sculpting rig: 7 facial bone(s) (jaw, brow.L, brow.R, cheek.L, cheek.R, eye.L, eye.R), mesh rebound to 16 bones over 154 vertices.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -6087,12 +6087,12 @@
     },
     {
       "id": "S531",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Brows raised to 65/100; brow bone updated.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Eyebrow deformation: 0 facial vertices deformed (max 0u) from the brow channel(s).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -6285,12 +6285,12 @@
     },
     {
       "id": "S549",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Pass edits as bone:joint=weight.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Influence matrix row 0 updated: “vehicle.chassis” = 0.75 (row renormalised to 1 influence(s)).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -6300,7 +6300,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6 bones · FK 0.007ms/eval · IK 0.003ms/eval · 0 constraints.",
+      "rich": "6 bones · FK 0.006ms/eval · IK 0.004ms/eval · 0 constraints.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6362,12 +6362,12 @@
     },
     {
       "id": "S556",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No loose bones within 120u of another joint.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Joint binding system bound “Audit body” to 6 bones with 154 influences across 154 vertices.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -6384,12 +6384,12 @@
     },
     {
       "id": "S558",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Need a chain to measure tension.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Skin tension after 30° on “vehicle.chassis”: max stretch 0%, max compression 0%, 154 vertices moved.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -6406,12 +6406,12 @@
     },
     {
       "id": "S560",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "smooth brush at 50% over 6 joint column(s).",
-      "empty": "This project has no characters to rig.",
+      "rich": "Weight brush array painted 3 bone column(s) in one pass, 126 vertex touches total.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -6626,23 +6626,23 @@
     },
     {
       "id": "S580",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "0 out-of-range rotation(s), 0 mirrored flip(s).",
-      "empty": "This project has no characters to rig.",
+      "rich": "Joint flip mitigation: 0 flipped vertex weight row(s) reassigned to the neighbouring bone.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S581",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Pass edits as bone:joint=weight.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Weight table cleaned on “Audit body”: 0 row(s) pruned, 0 row(s) limited to 4 influences.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -6652,7 +6652,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6 bones · FK 0.005ms/eval · IK 0ms/eval · 0 constraints.",
+      "rich": "6 bones · FK 0.004ms/eval · IK 0ms/eval · 0 constraints.",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6714,12 +6714,12 @@
     },
     {
       "id": "S588",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Ren: 6 bone(s), 0 chain(s), rig strength 12/100.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Generated a skeleton mesh for Ren: 36 vertices and 48 triangles over 6 bones, weighted 1:1 to their bones.",
+      "empty": "This project has no rigged character yet: add bones before generating a skeleton mesh.",
       "crash": false,
       "kind": "works"
     },
@@ -6736,12 +6736,12 @@
     },
     {
       "id": "S590",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "steering.wheel: 12u → 14.4u, 0 child bone(s) bulge ×1.1.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Muscle deformation suite: 6 bone region(s) bulged, 15 vertex hits, max 0.113u.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -6758,12 +6758,12 @@
     },
     {
       "id": "S592",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Smoothed 6 weight row(s); 6 of 6 column(s) rebalanced.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Smoothed weights on “Audit body” over 2 Laplacian pass(es); 154 vertices remain weighted.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -6839,7 +6839,7 @@
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "6-bone rig: 1.13ms for 200 solves (0.006ms/eval).",
+      "rich": "6-bone rig: 0.92ms for 200 solves (0.005ms/eval).",
       "empty": "This project has no characters to rig.",
       "crash": false,
       "kind": "works"
@@ -6879,12 +6879,12 @@
     },
     {
       "id": "S603",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Rotating steering.wheel 30° moves joints up to 6.2u (steering.wheel).",
-      "empty": "This project has no characters to rig.",
+      "rich": "Mesh deformation preview: rotating “vehicle.chassis” by 30° moved 154/154 vertices (max 0.466u).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -6923,12 +6923,12 @@
     },
     {
       "id": "S607",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No hand bone found.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Finger joint rig: 8 new bone(s) (finger1.R, finger1.R.tip, finger2.R, finger2.R.tip, finger3.R, finger3.R.tip, finger4.R, finger4.R.tip), mesh rebound to 14 bones over 154 vertices.",
+      "empty": "This project has no rigged character yet: add bones before adding this chain.",
       "crash": false,
       "kind": "works"
     },
@@ -6945,12 +6945,12 @@
     },
     {
       "id": "S609",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Balanced 6 joint column(s); 0 needed scaling to 1.0.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Balanced 0 vertex row(s) across 6 bone column(s) on “Audit body”.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -7011,23 +7011,23 @@
     },
     {
       "id": "S615",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "0 toe bone(s) (0 new); weights recomputed for 10 joint(s).",
-      "empty": "This project has no characters to rig.",
+      "rich": "Toe weight balancer: 8 new bone(s) (toe.L, toe1.L, toe2.L, toe3.L, toe.R, toe1.R, toe2.R, toe3.R), mesh rebound to 18 bones over 154 vertices.",
+      "empty": "This project has no rigged character yet: add bones before adding this chain.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S616",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Face bone set: 7 bone(s) under the head; brows at 60.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Facial bone sculpting tool: 7 facial bone(s) (jaw, brow.L, brow.R, cheek.L, cheek.R, eye.L, eye.R), mesh rebound to 17 bones over 154 vertices.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -7044,12 +7044,12 @@
     },
     {
       "id": "S618",
-      "status": "partial",
+      "status": "done",
       "category": "b3",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Brows raised to 65/100; brow bone updated.",
-      "empty": "This project has no characters to rig.",
+      "rich": "Eyebrow deformation suite: 0 facial vertices deformed (max 0u) from the jaw + brow channel(s).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -8797,7 +8797,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Built “Poly Mesh 1” as an editable quad grid: 25 verts, 32 tris.",
+      "rich": "Built “Poly Mesh 3” as an editable quad grid: 25 verts, 32 tris.",
       "empty": "Built “Poly Mesh 1” as an editable quad grid: 25 verts, 32 tris.",
       "crash": false,
       "kind": "works"
@@ -8808,19 +8808,19 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S778 could not run: The scene is empty: no object to organize.",
+      "rich": "Scene assembly: 3 object(s) in collection “Scene”, duplicated “Audit body”.",
       "empty": "S778 could not run: The scene is empty: no object to organize.",
-      "crash": true,
+      "crash": false,
       "kind": "works"
     },
     {
       "id": "S779",
-      "status": "partial",
+      "status": "done",
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S779 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
-      "empty": "S779 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
+      "rich": "Component mode vertex: selected 3 of 154 vertices / 434 edges / 280 faces, moved 3 vertex/vertices.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -8830,19 +8830,19 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S780 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
+      "rich": "Modifier stack on “Audit body”: +subdivision → 1 modifier(s), 280 → 1680 evaluated tris.",
       "empty": "S780 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S781",
-      "status": "partial",
+      "status": "done",
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S781 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
-      "empty": "S781 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
+      "rich": "Inset 1 face(s) on “Audit body”: 280 → 286 triangles, +6 faces.",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -8852,7 +8852,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S782 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
+      "rich": "Subdivision level 1 on “Audit body”: 280 → 1680 tris (1 modifier(s)).",
       "empty": "S782 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
       "crash": false,
       "kind": "works"
@@ -8863,7 +8863,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S783 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
+      "rich": "Topology cleanup on “Audit body”: 23 duplicate vert(s) and 0 degenerate face(s) removed, 0 non-manifold edge(s) reported.",
       "empty": "S783 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
       "crash": false,
       "kind": "works"
@@ -8874,7 +8874,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S784 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
+      "rich": "UVs on “Audit body” shifted by 0, 0: 154 coord(s), 154 non-zero.",
       "empty": "S784 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
       "crash": false,
       "kind": "works"
@@ -8885,7 +8885,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S785 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
+      "rich": "Unwrapped “Audit body” with box projection: 154 UV(s), 154 mapped.",
       "empty": "S785 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
       "crash": false,
       "kind": "works"
@@ -8896,7 +8896,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S786 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
+      "rich": "Seam check on “Audit body” at 45°: 88 seam edge(s), mean stretch 0.639, max 2.366.",
       "empty": "S786 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
       "crash": false,
       "kind": "works"
@@ -8907,7 +8907,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S787 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
+      "rich": "Procedural detail on “Audit body”: displaced 154 vert(s) by ±0.08 at frequency 3.",
       "empty": "S787 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
       "crash": false,
       "kind": "works"
@@ -8918,19 +8918,19 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S788 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
+      "rich": "Symmetry on “Audit body” across X: 280 → 560 evaluated tris.",
       "empty": "S788 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S789",
-      "status": "partial",
+      "status": "done",
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S789 could not run: Boolean needs two objects: run “3D Shape Builder” twice first.",
-      "empty": "S789 could not run: Boolean needs two objects: run “3D Shape Builder” twice first.",
+      "rich": "Boolean union of “Audit body” and “Audit cutter”: 576 triangles in the result, bounds -0.9…1 on x.",
+      "empty": "Boolean needs two mesh objects: run “3D Shape Builder” twice first.",
       "crash": false,
       "kind": "works"
     },
@@ -8940,7 +8940,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S790 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
+      "rich": "Normals corrected on “Audit body”: 266 face winding(s) flipped, 154 vertex normal(s) rebuilt, volume 2.88.",
       "empty": "S790 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
       "crash": false,
       "kind": "works"
@@ -8951,7 +8951,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S791 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
+      "rich": "Pivot of “Audit body” moved to 0, 0, 0; geometry offset by 0, 0, 0.",
       "empty": "S791 could not run: This project has no 3D object yet: run “3D Shape Builder” first.",
       "crash": false,
       "kind": "works"
@@ -8973,9 +8973,9 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S793 could not run: No objects to collect.",
+      "rich": "Hierarchy: “Audit body” parents 1 object(s) in collection “Collection”.",
       "empty": "S793 could not run: No objects to collect.",
-      "crash": true,
+      "crash": false,
       "kind": "works"
     },
     {
@@ -8995,19 +8995,19 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Terrain “Terrain 1”: 20×20 units, 12×12 grid, 288 tris, height range 2.53.",
+      "rich": "Terrain “Terrain 3”: 20×20 units, 12×12 grid, 288 tris, height range 2.53.",
       "empty": "Terrain “Terrain 1”: 20×20 units, 12×12 grid, 288 tris, height range 2.53.",
       "crash": false,
       "kind": "works"
     },
     {
       "id": "S796",
-      "status": "partial",
+      "status": "done",
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Reference plane “Reference 1” created at z −6 with the front image (4 verts).",
-      "empty": "S796 could not run: No reference image: add a character view or an image asset first.",
+      "rich": "Projected the reference onto “Audit body”: 154/154 vertices inside the camera frame (0 outside, 0 behind).",
+      "empty": "This project has no 3D mesh object yet: run “3D Shape Builder” in the modelling workspace first.",
       "crash": false,
       "kind": "works"
     },
@@ -9017,9 +9017,9 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S797 could not run: No 3D objects to analyze.",
+      "rich": "Polygon budget: 292 evaluated tris of 20000 (1.5%), heaviest “Audit body” at 280.",
       "empty": "S797 could not run: No 3D objects to analyze.",
-      "crash": true,
+      "crash": false,
       "kind": "works"
     },
     {
@@ -9028,9 +9028,9 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S798 could not run: No 3D objects to organise.",
+      "rich": "Renamed 2 of 2 object(s) with the “SM” convention.",
       "empty": "S798 could not run: No 3D objects to organise.",
-      "crash": true,
+      "crash": false,
       "kind": "works"
     },
     {
@@ -9039,9 +9039,9 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "S799 could not run: No objects to inspect.",
+      "rich": "Dependencies: 0 parented object(s), 0 missing parent, 0 modifier(s), 0 reference(s), 1 collection(s).",
       "empty": "S799 could not run: No objects to inspect.",
-      "crash": true,
+      "crash": false,
       "kind": "works"
     },
     {
@@ -9050,7 +9050,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Modeling preview is empty: create a primitive to start the scene.",
+      "rich": "Modeling preview: 2 object(s), 292 tris (budget 20000), 0 hidden, 0 locked.",
       "empty": "Modeling preview is empty: create a primitive to start the scene.",
       "crash": false,
       "kind": "works"
@@ -9061,7 +9061,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets ray-trace samples 16 → 32.",
+      "rich": "Viewport trace: 763 hit(s) of 5184 primary rays over 278 triangles, mean luma 0.388. Apply sets ray-trace samples 16 → 32.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets ray-trace samples 16 → 32.",
       "crash": false,
       "kind": "works"
@@ -9072,7 +9072,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets cel palette colours 3 → #88c0d0.",
+      "rich": "Cel palette reduced 64×48 pixels to 1 band(s) from 3 palette colour(s). Apply sets cel palette colours 3 → #88c0d0.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets cel palette colours 3 → #88c0d0.",
       "crash": false,
       "kind": "works"
@@ -9083,7 +9083,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets ink anti-aliasing 50 → 75.",
+      "rich": "Ink AA: 4 samples/pixel at 128×96 box-filtered to 64×48 blends 42 of 3072 pixel(s) (mean |Δ| 0.005). Apply sets ink anti-aliasing 50 → 75.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets ink anti-aliasing 50 → 75.",
       "crash": false,
       "kind": "works"
@@ -9094,7 +9094,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets HDR exposure (EV) 0 → 0.5.",
+      "rich": "HDR exposure 0 EV at 60 intensity: 2628 clipped black, 0 clipped white pixel(s). Apply sets HDR exposure (EV) 0 → 0.5.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets HDR exposure (EV) 0 → 0.5.",
       "crash": false,
       "kind": "works"
@@ -9127,7 +9127,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets dermal tint #ffd9c8 → #ffc9b0.",
+      "rich": "Dermal tint #ffd9c8 at 40: mean luma 0.148 → 0.440. Apply sets dermal tint #ffd9c8 → #ffc9b0.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets dermal tint #ffd9c8 → #ffc9b0.",
       "crash": false,
       "kind": "works"
@@ -9138,7 +9138,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets layer blend mode normal → screen.",
+      "rich": "Layer blend “normal”: composited 2 object layer(s) at 80% opacity, mean luma 0.092. Apply sets layer blend mode normal → screen.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets layer blend mode normal → screen.",
       "crash": false,
       "kind": "works"
@@ -9149,7 +9149,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets render region full frame → 640×360.",
+      "rich": "Render region 32×24 at 16,12 covers 25.0% of the 64×48 viewport. Apply sets render region full frame → 640×360.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets render region full frame → 640×360.",
       "crash": false,
       "kind": "works"
@@ -9160,7 +9160,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets lens flare 0 → 25.",
+      "rich": "Lens flare is off (control at 0): 0 energy added; at 50% it would add 75.12 energy over 64×48. Apply sets lens flare 0 → 25.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets lens flare 0 → 25.",
       "crash": false,
       "kind": "works"
@@ -9171,7 +9171,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets render passes color → gi.",
+      "rich": "Global illumination gather (4 rays/hit) shifts mean luma 0.3944 → 0.3834 over 2304 primary rays (occluded samples darken creases). Apply sets render passes color → gi.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets render passes color → gi.",
       "crash": false,
       "kind": "works"
@@ -9182,7 +9182,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets cel outline opacity 100 → 90.",
+      "rich": "Cel outline: 153 silhouette pixel(s) inked at 100% with depth tolerance 0.08. Apply sets cel outline opacity 100 → 90.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets cel outline opacity 100 → 90.",
       "crash": false,
       "kind": "works"
@@ -9193,7 +9193,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets ink density 50 → 60.",
+      "rich": "Line density 50% inks 153 edge pixel(s); anti-aliasing at 50% strength. Apply sets ink density 50 → 60.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets ink density 50 → 60.",
       "crash": false,
       "kind": "works"
@@ -9204,7 +9204,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets sky tint #ffffff → #bcd8ff.",
+      "rich": "Sky tint #ffffff at rotation 0° shifts mean luma 0.148 → 0.207. Apply sets sky tint #ffffff → #bcd8ff.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets sky tint #ffffff → #bcd8ff.",
       "crash": false,
       "kind": "works"
@@ -9215,7 +9215,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Fire shader at heat 60: 513 hot pixel(s), mean luma 0.247. Apply sets fire heat 60 → 70.",
+      "rich": "Fire shader at heat 60: 513 hot pixel(s), mean luma 0.340. Apply sets fire heat 60 → 70.",
       "empty": "Fire shader at heat 60: 513 hot pixel(s), mean luma 0.247. Apply sets fire heat 60 → 70.",
       "crash": false,
       "kind": "works"
@@ -9226,7 +9226,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Material library is empty: add a 3D object to give the shader graph a material. Apply sets material shaders toon → matlib.",
+      "rich": "Material library holds 2 entry(ies): Audit body:#c8c8d0/r0.5, Audit cutter:#c8c8d0/r0.5. Apply sets material shaders toon → matlib.",
       "empty": "Material library is empty: add a 3D object to give the shader graph a material. Apply sets material shaders toon → matlib.",
       "crash": false,
       "kind": "works"
@@ -9237,7 +9237,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets scatter depth 30 → 40.",
+      "rich": "Scatter normals tilt 278 normal(s) by 3.00 rad: mean luma 0.148 → 0.207. Apply sets scatter depth 30 → 40.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets scatter depth 30 → 40.",
       "crash": false,
       "kind": "works"
@@ -9248,7 +9248,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets AOV channels beauty → depth.",
+      "rich": "AOV export writes 1 channel(s) (beauty): depth 4.21–4.99, normal mean 0.60. Apply sets AOV channels beauty → depth.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets AOV channels beauty → depth.",
       "crash": false,
       "kind": "works"
@@ -9259,7 +9259,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets shading quality 80 → 90.",
+      "rich": "Shading profile: raster 0.36 ms for 3072 px, ray 30.74 ms for 2304 ray(s). Apply sets shading quality 80 → 90.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets shading quality 80 → 90.",
       "crash": false,
       "kind": "works"
@@ -9270,7 +9270,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets lens aberration 0 → 15.",
+      "rich": "Optical vignette 25%: corner luma 0.000 vs centre 1.000. Apply sets lens aberration 0 → 15.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets lens aberration 0 → 15.",
       "crash": false,
       "kind": "works"
@@ -9281,7 +9281,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets bokeh blades 50 → 60.",
+      "rich": "Light field: 4 sub-aperture view(s) at 50 bokeh blades, mean parallax 0.0260. Apply sets bokeh blades 50 → 60.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets bokeh blades 50 → 60.",
       "crash": false,
       "kind": "works"
@@ -9292,7 +9292,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets ink colour #101014 → #222233.",
+      "rich": "Ink colour #101014 (rgb 16,16,20) drawn over 109 contour pixel(s). Apply sets ink colour #101014 → #222233.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets ink colour #101014 → #222233.",
       "crash": false,
       "kind": "works"
@@ -9303,7 +9303,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry yet: add an object to the scene before shading it. Apply sets contour thickness (px) 2 → 3.",
+      "rich": "Contour thickness 2 px grows 109 silhouette pixel(s) to 325. Apply sets contour thickness (px) 2 → 3.",
       "empty": "No 3D geometry yet: add an object to the scene before shading it. Apply sets contour thickness (px) 2 → 3.",
       "crash": false,
       "kind": "works"
@@ -9347,7 +9347,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
+      "rich": "Skin subsurface lighting at 40% strength / 30 scatter radius shifts mean luma 0.3154 → 0.3235 over 96×54.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
       "crash": false,
       "kind": "works"
@@ -9358,7 +9358,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
+      "rich": "Composite graph applied 3 node(s) to 96×54 pixels, masked 0 pixel(s), output luma 0.1758.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
       "crash": false,
       "kind": "works"
@@ -9369,8 +9369,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 9.9 ms.",
-      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 7.9 ms.",
+      "rich": "Viewport resolution locked to 160×90 (14400 px) rendered in 8.3 ms.",
+      "empty": "Viewport resolution locked to 160×90 (14400 px) rendered in 7.3 ms.",
       "crash": false,
       "kind": "works"
     },
@@ -9380,7 +9380,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
+      "rich": "Camera FOV 39°: 24° covers 4871 px, 75° covers 4299 px of the same 96×54 preview (62.6 mm equivalent at 75°).",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
       "crash": false,
       "kind": "works"
@@ -9391,7 +9391,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
+      "rich": "CPU ray trace: 763 hit(s) of 5184 ray(s) over 278 triangle(s) at 1 spp target.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
       "crash": false,
       "kind": "works"
@@ -9402,7 +9402,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
+      "rich": "Cel highlight #ffe8c8 paints 2040 of 14400 pixel(s) in the lit band (3 bands).",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
       "crash": false,
       "kind": "works"
@@ -9413,7 +9413,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
+      "rich": "Ink smoothing radius 1 turns 274 raw depth edge(s) into 723 continuous ink pixel(s); 0 isolated speckle(s) remain.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
       "crash": false,
       "kind": "works"
@@ -9424,7 +9424,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "HDR balance 0 → 100 shifts mean luma 0.1361 → 0.1361 at rotation 0°.",
+      "rich": "HDR balance 0 → 100 shifts mean luma 0.3654 → 0.3745 at rotation 0°.",
       "empty": "HDR balance 0 → 100 shifts mean luma 0.1361 → 0.1361 at rotation 0°.",
       "crash": false,
       "kind": "works"
@@ -9435,7 +9435,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Volumetric fog density 8 covers 0 pixel(s) (mean Δ 0.000); 47% extinction at 4 units.",
+      "rich": "Volumetric fog density 8 covers 4706 pixel(s) (mean Δ 0.848); 47% extinction at 4 units.",
       "empty": "Volumetric fog density 8 covers 0 pixel(s) (mean Δ 0.000); 47% extinction at 4 units.",
       "crash": false,
       "kind": "works"
@@ -9457,7 +9457,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
+      "rich": "Skin scattering radius 5 → 55 changes 102 pixel(s) (mean Δ 0.029) at 40% strength.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
       "crash": false,
       "kind": "works"
@@ -9468,7 +9468,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
+      "rich": "Layer mask “Audit body” holds 382 pixel(s) and multiplies 382 composite pixel(s).",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
       "crash": false,
       "kind": "works"
@@ -9479,8 +9479,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Live shading preview 160×90 px in 7.5 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
-      "empty": "Live shading preview 160×90 px in 15.4 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
+      "rich": "Live shading preview 160×90 px in 8.2 ms, mean luma 0.3714, 278 triangle(s), 2948 shaded sample(s).",
+      "empty": "Live shading preview 160×90 px in 7.0 ms, mean luma 0.0000, 0 triangle(s), 0 shaded sample(s).",
       "crash": false,
       "kind": "works"
     },
@@ -9501,7 +9501,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Wavefront render: geometry pass 0.1 ms, shading pass 0.7 ms over 3072 primary sample(s).",
+      "rich": "Wavefront render: geometry pass 0.2 ms, shading pass 0.7 ms over 3072 primary sample(s).",
       "empty": "Wavefront render: geometry pass 0.1 ms, shading pass 0.1 ms over 3072 primary sample(s).",
       "crash": false,
       "kind": "works"
@@ -9512,7 +9512,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cel bands 2 → 6 produce 1 vs 1 quantised luma level(s); stored setting is 3 band(s).",
+      "rich": "Cel bands 2 → 6 produce 3 vs 6 quantised luma level(s); stored setting is 3 band(s).",
       "empty": "Cel bands 2 → 6 produce 1 vs 1 quantised luma level(s); stored setting is 3 band(s).",
       "crash": false,
       "kind": "works"
@@ -9523,7 +9523,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Ink texture overlay at 40% modulates 0 ink pixel(s) (mean Δ 0.000).",
+      "rich": "Ink texture overlay at 40% modulates 142 ink pixel(s) (mean Δ 0.020).",
       "empty": "Ink texture overlay at 40% modulates 0 ink pixel(s) (mean Δ 0.000).",
       "crash": false,
       "kind": "works"
@@ -9534,7 +9534,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "HDR rotation 0° → 90° re-lights 0 of 5184 pixel(s) (mean Δ 0.000).",
+      "rich": "HDR rotation 0° → 90° re-lights 554 of 5184 pixel(s) (mean Δ 0.014).",
       "empty": "HDR rotation 0° → 90° re-lights 0 of 5184 pixel(s) (mean Δ 0.000).",
       "crash": false,
       "kind": "works"
@@ -9545,7 +9545,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Volumetric smoke density 60 shades 5184 of 5184 pixel(s) (mean Δ 0.221).",
+      "rich": "Volumetric smoke density 60 shades 4706 of 5184 pixel(s) (mean Δ 0.529).",
       "empty": "Volumetric smoke density 60 shades 5184 of 5184 pixel(s) (mean Δ 0.221).",
       "crash": false,
       "kind": "works"
@@ -9567,7 +9567,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Dermal colour #ffd9c8: centre pixel rgb 0,0,0 for warm vs 0,0,0 for cool skin.",
+      "rich": "Dermal colour #ffd9c8: centre pixel rgb 223,207,189 for warm vs 218,207,195 for cool skin.",
       "empty": "Dermal colour #ffd9c8: centre pixel rgb 0,0,0 for warm vs 0,0,0 for cool skin.",
       "crash": false,
       "kind": "works"
@@ -9589,7 +9589,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
+      "rich": "Viewport benchmark: raster 96×72 0.29 ms (3 runs), ray 48×36 21.73 ms (2 runs) over 278 triangle(s).",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before shading it.",
       "crash": false,
       "kind": "works"
@@ -9600,7 +9600,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Lens distortion k=0.15 displaces the corner by 8.3 px and rewrites 0 pixel(s); dispersion 1 px separates channels.",
+      "rich": "Lens distortion k=0.15 displaces the corner by 8.3 px and rewrites 821 pixel(s); dispersion 1 px separates channels.",
       "empty": "Lens distortion k=0.15 displaces the corner by 8.3 px and rewrites 0 pixel(s); dispersion 1 px separates channels.",
       "crash": false,
       "kind": "works"
@@ -9611,7 +9611,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Global illumination with 1 bounce(s) gathers 784 diffuse rays and changes 1342 of 9216 pixel(s) (mean Δ 0.121).",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9622,7 +9622,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Adaptive shadow resolution: workload 6 light/object pairs picks 1024 px, giving a 4 vs 43 ray-traced shadow grid; 767 pixel(s) differ between the 128 and 2048 settings.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9633,7 +9633,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "PBR material “Audit body”: parameters valid; rough 0.15 / metal 0.85 changes 1363 pixel(s) (mean Δ 0.045).",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9644,7 +9644,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Reflection probe captured 6 directions at 12² in 16.5 ms and changes 1204 reflected pixel(s); face means 0.28 / 0.28 / 0.70 / 0.28 / 0.43 / 0.28.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9655,7 +9655,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Ambient occlusion at 6 samples / radius 1.5 darkens 1119 pixel(s) (mean Δ 0.058).",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9666,7 +9666,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "HDR exposure +1 EV moves mean luma 0.215 → 0.326 (1.51×) through the filmic view transform.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9677,7 +9677,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Light temperature: 2700 K → R/B 0.86, 9000 K → R/B 0.83; Kelvin 2700 rgb 1.00,0.65,0.34 vs 9000 rgb 0.82,0.87,1.00.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9688,7 +9688,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Area light “Rim area” 3×2 → 4×3 world units changes 130 pixel(s) (mean Δ 0.001); the rectangle is sampled at 4 points and widens the ray-traced penumbra.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9699,7 +9699,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Shadow softness 0% → 100% (penumbra 40%) rewrites 771 shadow pixel(s) (mean Δ 0.024) at a 11 shadow grid.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9710,7 +9710,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Screen-space reflections: 4 → 40 steps traces 3551 → 6946 samples, finds 1110 → 1723 screen hits and changes 1140 pixel(s) on the metallic material.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9721,7 +9721,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Roughness 0.05 → 0.95 on “Audit body” changes 7 pixel(s); mean luma 0.215 → 0.215 as the specular lobe widens (1428 vs 1428 bright px).",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9732,7 +9732,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Metallic 0 → 1 on “Audit body” moves mean luma 0.215 → 0.200 and changes 1363 pixel(s) as diffuse drops and probe/screen reflections take over.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9743,7 +9743,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Transmission 0 → 90% (IOR 1.5) on “Audit body” blends 1363 pixel(s) toward the refracted environment (mean Δ 0.034).",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9754,7 +9754,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Normal strength 0 → 200 changes 1079 pixel(s); luminance spread 0.1576 → 0.1348 from the procedural normal detail.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9765,7 +9765,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Displacement moves 162 vertices along their normals and changes 1694 pixel(s) of the silhouette (mean Δ 0.084).",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9776,7 +9776,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Light linking: “Key sun” limited to “Audit body” changes 733 pixel(s); “Audit cutter” loses its key light.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9787,7 +9787,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Volumetric beams add visible scattering in 1793 pixel(s) (mean Δ 0.064) from 3 light(s) at density 30%.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9798,7 +9798,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Colour management view transform filmic: standard 0.235 · filmic 0.215 · aces 0.215 · log 0.382; gamma 2.2 in range, contrast 50, saturation 50.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9809,7 +9809,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Sampling 1 → 4 spp averages real jittered passes (1 → 4 spp), changing 1774 pixel(s) with 20/40 adaptive tiles at threshold 25.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9820,7 +9820,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Temporal AA accumulated 2 jittered frame(s) with 40% history weight and re-blended 1012 pixel(s) on the second frame; 1 frame(s) without TAA.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9831,7 +9831,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Material library holds 3 preset(s); saving “Library 4” from “Audit body” gives 4, and loading it back changes 1370 rendered pixel(s).",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9842,7 +9842,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Environment #101018 at 0% → 100% moves background rgb 0.00,0.00,0.00 → 0.28,0.28,0.37.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9853,7 +9853,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Light “Fill point” at 10% → 100% intensity moves mean luma 0.214 → 0.218; falloff 60% gives 0.70× at 2 units and 0.46× at 6 units.",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9864,7 +9864,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
+      "rich": "Bilateral denoise (radius 1, strength 50%) reduces neighbour difference 0.0189 → 0.0157 (17% smoother).",
       "empty": "No 3D geometry in this project: add an object in the Modelling workspace before lighting it.",
       "crash": false,
       "kind": "works"
@@ -9875,7 +9875,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Lighting check: 1 issue(s) over 0 object(s), 3 active light(s), 0 triangles, mean luma 0.152.",
+      "rich": "Lighting check: no problems found over 2 object(s), 3 active light(s), 278 triangles, mean luma 0.215.",
       "empty": "Lighting check: 1 issue(s) over 0 object(s), 3 active light(s), 0 triangles, mean luma 0.152.",
       "crash": false,
       "kind": "works"
@@ -9919,7 +9919,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Crowd navigation: 28 agents over a 400-cell grid (0 blocked), 24/24 A* paths found, density 1.12 agents/u².",
+      "rich": "Crowd navigation: 28 agents over a 400-cell grid (15 blocked), 22/24 A* paths found, density 1.12 agents/u².",
       "empty": "Crowd navigation: 28 agents over a 400-cell grid (0 blocked), 24/24 A* paths found, density 1.12 agents/u².",
       "crash": false,
       "kind": "works"
@@ -9930,7 +9930,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Debris & fracture: 0 fragments (0 triangles) launched at 30% force, 0 landed after 16 frames.",
+      "rich": "Debris & fracture: 7 fragments (280 triangles) launched at 30% force, 7 landed after 16 frames.",
       "empty": "Debris & fracture: 0 fragments (0 triangles) launched at 30% force, 0 landed after 16 frames.",
       "crash": false,
       "kind": "works"
@@ -9952,7 +9952,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache bake: 20 frames written from 100 particles, checksum 175676911, 0 dropped by the capacity limit.",
+      "rich": "Cache bake: 20 frames written from 100 particles, checksum 3423144431, 0 dropped by the capacity limit.",
       "empty": "Cache bake: 20 frames written from 100 particles, checksum 175676911, 0 dropped by the capacity limit.",
       "crash": false,
       "kind": "works"
@@ -9963,7 +9963,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Blend matrix: 17 bones × [kinematic, physics, weight]; weight 0.50, 1 bones change, max delta 0.6°.",
+      "rich": "Blend matrix: 17 bones × [kinematic, physics, weight]; weight 0.50, 0 bones change, max delta 0.0°.",
       "empty": "No character with a rig in this project: add a character and bones in Rig Tools first.",
       "crash": false,
       "kind": "works"
@@ -9985,7 +9985,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cloth collision mesh: 0 cloth vertices inside expanded object bounds (thickness 0.020), 0 collision pairs across 112 edges.",
+      "rich": "Cloth collision mesh: 71 cloth vertices inside expanded object bounds (thickness 0.020), 71 collision pairs across 112 edges.",
       "empty": "Cloth collision mesh: 0 cloth vertices inside expanded object bounds (thickness 0.020), 0 collision pairs across 112 edges.",
       "crash": false,
       "kind": "works"
@@ -10018,7 +10018,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Pathfinding: A* over 400 cells (0 blocked by 0 obstacles); 24/24 agents reached a path, mean 16.6 cells.",
+      "rich": "Pathfinding: A* over 400 cells (15 blocked by 2 obstacles); 22/24 agents reached a path, mean 17.0 cells.",
       "empty": "Pathfinding: A* over 400 cells (0 blocked by 0 obstacles); 24/24 agents reached a path, mean 16.6 cells.",
       "crash": false,
       "kind": "works"
@@ -10029,7 +10029,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Seed-cluster fracture: 0 fragments around Voronoi-style seeds (0 triangles), 0 settled.",
+      "rich": "Seed-cluster fracture: 7 fragments around Voronoi-style seeds (280 triangles), 7 settled.",
       "empty": "Seed-cluster fracture: 0 fragments around Voronoi-style seeds (0 triangles), 0 settled.",
       "crash": false,
       "kind": "works"
@@ -10117,7 +10117,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Crowd state machine: seek 19 · avoid 9 across 28 agents.",
+      "rich": "Crowd state machine: seek 17 · avoid 11 across 28 agents.",
       "empty": "Crowd state machine: seek 19 · avoid 9 across 28 agents.",
       "crash": false,
       "kind": "works"
@@ -10128,7 +10128,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Destruction core: impact 72.0 J vs 55 J threshold → structure fails; 0 fragments prepared.",
+      "rich": "Destruction core: impact 72.0 J vs 55 J threshold → structure fails; 7 fragments prepared.",
       "empty": "Destruction core: impact 72.0 J vs 55 J threshold → structure fails; 0 fragments prepared.",
       "crash": false,
       "kind": "works"
@@ -10161,7 +10161,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cloth thickness: 0.020 units expands the collision test → 0 contacts over 112 edges (0 unique pairs).",
+      "rich": "Cloth thickness: 0.020 units expands the collision test → 71 contacts over 112 edges (71 unique pairs).",
       "empty": "Cloth thickness: 0.020 units expands the collision test → 0 contacts over 112 edges (0 unique pairs).",
       "crash": false,
       "kind": "works"
@@ -10194,7 +10194,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Crowd avoidance: 0 obstacles, 0 avoidance events, avoidance radius 0.45 across 28 agents.",
+      "rich": "Crowd avoidance: 2 obstacles, 44 avoidance events, avoidance radius 0.45 across 28 agents.",
       "empty": "Crowd avoidance: 0 obstacles, 0 avoidance events, avoidance radius 0.45 across 28 agents.",
       "crash": false,
       "kind": "works"
@@ -10205,7 +10205,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Debris emitter: 0 pieces emitted from the fracture, 16 simulated frames, 0 at rest.",
+      "rich": "Debris emitter: 7 pieces emitted from the fracture, 16 simulated frames, 7 at rest.",
       "empty": "Debris emitter: 0 pieces emitted from the fracture, 16 simulated frames, 0 at rest.",
       "crash": false,
       "kind": "works"
@@ -10293,7 +10293,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Crowd seeking: 24/24 agents have a valid A* route to their goal over 400 cells; seek weight 60%.",
+      "rich": "Crowd seeking: 22/24 agents have a valid A* route to their goal over 400 cells; seek weight 60%.",
       "empty": "Crowd seeking: 24/24 agents have a valid A* route to their goal over 400 cells; seek weight 60%.",
       "crash": false,
       "kind": "works"
@@ -10304,7 +10304,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Fracture strength: 55 J threshold yields 0 fragments at half strength vs 0 at full strength (0 triangles).",
+      "rich": "Fracture strength: 55 J threshold yields 4 fragments at half strength vs 7 at full strength (280 triangles).",
       "empty": "Fracture strength: 55 J threshold yields 0 fragments at half strength vs 0 at full strength (0 triangles).",
       "crash": false,
       "kind": "works"
@@ -10359,7 +10359,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "This project has no 3D objects: add meshes in the Modelling workspace first.",
+      "rich": "Blast wave: 72 J within 0.92 units affects 1/2 bodies; max impulse 1.600, displacement 0.370.",
       "empty": "This project has no 3D objects: add meshes in the Modelling workspace first.",
       "crash": false,
       "kind": "works"
@@ -10381,7 +10381,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "This project has no 3D objects: add meshes in the Modelling workspace first.",
+      "rich": "Debris collisions: 10 fragments (280 triangles), 10 ground contacts, 5 object contacts (max penetration 0.222), 10 at rest.",
       "empty": "This project has no 3D objects: add meshes in the Modelling workspace first.",
       "crash": false,
       "kind": "works"
@@ -10403,7 +10403,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache re-bake: 0 frames rebuilt from the solver, 0 dropped, last checksum 0.",
+      "rich": "Cache re-bake: 20 frames rebuilt from the solver, 0 dropped, last checksum 4101123687.",
       "empty": "Cache re-bake: 0 frames rebuilt from the solver, 0 dropped, last checksum 0.",
       "crash": false,
       "kind": "works"
@@ -10414,7 +10414,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "This project has no 3D objects: add meshes in the Modelling workspace first.",
+      "rich": "Motion blur: 2 sub-frame samples over 8 frames produce a 160×90 buffer, 32 splats, max smear 0.090 units.",
       "empty": "This project has no 3D objects: add meshes in the Modelling workspace first.",
       "crash": false,
       "kind": "works"
@@ -10469,7 +10469,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Crowd gait: 28 agents, phase spread 1.954 → 0.782 at 60% sync; 17 synchronised.",
+      "rich": "Crowd gait: 28 agents, phase spread 1.872 → 0.749 at 60% sync; 17 synchronised.",
       "empty": "Crowd gait: 28 agents, phase spread 1.954 → 0.782 at 60% sync; 17 synchronised.",
       "crash": false,
       "kind": "works"
@@ -10480,7 +10480,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "This project has no 3D objects: add meshes in the Modelling workspace first.",
+      "rich": "Debris scale: ×1.00 over 14 fragments (280 triangles), mean fragment size 60.0 vertices.",
       "empty": "This project has no 3D objects: add meshes in the Modelling workspace first.",
       "crash": false,
       "kind": "works"
@@ -10502,7 +10502,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No simulation cache yet: bake a cache (S882 / S923) before playback.",
+      "rich": "Cache speed: ×1.00 samples frame 1.00 of 20; 6 positions, checksum 1231065856, interpolated.",
       "empty": "No simulation cache yet: bake a cache (S882 / S923) before playback.",
       "crash": false,
       "kind": "works"
@@ -10546,7 +10546,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Agent radius 0.42: 55 overlapping pairs of 378 (28 agents), min gap 0.061.",
+      "rich": "Agent radius 0.42: 55 overlapping pairs of 378 (28 agents), min gap 0.051.",
       "empty": "Agent radius 0.42: 55 overlapping pairs of 378 (28 agents), min gap 0.061.",
       "crash": false,
       "kind": "works"
@@ -10557,7 +10557,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "This project has no bodies to destroy: add 3D objects first.",
+      "rich": "Structural explosion: 144 J at strength 60% within 2.50 units hits 1 bodies, max impulse 3.200, 4 fragments destroyed.",
       "empty": "This project has no bodies to destroy: add 3D objects first.",
       "crash": false,
       "kind": "works"
@@ -10579,7 +10579,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No simulation cache yet: bake a cache (S882 / S923) before selecting a range.",
+      "rich": "Cache range 1–20: 20/20 frames selected (frames 1–20).",
       "empty": "No simulation cache yet: bake a cache (S882 / S923) before selecting a range.",
       "crash": false,
       "kind": "works"
@@ -10590,7 +10590,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "This project has no bodies: add 3D objects before tuning sub-steps.",
+      "rich": "Sub-steps 4: 20 frames, 94 collisions, energy drift 0.4006 (unstable vs 0.200).",
       "empty": "This project has no bodies: add 3D objects before tuning sub-steps.",
       "crash": false,
       "kind": "works"
@@ -10678,7 +10678,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No simulation cache yet: bake a cache (S882 / S923) to index it.",
+      "rich": "Cache index: 20 entries, 480 bytes, combined checksum 761127060, valid.",
       "empty": "No simulation cache yet: bake a cache (S882 / S923) to index it.",
       "crash": false,
       "kind": "works"
@@ -10711,7 +10711,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Blast wave: strength 60%, radius 2.50, 0 J over 0 bodies, max impulse 0.000, displacement 0.000.",
+      "rich": "Blast wave: strength 60%, radius 2.50, 144 J over 1 bodies, max impulse 3.200, displacement 0.370.",
       "empty": "Blast wave: strength 60%, radius 2.50, 0 J over 0 bodies, max impulse 0.000, displacement 0.000.",
       "crash": false,
       "kind": "works"
@@ -10733,7 +10733,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "This project has no objects to fracture: add meshes first.",
+      "rich": "Debris mass: 35.00 total over 7 fragments, mean 5.000, balance error 0.286, heaviest 9.375.",
       "empty": "This project has no objects to fracture: add meshes first.",
       "crash": false,
       "kind": "works"
@@ -10755,7 +10755,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache purge: 0 frames available, 0 cleared until you confirm; project data protected (saved).",
+      "rich": "Cache purge: 20 frames available, 0 cleared until you confirm; project data protected (saved).",
       "empty": "Cache purge: 0 frames available, 0 cleared until you confirm; project data protected (saved).",
       "crash": false,
       "kind": "works"
@@ -10788,7 +10788,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Fur collisions: 0 contacts over 24 strands (0 strand/object tests, radius 0.63), 0 resolved, max penetration 0.0000.",
+      "rich": "Fur collisions: 766 contacts over 24 strands (864 strand/object tests, radius 0.63), 536 resolved, max penetration 0.6297.",
       "empty": "Fur collisions: 0 contacts over 24 strands (0 strand/object tests, radius 0.63), 0 resolved, max penetration 0.0000.",
       "crash": false,
       "kind": "works"
@@ -10821,7 +10821,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Crowd velocity 55%: 28 agents, 28 moving, mean speed 1.7062, peak 1.8324.",
+      "rich": "Crowd velocity 55%: 28 agents, 28 moving, mean speed 1.4083, peak 1.8324.",
       "empty": "Crowd velocity 55%: 28 agents, 28 moving, mean speed 1.7062, peak 1.8324.",
       "crash": false,
       "kind": "works"
@@ -10832,7 +10832,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "This project has no debris: add 3D objects to fracture first.",
+      "rich": "Debris impact: 15 contacts over 10 fragments, total impulse 15.00, per-fragment 1.500, 10 resting at strength 50%.",
       "empty": "This project has no debris: add 3D objects to fracture first.",
       "crash": false,
       "kind": "works"
@@ -10854,7 +10854,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "No simulation cache to load: bake a cache (S882 / S923) first.",
+      "rich": "Cache load: 20/20 frames validate, 0 corrupt; last checksum 4101123687.",
       "empty": "No simulation cache to load: bake a cache (S882 / S923) first.",
       "crash": false,
       "kind": "works"
@@ -10898,7 +10898,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Agent perception 1.40 units: 28/28 aware, 0 blind, 296 neighbour links.",
+      "rich": "Agent perception 1.40 units: 28/28 aware, 0 blind, 258 neighbour links.",
       "empty": "Agent perception 1.40 units: 28/28 aware, 0 blind, 296 neighbour links.",
       "crash": false,
       "kind": "works"
@@ -10931,7 +10931,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache profiler: 0 frames, 0 points, 0 bytes (0 B/frame), 0.0% of 60-frame capacity.",
+      "rich": "Cache profiler: 20 frames, 120 points, 480 bytes (24 B/frame), 33.3% of 60-frame capacity.",
       "empty": "Cache profiler: 0 frames, 0 points, 0 bytes (0 B/frame), 0.0% of 60-frame capacity.",
       "crash": false,
       "kind": "works"
@@ -10997,7 +10997,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Navigation mesh: 400/400 walkable cells, 0 blocked by 0 objects at 1.00 cell size; A* path 39 cells (reached).",
+      "rich": "Navigation mesh: 391/400 walkable cells, 9 blocked by 2 objects at 1.00 cell size; A* path 39 cells (reached).",
       "empty": "Navigation mesh: 400/400 walkable cells, 0 blocked by 0 objects at 1.00 cell size; A* path 39 cells (reached).",
       "crash": false,
       "kind": "works"
@@ -11008,7 +11008,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "This project has no 3D objects: add meshes in the Modelling workspace first.",
+      "rich": "Debris bounce: restitution 45%, 3 bounces, first height 0.405 → last 0.0166, 80% energy lost per bounce, 15 contacts.",
       "empty": "This project has no 3D objects: add meshes in the Modelling workspace first.",
       "crash": false,
       "kind": "works"
@@ -11030,8 +11030,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache benchmark: 0 frames × 3 runs, best 0.0055 ms (0.0055 ms/frame), mean 0.0106 ms, 0 bytes, checksums differ.",
-      "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0061 ms (0.0061 ms/frame), mean 0.0074 ms, 0 bytes, checksums differ.",
+      "rich": "Cache benchmark: 24 frames × 3 runs, best 0.1404 ms (0.0059 ms/frame), mean 0.1581 ms, 576 bytes, checksums stable.",
+      "empty": "Cache benchmark: 0 frames × 3 runs, best 0.0039 ms (0.0039 ms/frame), mean 0.0073 ms, 0 bytes, checksums differ.",
       "crash": false,
       "kind": "works"
     },
@@ -11063,7 +11063,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Blast pressure: 0 J in 2.50 units → 0.00 pressure, overpressure -101.30, radial velocity 0.00 units/s over 0 bodies.",
+      "rich": "Blast pressure: 144 J in 2.50 units → 2.20 pressure, overpressure -99.10, radial velocity 8.49 units/s over 1 bodies.",
       "empty": "Blast pressure: 0 J in 2.50 units → 0.00 pressure, overpressure -101.30, radial velocity 0.00 units/s over 0 bodies.",
       "crash": false,
       "kind": "works"
@@ -11074,7 +11074,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Crowd formation (ring): 28/28 slots filled by 28 agents at 0.60 spacing, mean placement error 1.891.",
+      "rich": "Crowd formation (ring): 28/28 slots filled by 28 agents at 0.60 spacing, mean placement error 1.899.",
       "empty": "Crowd formation (ring): 28/28 slots filled by 28 agents at 0.60 spacing, mean placement error 1.891.",
       "crash": false,
       "kind": "works"
@@ -11085,7 +11085,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "This project has no 3D objects: add meshes in the Modelling workspace first.",
+      "rich": "Fracture patterns: 8 Voronoi-style seeds (min spacing 0.154), 8 fragments / 280 triangles from the seed-clustering fracture.",
       "empty": "This project has no 3D objects: add meshes in the Modelling workspace first.",
       "crash": false,
       "kind": "works"
@@ -11107,7 +11107,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache storage: 0 frames, 0 bytes, cap 60 → 0 over capacity, 0 kept, empty.",
+      "rich": "Cache storage: 20 frames, 480 bytes, cap 60 → 0 over capacity, 20 kept, persisted.",
       "empty": "Cache storage: 0 frames, 0 bytes, cap 60 → 0 over capacity, 0 kept, empty.",
       "crash": false,
       "kind": "works"
@@ -11118,7 +11118,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "This project has no 3D objects: add meshes in the Modelling workspace first.",
+      "rich": "Mass & density: 1.20 kg/u³ over 7.414 u³ of 2 meshes → 8.90 total (4.45 each), heaviest Audit body.",
       "empty": "This project has no 3D objects: add meshes in the Modelling workspace first.",
       "crash": false,
       "kind": "works"
@@ -11173,7 +11173,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Crowd behaviour: 28 agents, states avoid 17, seek 10, arrived 1, avoidance 0.00, density 1.12, 398 path cells.",
+      "rich": "Crowd behaviour: 28 agents, states avoid 17, arrived 1, seek 10, avoidance 44.00, density 1.12, 375 path cells.",
       "empty": "Crowd behaviour: 28 agents, states avoid 17, seek 10, arrived 1, avoidance 0.00, density 1.12, 398 path cells.",
       "crash": false,
       "kind": "works"
@@ -11184,7 +11184,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "This project has no 3D objects: add meshes in the Modelling workspace first.",
+      "rich": "Fracture simulator: 7 fragments (280 triangles), 15 contacts, 10 resting, max penetration 0.222.",
       "empty": "This project has no 3D objects: add meshes in the Modelling workspace first.",
       "crash": false,
       "kind": "works"
@@ -11206,7 +11206,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache rebuild: 0 frames rebuilt, checksum 0, 0 dropped, peak energy 0.000.",
+      "rich": "Cache rebuild: 20 frames rebuilt, checksum 4101123687, 0 dropped, peak energy 138.838.",
       "empty": "Cache rebuild: 0 frames rebuilt, checksum 0, 0 dropped, peak energy 0.000.",
       "crash": false,
       "kind": "works"
@@ -11239,8 +11239,8 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Simulation hub: 12/12 systems ran in 9.4 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
-      "empty": "Simulation hub: 12/12 systems ran in 9.5 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "rich": "Simulation hub: 12/12 systems ran in 11.3 ms over 20 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
+      "empty": "Simulation hub: 12/12 systems ran in 9.7 ms over 0 cache frames; order fracture → crowd → cloth → fluid → smoke → weather…; 0 failures.",
       "crash": false,
       "kind": "works"
     },
@@ -11250,7 +11250,7 @@
       "category": "b4",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Studio control center: 1/4 prerequisites ready, plan 12 steps, executed 3, skipped 9, completed, 9 issues.",
+      "rich": "Studio control center: 3/4 prerequisites ready, plan 12 steps, executed 9, skipped 3, completed, 3 issues.",
       "empty": "Studio control center: 0/4 prerequisites ready, plan 12 steps, executed 2, skipped 10, completed, 10 issues.",
       "crash": false,
       "kind": "works"
@@ -11811,7 +11811,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1051 on “Audit body”: Sculpt brush displaces along measured vertex normals; 154 vertices moved, max 0.125 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -11822,7 +11822,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1052 on “Audit body”: Voxel remesh welded 26 vertices and subdivided twice; 153 vertices moved, max 1.797 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -11833,7 +11833,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1053 on “Audit body”: Clay smoothing preserved 0.01k unit³ volume; 154 vertices moved, max 0.094 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -11866,7 +11866,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1056 on “Audit body”: Boolean intersect found no overlapping triangles with the cutter; 0 vertices moved, max 0.000 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -11877,7 +11877,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1057 on “Audit body”: Vector displacement map sampled into vertex offsets; 154 vertices moved, max 0.332 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -11899,7 +11899,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1059 on “Audit body”: Muscle mass inflated around the anatomical anchor; 154 vertices moved, max 0.143 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -11910,7 +11910,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1060 on “Audit body”: Shape-key layer 1 stored with 154 deltas; 154 vertices moved, max 0.070 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -11943,7 +11943,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1063 on “Audit body”: Cavity mask drove sub-surface displacement only in concave areas; 0 vertices moved, max 0.000 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -11954,7 +11954,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1064 on “Audit body”: Hard-surface panel inset and bevel produced 840 extra triangles; 154 vertices moved, max 0.028 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -11965,7 +11965,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1065 on “Audit body”: Cloth fold solver wrote sinusoidal micro-folds; 140 vertices moved, max 0.079 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -11976,7 +11976,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1066 on “Audit body”: 3×3×3 lattice deformation applied with trilinear cells; 154 vertices moved, max 0.082 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -11998,7 +11998,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1068 on “Audit body”: Detail-preserving pass smoothed only low-curvature vertices; 0 vertices moved, max 0.000 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -12009,7 +12009,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1069 on “Audit body”: PBR/MatCap preview shaded 154 vertices with Lambert + specular; 0 vertices moved, max 0.000 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -12053,7 +12053,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1073 on “Audit body”: Universal exporter wrote 7118 bytes of OBJ (154 v / 280 f); 0 vertices moved, max 0.000 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -12064,7 +12064,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1074 on “Audit body”: Surface trim removed triangles above y=-0.27; 0 vertices moved, max 0.000 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -12075,7 +12075,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1075 on “Audit body”: Curvature pass enhanced creases by displacing along normals; 154 vertices moved, max 0.096 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -12086,7 +12086,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1076 on “Audit body”: Spatial voxel painter coloured 154 vertices inside 1.40 units; 0 vertices moved, max 0.000 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -12119,7 +12119,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1079 on “Audit body”: Foliage generator added 24 vertices in 8 leaf cards; 0 vertices moved, max 0.000 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -12196,7 +12196,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1086 on “Audit body”: Optimizer welded 26 vertices, dropped 28 degenerate triangles; 127 vertices moved, max 0.482 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -12229,7 +12229,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1089 on “Audit body”: Multi-object sync sculpted 2 visible meshes; 154 vertices moved, max 0.125 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -12240,7 +12240,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1090 on “Audit body”: Projection stencil transferred a sinusoidal pattern to the surface; 54 vertices moved, max 0.084 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -12262,7 +12262,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1092 on “Audit body”: Stress heatmap coloured 154 vertices, peak 0.137; 0 vertices moved, max 0.000 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -12273,7 +12273,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1093 on “Audit body”: Deformable cage sculpted the mesh from its box corners; 126 vertices moved, max 0.117 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -12306,7 +12306,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1096 on “Audit body”: Vertex colours and alpha layer written for 154 vertices; 0 vertices moved, max 0.000 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -12339,7 +12339,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1099 on “Audit body”: Four viewport directions sculpted the mesh in one pass; 154 vertices moved, max 0.053 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -12350,7 +12350,7 @@
       "category": "3d",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Add a mesh object in the 3D workspace before sculpting.",
+      "rich": "S1100 on “Audit body”: Master sculpt pipeline ran smooth → brush → detail on 2 object scene (volume 5.69 → 3.34); 154 vertices moved, max 0.154 units.",
       "empty": "Add a mesh object in the 3D workspace before sculpting.",
       "crash": false,
       "kind": "works"
@@ -13307,7 +13307,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "scene_1795203821576_rngzqn:28 low",
+      "rich": "scene_1795218989899_he2w3x:28 low",
       "empty": "SC001:52 medium · SC002:47 medium · SC003:35 low",
       "crash": false,
       "kind": "works"
@@ -13340,7 +13340,7 @@
       "category": "director",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Quality scene_1795203821576_rngzqn 60/100",
+      "rich": "Quality scene_1795218989899_he2w3x 60/100",
       "empty": "Quality SC001 100/100, SC002 100/100, SC003 100/100",
       "crash": false,
       "kind": "works"
@@ -14066,7 +14066,7 @@
       "category": "face",
       "okRich": true,
       "okEmpty": true,
-      "rich": "3 eyebrow control(s) on Ren animated: browInnerUp 0.4101, browInnerUp_R 0.0693, browDown_L 0.2781",
+      "rich": "3 eyebrow control(s) on Ren animated: browInnerUp 0.1101, browInnerUp_R 0, browDown_L 0",
       "empty": "3 eyebrow control(s) on Sample character animated: browInnerUp 0.1101, browInnerUp_R 0, browDown_L 0",
       "crash": false,
       "kind": "works"
@@ -14143,7 +14143,7 @@
       "category": "face",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Mid-pose between Ren's current face and sample expression: eyeBlink_L=0.57, eyeBlink_R=0.57, browInnerUp=0.15, browInnerUp_R=0.15",
+      "rich": "Mid-pose between Ren's current face and sample expression: eyeBlink_L=0.57, eyeBlink_R=0.57, browDown_L=0.34, mouthOpen=0.695",
       "empty": "Mid-pose between Sample character's current face and Happy: eyeBlink_L=0.4, eyeBlink_R=0.4, browInnerUp=0.12, browInnerUp_R=0.12",
       "crash": false,
       "kind": "works"
@@ -14220,7 +14220,7 @@
       "category": "face",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Exported Ren facial animation: 10 control(s), 0 expression(s), 219 bytes",
+      "rich": "Exported Ren facial animation: 10 control(s), 0 expression(s), 213 bytes",
       "empty": "Exported Sample character facial animation: 10 control(s), 2 expression(s), 624 bytes",
       "crash": false,
       "kind": "works"
@@ -14341,7 +14341,7 @@
       "category": "face",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Ren reference: 10 control(s) (58.824% of bones), asymmetry 0.3",
+      "rich": "Ren reference: 10 control(s) (58.824% of bones), asymmetry 0",
       "empty": "Sample character reference: 10 control(s) (0% of bones), asymmetry 0",
       "crash": false,
       "kind": "works"
@@ -14473,7 +14473,7 @@
       "category": "face",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Ren: max asymmetry 0.3 across 3 mirrored pair(s)",
+      "rich": "Ren: max asymmetry 0 across 3 mirrored pair(s)",
       "empty": "Sample character: max asymmetry 0 across 3 mirrored pair(s)",
       "crash": false,
       "kind": "works"
@@ -14550,7 +14550,7 @@
       "category": "face",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Facial studio pipeline: 5 viseme(s) over 0.385s, 10 control(s) with 10 above 1% after the mid-pose, 9-key expression transition, gaze 35°/-12.9946° (clamped), 3 mirrored pair(s) (max Δ 0.3)",
+      "rich": "Facial studio pipeline: 5 viseme(s) over 0.385s, 10 control(s) with 10 above 1% after the mid-pose, 9-key expression transition, gaze 35°/-12.9946° (clamped), 3 mirrored pair(s) (max Δ 0)",
       "empty": "Facial studio pipeline: 46 viseme(s) over 6.135s, 10 control(s) with 10 above 1% after the mid-pose, 9-key expression transition, gaze 35°/-12.9946° (clamped), 3 mirrored pair(s) (max Δ 0)",
       "crash": false,
       "kind": "works"
@@ -14935,7 +14935,7 @@
       "category": "comp",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Preview 16×9 in 1 ms (64×36 source)",
+      "rich": "Preview 16×9 in 0 ms (64×36 source)",
       "empty": "Preview 16×9 in 1 ms (64×36 source)",
       "crash": false,
       "kind": "works"
@@ -15056,8 +15056,8 @@
       "category": "comp",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Cache key 64x36:9216: first pass 1 ms, cached-identity pass 0 ms",
-      "empty": "Cache key 64x36:9216: first pass 0 ms, cached-identity pass 0 ms",
+      "rich": "Cache key 64x36:9216: first pass 0 ms, cached-identity pass 0 ms",
+      "empty": "Cache key 64x36:9216: first pass 4 ms, cached-identity pass 0 ms",
       "crash": false,
       "kind": "works"
     },
@@ -16497,7 +16497,7 @@
       "category": "edit",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Project payload 242.2 KB · 0 keyframes.",
+      "rich": "Project payload 256.1 KB · 0 keyframes.",
       "empty": "Project payload 72.5 KB · 0 keyframes.",
       "crash": false,
       "kind": "works"
@@ -17729,7 +17729,7 @@
       "category": "pipe",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Local project checksum c30c79cf6243bb4445486064…",
+      "rich": "Local project checksum 1d00cb5f1c7b4b1a1b33f47f…",
       "empty": "Local project checksum 1048c090ad4887337a8dd3d2…",
       "crash": false,
       "kind": "works"
@@ -18026,7 +18026,7 @@
       "category": "collab",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Handoff package built: project.json + handoff.json (325.5 KB).",
+      "rich": "Handoff package built: project.json + handoff.json (360.9 KB).",
       "empty": "Handoff package built: project.json + handoff.json (122.8 KB).",
       "crash": false,
       "kind": "works"
@@ -18125,7 +18125,7 @@
       "category": "collab",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Backup ready: 242.8 KB · 0 existing backup(s).",
+      "rich": "Backup ready: 256.6 KB · 0 existing backup(s).",
       "empty": "Backup ready: 73.0 KB · 0 existing backup(s).",
       "crash": false,
       "kind": "works"
@@ -18884,7 +18884,7 @@
       "category": "qa",
       "okRich": true,
       "okEmpty": true,
-      "rich": "Save integrity: project re-read from storage (155.4 KB).",
+      "rich": "Save integrity: project re-read from storage (169.7 KB).",
       "empty": "Save integrity: project missing from storage.",
       "crash": false,
       "kind": "works"

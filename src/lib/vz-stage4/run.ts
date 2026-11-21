@@ -7,16 +7,23 @@ import type { AnimProject } from "../animation-studio/types";
 import { hasDrawingFeature, runDrawingFeature } from "./drawing";
 import type { DrawingOptions } from "./drawing";
 import { hasModelingFeature, runModelingFeature } from "./modeling";
+import { hasSkinRow, runSkinRow } from "../vz-skin/rows";
 import type { Stage1Result } from "../vz-stage1/run";
 
 export const STAGE4A_RANGE: [number, number] = [751, 775];
 export const STAGE4B_RANGE: [number, number] = [776, 800];
 
 export function hasStage4(id: string): boolean {
+  if (hasSkinRow(id)) return true;
   return hasDrawingFeature(id) || hasModelingFeature(id);
 }
 
 export function runStage4(id: string, project: AnimProject, opts: DrawingOptions = {}): Stage1Result | null {
   if (!hasStage4(id)) return null;
+  /* Group D — mesh editing, boolean and projection rows own their ids. */
+  if (hasSkinRow(id)) {
+    const skin = runSkinRow(id, project, opts.text, opts.character);
+    if (skin) return skin;
+  }
   return hasDrawingFeature(id) ? runDrawingFeature(id, project, opts) : runModelingFeature(id, project, opts);
 }

@@ -35,6 +35,7 @@ import { runVz5 } from "../vz-batch5/run";
 import { CATALOGUE_A } from "./catalog-a";
 import { runVzAnim, vzAnimNote, vzAnimStatus } from "../vz-anim/run";
 import { vzAudioNote } from "../vz-audio/rows";
+import { vzSkinNote } from "../vz-skin/rows";
 import { runVzShade, vzShadeStatus } from "../vz-shade/run";
 import { runShade2, SHADE2_IDS, SHADE2_STATUS } from "../vz-shade/stage2";
 import { runShade3, SHADE3_IDS, SHADE3_STATUS } from "../vz-light/stage3";
@@ -324,7 +325,9 @@ function build(): AllFeature[] {
         easy: implemented.easy,
         category: CATEGORY_BY_NUMBER(number),
         status: implemented.status,
-        ...(implemented.note ? { note: implemented.note } : {}),
+        ...(vzSkinNote(row.id) ?? implemented.note
+          ? { note: vzSkinNote(row.id) ?? implemented.note! }
+          : {}),
       });
       continue;
     }

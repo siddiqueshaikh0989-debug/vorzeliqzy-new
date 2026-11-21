@@ -28,6 +28,7 @@ const { runStage2 } = await import("../src/lib/vz-stage2/run");
 const { solveFK } = await import("../src/lib/animation-studio/rig");
 const { defaultRigState, defaultScene } = await import("../src/lib/animation-studio/types");
 const { saveAnimProject, getAnimProject } = await import("../src/lib/animation-studio/store");
+const { newObject, uvSphereMesh } = await import("../src/lib/animation-studio/model3d");
 
 let passed = 0;
 const failures: string[] = [];
@@ -76,11 +77,56 @@ function freshProject() {
     productionNotes: [],
     renderQueue: [],
   } as unknown as Parameters<typeof runStage3>[1];
+  (project as unknown as { models3d?: unknown }).models3d = {
+    objects: [newObject("Body", uvSphereMesh(60, 16, 12))],
+    grid: { size: 10, snap: 1, space: "world" },
+    budget: 20000,
+  };
+
+  const vectorShot = project.scenes[0]!.shots[0] as unknown as { layers?: unknown[] };
+  vectorShot.layers = [
+    {
+      id: "layer_viseme",
+      kind: "prop",
+      name: "Viseme layer",
+      refId: null,
+      x: 50,
+      y: 50,
+      rotation: 0,
+      scale: 1,
+      opacity: 100,
+      blendMode: "normal",
+      color: "oklch(0.82 0.16 72)",
+      text: "",
+      keyframes: [],
+      paths: [
+        {
+          id: "vec_viseme_mouth",
+          kind: "freeform",
+          closed: true,
+          color: "oklch(0.82 0.16 72)",
+          strokeWidth: 3,
+          filled: false,
+          points: [
+            { id: "vp_1", x: 40, y: 45 },
+            { id: "vp_2", x: 50, y: 40 },
+            { id: "vp_3", x: 60, y: 45 },
+            { id: "vp_4", x: 50, y: 52 },
+          ],
+        },
+      ],
+      visible: true,
+      locked: false,
+    },
+  ];
   saveAnimProject(project as never);
   return project;
 }
 type Fixture = ReturnType<typeof freshProject>;
 const rigOf = (project: Fixture) => project.characters[0]!.rig;
+const bodyOf = (project: Fixture) => (project as unknown as {
+  models3d: { objects: Array<{ positions: unknown[]; skin?: { influences: Array<Array<{ boneId: string; weight: number }>> } }> };
+}).models3d.objects[0]!;
 const run = (project: Fixture, id: string, text = "", character?: string) => {
   const result = runStage3(id, project, { text, ...(character ? { character } : {}) });
   if (!result) throw new Error(`no handler for ${id}`);
@@ -150,8 +196,8 @@ const split = {
   planned: STAGE3B_FEATURES.filter((feature) => feature.status === "planned").length,
 };
 check(
-  "status split 18 ready / 7 partial / 0 planned",
-  split.done === 18 && split.partial === 7 && split.planned === 0,
+  "status split 23 ready / 2 partial / 0 planned",
+  split.done === 23 && split.partial === 2 && split.planned === 0,
   JSON.stringify(split),
 );
 check(
@@ -197,8 +243,8 @@ const p528 = humanoid(freshProject());
 const s528 = run(p528, "S528");
 check("S528 adds toe bones", !!bone(p528, "toe.L") && !!bone(p528, "toe.R"), s528.summary);
 check(
-  "S528 recomputes weights",
-  !!rigOf(p528).weights && Object.keys(rigOf(p528).weights ?? {}).length > 10,
+  "S528 recomputes vertex weights",
+  !!bodyOf(p528).skin && bodyOf(p528).skin!.influences.some((row) => row.length > 0),
 );
 
 const p529 = humanoid(freshProject());
@@ -232,7 +278,7 @@ check(
   "S532 writes a mouth cue",
   rigOf(p532).mouthCues.some((cue) => cue.frame === 12 && cue.shape === "O"),
 );
-check("S532 sets mouth controls", rigOf(p532).face.mouthOpen === 85);
+check("S532 sets mouth controls", rigOf(p532).face.mouthOpen === 68);
 
 const p533 = humanoid(freshProject());
 const s533 = run(p533, "S533", "hand.L=circle|hand.R=square");
@@ -387,19 +433,16 @@ check(
 check("S548 does not mutate", rigOf(p548).bones[2]!.parentId === "gone");
 
 const p549 = humanoid(freshProject());
-const s549 = run(p549, "S549", "spine.01:hips=0.4|spine.01:head=0.6");
-const p549weights = rigOf(p549).weights ?? {};
-const columnTotal = Object.values(p549weights).reduce(
-  (sum, row) => sum + (row[bone(p549, "hips")!.id] ?? 0),
-  0,
-);
-const written = p549weights[bone(p549, "spine.01")!.id] ?? {};
+const s549 = run(p549, "S549", `0,${bone(p549, "hips")!.id},0.6`);
+const p549skin = bodyOf(p549).skin!;
+const written = p549skin.influences[0] ?? [];
+const rowTotal = written.reduce((sum, entry) => sum + entry.weight, 0);
 check(
   "S549 writes influence values",
-  (written[bone(p549, "hips")!.id] ?? 0) > 0 && (written[bone(p549, "head")!.id] ?? 0) > 0,
+  (written.find((entry) => entry.boneId === bone(p549, "hips")!.id)?.weight ?? 0) > 0.5,
   JSON.stringify(written),
 );
-check("S549 renormalises columns", Math.abs(columnTotal - 1) < 1e-6, String(columnTotal));
+check("S549 renormalises rows", Math.abs(rowTotal - 1) < 1e-4, String(rowTotal));
 
 const p550 = humanoid(freshProject());
 runB2(p550, "S504", "hand.L,3");

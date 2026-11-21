@@ -31,6 +31,7 @@ const { runStage1, hasStage1 } = await import("../src/lib/vz-stage1/run");
 const { solveFK, solveIKCCD } = await import("../src/lib/animation-studio/rig");
 const { defaultRigState, defaultScene } = await import("../src/lib/animation-studio/types");
 const { saveAnimProject, getAnimProject } = await import("../src/lib/animation-studio/store");
+const { newObject, uvSphereMesh } = await import("../src/lib/animation-studio/model3d");
 
 let passed = 0;
 const failures: string[] = [];
@@ -53,6 +54,12 @@ const project = {
   productionNotes: [],
   renderQueue: [],
 } as unknown as Parameters<typeof runStage1>[1];
+  (project as unknown as { models3d?: unknown }).models3d = {
+    objects: [newObject("Body", uvSphereMesh(60, 16, 12))],
+    grid: { size: 10, snap: 1, space: "world" },
+    budget: 20000,
+  };
+
 saveAnimProject(project as never);
 
 const rig = () => project.characters[0]!.rig;
@@ -79,7 +86,7 @@ const originals = [
 ];
 check("original names preserved verbatim", STAGE1_FEATURES.every((feature, index) => feature.original === originals[index]), STAGE1_FEATURES.filter((feature, index) => feature.original !== originals[index]).map((feature) => feature.id).join(","));
 const counts = { done: STAGE1_FEATURES.filter((feature) => feature.status === "done").length, partial: STAGE1_FEATURES.filter((feature) => feature.status === "partial").length };
-check("status split 19 ready / 6 partial", counts.done === 19 && counts.partial === 6, JSON.stringify(counts));
+check("status split 24 ready / 1 partial", counts.done === 24 && counts.partial === 1, JSON.stringify(counts));
 check("partials carry a reason", STAGE1_FEATURES.filter((feature) => feature.status === "partial").every((feature) => (feature.note ?? "").length > 20));
 
 /* ── skeleton authoring ────────────────────────────────────────────── */
@@ -127,17 +134,23 @@ check("S007 clamped the rotation", armL()!.rotation <= 45.0001, String(armL()!.r
 
 /* ── weights ───────────────────────────────────────────────────────── */
 
+const body = () => (project as unknown as {
+  models3d: { objects: Array<{ positions: unknown[]; skin?: { influences: Array<Array<{ boneId: string; weight: number }>> } }> };
+}).models3d.objects[0]!;
+const skinRow = (vertex: number) => body().skin?.influences[vertex] ?? [];
+const weightFor = (vertex: number, boneId: string) =>
+  skinRow(vertex).find((entry) => entry.boneId === boneId)?.weight ?? 0;
 const s010 = run("S010");
-const weights = rig().weights ?? {};
-check("S010 stored weights", Object.keys(weights).length > 0, s010.summary);
-const jointColumns = new Map<string, number>();
-for (const row of Object.values(weights)) for (const [jointId, value] of Object.entries(row)) jointColumns.set(jointId, (jointColumns.get(jointId) ?? 0) + value);
-check("S010 columns sum to 1", [...jointColumns.values()].every((sum) => Math.abs(sum - 1) < 1e-6), [...jointColumns.values()].map((sum) => sum.toFixed(3)).join(","));
-const s009 = run("S009", `${armL()!.name},200`);
-check("S009 painted influence", Object.keys(rig().weights?.[armL()!.id] ?? {}).length > 0, s009.summary);
-const s011 = run("S011", `${armL()!.name},${head.id},0.5`);
-check("S011 stored the manual weight", Math.abs((rig().weights?.[armL()!.id]?.[head.id] ?? 0) - 0.5) < 1e-6, s011.summary);
-rig().weights![armL()!.id]![head.id] = 7;
+check("S010 bound the mesh", !!body().skin && body().skin!.influences.length === body().positions.length, s010.summary);
+check("S010 weights every vertex", body().skin!.influences.every((row) => row.length > 0));
+check("S010 rows sum to 1", body().skin!.influences.every((row) => Math.abs(row.reduce((sum, entry) => sum + entry.weight, 0) - 1) < 1e-4));
+const targetBone = armL()!.id;
+const beforePaint = weightFor(0, targetBone);
+const s009 = run("S009", `${armL()!.name}`);
+check("S009 painted a vertex weight", weightFor(0, targetBone) > beforePaint, s009.summary);
+const s011 = run("S011", `0,${head.id},0.5`);
+check("S011 stored the manual weight", Math.abs(weightFor(0, head.id) - 0.5) < 1e-4, JSON.stringify(skinRow(0)));
+rig().weights = { [armL()!.id]: { [head.id]: 7 } };
 const s013 = run("S013");
 const column = Object.values(rig().weights ?? {}).reduce((sum, row) => sum + (row[head.id] ?? 0), 0);
 check("S013 normalizes out-of-range weights", Math.abs(column - 1) < 1e-6, `${column} · ${s013.summary}`);
@@ -190,7 +203,7 @@ const spine = rig().bones.filter((entry) => /^spine\./i.test(entry.name));
 check("S025 built four spine segments", spine.length === 4, `${spine.length} · ${s025.summary}`);
 check("S025 added the spine chain", rig().chains.some((entry) => /^chain_spine/.test(entry.id)));
 const s014 = run("S014", `${head.name},30`);
-check("S014 previews real joint movement", /joint\(s\) move/.test(s014.summary), s014.summary);
+check("S014 previews real skin movement", /moved \d+\/\d+ vertices/.test(s014.summary), s014.summary);
 
 /* ── persistence ───────────────────────────────────────────────────── */
 

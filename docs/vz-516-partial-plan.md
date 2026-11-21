@@ -40,6 +40,11 @@ A "focused session" means one implementation pass with its own check script and
 regression run, not a calendar day. The LOC bands are rough sizing, not targets;
 several groups are dominated by UI wiring rather than engine code.
 
+**Status after group D (2026-11-20):** `done 1496 · partial 96 · config 102 ·
+blocked 6`. Groups A1–A4, B1, B2, C, E, F, G and D are implemented; the 96 rows
+still in this list are H (39), J (18), K (16), I (8), L (6), the five rows set
+back after review (S085, S093, S094, S108, S130), S770 and S906/S915/S922.
+
 The important correction this grouping exposes: **225 of the 516 rows are not
 missing an engine at all.** S026–S250 already run real CPU maths over the open
 project and are `partial` only because there is no dedicated panel that lets the
@@ -410,6 +415,58 @@ S789, S796.
   through save/load, and each id's operation changes the mesh or weight table.
 - This subsystem also unblocks several group A1 rows that currently only preview
   joint displacement.
+
+**Done (2026-11-20) — 40 rows.** `src/lib/vz-skin/engine.ts` is the deformer and
+vertex-weight layer the studio was missing, and `src/lib/vz-skin/rows.ts` carries
+one handler per id:
+
+1. **Bind pose and weights on the mesh.** `Model3DObject.skin` stores the bind
+   geometry, the rest world transform and rest length of every bone, and one
+   normalised influence row per vertex. `autoWeights` scores every bone's rest
+   segment by inverse distance, keeps the strongest four inside the bind radius
+   and normalises the row; `bindMesh`/`ensureBound` write it. Weights round-trip
+   through save/load because they live in the project JSON.
+2. **Linear blend skinning.** `skinPositions` transforms each bind vertex by the
+   accumulated rotation delta of its bones about their bind pivots, with a
+   volume-compensating axial/lateral scale when a bone's length changed. `object`
+   positions stay the bind mesh, so posing twice cannot accumulate drift.
+   `VzModel3DView` draws the evaluated positions and `VzRigToolsPanel` passes the
+   selected character's rig, so posing a rig visibly deforms a bound mesh.
+3. **Weight operations on the real table.** Paint (spherical falloff, absolute
+   so a repeat does not compound), Laplacian smooth over the mesh's edges,
+   normalise, mirror across X with L/R bone renaming, prune, limit to N,
+   balance columns, joint-flip correction, and a heatmap that writes per-vertex
+   colours. S552-style joint-column rows were left to their own ids.
+4. **Deformation rows.** Volume-preserving muscle bulge around a bone's segment
+   (S252, S305, S503, S590), facial jaw/brow displacement from the stored face
+   controls (S529, S531, S616, S618), finger/toe/face bone creation with a
+   rebind (S520, S528, S607, S615), skin tension from posed edge lengths (S273,
+   S558) and the preview/measure rows (S014, S268, S516, S603).
+5. **Mesh editing.** Component selection with vertex/edge/face modes and a
+   selection transform (S779), region inset and boundary extrude on real
+   topology (S781), triangle BSP CSG for union/subtract/intersect with winding
+   and degenerate-triangle normalisation (S789), per-vertex planar reference
+   projection with the image stored on the object (S796), and a generated
+   octahedral skeleton mesh weighted 1:1 to its bones (S588).
+
+Dispatch: `hasSkinRow`/`runSkinRow` answer first in the stage-1, stage-2, stage-3
+and stage-4 dispatchers, so each id has exactly one path, and the catalogue
+statuses are `done` (S305 in the batch-2 `STATE` map, the rest in their own
+catalogue files). `scripts/vz-skin-check.ts` (374 assertions) covers the
+catalogue statuses, a dispatcher run and Apply for all 40 ids, determinism from
+the same project, idempotence for the state-setting rows, refusals without a mesh
+or rig, and the maths (weights sum to 1, skinning moves vertices without drift,
+volume compensation, selection/inset/extrude, union/subtract/intersect volumes,
+projection UVs). The audit fixture gained a five-bone rig and two mesh objects;
+the audit moves to `done 1496 · partial 96 · config 102 · blocked 6` with 0
+done rows failing either fixture.
+
+Honest scope: bones remain a planar 2D skeleton (x, y, rotation, length) driving
+3D vertices, weights are distance-based rather than heat-diffusion, CSG is a
+triangle BSP (nested and self-intersecting shells can leave interior faces and
+open meshes can seam), and the reference projection writes per-vertex UVs rather
+than baking a texture. No GPU path, no muscle or soft-tissue solver, and no
+neural weighting: the “Neural” and “Sub-Planckian” wordings are product names.
 
 ---
 

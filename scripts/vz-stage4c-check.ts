@@ -175,7 +175,7 @@ check(
 );
 check(
   "S779 reports an out-of-range error",
-  /could not run/i.test(run(editor, "S779", "900 5 1 1 0").summary),
+  /could not (run|deform)|outside/i.test(run(editor, "S779", "900 5 1 1 0").summary),
 );
 
 const stack = freshProject();
@@ -199,7 +199,7 @@ apply(inset, "S781", "inset 0.8");
 check("S781 inset adds faces", triCount(sceneOf(inset).objects[0]!) > beforeInset);
 check(
   "S781 refuses a closed-loop extrude",
-  /could not run/i.test(run(inset, "S781", "extrude 0.2").summary),
+  /could not run|closed surface/i.test(run(inset, "S781", "extrude 0.2").summary),
 );
 const plane = freshProject();
 apply(plane, "S776", "plane 2");
@@ -249,12 +249,24 @@ check(
 
 const boolean = freshProject();
 withScene(boolean);
-const beforeBoolean = triCount(sceneOf(boolean).objects[0]!);
-apply(boolean, "S789", "union");
-check("S789 combines both meshes", triCount(sceneOf(boolean).objects[0]!) > beforeBoolean);
+const unionResult = apply(boolean, "S789", "union");
+check(
+  "S789 cuts both meshes into a real result",
+  /Boolean union/.test(unionResult.summary) && triCount(sceneOf(boolean).objects[0]!) > 0,
+  unionResult.summary,
+);
+const subtract = freshProject();
+withScene(subtract);
+const subtractResult = apply(subtract, "S789", "subtract");
+check(
+  "S789 difference differs from union",
+  /Boolean subtract/.test(subtractResult.summary) &&
+    triCount(sceneOf(subtract).objects[0]!) !== triCount(sceneOf(boolean).objects[0]!),
+  subtractResult.summary,
+);
 check(
   "S789 needs two objects",
-  /could not run/i.test(
+  /needs two mesh objects/i.test(
     run(
       (() => {
         const p = freshProject();
@@ -317,14 +329,16 @@ check(
 );
 
 const reference = freshProject();
+withScene(reference);
 apply(reference, "S796");
 check(
-  "S796 pins the reference image",
-  sceneOf(reference).objects[0]!.reference !== null && sceneOf(reference).objects[0]!.locked,
+  "S796 projects the reference onto real vertices",
+  sceneOf(reference).objects[0]!.uv.length > 0 && sceneOf(reference).objects[0]!.reference !== null,
 );
-const noImage = freshProject();
-noImage.characters = [];
-check("S796 reports a missing image", /could not run/i.test(run(noImage, "S796").summary));
+const noRig = freshProject();
+noRig.characters = [];
+withScene(noRig);
+check("S796 projects without a character rig", /Projected the reference/.test(apply(noRig, "S796").summary));
 
 const budget = freshProject();
 withScene(budget);
@@ -390,7 +404,7 @@ check(
   String(counts.naming),
 );
 const partialCount = STAGE4B_FEATURES.filter((f) => f.status === "partial").length;
-check("partial rows are the documented ones", partialCount === 5, String(partialCount));
+check("partial rows are the documented ones", partialCount === 1, String(partialCount));
 
 console.log(
   "batch 4 stage 2: 25 features ·",

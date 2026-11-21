@@ -8,6 +8,7 @@
  */
 import type { AnimProject, AnimCharacter, CharacterRigState, RigBone, IKChain } from "../animation-studio/types";
 import { solveFK, solveIKCCD, chainBones, type BoneWorldPose } from "../animation-studio/rig";
+import { hasSkinRow, runSkinRow } from "../vz-skin/rows";
 
 export interface Stage1Options {
   text?: string | undefined;
@@ -918,10 +919,17 @@ export const STAGE1_HANDLERS: Record<string, Handler> = {
 };
 
 export function hasStage1(id: string): boolean {
+  /* Group D — mesh deformer and vertex-weight rows own their ids. */
+  if (hasSkinRow(id)) return true;
   return Object.prototype.hasOwnProperty.call(STAGE1_HANDLERS, id);
 }
 
 export function runStage1(id: string, project: AnimProject, opts: Stage1Options = {}): Stage1Result | null {
+  /* Group D — skinned mesh rows dispatch before the legacy rig handlers. */
+  if (hasSkinRow(id)) {
+    const skin = runSkinRow(id, project, opts.text, opts.character);
+    if (skin) return skin;
+  }
   const handler = STAGE1_HANDLERS[id];
   return handler ? handler(project, opts) : null;
 }

@@ -28,6 +28,7 @@ const { runStage2 } = await import("../src/lib/vz-stage2/run");
 const { solveFK } = await import("../src/lib/animation-studio/rig");
 const { defaultRigState, defaultScene } = await import("../src/lib/animation-studio/types");
 const { saveAnimProject, getAnimProject } = await import("../src/lib/animation-studio/store");
+const { newObject, uvSphereMesh } = await import("../src/lib/animation-studio/model3d");
 
 let passed = 0;
 const failures: string[] = [];
@@ -76,11 +77,20 @@ function freshProject() {
     productionNotes: [],
     renderQueue: [],
   } as unknown as Parameters<typeof runStage3>[1];
+  (project as unknown as { models3d?: unknown }).models3d = {
+    objects: [newObject("Body", uvSphereMesh(60, 16, 12))],
+    grid: { size: 10, snap: 1, space: "world" },
+    budget: 20000,
+  };
+
   saveAnimProject(project as never);
   return project;
 }
 type Fixture = ReturnType<typeof freshProject>;
 const rigOf = (project: Fixture) => project.characters[0]!.rig;
+const bodyOf = (project: Fixture) => (project as unknown as {
+  models3d: { objects: Array<{ positions: unknown[]; skin?: { influences: Array<Array<{ boneId: string; weight: number }>> } }> };
+}).models3d.objects[0]!;
 const run = (project: Fixture, id: string, text = "", character?: string) => {
   const result = runStage3(id, project, { text, ...(character ? { character } : {}) });
   if (!result) throw new Error(`no handler for ${id}`);
@@ -151,7 +161,7 @@ const split = {
 };
 check(
   "status split 20 ready / 5 partial / 0 planned",
-  split.done === 20 && split.partial === 5 && split.planned === 0,
+  split.done === 23 && split.partial === 2 && split.planned === 0,
   JSON.stringify(split),
 );
 check(
@@ -236,10 +246,9 @@ rigOf(p556).bones.push({
   length: 8,
 });
 const s556 = run(p556, "S556");
-const looseBone = rigOf(p556).bones.find((entry) => entry.id === "bone_loose")!;
 check(
-  "S556 binds loose joints to the rig",
-  looseBone.parentId !== null && /bind to the nearest joint/.test(s556.summary),
+  "S556 binds the mesh to the rig",
+  !!bodyOf(p556).skin && /joint binding system/i.test(s556.summary),
   s556.summary,
 );
 
@@ -279,11 +288,12 @@ check(
 
 const p560 = humanoid(freshProject());
 run(p560, "S560", "smooth,0.6");
-const p560sum = Object.values(rigOf(p560).weights ?? {}).reduce(
-  (sum, row) => sum + Object.values(row).reduce((a, b) => a + b, 0),
+const p560skin = bodyOf(p560).skin;
+const p560sum = (p560skin?.influences ?? []).reduce(
+  (sum, row) => sum + row.reduce((a, b) => a + b.weight, 0),
   0,
 );
-check("S560 brushes the weight matrix", p560sum > 0, String(p560sum));
+check("S560 brushes the vertex weight matrix", p560sum > 0, String(p560sum));
 
 const p561 = humanoid(freshProject());
 const w561 = rigOf(p561).weights ?? {};

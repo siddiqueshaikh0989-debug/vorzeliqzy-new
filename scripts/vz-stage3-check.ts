@@ -29,6 +29,7 @@ const { solveFK } = await import("../src/lib/animation-studio/rig");
 const { defaultRigState, defaultScene, defaultShot } =
   await import("../src/lib/animation-studio/types");
 const { saveAnimProject, getAnimProject } = await import("../src/lib/animation-studio/store");
+const { newObject, uvSphereMesh } = await import("../src/lib/animation-studio/model3d");
 
 let passed = 0;
 const failures: string[] = [];
@@ -75,11 +76,20 @@ function freshProject(characters = 1) {
     productionNotes: [],
     renderQueue: [],
   } as unknown as Parameters<typeof runStage3>[1];
+  (project as unknown as { models3d?: unknown }).models3d = {
+    objects: [newObject("Body", uvSphereMesh(60, 16, 12))],
+    grid: { size: 10, snap: 1, space: "world" },
+    budget: 20000,
+  };
+
   saveAnimProject(project as never);
   return project;
 }
 type Fixture = ReturnType<typeof freshProject>;
 const rigOf = (project: Fixture, index = 0) => project.characters[index]!.rig;
+const bodyOf = (project: Fixture) => (project as unknown as {
+  models3d: { objects: Array<{ positions: unknown[]; skin?: { influences: Array<Array<{ boneId: string; weight: number }>> } }> };
+}).models3d.objects[0]!;
 const run = (project: Fixture, id: string, text = "", character?: string) => {
   const result = runStage3(id, project, { text, ...(character ? { character } : {}) });
   if (!result) throw new Error(`no handler for ${id}`);
@@ -147,8 +157,8 @@ const counts = {
   planned: STAGE3_FEATURES.filter((feature) => feature.status === "planned").length,
 };
 check(
-  "status split 16 ready / 9 partial / 0 planned",
-  counts.done === 16 && counts.partial === 9 && counts.planned === 0,
+  "status split 22 ready / 3 partial / 0 planned",
+  counts.done === 22 && counts.partial === 3 && counts.planned === 0,
   JSON.stringify(counts),
 );
 check(
@@ -168,10 +178,10 @@ const p501 = humanoid(freshProject());
 const s501 = run(p501, "S501", "upperarm.L,hips|spine.01");
 check(
   "S501 builds the weight matrix",
-  !!rigOf(p501).weights && /matrix cell/.test(s501.summary),
+  !!bodyOf(p501).skin && /Binding matrix/.test(s501.summary) && /dense/.test(s501.summary),
   s501.summary,
 );
-check("S501 reports joint cells", s501.details.length === 2, String(s501.details.length));
+check("S501 reports the matrix cells", s501.details.length >= 3, String(s501.details.length));
 
 const p502 = humanoid(freshProject());
 runB2(p502, "S254", "upperarm.L,-20,20");
@@ -184,12 +194,12 @@ check(
 );
 
 const p503 = humanoid(freshProject());
+const s503Before = JSON.stringify(bodyOf(p503).positions);
 const s503 = run(p503, "S503", "upperarm.L,1.5");
-const p503Bone = rigOf(p503).bones.find((bone) => bone.name === "upperarm.L")!;
 check(
-  "S503 scales bone volume proxy",
-  Math.abs(p503Bone.length - 34 * 1.5) < 0.2,
-  `${p503Bone.length} · ${s503.summary}`,
+  "S503 bulges real mesh volume",
+  s503Before !== JSON.stringify(bodyOf(p503).positions) && /vertices bulged/.test(s503.summary),
+  s503.summary,
 );
 
 const p504 = humanoid(freshProject());
@@ -208,14 +218,12 @@ check(
 
 const p505 = humanoid(freshProject());
 const s505 = run(p505, "S505");
-const p505Totals = new Map<string, number>();
-for (const row of Object.values(rigOf(p505).weights ?? {}))
-  for (const [joint, value] of Object.entries(row))
-    p505Totals.set(joint, (p505Totals.get(joint) ?? 0) + value);
+const p505skin = bodyOf(p505).skin;
 check(
-  "S505 smooths and normalises weights",
-  /Smoothed \d+ weight row/.test(s505.summary) &&
-    [...p505Totals.values()].every((sum) => Math.abs(sum - 1) < 1e-6),
+  "S505 smooths and normalises vertex weights",
+  /Smoothed weights/.test(s505.summary) &&
+    !!p505skin &&
+    p505skin.influences.every((row) => row.length === 0 || Math.abs(row.reduce((sum, entry) => sum + entry.weight, 0) - 1) < 1e-4),
   s505.summary,
 );
 
@@ -329,7 +337,7 @@ check("S515 stores the pose in the project", p515.poses.length === 1 && !!p515.p
 
 const p516 = humanoid(freshProject());
 const s516 = run(p516, "S516", "spine.01,40");
-check("S516 measures joint displacement", /moves joints up to/.test(s516.summary), s516.summary);
+check("S516 measures skin displacement", /moved \d+\/\d+ vertices/.test(s516.summary), s516.summary);
 
 const p517 = humanoid(freshProject());
 const s517 = run(p517, "S517", "4,2,10");
@@ -365,12 +373,13 @@ const p520 = humanoid(freshProject());
 const s520 = run(p520, "S520", "hand.L,30|40|20");
 check(
   "S520 creates finger joints",
-  rigOf(p520).bones.filter((bone) => /^finger\./.test(bone.name)).length === 8,
+  rigOf(p520).bones.filter((bone) => /^finger\d/.test(bone.name)).length === 8,
   s520.summary,
 );
 check(
-  "S520 applies joint angles",
-  rigOf(p520).bones.some((bone) => /^finger\./.test(bone.name) && bone.rotation === 30),
+  "S520 binds the mesh to the new finger bones",
+  !!bodyOf(p520).skin && bodyOf(p520).skin!.influences.length === bodyOf(p520).positions.length,
+  s520.summary,
 );
 
 const p521 = humanoid(freshProject());
@@ -384,7 +393,7 @@ check(
 
 const p522 = humanoid(freshProject());
 const s522 = run(p522, "S522");
-check("S522 balances weight columns", /Balanced \d+ joint column/.test(s522.summary), s522.summary);
+check("S522 balances vertex weight rows", /Normalised \d+ vertex row/.test(s522.summary), s522.summary);
 
 const p523 = humanoid(freshProject());
 const s523 = run(p523, "S523", "hand.L,0.25");

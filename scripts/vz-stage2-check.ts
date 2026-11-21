@@ -30,6 +30,7 @@ const { SIM2_IDS } = await import("../src/lib/vz-sim2/stage");
 const { solveFK, chainBones } = await import("../src/lib/animation-studio/rig");
 const { defaultRigState, defaultScene, defaultShot } = await import("../src/lib/animation-studio/types");
 const { saveAnimProject, getAnimProject } = await import("../src/lib/animation-studio/store");
+const { newObject, uvSphereMesh } = await import("../src/lib/animation-studio/model3d");
 
 let passed = 0;
 const failures: string[] = [];
@@ -55,11 +56,20 @@ function freshProject() {
     productionNotes: [],
     renderQueue: [],
   } as unknown as Parameters<typeof runStage2>[1];
+  (project as unknown as { models3d?: unknown }).models3d = {
+    objects: [newObject("Body", uvSphereMesh(60, 16, 12))],
+    grid: { size: 10, snap: 1, space: "world" },
+    budget: 20000,
+  };
+
   saveAnimProject(project as never);
   return project;
 }
 type Fixture = ReturnType<typeof freshProject>;
 const rigOf = (project: Fixture) => project.characters[0]!.rig;
+const bodyOf = (project: Fixture) => (project as unknown as {
+  models3d: { objects: Array<{ positions: Array<{ x: number; y: number; z: number }>; skin?: { influences: Array<Array<{ boneId: string; weight: number }>> } }> };
+}).models3d.objects[0]!;
 const run = (project: Fixture, id: string, text = "") => {
   const result = runStage2(id, project, { text });
   if (!result) throw new Error(`no handler for ${id}`);
@@ -81,7 +91,7 @@ const counts = {
   partial: STAGE2_FEATURES.filter((feature) => feature.status === "partial").length,
   planned: STAGE2_FEATURES.filter((feature) => feature.status === "planned").length,
 };
-check("status split 209 ready / 41 partial / 0 planned", counts.done === 209 && counts.partial === 41 && counts.planned === 0, JSON.stringify(counts));
+check("status split 216 ready / 34 partial / 0 planned", counts.done === 216 && counts.partial === 34 && counts.planned === 0, JSON.stringify(counts));
 check("non-ready rows carry a reason", STAGE2_FEATURES.filter((feature) => feature.status !== "done").every((feature) => (feature.note ?? "").length > 30));
 
 /* ── auto-rig and skeleton authoring ───────────────────────────────── */
@@ -99,15 +109,13 @@ const s251again = run(p1, "S251");
 check("S251 refuses to replace silently", /already has/i.test(s251again.summary), s251again.summary);
 
 const upper = rigOf(p1).bones.find((bone) => bone.name === "upperarm.L")!;
-const beforeLength = upper.length;
-run(p1, "S252", "upperarm.L,1.5");
-check("S252 scales bone length", Math.abs(upper.length - beforeLength * 1.5) < 0.01, `${beforeLength} → ${upper.length}`);
+const beforeBody = JSON.stringify(bodyOf(p1).positions);
+const s252 = run(p1, "S252", "upperarm.L,amount=60,radius=50");
+check("S252 bulges real mesh vertices", beforeBody !== JSON.stringify(bodyOf(p1).positions) && /vertices bulged/.test(s252.summary), s252.summary);
 
-const s253 = run(p1, "S253", "upperarm.L,4");
-check("S253 produces normalised weights", !!rigOf(p1).weights && Object.values(rigOf(p1).weights!).every((row) => Object.values(row).every((value) => value >= 0 && value <= 1)), s253.summary);
-const colTotals = new Map<string, number>();
-for (const row of Object.values(rigOf(p1).weights ?? {})) for (const [joint, value] of Object.entries(row)) colTotals.set(joint, (colTotals.get(joint) ?? 0) + value);
-check("S253 columns still sum to 1", [...colTotals.values()].every((sum) => Math.abs(sum - 1) < 1e-6), [...colTotals.values()].slice(0, 4).map((sum) => sum.toFixed(3)).join(","));
+const s253 = run(p1, "S253", "iterations=2");
+const skin253 = bodyOf(p1).skin;
+check("S253 keeps the vertex rows normalised", !!skin253 && skin253.influences.every((row) => row.length === 0 || Math.abs(row.reduce((sum, entry) => sum + entry.weight, 0) - 1) < 1e-4), s253.summary);
 
 const s254 = run(p1, "S254", "upperarm.L,-20,20");
 check("S254 stores the limit", !!rigOf(p1).limits?.[upper.id]);
@@ -231,7 +239,7 @@ const s267list = run(p12, "S267");
 check("S267 lists saved poses", /1 saved rig pose/.test(s267list.summary), s267list.summary);
 
 const s268 = run(p12, "S268", "spine.01,40");
-check("S268 measures joint displacement", /\d+(\.\d+)?u/.test(s268.summary) && !s268.apply, s268.summary);
+check("S268 measures skin displacement", /moved \d+\/\d+ vertices/.test(s268.summary), s268.summary);
 
 const p13 = freshProject();
 run(p13, "S251");
@@ -253,8 +261,8 @@ second.parentId = null;
 second.x = 5;
 second.y = 5;
 const s271 = run(p14, "S271", "80");
-check("S271 binds a loose joint", second.parentId !== null, s271.summary);
-check("S271 leaves connected bones alone", looseBone.parentId === null);
+check("S271 binds the mesh to the rig", /joint bindings/i.test(s271.summary) && !!bodyOf(p14).skin, s271.summary);
+check("S271 leaves the skeleton untouched", second.parentId === null && looseBone.parentId === null);
 
 const s272 = run(p14, "S272");
 check("S272 solves the chain along the spline", /Curve IK solved .*max deviation/i.test(s272.summary), s272.summary);
@@ -272,18 +280,18 @@ check("S274 syncs limb rotations", Math.abs(syncR.rotation - 25) < 0.01, `${sync
 
 const p16 = freshProject();
 run(p16, "S251");
-const s275 = run(p16, "S275", "upperarm.L|upperarm.R,1.4");
-const brushRow = rigOf(p16).weights?.[rigOf(p16).bones.find((bone) => bone.name === "upperarm.L")!.id];
-check("S275 paints weight rows", !!brushRow && Object.keys(brushRow).length > 0, s275.summary);
-const brushTotals = new Map<string, number>();
-for (const row of Object.values(rigOf(p16).weights ?? {})) for (const [joint, value] of Object.entries(row)) brushTotals.set(joint, (brushTotals.get(joint) ?? 0) + value);
-check("S275 leaves columns normalised", [...brushTotals.values()].every((sum) => Math.abs(sum - 1) < 1e-6));
+const s275 = run(p16, "S275", "upperarm.L");
+const skin275 = bodyOf(p16).skin;
+check("S275 paints mesh weight rows", !!skin275 && skin275.influences.some((row) => row.length > 0), s275.summary);
+check("S275 leaves rows normalised", !!skin275 && skin275.influences.every((row) => row.length === 0 || Math.abs(row.reduce((sum, entry) => sum + entry.weight, 0) - 1) < 1e-4));
 
 /* ── stage 2b: S276–S300 ───────────────────────────────────────────── */
 
 const p17 = freshProject();
 run(p17, "S251");
-run(p17, "S253", "chest,2");
+/* S276 runs on the rig's joint-weight map; seed it directly because S253 now
+   writes vertex skin weights on the mesh instead. */
+rigOf(p17).weights = {};
 const s276Left = rigOf(p17).bones.find((bone) => bone.name === "upperarm.L")!;
 const s276Right = rigOf(p17).bones.find((bone) => bone.name === "upperarm.R")!;
 rigOf(p17).weights![s276Left.id] = { [s276Left.id]: 1 };
@@ -573,7 +581,7 @@ saveAnimProject(p12 as never);
 const reopened12 = getAnimProject(p12.meta.id)!;
 check("bones survive reopening", reopened12.characters[0]!.rig.bones.length === rigOf(p12).bones.length);
 check("saved poses survive reopening", reopened12.poses.length === 1 && !!reopened12.poses[0]!.rigPose);
-check("weights survive reopening", Object.keys(reopened12.characters[0]!.rig.weights ?? {}).length > 0);
+check("skin weights survive reopening", !!reopened12.models3d?.objects[0]?.skin && (reopened12.models3d?.objects[0]?.skin?.influences.length ?? 0) > 0);
 check("limits survive reopening", Object.keys(reopened12.characters[0]!.rig.limits ?? {}).length > 0);
 saveAnimProject(p4 as never);
 const reopened4 = getAnimProject(p4.meta.id)!;

@@ -68,7 +68,7 @@ const NOTE: Record<string, string> = {
 
 /** Status + reason for every id that is not ready. Everything else is done. */
 const STATE: Record<string, [Stage2FeatureRow["status"], string]> = {
-  S303: ["partial", "precision"], S305: ["partial", "mesh"], S308: ["done", "audioFft"],
+  S303: ["partial", "precision"], S305: ["done", "meshSkin"], S308: ["done", "audioFft"],
   S311: ["partial", "retarget"], S312: ["partial", "linkage"], S314: ["partial", "cpu"],
 
   S320: ["done", "vectorFrames"],

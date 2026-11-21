@@ -39,6 +39,40 @@ export interface Model3DMaterial {
   displacement?: number;
 }
 
+export interface VertexInfluence {
+  boneId: string;
+  /** Normalised so one vertex's influences sum to 1 (or 0 when unweighted). */
+  weight: number;
+}
+
+/**
+ * Group D: a mesh bound to a character rig.
+ *
+ * The binding keeps the rest geometry the weights were computed against and the
+ * rest transform of every bone, so skinning is a pure function of the current
+ * rig pose and never accumulates drift. `positions` stays the bind geometry; the
+ * viewport evaluates `skinPositions` when it draws.
+ */
+export interface SkinBinding {
+  characterId: string;
+  /** Bone ids the vertices are weighted to, in stable order. */
+  boneIds: string[];
+  /** One entry per vertex; empty arrays are unweighted vertices. */
+  influences: VertexInfluence[][];
+  /** Rest positions the weights were computed against. */
+  bindPositions: Vec3[];
+  /** Rest world pivot and accumulated rotation per bone at bind time. */
+  bindWorld: Record<string, { x: number; y: number; rotation: number }>;
+  /** Bone lengths at bind time, used for volume-preserving squash/stretch. */
+  bindLengths: Record<string, number>;
+}
+
+/** Component-mode selection written by the mesh editing rows. */
+export interface MeshSelection {
+  mode: "vertex" | "edge" | "face";
+  indices: number[];
+}
+
 export interface Model3DObject {
   id: string;
   name: string;
@@ -65,6 +99,10 @@ export interface Model3DObject {
   sculptLayers?: Array<{ id: string; name: string; delta: Vec3[] }> | undefined;
   /** Last exporter result (bytes + counts) for the asset exporter. */
   lastExport?: { format: string; bytes: number; vertices: number; triangles: number } | undefined;
+  /** Group D: rig binding, weights and bind pose. Absent until the mesh is bound. */
+  skin?: SkinBinding | undefined;
+  /** Group D: component selection (vertex indices, edge pairs, triangle indices). */
+  selection?: MeshSelection | undefined;
 }
 
 export interface Model3DScene {
