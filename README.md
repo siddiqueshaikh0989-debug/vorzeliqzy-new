@@ -2,129 +2,109 @@
 
 Create Without Limits. Imagine Beyond Boundaries.
 
-Vorzeliqzy is building a connected creative technology ecosystem designed to empower creators, artists, developers, and storytellers.
+A connected creative technology ecosystem built to turn imagination into reality.
 
-We envision a future where powerful creative tools, intelligent technologies, animation workflows, video editing, and interactive experiences work together in one connected environment.
+Vorzeliqzy is an ambitious technology project focused on bringing animation, video editing, creative workflows, and future interactive experiences together in one connected ecosystem.
 
-Our ambition is bigger than building individual applications. We want to build an ecosystem where creativity can move freely between tools, ideas can become real projects, and creators can bring their imagination to life.
+Our mission is simple: make powerful creative technology more accessible, connected, and practical for everyone.
 
 ---
 
-🌌 Our Vision
+🌌 Beyond Applications. Towards an Ecosystem.
 
-We believe creativity shouldn't be limited by expensive software, complicated workflows, technical barriers, or disconnected tools.
+We believe creativity shouldn't be limited by complicated software, disconnected tools, or technical barriers.
 
-Our vision is to make advanced creative technology more accessible by bringing multiple creative disciplines together.
+That's why we're building Vorzeliqzy around connected creative products — each with its own purpose, while sharing a larger vision.
 
-We imagine a future where someone can:
+One ecosystem. Multiple creative possibilities. One long-term vision.
 
-- Turn an idea into an animated story.
-- Create and edit professional-quality visual content.
-- Move projects between different creative environments.
-- Use intelligent assistance throughout their creative workflow.
-- Build interactive experiences and games.
-- Collaborate, publish, and share their creations.
-- Manage their creative journey through one connected ecosystem.
+---
 
-We aren't just building software. We're working toward a place where imagination meets technology.
-
-🏗️ The Vorzeliqzy Ecosystem
+🎨 Explore the Vorzeliqzy Ecosystem
 
 🎬 Animation Studio
 
-A creative environment focused on animation, visual storytelling, and character creation.
+A creative environment focused on animation and visual storytelling.
 
-Our direction includes:
+Our direction:
 
-- 2D and 3D animation workflows.
-- Character and scene creation.
-- Storyboarding and visual planning.
-- Animation timelines and editing.
-- Creative assistance and production tools.
-- Export and project management.
+- Animation creation workflows.
+- Creative controls and visual tools.
+- Project management and export capabilities.
+- More advanced animation possibilities.
 
-🎨 Editing
+✂️ Editing
 
-A versatile editing environment designed to make visual content creation more accessible and powerful.
+A creative editing environment designed to make visual content creation more accessible.
 
-Our direction includes:
+Our direction:
 
-- Video and image editing.
-- Creative effects and transitions.
-- Timeline-based workflows.
-- Audio and visual tools.
-- Advanced editing capabilities.
-- Efficient project management.
+- Video and visual editing workflows.
+- Creative effects and transformations.
+- Flexible editing tools.
+- Improved performance and export experiences.
 
-🌐 VZ Nexus
+🔗 VZ Nexus
 
 The connection layer of the Vorzeliqzy ecosystem.
 
-Its purpose is to bring our products together through:
+Our direction:
 
-- Cross-product communication.
-- Project handoffs.
-- Shared creative workflows.
-- Unified project experiences.
-- Intelligent coordination.
-- Integration between Animation Studio, Editing, and future products.
+- Connections between creative products.
+- Project handoff and workflow integration.
+- Shared capabilities.
+- A foundation for future ecosystem expansion.
 
-🎮 VZ Game Engine — Future Product
+🎮 VZ Game Engine
 
-Our planned expansion into interactive technology and game development.
+Future Expansion — Planned
 
-Our long-term direction includes:
+Our long-term vision includes entering interactive creation and game development.
 
-- 2D and 3D game creation.
-- Interactive environments.
-- Scene and asset management.
+Potential directions:
+
+- Interactive experience creation.
 - Game development workflows.
-- Animation integration.
-- Tools for building interactive experiences.
+- Creative environments.
+- Integration with the wider Vorzeliqzy ecosystem.
+
+Features, integrations, and capabilities are subject to ongoing development and verification. Future plans are not necessarily available today.
 
 ---
 
-🧠 Our Long-Term Ambition
+💡 Our Vision
 
-We want Vorzeliqzy to grow beyond traditional creative software.
+We want to build technology that helps people move from an idea to something they can actually create.
 
-Future possibilities include:
+Imagine a connected environment where creators can:
 
-1. Intelligent Creative Assistance
+- Turn concepts into animated stories.
+- Create and edit visual content.
+- Move projects between creative applications.
+- Explore intelligent creative assistance.
+- Eventually build interactive experiences.
 
-Tools that help creators plan, develop, improve, and transform their ideas.
-
-2. Connected Creative Workflows
-
-A project should be able to move between animation, editing, and interactive development without unnecessary barriers.
-
-3. Creator Ecosystem
-
-A future environment where creators can organize, share, discover, and showcase their work.
-
-4. Accessible Technology
-
-Building useful creative capabilities for people who don't have access to expensive equipment or software.
-
-5. Integrated Development
-
-Bringing creative production and interactive development closer together.
-
-These are long-term ambitions, not promises that every capability is already available.
+This is the direction we're working towards.
 
 ---
 
-🎯 Our Mission
+🧠 What Makes Vorzeliqzy Different?
 
-To build accessible, powerful, and connected creative technology that helps people transform imagination into reality.
+Our development philosophy:
 
-We want to reduce the distance between having an idea and creating something meaningful.
+Principle| Our Approach
+Accessibility| Make creative technology easier to approach.
+Integration| Connect products instead of isolating them.
+Innovation| Explore new creative workflows.
+Reliability| Prioritize working implementations.
+Performance| Build with practical device limitations in mind.
+Evolution| Improve through testing and development.
 
 ---
 
 🛠️ Technology
 
-Vorzeliqzy currently uses technologies including:
+Our current development stack includes:
 
 - React
 - TypeScript
@@ -132,75 +112,68 @@ Vorzeliqzy currently uses technologies including:
 - TanStack Start
 - Capacitor
 
-Our technology stack may evolve as the ecosystem develops.
+The technology stack may evolve as the ecosystem grows.
 
 ---
 
-📱 Development Philosophy
+🗺️ Development Roadmap
 
 Our development priorities:
 
-- Android-first accessibility.
-- Performance and reliability.
-- Practical features over showcase interfaces.
-- Connected product architecture.
-- Responsible use of AI technologies.
-- Continuous testing and improvement.
+1. Animation Studio — Expand and improve animation capabilities.
+2. Editing — Develop a more capable creative editing environment.
+3. VZ Nexus — Strengthen connections across the ecosystem.
+4. VZ Game Engine — Explore future interactive creation.
 
-We believe a feature should work as intended, not simply look impressive in a demonstration.
-
----
-
-🚧 Project Status
-
-Vorzeliqzy is actively under development.
-
-Our development priorities are:
-
-1. Animation Studio.
-2. Editing.
-3. VZ Nexus.
-4. VZ Game Engine as a future expansion.
-
-Features, integrations, and capabilities are subject to ongoing development and verification.
+See our "Official Roadmap" (ROADMAP.md) for more details.
 
 ---
 
 🤝 Community & Contributions
 
-We believe great technology can grow through collaboration.
+Great technology grows through ideas, feedback, experimentation, and collaboration.
 
-As the project evolves, we aim to create opportunities for developers, testers, designers, and creators to participate.
+We welcome interest from:
 
-Contribution instructions, licensing information, and community guidelines will be published as they are established.
+- Developers
+- Designers
+- Testers
+- Artists
+- Creators
+- Technology enthusiasts
+
+Read our "Contributing Guidelines" (CONTRIBUTING.md) to understand how to participate.
+
+---
+
+🔐 License & Ownership
+
+Vorzeliqzy is proprietary software.
+
+The repository is publicly accessible for viewing, but all rights are reserved by the copyright owner.
+
+Public visibility does not grant permission to copy, modify, distribute, or commercially use the source code.
+
+See "LICENSE" (LICENSE) for the applicable terms.
 
 ---
 
 🌍 The Road Ahead
 
-Our journey starts with three connected creative products and aims toward a much larger ecosystem.
-
 We don't expect to build everything overnight.
 
-We intend to build, test, improve, and expand one meaningful capability at a time.
+Our approach is to build, test, improve, and expand one meaningful capability at a time.
 
-The goal is not simply to make another creative application. The goal is to build an ecosystem that makes creating more accessible and possibilities more connected.
+Today, we're working towards three connected creative products.
 
----
+Tomorrow, we aim to explore a much larger ecosystem of creative and interactive technology.
 
-🔗 Project Information
-
-- Project: Vorzeliqzy
-- Development: Active
-- Platform Direction: Android-first
-- Repository: "Vorzeliqzy on GitHub" (https://github.com/siddiqueshaikh0989-debug/vorzeliqzy-new)
+We're not just building applications. We're building towards a connected creative future.
 
 ---
 
-<p align="center">VORZELIQZY
+🚀 Vorzeliqzy
 
-Create Without Limits. Imagine Beyond Boundaries.
+Build. Create. Imagine Beyond Boundaries.
 
-The future is something we build.
-
-</p>"The goal is not simply to make another creative application. The goal is to build an ecosystem that makes creating more accessible and possibilities more connected."
+An idea today. A growing ecosystem tomorrow.
