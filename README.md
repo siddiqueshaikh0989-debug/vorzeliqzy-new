@@ -4,9 +4,9 @@ Create Without Limits. Imagine Beyond Boundaries.
 
 A connected creative technology ecosystem built to turn imagination into reality.
 
-Vorzeliqzy is an ambitious technology project focused on bringing animation, video editing, creative workflows, and future interactive experiences together in one connected ecosystem.
+Vorzeliqzy is an ambitious technology project bringing animation, video editing, creative workflows, and future interactive experiences together under one connected vision.
 
-Our mission is simple: make powerful creative technology more accessible, connected, and practical for everyone.
+Our mission is to make powerful creative technology more accessible, connected, and practical for everyone.
 
 ---
 
@@ -14,9 +14,9 @@ Our mission is simple: make powerful creative technology more accessible, connec
 
 We believe creativity shouldn't be limited by complicated software, disconnected tools, or technical barriers.
 
-That's why we're building Vorzeliqzy around connected creative products — each with its own purpose, while sharing a larger vision.
+We're building an ecosystem of connected creative products, each with its own purpose and a shared long-term vision.
 
-One ecosystem. Multiple creative possibilities. One long-term vision.
+One ecosystem. Multiple creative possibilities. One vision.
 
 ---
 
@@ -26,47 +26,41 @@ One ecosystem. Multiple creative possibilities. One long-term vision.
 
 A creative environment focused on animation and visual storytelling.
 
-Our direction:
-
-- Animation creation workflows.
-- Creative controls and visual tools.
-- Project management and export capabilities.
-- More advanced animation possibilities.
+- Animation creation workflows
+- Creative controls and visual tools
+- Project management and export capabilities
+- More advanced animation possibilities
 
 ✂️ Editing
 
 A creative editing environment designed to make visual content creation more accessible.
 
-Our direction:
-
-- Video and visual editing workflows.
-- Creative effects and transformations.
-- Flexible editing tools.
-- Improved performance and export experiences.
+- Video and visual editing workflows
+- Creative effects and transformations
+- Flexible editing tools
+- Improved performance and export experiences
 
 🔗 VZ Nexus
 
 The connection layer of the Vorzeliqzy ecosystem.
 
-Our direction:
-
-- Connections between creative products.
-- Project handoff and workflow integration.
-- Shared capabilities.
-- A foundation for future ecosystem expansion.
+- Connections between creative products
+- Project handoff and workflow integration
+- Shared capabilities
+- A foundation for future ecosystem expansion
 
 🎮 VZ Game Engine
 
-Future Expansion — Planned
+Future Expansion · Planned
 
 Our long-term vision includes entering interactive creation and game development.
 
 Potential directions:
 
-- Interactive experience creation.
-- Game development workflows.
-- Creative environments.
-- Integration with the wider Vorzeliqzy ecosystem.
+- Interactive experience creation
+- Game development workflows
+- Creative environments
+- Integration with the wider Vorzeliqzy ecosystem
 
 Features, integrations, and capabilities are subject to ongoing development and verification. Future plans are not necessarily available today.
 
@@ -84,25 +78,23 @@ Imagine a connected environment where creators can:
 - Explore intelligent creative assistance.
 - Eventually build interactive experiences.
 
-This is the direction we're working towards.
+This is the future we're working towards.
 
 ---
 
-🧠 What Makes Vorzeliqzy Different?
-
-Our development philosophy:
+🧠 Our Development Philosophy
 
 Principle| Our Approach
 Accessibility| Make creative technology easier to approach.
 Integration| Connect products instead of isolating them.
 Innovation| Explore new creative workflows.
 Reliability| Prioritize working implementations.
-Performance| Build with practical device limitations in mind.
+Performance| Respect practical device limitations.
 Evolution| Improve through testing and development.
 
 ---
 
-🛠️ Technology
+🛠️ Technology Stack
 
 Our current development stack includes:
 
@@ -112,7 +104,7 @@ Our current development stack includes:
 - TanStack Start
 - Capacitor
 
-The technology stack may evolve as the ecosystem grows.
+Our technology choices may evolve as the ecosystem grows.
 
 ---
 
@@ -125,7 +117,7 @@ Our development priorities:
 3. VZ Nexus — Strengthen connections across the ecosystem.
 4. VZ Game Engine — Explore future interactive creation.
 
-See our "Official Roadmap" (ROADMAP.md) for more details.
+📌 See the "Official Roadmap" (ROADMAP.md).
 
 ---
 
@@ -142,7 +134,7 @@ We welcome interest from:
 - Creators
 - Technology enthusiasts
 
-Read our "Contributing Guidelines" (CONTRIBUTING.md) to understand how to participate.
+Interested in contributing? Read our "Contributing Guidelines" (CONTRIBUTING.md).
 
 ---
 
